@@ -21,6 +21,9 @@ import {
   PromotionQueryDto,
   SimulatePromotionDto,
   GenerateVoucherBatchDto,
+  GenerateUniqueVoucherSerialsDto,
+  VoucherQueryDto,
+  UpdateVoucherTemplateDto,
 } from './promotions.dto';
 import { JwtAuthGuard, type AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { PermissionsGuard } from '../auth/permissions.guard';
@@ -45,10 +48,55 @@ export class PromotionsController {
 
   @Post('batch')
   @RequirePermissions('promotion.manage')
-  @ApiOperation({ summary: 'Generate a batch of unique voucher codes with uniform rules' })
+  @ApiOperation({ summary: 'Generate a batch of unique voucher codes with uniform rules (Legacy)' })
   @HttpCode(HttpStatus.CREATED)
   generateBatch(@Req() req: AuthenticatedRequest, @Body() dto: GenerateVoucherBatchDto) {
     return this.promotionsService.generateBatch(req.user.organizationId, dto);
+  }
+
+  @Post(':id/vouchers/generate')
+  @RequirePermissions('promotion.manage')
+  @ApiOperation({ summary: 'Generate unique single-use voucher serial numbers for a promotion' })
+  @HttpCode(HttpStatus.CREATED)
+  generateUniqueSerials(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: GenerateUniqueVoucherSerialsDto,
+  ) {
+    return this.promotionsService.generateUniqueSerials(req.user.organizationId, id, dto);
+  }
+
+  @Get(':id/vouchers')
+  @RequirePermissions('promotion.view')
+  @ApiOperation({ summary: 'List and filter unique voucher codes for a promotion' })
+  getVouchers(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Query() query: VoucherQueryDto,
+  ) {
+    return this.promotionsService.getVouchers(req.user.organizationId, id, query);
+  }
+
+  @Put(':id/voucher-template')
+  @RequirePermissions('promotion.manage')
+  @ApiOperation({ summary: 'Update voucher card template image' })
+  updateVoucherTemplate(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: UpdateVoucherTemplateDto,
+  ) {
+    return this.promotionsService.updateVoucherTemplate(req.user.organizationId, id, dto);
+  }
+
+  @Delete(':id/vouchers/:codeId')
+  @RequirePermissions('promotion.manage')
+  @ApiOperation({ summary: 'Delete or void an unredeemed voucher serial code' })
+  deleteVoucher(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('codeId') codeId: string,
+  ) {
+    return this.promotionsService.deleteVoucher(req.user.organizationId, id, codeId);
   }
 
   @Get()

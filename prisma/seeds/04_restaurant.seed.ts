@@ -1014,6 +1014,46 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
     },
   });
 
+  // Reservation 3: PENDING Non-Member on Outdoor Table
+  const tonight20PM = new Date();
+  tonight20PM.setHours(20, 0, 0, 0);
+  const tableOut01 = tableMap.get('OUT-01');
+
+  await prisma.restaurantReservation.upsert({
+    where: { id: 'res-bistro-out01' },
+    update: {
+      reservationNo: `RSV-${todayStr}-003`,
+      customerName: 'Bpk. Hendra Gunawan (Non-Member)',
+      customerPhone: '085712345678',
+      reservationTime: tonight20PM,
+      guestCount: 4,
+      status: 'PENDING',
+      depositAmount: 50000,
+      depositPaid: false,
+      notes: 'Reservasi via telepon, meja outdoor area bebas rokok.',
+      tableId: tableOut01?.id,
+      customerId: null,
+      createdById: cashierUser.id,
+    },
+    create: {
+      id: 'res-bistro-out01',
+      organizationId,
+      outletId: bistroOutlet.id,
+      reservationNo: `RSV-${todayStr}-003`,
+      customerName: 'Bpk. Hendra Gunawan (Non-Member)',
+      customerPhone: '085712345678',
+      reservationTime: tonight20PM,
+      guestCount: 4,
+      status: 'PENDING',
+      depositAmount: 50000,
+      depositPaid: false,
+      notes: 'Reservasi via telepon, meja outdoor area bebas rokok.',
+      tableId: tableOut01?.id,
+      customerId: null,
+      createdById: cashierUser.id,
+    },
+  });
+
   // 9.3 Active Open Bill on Table M-01
   const foodProd = productMap.get('FNB_RICE_TERIYAKI')!;
   const bevProd = productMap.get('FNB_LATTE_VANILLA')!;
@@ -1288,6 +1328,71 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
       endDate: new Date('2026-12-31'),
     },
   });
+
+  // 11. RESTAURANT UNIQUE SERIAL VOUCHER
+  const restoVoucher = await prisma.promotion.upsert({
+    where: { organizationId_code: { organizationId, code: 'VCH-BISTRO-CHEF' } },
+    update: {
+      name: 'Voucher Traktiran Chef Bistro 20%',
+      description: 'Voucher nomor seri unik khusus santap kuliner di Glow & Glam Cafe & Bistro (Dine-in & Takeaway).',
+      isVoucher: true,
+      voucherMode: 'UNIQUE_SERIALS',
+      type: 'PERCENTAGE',
+      discountValue: 20,
+      maxDiscountAmount: 50000,
+      minSpendAmount: 100000,
+      restaurantOrderType: 'ALL',
+      status: 'ACTIVE',
+      usageLimitGlobal: 30,
+      currentUsageCount: 1,
+      startDate: new Date('2026-01-01'),
+      endDate: new Date('2026-12-31'),
+    },
+    create: {
+      organizationId,
+      code: 'VCH-BISTRO-CHEF',
+      name: 'Voucher Traktiran Chef Bistro 20%',
+      description: 'Voucher nomor seri unik khusus santap kuliner di Glow & Glam Cafe & Bistro (Dine-in & Takeaway).',
+      isVoucher: true,
+      voucherMode: 'UNIQUE_SERIALS',
+      type: 'PERCENTAGE',
+      discountValue: 20,
+      maxDiscountAmount: 50000,
+      minSpendAmount: 100000,
+      restaurantOrderType: 'ALL',
+      status: 'ACTIVE',
+      usageLimitGlobal: 30,
+      currentUsageCount: 1,
+      startDate: new Date('2026-01-01'),
+      endDate: new Date('2026-12-31'),
+    },
+  });
+
+  // Link promo to Bistro Outlet
+  await prisma.promotionOutletScope.deleteMany({ where: { promotionId: restoVoucher.id } });
+  await prisma.promotionOutletScope.create({
+    data: {
+      promotionId: restoVoucher.id,
+      outletId: bistroOutlet.id,
+    },
+  });
+
+  // Seed 10 unique serial codes for Bistro (9 AVAILABLE, 1 REDEEMED)
+  await prisma.promotionVoucherCode.deleteMany({ where: { promotionId: restoVoucher.id } });
+  for (let i = 1; i <= 10; i++) {
+    const isRedeemed = i === 1;
+    const serialCode = `CHEF-VIP-${String(i).padStart(3, '0')}`;
+    await prisma.promotionVoucherCode.create({
+      data: {
+        organizationId,
+        promotionId: restoVoucher.id,
+        code: serialCode,
+        status: isRedeemed ? 'REDEEMED' : 'AVAILABLE',
+        redeemedAt: isRedeemed ? new Date(Date.now() - 86400000) : null,
+        notes: isRedeemed ? 'Redeem dine-in meja VIP' : null,
+      },
+    });
+  }
 
   console.log('✅ Restaurant & F&B Mode Seeding completed successfully!');
   console.log(`   - 🏬 Outlet: ${bistroOutlet.name} (${bistroOutlet.code}) [RESTAURANT]`);

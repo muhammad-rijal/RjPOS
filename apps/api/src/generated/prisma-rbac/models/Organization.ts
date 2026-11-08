@@ -292,6 +292,7 @@ export type OrganizationWhereInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingListRelationFilter
   promotions?: Prisma.PromotionListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeListRelationFilter
   loyaltyConfig?: Prisma.XOR<Prisma.LoyaltyProgramConfigNullableScalarRelationFilter, Prisma.LoyaltyProgramConfigWhereInput> | null
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerListRelationFilter
   smtpConfig?: Prisma.XOR<Prisma.SmtpConfigNullableScalarRelationFilter, Prisma.SmtpConfigWhereInput> | null
@@ -365,6 +366,7 @@ export type OrganizationOrderByWithRelationInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingOrderByRelationAggregateInput
   promotions?: Prisma.PromotionOrderByRelationAggregateInput
   promotionUsages?: Prisma.PromotionUsageOrderByRelationAggregateInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeOrderByRelationAggregateInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigOrderByWithRelationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerOrderByRelationAggregateInput
   smtpConfig?: Prisma.SmtpConfigOrderByWithRelationInput
@@ -442,6 +444,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   consolidatedBillings?: Prisma.ConsolidatedBillingListRelationFilter
   promotions?: Prisma.PromotionListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeListRelationFilter
   loyaltyConfig?: Prisma.XOR<Prisma.LoyaltyProgramConfigNullableScalarRelationFilter, Prisma.LoyaltyProgramConfigWhereInput> | null
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerListRelationFilter
   smtpConfig?: Prisma.XOR<Prisma.SmtpConfigNullableScalarRelationFilter, Prisma.SmtpConfigWhereInput> | null
@@ -553,6 +556,7 @@ export type OrganizationCreateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -626,6 +630,7 @@ export type OrganizationUncheckedCreateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -699,6 +704,7 @@ export type OrganizationUpdateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -772,6 +778,7 @@ export type OrganizationUncheckedUpdateInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -1591,6 +1598,20 @@ export type OrganizationUpdateOneRequiredWithoutPromotionUsagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutPromotionUsagesInput, Prisma.OrganizationUpdateWithoutPromotionUsagesInput>, Prisma.OrganizationUncheckedUpdateWithoutPromotionUsagesInput>
 }
 
+export type OrganizationCreateNestedOneWithoutPromotionVoucherCodesInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPromotionVoucherCodesInput, Prisma.OrganizationUncheckedCreateWithoutPromotionVoucherCodesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPromotionVoucherCodesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutPromotionVoucherCodesNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutPromotionVoucherCodesInput, Prisma.OrganizationUncheckedCreateWithoutPromotionVoucherCodesInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPromotionVoucherCodesInput
+  upsert?: Prisma.OrganizationUpsertWithoutPromotionVoucherCodesInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutPromotionVoucherCodesInput, Prisma.OrganizationUpdateWithoutPromotionVoucherCodesInput>, Prisma.OrganizationUncheckedUpdateWithoutPromotionVoucherCodesInput>
+}
+
 export type OrganizationCreateNestedOneWithoutLoyaltyConfigInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutLoyaltyConfigInput, Prisma.OrganizationUncheckedCreateWithoutLoyaltyConfigInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutLoyaltyConfigInput
@@ -1777,6 +1798,7 @@ export type OrganizationCreateWithoutUsersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -1849,6 +1871,7 @@ export type OrganizationUncheckedCreateWithoutUsersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -1937,6 +1960,7 @@ export type OrganizationUpdateWithoutUsersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -2009,6 +2033,7 @@ export type OrganizationUncheckedUpdateWithoutUsersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -2082,6 +2107,7 @@ export type OrganizationCreateWithoutSmtpConfigInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
@@ -2154,6 +2180,7 @@ export type OrganizationUncheckedCreateWithoutSmtpConfigInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2242,6 +2269,7 @@ export type OrganizationUpdateWithoutSmtpConfigInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
@@ -2314,6 +2342,7 @@ export type OrganizationUncheckedUpdateWithoutSmtpConfigInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2385,6 +2414,7 @@ export type OrganizationCreateWithoutOutletsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -2457,6 +2487,7 @@ export type OrganizationUncheckedCreateWithoutOutletsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -2545,6 +2576,7 @@ export type OrganizationUpdateWithoutOutletsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -2617,6 +2649,7 @@ export type OrganizationUncheckedUpdateWithoutOutletsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -2689,6 +2722,7 @@ export type OrganizationCreateWithoutWarehousesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -2761,6 +2795,7 @@ export type OrganizationUncheckedCreateWithoutWarehousesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -2849,6 +2884,7 @@ export type OrganizationUpdateWithoutWarehousesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -2921,6 +2957,7 @@ export type OrganizationUncheckedUpdateWithoutWarehousesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -2993,6 +3030,7 @@ export type OrganizationCreateWithoutDocumentSequencesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -3065,6 +3103,7 @@ export type OrganizationUncheckedCreateWithoutDocumentSequencesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -3153,6 +3192,7 @@ export type OrganizationUpdateWithoutDocumentSequencesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -3225,6 +3265,7 @@ export type OrganizationUncheckedUpdateWithoutDocumentSequencesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -3297,6 +3338,7 @@ export type OrganizationCreateWithoutCategoriesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -3369,6 +3411,7 @@ export type OrganizationUncheckedCreateWithoutCategoriesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -3457,6 +3500,7 @@ export type OrganizationUpdateWithoutCategoriesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -3529,6 +3573,7 @@ export type OrganizationUncheckedUpdateWithoutCategoriesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -3601,6 +3646,7 @@ export type OrganizationCreateWithoutBrandsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -3673,6 +3719,7 @@ export type OrganizationUncheckedCreateWithoutBrandsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -3761,6 +3808,7 @@ export type OrganizationUpdateWithoutBrandsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -3833,6 +3881,7 @@ export type OrganizationUncheckedUpdateWithoutBrandsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -3905,6 +3954,7 @@ export type OrganizationCreateWithoutUomsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -3977,6 +4027,7 @@ export type OrganizationUncheckedCreateWithoutUomsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -4065,6 +4116,7 @@ export type OrganizationUpdateWithoutUomsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -4137,6 +4189,7 @@ export type OrganizationUncheckedUpdateWithoutUomsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -4209,6 +4262,7 @@ export type OrganizationCreateWithoutProductsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -4281,6 +4335,7 @@ export type OrganizationUncheckedCreateWithoutProductsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -4369,6 +4424,7 @@ export type OrganizationUpdateWithoutProductsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -4441,6 +4497,7 @@ export type OrganizationUncheckedUpdateWithoutProductsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -4513,6 +4570,7 @@ export type OrganizationCreateWithoutProductAttributesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -4585,6 +4643,7 @@ export type OrganizationUncheckedCreateWithoutProductAttributesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -4673,6 +4732,7 @@ export type OrganizationUpdateWithoutProductAttributesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -4745,6 +4805,7 @@ export type OrganizationUncheckedUpdateWithoutProductAttributesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -4817,6 +4878,7 @@ export type OrganizationCreateWithoutProductAttributeValuesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -4889,6 +4951,7 @@ export type OrganizationUncheckedCreateWithoutProductAttributeValuesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -4977,6 +5040,7 @@ export type OrganizationUpdateWithoutProductAttributeValuesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -5049,6 +5113,7 @@ export type OrganizationUncheckedUpdateWithoutProductAttributeValuesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -5121,6 +5186,7 @@ export type OrganizationCreateWithoutProductVariantsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -5193,6 +5259,7 @@ export type OrganizationUncheckedCreateWithoutProductVariantsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -5281,6 +5348,7 @@ export type OrganizationUpdateWithoutProductVariantsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -5353,6 +5421,7 @@ export type OrganizationUncheckedUpdateWithoutProductVariantsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -5425,6 +5494,7 @@ export type OrganizationCreateWithoutRolesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -5497,6 +5567,7 @@ export type OrganizationUncheckedCreateWithoutRolesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -5585,6 +5656,7 @@ export type OrganizationUpdateWithoutRolesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -5657,6 +5729,7 @@ export type OrganizationUncheckedUpdateWithoutRolesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -5729,6 +5802,7 @@ export type OrganizationCreateWithoutPermissionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -5801,6 +5875,7 @@ export type OrganizationUncheckedCreateWithoutPermissionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -5889,6 +5964,7 @@ export type OrganizationUpdateWithoutPermissionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -5961,6 +6037,7 @@ export type OrganizationUncheckedUpdateWithoutPermissionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -6033,6 +6110,7 @@ export type OrganizationCreateWithoutAuditLogsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -6105,6 +6183,7 @@ export type OrganizationUncheckedCreateWithoutAuditLogsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -6193,6 +6272,7 @@ export type OrganizationUpdateWithoutAuditLogsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -6265,6 +6345,7 @@ export type OrganizationUncheckedUpdateWithoutAuditLogsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -6337,6 +6418,7 @@ export type OrganizationCreateWithoutMemberLevelsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -6409,6 +6491,7 @@ export type OrganizationUncheckedCreateWithoutMemberLevelsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -6497,6 +6580,7 @@ export type OrganizationUpdateWithoutMemberLevelsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -6569,6 +6653,7 @@ export type OrganizationUncheckedUpdateWithoutMemberLevelsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -6641,6 +6726,7 @@ export type OrganizationCreateWithoutCustomersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -6713,6 +6799,7 @@ export type OrganizationUncheckedCreateWithoutCustomersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -6801,6 +6888,7 @@ export type OrganizationUpdateWithoutCustomersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -6873,6 +6961,7 @@ export type OrganizationUncheckedUpdateWithoutCustomersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -6945,6 +7034,7 @@ export type OrganizationCreateWithoutPaymentTermsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -7017,6 +7107,7 @@ export type OrganizationUncheckedCreateWithoutPaymentTermsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -7105,6 +7196,7 @@ export type OrganizationUpdateWithoutPaymentTermsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -7177,6 +7269,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentTermsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -7249,6 +7342,7 @@ export type OrganizationCreateWithoutSuppliersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -7321,6 +7415,7 @@ export type OrganizationUncheckedCreateWithoutSuppliersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -7409,6 +7504,7 @@ export type OrganizationUpdateWithoutSuppliersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -7481,6 +7577,7 @@ export type OrganizationUncheckedUpdateWithoutSuppliersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -7553,6 +7650,7 @@ export type OrganizationCreateWithoutPaymentMethodsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -7625,6 +7723,7 @@ export type OrganizationUncheckedCreateWithoutPaymentMethodsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -7713,6 +7812,7 @@ export type OrganizationUpdateWithoutPaymentMethodsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -7785,6 +7885,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentMethodsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -7857,6 +7958,7 @@ export type OrganizationCreateWithoutTaxesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -7929,6 +8031,7 @@ export type OrganizationUncheckedCreateWithoutTaxesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -8017,6 +8120,7 @@ export type OrganizationUpdateWithoutTaxesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -8089,6 +8193,7 @@ export type OrganizationUncheckedUpdateWithoutTaxesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -8161,6 +8266,7 @@ export type OrganizationCreateWithoutSalesChannelsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -8233,6 +8339,7 @@ export type OrganizationUncheckedCreateWithoutSalesChannelsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -8321,6 +8428,7 @@ export type OrganizationUpdateWithoutSalesChannelsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -8393,6 +8501,7 @@ export type OrganizationUncheckedUpdateWithoutSalesChannelsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -8465,6 +8574,7 @@ export type OrganizationCreateWithoutProductLotsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -8537,6 +8647,7 @@ export type OrganizationUncheckedCreateWithoutProductLotsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -8625,6 +8736,7 @@ export type OrganizationUpdateWithoutProductLotsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -8697,6 +8809,7 @@ export type OrganizationUncheckedUpdateWithoutProductLotsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -8769,6 +8882,7 @@ export type OrganizationCreateWithoutStockMovementsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -8841,6 +8955,7 @@ export type OrganizationUncheckedCreateWithoutStockMovementsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -8929,6 +9044,7 @@ export type OrganizationUpdateWithoutStockMovementsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -9001,6 +9117,7 @@ export type OrganizationUncheckedUpdateWithoutStockMovementsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -9073,6 +9190,7 @@ export type OrganizationCreateWithoutStockBalancesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -9145,6 +9263,7 @@ export type OrganizationUncheckedCreateWithoutStockBalancesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -9233,6 +9352,7 @@ export type OrganizationUpdateWithoutStockBalancesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -9305,6 +9425,7 @@ export type OrganizationUncheckedUpdateWithoutStockBalancesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -9377,6 +9498,7 @@ export type OrganizationCreateWithoutStockReservationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -9449,6 +9571,7 @@ export type OrganizationUncheckedCreateWithoutStockReservationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -9537,6 +9660,7 @@ export type OrganizationUpdateWithoutStockReservationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -9609,6 +9733,7 @@ export type OrganizationUncheckedUpdateWithoutStockReservationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -9681,6 +9806,7 @@ export type OrganizationCreateWithoutPurchaseOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -9753,6 +9879,7 @@ export type OrganizationUncheckedCreateWithoutPurchaseOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -9841,6 +9968,7 @@ export type OrganizationUpdateWithoutPurchaseOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -9913,6 +10041,7 @@ export type OrganizationUncheckedUpdateWithoutPurchaseOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -9985,6 +10114,7 @@ export type OrganizationCreateWithoutPurchaseReceiptsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -10057,6 +10187,7 @@ export type OrganizationUncheckedCreateWithoutPurchaseReceiptsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -10145,6 +10276,7 @@ export type OrganizationUpdateWithoutPurchaseReceiptsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -10217,6 +10349,7 @@ export type OrganizationUncheckedUpdateWithoutPurchaseReceiptsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -10289,6 +10422,7 @@ export type OrganizationCreateWithoutPurchaseInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -10361,6 +10495,7 @@ export type OrganizationUncheckedCreateWithoutPurchaseInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -10449,6 +10584,7 @@ export type OrganizationUpdateWithoutPurchaseInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -10521,6 +10657,7 @@ export type OrganizationUncheckedUpdateWithoutPurchaseInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -10593,6 +10730,7 @@ export type OrganizationCreateWithoutStockAdjustmentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -10665,6 +10803,7 @@ export type OrganizationUncheckedCreateWithoutStockAdjustmentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -10753,6 +10892,7 @@ export type OrganizationUpdateWithoutStockAdjustmentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -10825,6 +10965,7 @@ export type OrganizationUncheckedUpdateWithoutStockAdjustmentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -10897,6 +11038,7 @@ export type OrganizationCreateWithoutStockOpnamesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -10969,6 +11111,7 @@ export type OrganizationUncheckedCreateWithoutStockOpnamesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -11057,6 +11200,7 @@ export type OrganizationUpdateWithoutStockOpnamesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -11129,6 +11273,7 @@ export type OrganizationUncheckedUpdateWithoutStockOpnamesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -11201,6 +11346,7 @@ export type OrganizationCreateWithoutStockTransfersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -11273,6 +11419,7 @@ export type OrganizationUncheckedCreateWithoutStockTransfersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -11361,6 +11508,7 @@ export type OrganizationUpdateWithoutStockTransfersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -11433,6 +11581,7 @@ export type OrganizationUncheckedUpdateWithoutStockTransfersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -11505,6 +11654,7 @@ export type OrganizationCreateWithoutStockRequisitionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -11577,6 +11727,7 @@ export type OrganizationUncheckedCreateWithoutStockRequisitionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -11665,6 +11816,7 @@ export type OrganizationUpdateWithoutStockRequisitionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -11737,6 +11889,7 @@ export type OrganizationUncheckedUpdateWithoutStockRequisitionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -11809,6 +11962,7 @@ export type OrganizationCreateWithoutDeliveryBatchesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -11881,6 +12035,7 @@ export type OrganizationUncheckedCreateWithoutDeliveryBatchesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -11969,6 +12124,7 @@ export type OrganizationUpdateWithoutDeliveryBatchesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -12041,6 +12197,7 @@ export type OrganizationUncheckedUpdateWithoutDeliveryBatchesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -12113,6 +12270,7 @@ export type OrganizationCreateWithoutPosSessionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -12185,6 +12343,7 @@ export type OrganizationUncheckedCreateWithoutPosSessionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -12273,6 +12432,7 @@ export type OrganizationUpdateWithoutPosSessionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -12345,6 +12505,7 @@ export type OrganizationUncheckedUpdateWithoutPosSessionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -12417,6 +12578,7 @@ export type OrganizationCreateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -12489,6 +12651,7 @@ export type OrganizationUncheckedCreateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -12577,6 +12740,7 @@ export type OrganizationUpdateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -12649,6 +12813,7 @@ export type OrganizationUncheckedUpdateWithoutPosCartsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -12721,6 +12886,7 @@ export type OrganizationCreateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -12793,6 +12959,7 @@ export type OrganizationUncheckedCreateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -12881,6 +13048,7 @@ export type OrganizationUpdateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -12953,6 +13121,7 @@ export type OrganizationUncheckedUpdateWithoutSalesOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -13025,6 +13194,7 @@ export type OrganizationCreateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -13097,6 +13267,7 @@ export type OrganizationUncheckedCreateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -13185,6 +13356,7 @@ export type OrganizationUpdateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -13257,6 +13429,7 @@ export type OrganizationUncheckedUpdateWithoutSalesInvoicesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -13329,6 +13502,7 @@ export type OrganizationCreateWithoutSalesPaymentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -13401,6 +13575,7 @@ export type OrganizationUncheckedCreateWithoutSalesPaymentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -13489,6 +13664,7 @@ export type OrganizationUpdateWithoutSalesPaymentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -13561,6 +13737,7 @@ export type OrganizationUncheckedUpdateWithoutSalesPaymentsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -13633,6 +13810,7 @@ export type OrganizationCreateWithoutSalesReturnsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -13705,6 +13883,7 @@ export type OrganizationUncheckedCreateWithoutSalesReturnsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -13793,6 +13972,7 @@ export type OrganizationUpdateWithoutSalesReturnsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -13865,6 +14045,7 @@ export type OrganizationUncheckedUpdateWithoutSalesReturnsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -13937,6 +14118,7 @@ export type OrganizationCreateWithoutCustomerDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -14009,6 +14191,7 @@ export type OrganizationUncheckedCreateWithoutCustomerDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -14097,6 +14280,7 @@ export type OrganizationUpdateWithoutCustomerDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -14169,6 +14353,7 @@ export type OrganizationUncheckedUpdateWithoutCustomerDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -14241,6 +14426,7 @@ export type OrganizationCreateWithoutSupplierDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -14313,6 +14499,7 @@ export type OrganizationUncheckedCreateWithoutSupplierDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -14401,6 +14588,7 @@ export type OrganizationUpdateWithoutSupplierDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -14473,6 +14661,7 @@ export type OrganizationUncheckedUpdateWithoutSupplierDebtsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -14545,6 +14734,7 @@ export type OrganizationCreateWithoutArAllocationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -14617,6 +14807,7 @@ export type OrganizationUncheckedCreateWithoutArAllocationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -14705,6 +14896,7 @@ export type OrganizationUpdateWithoutArAllocationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -14777,6 +14969,7 @@ export type OrganizationUncheckedUpdateWithoutArAllocationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -14849,6 +15042,7 @@ export type OrganizationCreateWithoutApAllocationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -14921,6 +15115,7 @@ export type OrganizationUncheckedCreateWithoutApAllocationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -15009,6 +15204,7 @@ export type OrganizationUpdateWithoutApAllocationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -15081,6 +15277,7 @@ export type OrganizationUncheckedUpdateWithoutApAllocationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -15153,6 +15350,7 @@ export type OrganizationCreateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -15225,6 +15423,7 @@ export type OrganizationUncheckedCreateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -15313,6 +15512,7 @@ export type OrganizationUpdateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -15385,6 +15585,7 @@ export type OrganizationUncheckedUpdateWithoutCreditNotesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -15457,6 +15658,7 @@ export type OrganizationCreateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -15529,6 +15731,7 @@ export type OrganizationUncheckedCreateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -15617,6 +15820,7 @@ export type OrganizationUpdateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -15689,6 +15893,7 @@ export type OrganizationUncheckedUpdateWithoutConsolidatedBillingsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -15761,6 +15966,7 @@ export type OrganizationCreateWithoutPromotionsInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -15833,6 +16039,7 @@ export type OrganizationUncheckedCreateWithoutPromotionsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -15921,6 +16128,7 @@ export type OrganizationUpdateWithoutPromotionsInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -15993,6 +16201,7 @@ export type OrganizationUncheckedUpdateWithoutPromotionsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -16065,6 +16274,7 @@ export type OrganizationCreateWithoutPromotionUsagesInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -16137,6 +16347,7 @@ export type OrganizationUncheckedCreateWithoutPromotionUsagesInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -16225,6 +16436,7 @@ export type OrganizationUpdateWithoutPromotionUsagesInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -16297,6 +16509,315 @@ export type OrganizationUncheckedUpdateWithoutPromotionUsagesInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUncheckedUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutPromotionVoucherCodesInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutPromotionVoucherCodesInput = {
+  id?: string
+  code: string
+  name: string
+  currency?: string
+  timezone?: string
+  address?: string | null
+  phone?: string | null
+  status?: $Enums.OrganizationStatus
+  blockNegativeStock?: boolean
+  invoicePolicy?: $Enums.InvoicePolicy
+  allocationPolicy?: $Enums.AllocationPolicy
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutOrganizationInput
+  outlets?: Prisma.OutletUncheckedCreateNestedManyWithoutOrganizationInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOrganizationInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutOrganizationInput
+  permissions?: Prisma.PermissionUncheckedCreateNestedManyWithoutOrganizationInput
+  auditLogs?: Prisma.AuditLogUncheckedCreateNestedManyWithoutOrganizationInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOrganizationInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  brands?: Prisma.BrandUncheckedCreateNestedManyWithoutOrganizationInput
+  uoms?: Prisma.UomUncheckedCreateNestedManyWithoutOrganizationInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributes?: Prisma.ProductAttributeUncheckedCreateNestedManyWithoutOrganizationInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedCreateNestedManyWithoutOrganizationInput
+  productVariants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutOrganizationInput
+  memberLevels?: Prisma.MemberLevelUncheckedCreateNestedManyWithoutOrganizationInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutOrganizationInput
+  suppliers?: Prisma.SupplierUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentTerms?: Prisma.PaymentTermUncheckedCreateNestedManyWithoutOrganizationInput
+  taxes?: Prisma.TaxUncheckedCreateNestedManyWithoutOrganizationInput
+  salesChannels?: Prisma.SalesChannelUncheckedCreateNestedManyWithoutOrganizationInput
+  productLots?: Prisma.ProductLotUncheckedCreateNestedManyWithoutOrganizationInput
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutOrganizationInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockReservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  stockOpnames?: Prisma.StockOpnameUncheckedCreateNestedManyWithoutOrganizationInput
+  stockTransfers?: Prisma.StockTransferUncheckedCreateNestedManyWithoutOrganizationInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutOrganizationInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedCreateNestedManyWithoutOrganizationInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOrganizationInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOrganizationInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedCreateNestedManyWithoutOrganizationInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedCreateNestedManyWithoutOrganizationInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOrganizationInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
+  promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
+  smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOrganizationInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOrganizationInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOrganizationInput
+  boms?: Prisma.BillOfMaterialUncheckedCreateNestedManyWithoutOrganizationInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOrganizationInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutPromotionVoucherCodesInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPromotionVoucherCodesInput, Prisma.OrganizationUncheckedCreateWithoutPromotionVoucherCodesInput>
+}
+
+export type OrganizationUpsertWithoutPromotionVoucherCodesInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutPromotionVoucherCodesInput, Prisma.OrganizationUncheckedUpdateWithoutPromotionVoucherCodesInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutPromotionVoucherCodesInput, Prisma.OrganizationUncheckedCreateWithoutPromotionVoucherCodesInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutPromotionVoucherCodesInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutPromotionVoucherCodesInput, Prisma.OrganizationUncheckedUpdateWithoutPromotionVoucherCodesInput>
+}
+
+export type OrganizationUpdateWithoutPromotionVoucherCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
+  smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOrganizationNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOrganizationNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOrganizationNestedInput
+  boms?: Prisma.BillOfMaterialUpdateManyWithoutOrganizationNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOrganizationNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutPromotionVoucherCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  currency?: Prisma.StringFieldUpdateOperationsInput | string
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  blockNegativeStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  invoicePolicy?: Prisma.EnumInvoicePolicyFieldUpdateOperationsInput | $Enums.InvoicePolicy
+  allocationPolicy?: Prisma.EnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  users?: Prisma.UserUncheckedUpdateManyWithoutOrganizationNestedInput
+  outlets?: Prisma.OutletUncheckedUpdateManyWithoutOrganizationNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOrganizationNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutOrganizationNestedInput
+  permissions?: Prisma.PermissionUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditLogs?: Prisma.AuditLogUncheckedUpdateManyWithoutOrganizationNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOrganizationNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  brands?: Prisma.BrandUncheckedUpdateManyWithoutOrganizationNestedInput
+  uoms?: Prisma.UomUncheckedUpdateManyWithoutOrganizationNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributes?: Prisma.ProductAttributeUncheckedUpdateManyWithoutOrganizationNestedInput
+  productAttributeValues?: Prisma.ProductAttributeValueUncheckedUpdateManyWithoutOrganizationNestedInput
+  productVariants?: Prisma.ProductVariantUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberLevels?: Prisma.MemberLevelUncheckedUpdateManyWithoutOrganizationNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutOrganizationNestedInput
+  suppliers?: Prisma.SupplierUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentMethods?: Prisma.PaymentMethodUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentTerms?: Prisma.PaymentTermUncheckedUpdateManyWithoutOrganizationNestedInput
+  taxes?: Prisma.TaxUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesChannels?: Prisma.SalesChannelUncheckedUpdateManyWithoutOrganizationNestedInput
+  productLots?: Prisma.ProductLotUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockReservations?: Prisma.StockReservationUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseReceipts?: Prisma.PurchaseReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockOpnames?: Prisma.StockOpnameUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockTransfers?: Prisma.StockTransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  stockRequisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutOrganizationNestedInput
+  deliveryBatches?: Prisma.DeliveryBatchUncheckedUpdateManyWithoutOrganizationNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOrganizationNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  supplierDebts?: Prisma.SupplierDebtUncheckedUpdateManyWithoutOrganizationNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  apAllocations?: Prisma.ApPaymentAllocationUncheckedUpdateManyWithoutOrganizationNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOrganizationNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -16370,6 +16891,7 @@ export type OrganizationCreateWithoutLoyaltyConfigInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
   restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
@@ -16442,6 +16964,7 @@ export type OrganizationUncheckedCreateWithoutLoyaltyConfigInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
   restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -16530,6 +17053,7 @@ export type OrganizationUpdateWithoutLoyaltyConfigInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
   restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
@@ -16602,6 +17126,7 @@ export type OrganizationUncheckedUpdateWithoutLoyaltyConfigInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -16674,6 +17199,7 @@ export type OrganizationCreateWithoutLoyaltyLedgersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
   restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOrganizationInput
@@ -16746,6 +17272,7 @@ export type OrganizationUncheckedCreateWithoutLoyaltyLedgersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
   restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -16834,6 +17361,7 @@ export type OrganizationUpdateWithoutLoyaltyLedgersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
   restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOrganizationNestedInput
@@ -16906,6 +17434,7 @@ export type OrganizationUncheckedUpdateWithoutLoyaltyLedgersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -16978,6 +17507,7 @@ export type OrganizationCreateWithoutRestaurantSectionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -17050,6 +17580,7 @@ export type OrganizationUncheckedCreateWithoutRestaurantSectionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -17138,6 +17669,7 @@ export type OrganizationUpdateWithoutRestaurantSectionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -17210,6 +17742,7 @@ export type OrganizationUncheckedUpdateWithoutRestaurantSectionsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -17282,6 +17815,7 @@ export type OrganizationCreateWithoutRestaurantTablesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -17354,6 +17888,7 @@ export type OrganizationUncheckedCreateWithoutRestaurantTablesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -17442,6 +17977,7 @@ export type OrganizationUpdateWithoutRestaurantTablesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -17514,6 +18050,7 @@ export type OrganizationUncheckedUpdateWithoutRestaurantTablesInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -17586,6 +18123,7 @@ export type OrganizationCreateWithoutBomsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -17658,6 +18196,7 @@ export type OrganizationUncheckedCreateWithoutBomsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -17746,6 +18285,7 @@ export type OrganizationUpdateWithoutBomsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -17818,6 +18358,7 @@ export type OrganizationUncheckedUpdateWithoutBomsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -17890,6 +18431,7 @@ export type OrganizationCreateWithoutManufacturingOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -17962,6 +18504,7 @@ export type OrganizationUncheckedCreateWithoutManufacturingOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -18050,6 +18593,7 @@ export type OrganizationUpdateWithoutManufacturingOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -18122,6 +18666,7 @@ export type OrganizationUncheckedUpdateWithoutManufacturingOrdersInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -18194,6 +18739,7 @@ export type OrganizationCreateWithoutKitchenStationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -18266,6 +18812,7 @@ export type OrganizationUncheckedCreateWithoutKitchenStationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -18354,6 +18901,7 @@ export type OrganizationUpdateWithoutKitchenStationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -18426,6 +18974,7 @@ export type OrganizationUncheckedUpdateWithoutKitchenStationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -18498,6 +19047,7 @@ export type OrganizationCreateWithoutFoodWasteLogsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -18570,6 +19120,7 @@ export type OrganizationUncheckedCreateWithoutFoodWasteLogsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -18658,6 +19209,7 @@ export type OrganizationUpdateWithoutFoodWasteLogsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -18730,6 +19282,7 @@ export type OrganizationUncheckedUpdateWithoutFoodWasteLogsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -18802,6 +19355,7 @@ export type OrganizationCreateWithoutRestaurantReservationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigCreateNestedOneWithoutOrganizationInput
@@ -18874,6 +19428,7 @@ export type OrganizationUncheckedCreateWithoutRestaurantReservationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOrganizationInput
   promotions?: Prisma.PromotionUncheckedCreateNestedManyWithoutOrganizationInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutOrganizationInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutOrganizationInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedCreateNestedOneWithoutOrganizationInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutOrganizationInput
   smtpConfig?: Prisma.SmtpConfigUncheckedCreateNestedOneWithoutOrganizationInput
@@ -18962,6 +19517,7 @@ export type OrganizationUpdateWithoutRestaurantReservationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUpdateOneWithoutOrganizationNestedInput
@@ -19034,6 +19590,7 @@ export type OrganizationUncheckedUpdateWithoutRestaurantReservationsInput = {
   consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOrganizationNestedInput
   promotions?: Prisma.PromotionUncheckedUpdateManyWithoutOrganizationNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutOrganizationNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   loyaltyConfig?: Prisma.LoyaltyProgramConfigUncheckedUpdateOneWithoutOrganizationNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutOrganizationNestedInput
   smtpConfig?: Prisma.SmtpConfigUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -19098,6 +19655,7 @@ export type OrganizationCountOutputType = {
   consolidatedBillings: number
   promotions: number
   promotionUsages: number
+  promotionVoucherCodes: number
   loyaltyLedgers: number
   restaurantSections: number
   restaurantTables: number
@@ -19156,6 +19714,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   consolidatedBillings?: boolean | OrganizationCountOutputTypeCountConsolidatedBillingsArgs
   promotions?: boolean | OrganizationCountOutputTypeCountPromotionsArgs
   promotionUsages?: boolean | OrganizationCountOutputTypeCountPromotionUsagesArgs
+  promotionVoucherCodes?: boolean | OrganizationCountOutputTypeCountPromotionVoucherCodesArgs
   loyaltyLedgers?: boolean | OrganizationCountOutputTypeCountLoyaltyLedgersArgs
   restaurantSections?: boolean | OrganizationCountOutputTypeCountRestaurantSectionsArgs
   restaurantTables?: boolean | OrganizationCountOutputTypeCountRestaurantTablesArgs
@@ -19508,6 +20067,13 @@ export type OrganizationCountOutputTypeCountPromotionUsagesArgs<ExtArgs extends 
 /**
  * OrganizationCountOutputType without action
  */
+export type OrganizationCountOutputTypeCountPromotionVoucherCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PromotionVoucherCodeWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
 export type OrganizationCountOutputTypeCountLoyaltyLedgersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.LoyaltyPointLedgerWhereInput
 }
@@ -19623,6 +20189,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   consolidatedBillings?: boolean | Prisma.Organization$consolidatedBillingsArgs<ExtArgs>
   promotions?: boolean | Prisma.Organization$promotionsArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.Organization$promotionUsagesArgs<ExtArgs>
+  promotionVoucherCodes?: boolean | Prisma.Organization$promotionVoucherCodesArgs<ExtArgs>
   loyaltyConfig?: boolean | Prisma.Organization$loyaltyConfigArgs<ExtArgs>
   loyaltyLedgers?: boolean | Prisma.Organization$loyaltyLedgersArgs<ExtArgs>
   smtpConfig?: boolean | Prisma.Organization$smtpConfigArgs<ExtArgs>
@@ -19703,6 +20270,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   consolidatedBillings?: boolean | Prisma.Organization$consolidatedBillingsArgs<ExtArgs>
   promotions?: boolean | Prisma.Organization$promotionsArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.Organization$promotionUsagesArgs<ExtArgs>
+  promotionVoucherCodes?: boolean | Prisma.Organization$promotionVoucherCodesArgs<ExtArgs>
   loyaltyConfig?: boolean | Prisma.Organization$loyaltyConfigArgs<ExtArgs>
   loyaltyLedgers?: boolean | Prisma.Organization$loyaltyLedgersArgs<ExtArgs>
   smtpConfig?: boolean | Prisma.Organization$smtpConfigArgs<ExtArgs>
@@ -19766,6 +20334,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     consolidatedBillings: Prisma.$ConsolidatedBillingPayload<ExtArgs>[]
     promotions: Prisma.$PromotionPayload<ExtArgs>[]
     promotionUsages: Prisma.$PromotionUsagePayload<ExtArgs>[]
+    promotionVoucherCodes: Prisma.$PromotionVoucherCodePayload<ExtArgs>[]
     loyaltyConfig: Prisma.$LoyaltyProgramConfigPayload<ExtArgs> | null
     loyaltyLedgers: Prisma.$LoyaltyPointLedgerPayload<ExtArgs>[]
     smtpConfig: Prisma.$SmtpConfigPayload<ExtArgs> | null
@@ -20178,6 +20747,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   consolidatedBillings<T extends Prisma.Organization$consolidatedBillingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$consolidatedBillingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConsolidatedBillingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   promotions<T extends Prisma.Organization$promotionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$promotionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   promotionUsages<T extends Prisma.Organization$promotionUsagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$promotionUsagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  promotionVoucherCodes<T extends Prisma.Organization$promotionVoucherCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$promotionVoucherCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionVoucherCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   loyaltyConfig<T extends Prisma.Organization$loyaltyConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$loyaltyConfigArgs<ExtArgs>>): Prisma.Prisma__LoyaltyProgramConfigClient<runtime.Types.Result.GetResult<Prisma.$LoyaltyProgramConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   loyaltyLedgers<T extends Prisma.Organization$loyaltyLedgersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$loyaltyLedgersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoyaltyPointLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   smtpConfig<T extends Prisma.Organization$smtpConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$smtpConfigArgs<ExtArgs>>): Prisma.Prisma__SmtpConfigClient<runtime.Types.Result.GetResult<Prisma.$SmtpConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -21698,6 +22268,30 @@ export type Organization$promotionUsagesArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.PromotionUsageScalarFieldEnum | Prisma.PromotionUsageScalarFieldEnum[]
+}
+
+/**
+ * Organization.promotionVoucherCodes
+ */
+export type Organization$promotionVoucherCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionVoucherCode
+   */
+  select?: Prisma.PromotionVoucherCodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionVoucherCode
+   */
+  omit?: Prisma.PromotionVoucherCodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionVoucherCodeInclude<ExtArgs> | null
+  where?: Prisma.PromotionVoucherCodeWhereInput
+  orderBy?: Prisma.PromotionVoucherCodeOrderByWithRelationInput | Prisma.PromotionVoucherCodeOrderByWithRelationInput[]
+  cursor?: Prisma.PromotionVoucherCodeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PromotionVoucherCodeScalarFieldEnum | Prisma.PromotionVoucherCodeScalarFieldEnum[]
 }
 
 /**

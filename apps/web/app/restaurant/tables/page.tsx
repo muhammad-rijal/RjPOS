@@ -131,10 +131,17 @@ export default function RestaurantTablesPage() {
   const [savingLayout, setSavingLayout] = useState<boolean>(false);
   const [selectedTable, setSelectedTable] = useState<RestaurantTable | null>(null);
 
-  // Drag state on Floor Plan canvas
+  // Drag & Resize state on Floor Plan canvas
   const canvasRef = useRef<HTMLDivElement | null>(null);
   const [draggingTableId, setDraggingTableId] = useState<string | null>(null);
   const dragOffsetRef = useRef<{ offsetX: number; offsetY: number }>({ offsetX: 0, offsetY: 0 });
+  const [resizingTableId, setResizingTableId] = useState<string | null>(null);
+  const resizeStartRef = useRef<{ startX: number; startY: number; initialWidth: number; initialHeight: number }>({
+    startX: 0,
+    startY: 0,
+    initialWidth: 96,
+    initialHeight: 96,
+  });
 
   // Pagination for List View
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -157,12 +164,12 @@ export default function RestaurantTablesPage() {
     sectionId: string;
     code: string;
     name: string;
-    capacity: number;
+    capacity: number | '';
     shape: TableShape;
-    posX: number;
-    posY: number;
-    width: number;
-    height: number;
+    posX: number | '';
+    posY: number | '';
+    width: number | '';
+    height: number | '';
     status: TableStatus;
     isActive: boolean;
   }>({
@@ -288,7 +295,7 @@ export default function RestaurantTablesPage() {
   }, [tables]);
 
   // =========================================================================
-  // DRAG & DROP HANDLERS ON FLOOR PLAN CANVAS
+  // DRAG & DROP & RESIZE HANDLERS ON FLOOR PLAN CANVAS
   // =========================================================================
 
   const handleTablePointerDown = (e: React.MouseEvent, table: RestaurantTable) => {
@@ -307,7 +314,64 @@ export default function RestaurantTablesPage() {
     setDraggingTableId(table.id);
   };
 
-  const handleCanvasMouseMove = (e: React.MouseEvent) => {
+  const handleResizePointerDown = (e: React.MouseEvent, table: RestaurantTable) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setSelectedTable(table);
+
+    if (!canManage) return;
+    if (!isLayoutEditMode) {
+      setIsLayoutEditMode(true);
+    }
+
+    const currentPos = dirtyPositions[table.id] || table;
+    resizeStartRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      initialWidth: currentPos.width || 96,
+      initialHeight: currentPos.height || 96,
+    };
+    setResizingTableId(table.id);
+  };
+
+  const handleCanvasMouseMove = (e: React.MouseEvent | MouseEvent) => {
+    // 1. Resize table
+    if (resizingTableId) {
+      const table = tables.find((t) => t.id === resizingTableId);
+      if (!table) return;
+
+      const current = dirtyPositions[table.id] || {
+        posX: table.posX,
+        posY: table.posY,
+        width: table.width,
+        height: table.height,
+        shape: table.shape,
+      };
+
+      const deltaX = e.clientX - resizeStartRef.current.startX;
+      const deltaY = e.clientY - resizeStartRef.current.startY;
+
+      let newWidth = Math.max(50, Math.min(600, Math.round((resizeStartRef.current.initialWidth + deltaX) / 10) * 10));
+      let newHeight = Math.max(50, Math.min(600, Math.round((resizeStartRef.current.initialHeight + deltaY) / 10) * 10));
+
+      if (current.shape === 'ROUND' || current.shape === 'SQUARE') {
+        const uniform = Math.max(newWidth, newHeight);
+        newWidth = uniform;
+        newHeight = uniform;
+      }
+
+      setDirtyPositions((prev) => ({
+        ...prev,
+        [table.id]: {
+          ...current,
+          width: newWidth,
+          height: newHeight,
+        },
+      }));
+      return;
+    }
+
+    // 2. Drag table position
     if (!draggingTableId || !isLayoutEditMode || !canvasRef.current) return;
     const table = tables.find((t) => t.id === draggingTableId);
     if (!table) return;
@@ -342,6 +406,63 @@ export default function RestaurantTablesPage() {
   const handleCanvasMouseUp = () => {
     if (draggingTableId) {
       setDraggingTableId(null);
+    }
+    if (resizingTableId) {
+      setResizingTableId(null);
+    }
+  };
+
+  // Window listeners so fast dragging or resizing does not detach outside canvas
+  useEffect(() => {
+    if (!draggingTableId && !resizingTableId) return;
+
+    const onWindowMove = (e: MouseEvent) => {
+      handleCanvasMouseMove(e);
+    };
+    const onWindowUp = () => {
+      handleCanvasMouseUp();
+    };
+
+    window.addEventListener('mousemove', onWindowMove);
+    window.addEventListener('mouseup', onWindowUp);
+    return () => {
+      window.removeEventListener('mousemove', onWindowMove);
+      window.removeEventListener('mouseup', onWindowUp);
+    };
+  }, [draggingTableId, resizingTableId, dirtyPositions]);
+
+  const updateTableDimensions = (tableId: string, width: number, height: number) => {
+    const table = tables.find((t) => t.id === tableId);
+    if (!table) return;
+
+    const current = dirtyPositions[tableId] || {
+      posX: table.posX,
+      posY: table.posY,
+      width: table.width,
+      height: table.height,
+      shape: table.shape,
+    };
+
+    let newW = Math.max(40, Math.min(600, Math.round(width)));
+    let newH = Math.max(40, Math.min(600, Math.round(height)));
+
+    if (current.shape === 'ROUND' || current.shape === 'SQUARE') {
+      const uniform = Math.max(newW, newH);
+      newW = uniform;
+      newH = uniform;
+    }
+
+    setDirtyPositions((prev) => ({
+      ...prev,
+      [tableId]: {
+        ...current,
+        width: newW,
+        height: newH,
+      },
+    }));
+
+    if (!isLayoutEditMode) {
+      setIsLayoutEditMode(true);
     }
   };
 
@@ -518,17 +639,31 @@ export default function RestaurantTablesPage() {
       return;
     }
 
+    const payload = {
+      ...tableForm,
+      capacity: Math.max(1, Number(tableForm.capacity) || 4),
+      posX: Math.max(0, Number(tableForm.posX) || 0),
+      posY: Math.max(0, Number(tableForm.posY) || 0),
+      width: Math.max(40, Number(tableForm.width) || 96),
+      height: Math.max(40, Number(tableForm.height) || 96),
+    };
+
     setSavingTable(true);
     try {
       if (editingTable) {
-        await api.put(`/restaurant/tables/${editingTable.id}`, tableForm);
-        showToast(`Meja ${tableForm.code} berhasil diperbarui`, 'success');
+        await api.put(`/restaurant/tables/${editingTable.id}`, payload);
+        showToast(`Meja ${payload.code} berhasil diperbarui`, 'success');
+        setDirtyPositions((prev) => {
+          const next = { ...prev };
+          delete next[editingTable.id];
+          return next;
+        });
       } else {
         await api.post('/restaurant/tables', {
           outletId: selectedOutletId,
-          ...tableForm,
+          ...payload,
         });
-        showToast(`Meja ${tableForm.code} berhasil ditambahkan`, 'success');
+        showToast(`Meja ${payload.code} berhasil ditambahkan`, 'success');
       }
       setTableModalOpen(false);
       await fetchFloorData(selectedOutletId);
@@ -681,54 +816,120 @@ export default function RestaurantTablesPage() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
           gap: '12px',
         }}
       >
-        <div className="card" style={{ padding: '14px 16px' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-            {locale === 'id' ? 'TOTAL MEJA & KAPASITAS' : 'TOTAL TABLES & SEATS'}
+        <div
+          className="card"
+          style={{
+            padding: '16px 18px',
+            borderRadius: '14px',
+            border: '1px solid var(--border-subtle)',
+            background: 'var(--bg-surface)',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>
+              {locale === 'id' ? 'TOTAL MEJA & KURSI' : 'TOTAL TABLES & SEATS'}
+            </span>
+            <span style={{ fontSize: '18px' }}>🏢</span>
           </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, marginTop: '4px', color: 'var(--text-main)' }}>
-            {kpi.totalTables} {locale === 'id' ? 'Meja' : 'Tables'}{' '}
+          <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '6px', color: 'var(--text-main)' }}>
+            {kpi.totalTables}{' '}
             <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>
-              ({kpi.totalSeats} Pax)
+              {locale === 'id' ? 'Meja' : 'Tables'} ({kpi.totalSeats} Pax)
             </span>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #10b981' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#059669' }}>
-            🟢 {locale === 'id' ? 'TERSEDIA (AVAILABLE)' : 'AVAILABLE'}
+        <div
+          className="card"
+          style={{
+            padding: '16px 18px',
+            borderRadius: '14px',
+            border: '1px solid rgba(16, 185, 129, 0.25)',
+            background: 'linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, var(--bg-surface) 100%)',
+            boxShadow: '0 2px 10px rgba(16, 185, 129, 0.06)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: '#10b981', letterSpacing: '0.04em' }}>
+              {locale === 'id' ? 'TERSEDIA' : 'AVAILABLE'}
+            </span>
+            <span style={{ fontSize: '18px' }}>🟢</span>
           </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, marginTop: '4px', color: '#059669' }}>
-            {kpi.available}
+          <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '6px', color: '#10b981' }}>
+            {kpi.available}{' '}
+            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
+              ({kpi.totalTables > 0 ? Math.round((kpi.available / kpi.totalTables) * 100) : 0}%)
+            </span>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #ef4444' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#dc2626' }}>
-            🍽️ {locale === 'id' ? 'TERISI (OCCUPIED)' : 'OCCUPIED'}
+        <div
+          className="card"
+          style={{
+            padding: '16px 18px',
+            borderRadius: '14px',
+            border: '1px solid rgba(239, 68, 68, 0.25)',
+            background: 'linear-gradient(180deg, rgba(239, 68, 68, 0.05) 0%, var(--bg-surface) 100%)',
+            boxShadow: '0 2px 10px rgba(239, 68, 68, 0.06)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: '#ef4444', letterSpacing: '0.04em' }}>
+              {locale === 'id' ? 'TERISI / MAKAN' : 'OCCUPIED'}
+            </span>
+            <span style={{ fontSize: '18px' }}>🍽️</span>
           </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, marginTop: '4px', color: '#dc2626' }}>
-            {kpi.occupied}
+          <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '6px', color: '#ef4444' }}>
+            {kpi.occupied}{' '}
+            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
+              ({kpi.totalTables > 0 ? Math.round((kpi.occupied / kpi.totalTables) * 100) : 0}%)
+            </span>
           </div>
         </div>
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #f59e0b' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#d97706' }}>
-            📅 {locale === 'id' ? 'RESERVASI (RESERVED)' : 'RESERVED'}
+        <div
+          className="card"
+          style={{
+            padding: '16px 18px',
+            borderRadius: '14px',
+            border: '1px solid rgba(245, 158, 11, 0.25)',
+            background: 'linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, var(--bg-surface) 100%)',
+            boxShadow: '0 2px 10px rgba(245, 158, 11, 0.06)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: '#f59e0b', letterSpacing: '0.04em' }}>
+              {locale === 'id' ? 'RESERVASI' : 'RESERVED'}
+            </span>
+            <span style={{ fontSize: '18px' }}>📅</span>
           </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, marginTop: '4px', color: '#d97706' }}>
+          <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '6px', color: '#f59e0b' }}>
             {kpi.reserved}
           </div>
         </div>
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #3b82f6' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#2563eb' }}>
-            🧹 {locale === 'id' ? 'DIBERSIHKAN / BLOKIR' : 'CLEANING / BLOCKED'}
+        <div
+          className="card"
+          style={{
+            padding: '16px 18px',
+            borderRadius: '14px',
+            border: '1px solid rgba(59, 130, 246, 0.25)',
+            background: 'linear-gradient(180deg, rgba(59, 130, 246, 0.05) 0%, var(--bg-surface) 100%)',
+            boxShadow: '0 2px 10px rgba(59, 130, 246, 0.06)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: '#3b82f6', letterSpacing: '0.04em' }}>
+              {locale === 'id' ? 'DIBERSIHKAN / BLOKIR' : 'CLEANING / BLOCKED'}
+            </span>
+            <span style={{ fontSize: '18px' }}>🧹</span>
           </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, marginTop: '4px', color: '#2563eb' }}>
+          <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '6px', color: '#3b82f6' }}>
             {kpi.cleaningOrBlocked}
           </div>
         </div>
@@ -999,12 +1200,12 @@ export default function RestaurantTablesPage() {
               >
                 <span>
                   {locale === 'id'
-                    ? '✋ MODE EDITOR TATA LETAK AKTIF: Klik & tahan meja untuk menggeser posisi (otomatis snap ke grid 10px).'
-                    : '✋ LAYOUT EDITOR ACTIVE: Drag tables to reposition (auto-snaps to 10px grid).'}
+                    ? '✋ MODE EDITOR TATA LETAK AKTIF: Geser meja untuk posisi, atau tarik handle sudut ⤡ untuk ubah ukuran (otomatis snap ke grid 10px).'
+                    : '✋ LAYOUT EDITOR ACTIVE: Drag tables to reposition, or pull corner handle ⤡ to resize (auto-snaps to 10px grid).'}
                 </span>
                 <span>
                   {Object.keys(dirtyPositions).length}{' '}
-                  {locale === 'id' ? 'meja digeser' : 'tables moved'}
+                  {locale === 'id' ? 'meja diubah' : 'tables modified'}
                 </span>
               </div>
             )}
@@ -1044,6 +1245,7 @@ export default function RestaurantTablesPage() {
                   const meta = STATUS_META[table.status] || STATUS_META.AVAILABLE;
                   const isSelected = selectedTable?.id === table.id;
                   const isRound = pos.shape === 'ROUND';
+                  const isResizing = resizingTableId === table.id;
 
                   return (
                     <div
@@ -1065,7 +1267,13 @@ export default function RestaurantTablesPage() {
                           ? '3px solid var(--brand-ocean)'
                           : `2px solid ${meta.border}`,
                         boxShadow: isSelected
-                          ? '0 0 0 4px rgba(37, 141, 203, 0.22)'
+                          ? '0 0 0 4px rgba(37, 141, 203, 0.35)'
+                          : table.status === 'AVAILABLE'
+                          ? '0 4px 14px rgba(16, 185, 129, 0.18)'
+                          : table.status === 'OCCUPIED'
+                          ? '0 4px 14px rgba(239, 68, 68, 0.22)'
+                          : table.status === 'RESERVED'
+                          ? '0 4px 14px rgba(245, 158, 11, 0.18)'
                           : '0 4px 12px rgba(0,0,0,0.06)',
                         display: 'flex',
                         flexDirection: 'column',
@@ -1073,11 +1281,34 @@ export default function RestaurantTablesPage() {
                         alignItems: 'center',
                         padding: '6px',
                         cursor: isLayoutEditMode ? 'grab' : 'pointer',
-                        transition: draggingTableId === table.id ? 'none' : 'box-shadow 0.15s ease',
+                        transition: (draggingTableId === table.id || isResizing) ? 'none' : 'box-shadow 0.2s ease, transform 0.2s ease',
                         opacity: table.isActive ? 1 : 0.45,
-                        zIndex: isSelected || draggingTableId === table.id ? 20 : 5,
+                        zIndex: isSelected || draggingTableId === table.id || isResizing ? 25 : 5,
                       }}
                     >
+                      {/* Live Resize Badge */}
+                      {isResizing && (
+                        <div
+                          style={{
+                            position: 'absolute',
+                            top: '-28px',
+                            background: 'rgba(15, 23, 42, 0.92)',
+                            color: '#ffffff',
+                            padding: '3px 8px',
+                            borderRadius: '6px',
+                            fontSize: '11px',
+                            fontWeight: 800,
+                            whiteSpace: 'nowrap',
+                            zIndex: 50,
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+                            pointerEvents: 'none',
+                            border: '1px solid rgba(255,255,255,0.2)',
+                          }}
+                        >
+                          📏 {pos.width} × {pos.height} px
+                        </div>
+                      )}
+
                       <div
                         style={{
                           fontSize: '13px',
@@ -1104,14 +1335,50 @@ export default function RestaurantTablesPage() {
                           fontSize: '10px',
                           fontWeight: 700,
                           marginTop: '3px',
-                          padding: '1px 6px',
+                          padding: '2px 8px',
                           borderRadius: '999px',
-                          background: 'rgba(255,255,255,0.75)',
+                          background: 'var(--bg-surface)',
+                          border: '1px solid var(--border-subtle)',
+                          boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
                           color: meta.text,
                         }}
                       >
-                        {meta.icon} {meta.label}
+                        {meta.icon} {locale === 'id' ? meta.label : (table.status === 'AVAILABLE' ? 'Available' : table.status === 'OCCUPIED' ? 'Occupied' : table.status === 'RESERVED' ? 'Reserved' : table.status === 'CLEANING' ? 'Cleaning' : 'Blocked')}
                       </div>
+
+                      {/* Direct Canvas Resize Handle */}
+                      {canManage && (isSelected || isLayoutEditMode) && (
+                        <div
+                          onMouseDown={(e) => handleResizePointerDown(e, table)}
+                          title={locale === 'id' ? 'Tarik sudut ini untuk mengubah ukuran meja (Snap 10px)' : 'Drag corner to resize table (10px snap)'}
+                          style={{
+                            position: 'absolute',
+                            right: '-7px',
+                            bottom: '-7px',
+                            width: '22px',
+                            height: '22px',
+                            borderRadius: isRound ? '50%' : '6px',
+                            backgroundColor: 'var(--brand-ocean, #258dcb)',
+                            color: '#ffffff',
+                            border: '2px solid #ffffff',
+                            boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
+                            cursor: 'nwse-resize',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '12px',
+                            lineHeight: 1,
+                            fontWeight: 900,
+                            zIndex: 35,
+                            userSelect: 'none',
+                            transition: 'transform 0.15s ease',
+                          }}
+                          onMouseEnter={(e) => (e.currentTarget.style.transform = 'scale(1.25)')}
+                          onMouseLeave={(e) => (e.currentTarget.style.transform = 'scale(1)')}
+                        >
+                          ⤡
+                        </div>
+                      )}
                     </div>
                   );
                 })
@@ -1135,7 +1402,7 @@ export default function RestaurantTablesPage() {
                     }}
                   >
                     {STATUS_META[selectedTable.status].icon}{' '}
-                    {STATUS_META[selectedTable.status].label}
+                    {locale === 'id' ? STATUS_META[selectedTable.status].label : (selectedTable.status === 'AVAILABLE' ? 'Available' : selectedTable.status === 'OCCUPIED' ? 'Occupied' : selectedTable.status === 'RESERVED' ? 'Reserved' : selectedTable.status === 'CLEANING' ? 'Cleaning' : 'Blocked')}
                   </span>
                   <h3 style={{ margin: '8px 0 2px', fontSize: '18px', fontWeight: 800, color: 'var(--text-main)' }}>
                     {selectedTable.code} {selectedTable.name ? `— ${selectedTable.name}` : ''}
@@ -1160,13 +1427,45 @@ export default function RestaurantTablesPage() {
                 </button>
               </div>
 
+              {/* Occupied Table Quick Actions */}
+              {selectedTable.status === 'OCCUPIED' && (
+                <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ width: '100%', fontWeight: 800, padding: '10px 14px' }}
+                    onClick={() => router.push('/pos')}
+                  >
+                    🍽️ {locale === 'id' ? 'Buka Meja di Kasir POS' : 'Open Table in POS Terminal'}
+                  </button>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      style={{ fontWeight: 700 }}
+                      onClick={() => handleQuickStatusChange(selectedTable, 'CLEANING')}
+                    >
+                      🧹 {locale === 'id' ? 'Set Dibersihkan' : 'Set Cleaning'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      style={{ fontWeight: 700 }}
+                      onClick={() => handleQuickStatusChange(selectedTable, 'AVAILABLE')}
+                    >
+                      🟢 {locale === 'id' ? 'Set Tersedia' : 'Set Available'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Cleaning Complete Action */}
               {selectedTable.status === 'CLEANING' && (
                 <div style={{ marginTop: '14px' }}>
                   <button
                     type="button"
                     className="btn btn-primary"
-                    style={{ width: '100%', background: '#10b981', borderColor: '#10b981', fontWeight: 800 }}
+                    style={{ width: '100%', background: '#10b981', borderColor: '#10b981', fontWeight: 800, padding: '10px 14px' }}
                     onClick={() => handleQuickStatusChange(selectedTable, 'AVAILABLE')}
                   >
                     {locale === 'id' ? '🧹 Selesai Bersih (Ubah ke Tersedia)' : '🧹 Mark Cleaned (Set to Available)'}
@@ -1180,7 +1479,7 @@ export default function RestaurantTablesPage() {
                   <button
                     type="button"
                     className="btn btn-secondary"
-                    style={{ width: '100%', borderColor: '#f59e0b', color: '#d97706', fontWeight: 800 }}
+                    style={{ width: '100%', borderColor: '#f59e0b', color: '#d97706', fontWeight: 800, padding: '10px 14px' }}
                     onClick={() => router.push('/restaurant/reservations')}
                   >
                     {locale === 'id' ? '📅 Buka Buku Reservasi / Check-in Tamu' : '📅 Open Reservations / Check-in Guest'}
@@ -1190,7 +1489,15 @@ export default function RestaurantTablesPage() {
 
               {/* Available Table Booking Shortcut */}
               {selectedTable.status === 'AVAILABLE' && (
-                <div style={{ marginTop: '12px' }}>
+                <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ width: '100%', fontWeight: 800, padding: '10px 14px' }}
+                    onClick={() => router.push('/pos')}
+                  >
+                    🛒 {locale === 'id' ? 'Buka Kasir / Pesan Meja Ini' : 'Open POS / Order for Table'}
+                  </button>
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
@@ -1253,9 +1560,174 @@ export default function RestaurantTablesPage() {
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                     {locale === 'id' ? 'Posisi:' : 'Position:'} X={(dirtyPositions[selectedTable.id] || selectedTable).posX}px, Y={' '}
                     {(dirtyPositions[selectedTable.id] || selectedTable).posY}px • {locale === 'id' ? 'Ukuran:' : 'Size:'}{' '}
-                    {(dirtyPositions[selectedTable.id] || selectedTable).width}×
-                    {(dirtyPositions[selectedTable.id] || selectedTable).height}px (
-                    {(dirtyPositions[selectedTable.id] || selectedTable).shape})
+                    <strong style={{ color: 'var(--brand-ocean)' }}>
+                      {(dirtyPositions[selectedTable.id] || selectedTable).width}×
+                      {(dirtyPositions[selectedTable.id] || selectedTable).height}px
+                    </strong>{' '}
+                    ({(dirtyPositions[selectedTable.id] || selectedTable).shape})
+                  </div>
+
+                  {/* Preset Buttons & Direct Resize Controls */}
+                  <div
+                    style={{
+                      background: 'var(--bg-canvas)',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: '8px',
+                      padding: '10px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                    }}
+                  >
+                    <div style={{ fontSize: '10.5px', fontWeight: 800, color: 'var(--text-muted)' }}>
+                      {locale === 'id' ? 'PRESET UKURAN CEPAT:' : 'QUICK SIZE PRESETS:'}
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px' }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ fontSize: '10px', padding: '3px 4px', fontWeight: 700 }}
+                        onClick={() => updateTableDimensions(selectedTable.id, 80, 80)}
+                        title="Compact 80x80"
+                      >
+                        80×80
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ fontSize: '10px', padding: '3px 4px', fontWeight: 700 }}
+                        onClick={() => updateTableDimensions(selectedTable.id, 96, 96)}
+                        title="Standard 96x96"
+                      >
+                        96×96
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ fontSize: '10px', padding: '3px 4px', fontWeight: 700 }}
+                        onClick={() => updateTableDimensions(selectedTable.id, 140, 96)}
+                        title="Rectangle 140x96"
+                      >
+                        140×96
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        style={{ fontSize: '10px', padding: '3px 4px', fontWeight: 700 }}
+                        onClick={() => updateTableDimensions(selectedTable.id, 180, 100)}
+                        title="Large 180x100"
+                      >
+                        180×100
+                      </button>
+                    </div>
+
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginTop: '2px' }}>
+                      <div>
+                        <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginBottom: '3px', fontWeight: 600 }}>
+                          {locale === 'id' ? 'Lebar (Width):' : 'Width:'}
+                        </div>
+                        <div style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            style={{ padding: '2px 6px', fontWeight: 900, minWidth: '24px' }}
+                            onClick={() => {
+                              const curW = (dirtyPositions[selectedTable.id] || selectedTable).width;
+                              const curH = (dirtyPositions[selectedTable.id] || selectedTable).height;
+                              updateTableDimensions(selectedTable.id, curW - 10, curH);
+                            }}
+                          >
+                            -
+                          </button>
+                          <input
+                            type="number"
+                            className="form-input"
+                            style={{ height: '26px', fontSize: '11px', textAlign: 'center', padding: '2px 4px' }}
+                            value={(dirtyPositions[selectedTable.id] || selectedTable).width}
+                            onChange={(e) => {
+                              const val = Number(e.target.value) || 40;
+                              const curH = (dirtyPositions[selectedTable.id] || selectedTable).height;
+                              updateTableDimensions(selectedTable.id, val, curH);
+                            }}
+                            onFocus={(e) => e.target.select()}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            style={{ padding: '2px 6px', fontWeight: 900, minWidth: '24px' }}
+                            onClick={() => {
+                              const curW = (dirtyPositions[selectedTable.id] || selectedTable).width;
+                              const curH = (dirtyPositions[selectedTable.id] || selectedTable).height;
+                              updateTableDimensions(selectedTable.id, curW + 10, curH);
+                            }}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginBottom: '3px', fontWeight: 600 }}>
+                          {locale === 'id' ? 'Tinggi (Height):' : 'Height:'}
+                        </div>
+                        <div style={{ display: 'flex', gap: '3px', alignItems: 'center' }}>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            style={{ padding: '2px 6px', fontWeight: 900, minWidth: '24px' }}
+                            onClick={() => {
+                              const curW = (dirtyPositions[selectedTable.id] || selectedTable).width;
+                              const curH = (dirtyPositions[selectedTable.id] || selectedTable).height;
+                              updateTableDimensions(selectedTable.id, curW, curH - 10);
+                            }}
+                          >
+                            -
+                          </button>
+                          <input
+                            type="number"
+                            className="form-input"
+                            style={{ height: '26px', fontSize: '11px', textAlign: 'center', padding: '2px 4px' }}
+                            value={(dirtyPositions[selectedTable.id] || selectedTable).height}
+                            onChange={(e) => {
+                              const val = Number(e.target.value) || 40;
+                              const curW = (dirtyPositions[selectedTable.id] || selectedTable).width;
+                              updateTableDimensions(selectedTable.id, curW, val);
+                            }}
+                            onFocus={(e) => e.target.select()}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            style={{ padding: '2px 6px', fontWeight: 900, minWidth: '24px' }}
+                            onClick={() => {
+                              const curW = (dirtyPositions[selectedTable.id] || selectedTable).width;
+                              const curH = (dirtyPositions[selectedTable.id] || selectedTable).height;
+                              updateTableDimensions(selectedTable.id, curW, curH + 10);
+                            }}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontStyle: 'italic', marginTop: '2px' }}>
+                      💡 {locale === 'id' ? 'Atau tarik sudut handle ⤡ langsung pada denah meja.' : 'Or drag the ⤡ corner handle directly on the floor plan.'}
+                    </div>
+
+                    {isLayoutEditMode && Object.keys(dirtyPositions).length > 0 && (
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        style={{ marginTop: '4px', width: '100%', fontWeight: 700 }}
+                        disabled={savingLayout}
+                        onClick={handleSaveLayoutBatch}
+                      >
+                        {savingLayout
+                          ? (locale === 'id' ? 'Menyimpan...' : 'Saving...')
+                          : (locale === 'id' ? '💾 Simpan Ukuran & Denah' : '💾 Save Dimensions & Plan')}
+                      </button>
+                    )}
                   </div>
 
                   <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
@@ -1417,8 +1889,7 @@ export default function RestaurantTablesPage() {
       {/* MODAL: CREATE / EDIT SECTION */}
       <ModalPortal isOpen={sectionModalOpen} onClose={() => setSectionModalOpen(false)}>
         <div
-          className="modal-content"
-          style={{ maxWidth: '460px', width: '100%' }}
+          className="modal-card modal-card-sm"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="modal-header">
@@ -1457,6 +1928,7 @@ export default function RestaurantTablesPage() {
                   onChange={(e) =>
                     setSectionForm({ ...sectionForm, sortOrder: Number(e.target.value) || 0 })
                   }
+                  onFocus={(e) => e.target.select()}
                 />
               </div>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600 }}>
@@ -1511,8 +1983,7 @@ export default function RestaurantTablesPage() {
       {/* MODAL: CREATE / EDIT TABLE */}
       <ModalPortal isOpen={tableModalOpen} onClose={() => setTableModalOpen(false)}>
         <div
-          className="modal-content"
-          style={{ maxWidth: '540px', width: '100%' }}
+          className="modal-card modal-card-md"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="modal-header">
@@ -1579,8 +2050,15 @@ export default function RestaurantTablesPage() {
                     className="form-input"
                     value={tableForm.capacity}
                     onChange={(e) =>
-                      setTableForm({ ...tableForm, capacity: Math.max(1, Number(e.target.value) || 1) })
+                      setTableForm({ ...tableForm, capacity: e.target.value === '' ? '' : Number(e.target.value) })
                     }
+                    onBlur={() => {
+                      const num = Number(tableForm.capacity);
+                      if (!num || num < 1) {
+                        setTableForm((prev) => ({ ...prev, capacity: 4 }));
+                      }
+                    }}
+                    onFocus={(e) => e.target.select()}
                     required
                   />
                 </div>
@@ -1594,11 +2072,12 @@ export default function RestaurantTablesPage() {
                     value={tableForm.shape}
                     onChange={(e) => {
                       const shape = e.target.value as TableShape;
-                      setTableForm({
-                        ...tableForm,
-                        shape,
-                        width: shape === 'RECTANGLE' ? 140 : 96,
-                        height: 96,
+                      setTableForm((prev) => {
+                        let w = prev.width;
+                        let h = prev.height;
+                        if ((w === 96 || w === '') && shape === 'RECTANGLE') w = 140;
+                        else if (w === 140 && (shape === 'SQUARE' || shape === 'ROUND')) w = 96;
+                        return { ...prev, shape, width: w, height: h };
                       });
                     }}
                   >
@@ -1634,7 +2113,13 @@ export default function RestaurantTablesPage() {
                     type="number"
                     className="form-input"
                     value={tableForm.posX}
-                    onChange={(e) => setTableForm({ ...tableForm, posX: Number(e.target.value) || 0 })}
+                    onChange={(e) => setTableForm({ ...tableForm, posX: e.target.value === '' ? '' : Number(e.target.value) })}
+                    onBlur={() => {
+                      if (tableForm.posX === '' || isNaN(Number(tableForm.posX))) {
+                        setTableForm((prev) => ({ ...prev, posX: 0 }));
+                      }
+                    }}
+                    onFocus={(e) => e.target.select()}
                   />
                 </div>
                 <div>
@@ -1643,31 +2128,49 @@ export default function RestaurantTablesPage() {
                     type="number"
                     className="form-input"
                     value={tableForm.posY}
-                    onChange={(e) => setTableForm({ ...tableForm, posY: Number(e.target.value) || 0 })}
+                    onChange={(e) => setTableForm({ ...tableForm, posY: e.target.value === '' ? '' : Number(e.target.value) })}
+                    onBlur={() => {
+                      if (tableForm.posY === '' || isNaN(Number(tableForm.posY))) {
+                        setTableForm((prev) => ({ ...prev, posY: 0 }));
+                      }
+                    }}
+                    onFocus={(e) => e.target.select()}
                   />
                 </div>
                 <div>
                   <label className="form-label">{locale === 'id' ? 'Lebar (px)' : 'Width (px)'}</label>
                   <input
                     type="number"
-                    min={50}
+                    min={40}
+                    max={600}
                     className="form-input"
                     value={tableForm.width}
-                    onChange={(e) =>
-                      setTableForm({ ...tableForm, width: Math.max(50, Number(e.target.value) || 96) })
-                    }
+                    onChange={(e) => setTableForm({ ...tableForm, width: e.target.value === '' ? '' : Number(e.target.value) })}
+                    onBlur={() => {
+                      const num = Number(tableForm.width);
+                      if (!num || num < 40) {
+                        setTableForm((prev) => ({ ...prev, width: 96 }));
+                      }
+                    }}
+                    onFocus={(e) => e.target.select()}
                   />
                 </div>
                 <div>
                   <label className="form-label">{locale === 'id' ? 'Tinggi (px)' : 'Height (px)'}</label>
                   <input
                     type="number"
-                    min={50}
+                    min={40}
+                    max={600}
                     className="form-input"
                     value={tableForm.height}
-                    onChange={(e) =>
-                      setTableForm({ ...tableForm, height: Math.max(50, Number(e.target.value) || 96) })
-                    }
+                    onChange={(e) => setTableForm({ ...tableForm, height: e.target.value === '' ? '' : Number(e.target.value) })}
+                    onBlur={() => {
+                      const num = Number(tableForm.height);
+                      if (!num || num < 40) {
+                        setTableForm((prev) => ({ ...prev, height: 96 }));
+                      }
+                    }}
+                    onFocus={(e) => e.target.select()}
                   />
                 </div>
               </div>

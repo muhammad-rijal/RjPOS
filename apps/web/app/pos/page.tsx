@@ -609,11 +609,11 @@ export default function PosPage() {
         orderNumber: receiptData.orderNumber,
         date: receiptData.date,
         cashierName: receiptData.cashier,
-        waiterName: receiptData.waiterName,
+        waiterName: isRestaurantOutlet ? receiptData.waiterName : undefined,
         customerName: receiptData.customer,
-        diningType: receiptData.diningType,
+        diningType: isRestaurantOutlet ? receiptData.diningType : undefined,
         channelName: receiptData.channelName,
-        tableOrRef: receiptData.tableName,
+        tableOrRef: isRestaurantOutlet ? receiptData.tableName : undefined,
         isReprint: receiptData.isReprint,
         copyLabel: receiptData.isReprint ? 'SALINAN STRUK' : undefined,
         items: receiptData.items.map((i) => ({
@@ -630,8 +630,8 @@ export default function PosPage() {
         subtotal: receiptData.subtotal,
         discountTotal: receiptData.discount,
         taxAmount: receiptData.tax,
-        packagingFee: (receiptData as any).packagingFee || 0,
-        serviceCharge: (receiptData as any).serviceCharge || 0,
+        packagingFee: isRestaurantOutlet ? ((receiptData as any).packagingFee || 0) : 0,
+        serviceCharge: isRestaurantOutlet ? ((receiptData as any).serviceCharge || 0) : 0,
         rounding: (receiptData as any).rounding || 0,
         grandTotal: receiptData.grandTotal,
         locale: locale as 'id' | 'en',
@@ -654,6 +654,7 @@ export default function PosPage() {
   const POS_NOTIF_EN_DICT: Record<string, string> = {
     'Buka sesi kasir terlebih dahulu.': 'Please open a cashier session first.',
     'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-in)!': 'Please select a Table Number first for Dine-in orders!',
+    'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-in) sebelum melakukan pembayaran!': 'Please select a Table Number first for Dine-in orders before proceeding to payment!',
     '🖨️ Slip Rekap Meja berhasil dicetak otomatis!': '🖨️ Table Runner Slip printed automatically!',
     'Keranjang meja masih kosong': 'Table cart is still empty',
     '🌶️ Catatan dapur berhasil disimpan': '🌶️ Kitchen notes saved successfully',
@@ -2170,9 +2171,9 @@ export default function PosPage() {
       if (codeOverride) {
         setVoucherInput(codeOverride);
       }
-      showNotification('success', `Voucher "${code}" berhasil diterapkan!`);
+      showNotification('success', locale === 'id' ? `Voucher "${code}" berhasil diterapkan!` : `Voucher "${code}" applied successfully!`);
     } catch (err: any) {
-      showNotification('error', err.message || 'Kode voucher tidak valid atau syarat tidak terpenuhi');
+      showNotification('error', err.message || (locale === 'id' ? 'Kode voucher tidak valid atau syarat tidak terpenuhi' : 'Invalid voucher code or conditions not met'));
     } finally {
       setApplyingVoucher(false);
     }
@@ -2186,9 +2187,9 @@ export default function PosPage() {
       setCart(res);
       setVoucherInput('');
       syncToCustomerDisplay(res, 'SCANNING');
-      showNotification('success', 'Voucher berhasil dilepas');
+      showNotification('success', locale === 'id' ? 'Voucher berhasil dilepas' : 'Voucher removed successfully');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menghapus voucher');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus voucher' : 'Failed to remove voucher'));
     }
   };
 
@@ -2275,7 +2276,16 @@ export default function PosPage() {
   // Open Checkout Modal
   const openCheckout = () => {
     if (!cart || !cart.lines.length) {
-      showNotification('error', 'Keranjang masih kosong');
+      showNotification('error', locale === 'id' ? 'Keranjang masih kosong' : 'Cart is empty');
+      return;
+    }
+    // RESTAURANT INVARIANT: Meja wajib dipilih untuk pesanan Dine-In pada outlet restoran
+    if (isRestaurantOutlet && (cart.diningType || 'DINE_IN') === 'DINE_IN' && !cart.tableId) {
+      showNotification(
+        'warning',
+        'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-in) sebelum melakukan pembayaran!'
+      );
+      loadRestaurantTablesForPos(true);
       return;
     }
     setAmountPaidInput(String(cart.grandTotal));
@@ -2293,6 +2303,18 @@ export default function PosPage() {
   // Process Checkout
   const handleProcessCheckout = async () => {
     if (!cart || !activeSession) return;
+
+    // RESTAURANT INVARIANT: Meja wajib dipilih untuk pesanan Dine-In pada outlet restoran
+    if (isRestaurantOutlet && (cart.diningType || 'DINE_IN') === 'DINE_IN' && !cart.tableId) {
+      showNotification(
+        'warning',
+        'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-in) sebelum melakukan pembayaran!'
+      );
+      setCheckoutModalOpen(false);
+      loadRestaurantTablesForPos(true);
+      return;
+    }
+
     setProcessingCheckout(true);
 
     try {
@@ -2333,15 +2355,15 @@ export default function PosPage() {
           hour12: false,
         }),
         cashier: user?.displayName || user?.email || 'Kasir',
-        waiterName: cart.waiter?.displayName || (cart.waiter as any)?.name || (cart.waiterUserId ? 'Waiter' : undefined),
+        waiterName: isRestaurantOutlet ? (cart.waiter?.displayName || (cart.waiter as any)?.name || (cart.waiterUserId ? 'Waiter' : undefined)) : undefined,
         channelName: cart.salesChannel?.name || 'POS Kasir',
         customer: cart.customer?.name || 'Walk-in Customer',
         register: activeSession?.register?.name || 'POS Main',
         outletName: activeOutlet?.name || 'RjPOS Store',
-        diningType: res.diningType || cart.diningType,
-        tableName: cart.table?.name,
-        queueNumber: res.queueNumber ?? cart.queueNumber ?? undefined,
-        formattedQueueNumber: (res.queueNumber || cart.queueNumber) ? `#${String(res.queueNumber || cart.queueNumber).padStart(3, '0')}` : undefined,
+        diningType: isRestaurantOutlet ? (res.diningType || cart.diningType) : undefined,
+        tableName: isRestaurantOutlet ? cart.table?.name : undefined,
+        queueNumber: isRestaurantOutlet ? (res.queueNumber ?? cart.queueNumber ?? undefined) : undefined,
+        formattedQueueNumber: (isRestaurantOutlet && (res.queueNumber || cart.queueNumber)) ? `#${String(res.queueNumber || cart.queueNumber).padStart(3, '0')}` : undefined,
         items: cart.lines.flatMap((l: any) => {
           const prodObj = l.product || products.find((p) => p.id === l.productId);
           const isCombo = prodObj?.type === 'COMBO';
@@ -2399,8 +2421,8 @@ export default function PosPage() {
 
         subtotal: cart.subtotal,
         discount: cart.discountTotal,
-        packagingFee: (cart as any).packagingFee || 0,
-        serviceCharge: (cart as any).serviceCharge || 0,
+        packagingFee: isRestaurantOutlet ? ((cart as any).packagingFee || 0) : 0,
+        serviceCharge: isRestaurantOutlet ? ((cart as any).serviceCharge || 0) : 0,
         tax: cart.taxTotal,
         rounding: (cart as any).rounding || 0,
         grandTotal: cart.grandTotal,
@@ -4005,7 +4027,7 @@ export default function PosPage() {
                   style={{ height: '34px', padding: '0 12px', fontSize: '12px' }}
                   onClick={handleRemoveVoucher}
                 >
-                  Hapus
+                  {locale === 'id' ? 'Hapus' : 'Remove'}
                 </button>
               ) : (
                 <button
@@ -4015,7 +4037,7 @@ export default function PosPage() {
                   onClick={() => handleApplyVoucher()}
                   disabled={applyingVoucher || !voucherInput.trim()}
                 >
-                  {applyingVoucher ? '...' : '+ Terapkan'}
+                  {applyingVoucher ? '...' : (locale === 'id' ? '+ Terapkan' : '+ Apply')}
                 </button>
               )}
             </div>
@@ -4239,42 +4261,74 @@ export default function PosPage() {
               <span>📋 {locale === 'id' ? 'Tahan [F8]' : 'Hold [F8]'}</span>
             </button>
 
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={openCheckout}
-              disabled={!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly)}
-              title={isRestaurantOutlet && isWaiterOnly ? 'Role Waiter hanya dapat mengirim pesanan ke dapur & mencetak Tagihan Sementara. Pembayaran diselesaikan oleh Kasir.' : undefined}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '8px 12px',
-                borderRadius: 'var(--radius-md)',
-                background: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly))
-                  ? 'var(--bg-canvas)'
-                  : 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)',
-                color: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly))
-                  ? 'var(--text-muted)'
-                  : '#ffffff',
-                border: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly))
-                  ? '1px solid var(--border-subtle)'
-                  : '1px solid #0284c7',
-                cursor: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly)) ? 'not-allowed' : 'pointer',
-                opacity: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly)) ? 0.6 : 1,
-                boxShadow: (!cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly))
-                  ? 'none'
-                  : '0 2px 8px rgba(2, 132, 199, 0.28)',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <span style={{ fontSize: '12.5px', fontWeight: 800 }}>
-                {isRestaurantOutlet && isWaiterOnly ? '🔒 Kasir Only' : '💳 Bayar [F4]'}
-              </span>
-              <span style={{ fontSize: '13.5px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
-                {formatCurrency(cart?.grandTotal || 0)} →
-              </span>
-            </button>
+            {(() => {
+              const isDineInMissingTable = Boolean(isRestaurantOutlet && (cart?.diningType || 'DINE_IN') === 'DINE_IN' && !cart?.tableId);
+              const isPayDisabled = !cart || !cart.lines || cart.lines.length === 0 || (isRestaurantOutlet && isWaiterOnly);
+
+              return (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={openCheckout}
+                  disabled={isPayDisabled}
+                  title={
+                    isRestaurantOutlet && isWaiterOnly
+                      ? 'Role Waiter hanya dapat mengirim pesanan ke dapur & mencetak Tagihan Sementara. Pembayaran diselesaikan oleh Kasir.'
+                      : isDineInMissingTable
+                      ? (locale === 'id'
+                          ? 'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-In) sebelum melakukan pembayaran!'
+                          : 'Please select a Table Number first for Dine-in orders before proceeding to payment!')
+                      : undefined
+                  }
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '12px 16px',
+                    borderRadius: '12px',
+                    fontWeight: 800,
+                    fontSize: '13.5px',
+                    background: isPayDisabled
+                      ? 'var(--bg-canvas)'
+                      : isDineInMissingTable
+                      ? 'rgba(245, 158, 11, 0.14)'
+                      : 'linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%)',
+                    color: isPayDisabled
+                      ? 'var(--text-muted)'
+                      : isDineInMissingTable
+                      ? '#d97706'
+                      : '#ffffff',
+                    border: isPayDisabled
+                      ? '1px solid var(--border-subtle)'
+                      : isDineInMissingTable
+                      ? '1px dashed #f59e0b'
+                      : '1px solid #0284c7',
+                    cursor: isPayDisabled ? 'not-allowed' : 'pointer',
+                    opacity: isPayDisabled ? 0.5 : 1,
+                    boxShadow: isPayDisabled || isDineInMissingTable
+                      ? 'none'
+                      : '0 4px 14px rgba(14, 165, 233, 0.38)',
+                    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                  }}
+                >
+                  <span style={{ fontSize: '12.5px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    {isRestaurantOutlet && isWaiterOnly ? (
+                      '🔒 Kasir Only'
+                    ) : isDineInMissingTable ? (
+                      <>
+                        <span>⚠️</span>
+                        <span>{locale === 'id' ? 'Pilih Meja [F4]' : 'Select Table [F4]'}</span>
+                      </>
+                    ) : (
+                      '💳 Bayar [F4]'
+                    )}
+                  </span>
+                  <span style={{ fontSize: '13.5px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
+                    {formatCurrency(cart?.grandTotal || 0)} →
+                  </span>
+                </button>
+              );
+            })()}
           </div>
         </section>
       </div>
@@ -4564,8 +4618,9 @@ export default function PosPage() {
                       type="number"
                       className="form-control"
                       style={{ height: '48px', fontSize: '22px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}
-                      value={amountPaidInput}
+                      value={amountPaidInput === '0' ? '' : amountPaidInput}
                       onChange={(e) => setAmountPaidInput(e.target.value)}
+                      onFocus={(e) => e.target.select()}
                       placeholder="0"
                       min={0}
                       autoFocus
@@ -4637,8 +4692,9 @@ export default function PosPage() {
                         <input
                           type="number"
                           className="form-input text-xs"
-                          value={splitAmountInput}
+                          value={splitAmountInput === '0' ? '' : splitAmountInput}
                           onChange={(e) => setSplitAmountInput(e.target.value)}
+                          onFocus={(e) => e.target.select()}
                           placeholder={`Sisa: ${remainingDue}`}
                           style={{ height: '36px' }}
                         />
@@ -4705,11 +4761,40 @@ export default function PosPage() {
                 </div>
               </div>
 
+              {Boolean(isRestaurantOutlet && (cart?.diningType || 'DINE_IN') === 'DINE_IN' && !cart?.tableId) && (
+                <div
+                  style={{
+                    padding: '10px 14px',
+                    borderRadius: '8px',
+                    background: 'rgba(245, 158, 11, 0.12)',
+                    border: '1px solid rgba(245, 158, 11, 0.35)',
+                    color: '#d97706',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    marginBottom: '10px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
+                  }}
+                >
+                  <span style={{ fontSize: '16px' }}>⚠️</span>
+                  <span>
+                    {locale === 'id'
+                      ? 'Nomor Meja belum dipilih untuk pesanan Makan di Tempat (Dine-In). Pembayaran tidak dapat diproses sebelum meja dipilih.'
+                      : 'Table has not been selected for Dine-In order. Payment cannot proceed until a table is selected.'}
+                  </span>
+                </div>
+              )}
+
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={handleProcessCheckout}
-                disabled={processingCheckout || totalPaidNum < totalDue}
+                disabled={
+                  processingCheckout ||
+                  totalPaidNum < totalDue ||
+                  Boolean(isRestaurantOutlet && (cart?.diningType || 'DINE_IN') === 'DINE_IN' && !cart?.tableId)
+                }
                 style={{ height: '52px', fontSize: '16px', fontWeight: 900, letterSpacing: '0.5px', textTransform: 'uppercase' }}
               >
                 {processingCheckout ? 'Memproses Transaksi...' : '✓ SELESAIKAN PEMBAYARAN'}
@@ -5394,20 +5479,20 @@ export default function PosPage() {
                   <div>No: {receiptData.orderNumber}</div>
                   <div>{locale === 'id' ? 'Tgl:' : 'Date:'} {receiptData.date}</div>
                   <div>{locale === 'id' ? 'Kasir:' : 'Cashier:'} {receiptData.cashier}</div>
-                  {receiptData.waiterName && (
+                  {isRestaurantOutlet && receiptData.waiterName && (
                     <div>{locale === 'id' ? 'Pramusaji / Waiter:' : 'Waiter:'} {receiptData.waiterName}</div>
                   )}
                   <div>Reg: {receiptData.register}</div>
-                  {receiptData.diningType && (
-                    <div>{locale === 'id' ? 'Layanan:' : 'Channel:'} {receiptData.diningType === 'TAKE_AWAY' ? (locale === 'id' ? 'Take-Away (Bungkus)' : 'Take-Away') : receiptData.diningType === 'DELIVERY' ? 'Delivery' : (locale === 'id' ? 'Dine-In (Makan di Tempat)' : 'Dine-In')}</div>
+                  {isRestaurantOutlet && receiptData.diningType && (
+                    <div>{locale === 'id' ? 'Layanan:' : 'Service:'} {receiptData.diningType === 'TAKE_AWAY' ? (locale === 'id' ? 'Take-Away (Bungkus)' : 'Take-Away') : receiptData.diningType === 'DELIVERY' ? 'Delivery' : (locale === 'id' ? 'Dine-In (Makan di Tempat)' : 'Dine-In')}</div>
                   )}
                   {receiptData.channelName && (
                     <div>Channel: {receiptData.channelName}</div>
                   )}
-                  {receiptData.tableName && <div>{locale === 'id' ? 'Meja:' : 'Table:'} {receiptData.tableName}</div>}
+                  {isRestaurantOutlet && receiptData.tableName && <div>{locale === 'id' ? 'Meja:' : 'Table:'} {receiptData.tableName}</div>}
                   <div>{locale === 'id' ? 'Pelanggan:' : 'Customer:'} {receiptData.customer}</div>
                 </div>
-                {receiptData.queueNumber && (
+                {isRestaurantOutlet && receiptData.queueNumber && (
                   <div style={{ textAlign: 'center', margin: '6px 0', padding: '5px', border: '1.5px dashed #000', borderRadius: '4px', background: '#f8fafc' }}>
                     <div style={{ fontSize: '9.5px', fontWeight: 700, letterSpacing: '0.5px' }}>{locale === 'id' ? 'NOMOR ANTREAN' : 'QUEUE NUMBER'}</div>
                     <div style={{ fontSize: '20px', fontWeight: 900, fontFamily: 'monospace' }}>#{String(receiptData.queueNumber).padStart(3, '0')}</div>
@@ -5460,13 +5545,13 @@ export default function PosPage() {
                       <span>-{formatCurrency(receiptData.discount)}</span>
                     </div>
                   )}
-                  {((receiptData as any).packagingFee || 0) > 0 && (
+                  {isRestaurantOutlet && ((receiptData as any).packagingFee || 0) > 0 && (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>{locale === 'id' ? 'Biaya Kemasan:' : 'Packaging Fee:'}</span>
                       <span>+{formatCurrency((receiptData as any).packagingFee)}</span>
                     </div>
                   )}
-                  {((receiptData as any).serviceCharge || 0) > 0 && (
+                  {isRestaurantOutlet && ((receiptData as any).serviceCharge || 0) > 0 && (
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span>{locale === 'id' ? 'Biaya Layanan:' : 'Service Charge:'}</span>
                       <span>+{formatCurrency((receiptData as any).serviceCharge)}</span>
@@ -6463,13 +6548,15 @@ export default function PosPage() {
                       )}
 
                       {/* Order Type Badge & Queue Number */}
-                      <span className="badge badge-subtle" style={{ fontSize: '10.5px' }}>
-                        {hc.diningType === 'TAKE_AWAY'
-                          ? `🛍️ Take-Away${hc.queueNumber ? ` • #${String(hc.queueNumber).padStart(3, '0')}` : ''}`
-                          : hc.diningType === 'DELIVERY'
-                          ? `🛵 Delivery${hc.queueNumber ? ` • #${String(hc.queueNumber).padStart(3, '0')}` : ''}`
-                          : '🍽️ Dine-In'}
-                      </span>
+                      {isRestaurantOutlet && hc.diningType && (
+                        <span className="badge badge-subtle" style={{ fontSize: '10.5px' }}>
+                          {hc.diningType === 'TAKE_AWAY'
+                            ? `🛍️ Take-Away${hc.queueNumber ? ` • #${String(hc.queueNumber).padStart(3, '0')}` : ''}`
+                            : hc.diningType === 'DELIVERY'
+                            ? `🛵 Delivery${hc.queueNumber ? ` • #${String(hc.queueNumber).padStart(3, '0')}` : ''}`
+                            : '🍽️ Dine-In'}
+                        </span>
+                      )}
                     </div>
 
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -8075,6 +8162,8 @@ export default function PosPage() {
                       return (
                         <div
                           key={table.id}
+                          data-table-id={table.id}
+                          data-table-code={table.code}
                           onClick={() => {
                             if (table.status !== 'CLEANING') {
                               handleSelectRestaurantTable(table);
@@ -8252,6 +8341,8 @@ export default function PosPage() {
                     return (
                       <div
                         key={table.id}
+                        data-table-id={table.id}
+                        data-table-code={table.code}
                         onClick={() => {
                           if (table.status !== 'CLEANING') {
                             handleSelectRestaurantTable(table);
@@ -8794,6 +8885,7 @@ export default function PosPage() {
         isOpen={hardwareModalOpen}
         onClose={() => setHardwareModalOpen(false)}
         locale={locale}
+        isRestaurantOutlet={isRestaurantOutlet}
       />
     </div>
   );

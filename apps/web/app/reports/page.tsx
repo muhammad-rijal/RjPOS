@@ -1489,151 +1489,175 @@ export default function ReportsCenterPage() {
         </div>
       </div>
 
-      {/* Screen Page Header */}
-      <div
-        className="page-header no-print"
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          flexWrap: 'wrap',
-          gap: '16px',
-          marginBottom: '20px',
-        }}
-      >
-        <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>📊</span> {locale === 'id' ? 'Pusat Laporan & Analitik Terpadu' : 'Reports & Analytics Center'}
-          </h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
-            {locale === 'id'
-              ? 'Laporan real-time penjualan, laba kotor, sesi kasir, stok valuasi, kepuasan pelanggan, loyalitas member & pengadaan'
-              : 'Real-time multi-dimensional reporting for sales, profit margins, shifts, stock valuation, CSAT & procurement'}
-          </p>
-        </div>
-
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <Link href="/marketing/insights" className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span>💡</span> Marketing BI Insights →
-          </Link>
-          <button
-            type="button"
-            onClick={handleExportExcel}
-            className="btn btn-secondary"
-            style={{ fontWeight: 700, color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.3)', display: 'flex', alignItems: 'center', gap: '6px' }}
-            disabled={loading}
-            title={isId ? 'Ekspor Laporan ke Spreadsheet Excel (.xlsx) dengan Format Lengkap' : 'Export Report to Excel (.xlsx) Spreadsheet'}
-          >
-            <span>📗</span> Excel (.xlsx)
-          </button>
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="btn btn-secondary"
-            style={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}
-            disabled={loading}
-            title={isId ? 'Ekspor Data Mentah ke File CSV' : 'Export Raw Data to CSV File'}
-          >
-            <span>📄</span> CSV
-          </button>
-          <button
-            type="button"
-            onClick={handlePrintFormalA4}
-            className="btn btn-primary"
-            style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
-            disabled={loading}
-            title={isId ? 'Cetak Dokumen Laporan Formal A4 dengan Kop Resmi & Tanda Tangan' : 'Print Formal A4 Document with Official Header & Signature'}
-          >
-            <span>🖨️</span> {isId ? 'Cetak PDF / A4' : 'Print PDF / A4'}
-          </button>
-        </div>
-      </div>
-
-      {/* Date Presets & Date Range Filter Bar */}
+      {/* Modern Floating Sticky Filter & Action Bar */}
       <div
         className="card no-print"
         style={{
-          padding: '16px 20px',
-          marginBottom: '16px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '16px',
+          position: 'sticky',
+          top: '12px',
+          zIndex: 40,
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
           background: 'var(--bg-surface)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: 'var(--radius-xl)',
+          padding: '14px 20px',
+          marginBottom: '18px',
+          boxShadow: 'var(--shadow-sm)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
         }}
       >
-        {/* Preset Buttons */}
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginRight: '4px' }}>
-            {locale === 'id' ? 'Rentang Cepat:' : 'Quick Range:'}
-          </span>
-          {[
-            { id: 'today', label: locale === 'id' ? 'Hari Ini' : 'Today' },
-            { id: 'yesterday', label: locale === 'id' ? 'Kemarin' : 'Yesterday' },
-            { id: '7days', label: locale === 'id' ? '7 Hari Terakhir' : 'Last 7 Days' },
-            { id: '30days', label: locale === 'id' ? '30 Hari Terakhir' : 'Last 30 Days' },
-            { id: 'thisMonth', label: locale === 'id' ? 'Bulan Ini' : 'This Month' },
-            { id: 'lastMonth', label: locale === 'id' ? 'Bulan Lalu' : 'Last Month' },
-            { id: 'thisYear', label: locale === 'id' ? 'Tahun Ini' : 'This Year' },
-          ].map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className={`btn btn-sm ${activePreset === p.id ? 'btn-primary' : 'btn-secondary'}`}
-              style={{ fontSize: '11.5px', padding: '4px 10px', height: '30px', borderRadius: 'var(--radius-full)' }}
-              onClick={() => applyPreset(p.id)}
+        {/* Row 1: Title, BI Link, and Export Actions */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+          <div>
+            <h1 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span>📊</span> {locale === 'id' ? 'Pusat Laporan & Analitik Terpadu' : 'Reports & Analytics Center'}
+            </h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: '12px', margin: '2px 0 0 0' }}>
+              {locale === 'id'
+                ? 'Laporan real-time penjualan, margin P&L, sesi kasir, stok valuasi, kepuasan CSAT & pengadaan'
+                : 'Real-time multi-dimensional reporting for sales, profit margins, shifts, stock valuation & CSAT'}
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <Link
+              href="/marketing/insights"
+              className="btn btn-secondary btn-sm"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', borderRadius: 'var(--radius-full)' }}
             >
-              {p.label}
+              <span>💡</span> Marketing BI Insights →
+            </Link>
+            <button
+              type="button"
+              onClick={handleExportExcel}
+              className="btn btn-secondary btn-sm"
+              style={{ fontWeight: 700, color: 'var(--color-success)', borderColor: 'rgba(16, 185, 129, 0.35)', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', borderRadius: 'var(--radius-full)' }}
+              disabled={loading}
+              title={isId ? 'Ekspor Laporan ke Spreadsheet Excel (.xlsx) dengan Format Lengkap' : 'Export Report to Excel (.xlsx) Spreadsheet'}
+            >
+              <span>📗</span> Excel (.xlsx)
             </button>
-          ))}
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="btn btn-secondary btn-sm"
+              style={{ fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', borderRadius: 'var(--radius-full)' }}
+              disabled={loading}
+              title={isId ? 'Ekspor Data Mentah ke File CSV' : 'Export Raw Data to CSV File'}
+            >
+              <span>📄</span> CSV
+            </button>
+            <button
+              type="button"
+              onClick={handlePrintFormalA4}
+              className="btn btn-primary btn-sm"
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, borderRadius: 'var(--radius-full)' }}
+              disabled={loading}
+              title={isId ? 'Cetak Dokumen Laporan Formal A4 dengan Kop Resmi & Tanda Tangan' : 'Print Formal A4 Document with Official Header & Signature'}
+            >
+              <span>🖨️</span> {isId ? 'Cetak PDF / A4' : 'Print PDF / A4'}
+            </button>
+          </div>
         </div>
 
-        {/* Date Inputs & Refresh Action */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Mulai:' : 'From:'}</span>
-            <input
-              type="date"
-              className="form-input"
-              style={{ fontSize: '12px', padding: '4px 8px', height: '32px' }}
-              value={startDate}
-              onChange={(e) => {
-                setStartDate(e.target.value);
-                setActivePreset('custom');
-              }}
-            />
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{locale === 'id' ? 's/d:' : 'To:'}</span>
-            <input
-              type="date"
-              className="form-input"
-              style={{ fontSize: '12px', padding: '4px 8px', height: '32px' }}
-              value={endDate}
-              onChange={(e) => {
-                setEndDate(e.target.value);
-                setActivePreset('custom');
-              }}
-            />
+        {/* Row 2: Date Presets & Custom Date Pickers */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '12px',
+            paddingTop: '10px',
+            borderTop: '1px solid var(--border-subtle)',
+          }}
+        >
+          {/* Preset Pills */}
+          <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <span style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', marginRight: '4px' }}>
+              {locale === 'id' ? 'Rentang Cepat:' : 'Quick Range:'}
+            </span>
+            {[
+              { id: 'today', label: locale === 'id' ? 'Hari Ini' : 'Today' },
+              { id: 'yesterday', label: locale === 'id' ? 'Kemarin' : 'Yesterday' },
+              { id: '7days', label: locale === 'id' ? '7 Hari' : 'Last 7 Days' },
+              { id: '30days', label: locale === 'id' ? '30 Hari' : 'Last 30 Days' },
+              { id: 'thisMonth', label: locale === 'id' ? 'Bulan Ini' : 'This Month' },
+              { id: 'lastMonth', label: locale === 'id' ? 'Bulan Lalu' : 'Last Month' },
+              { id: 'thisYear', label: locale === 'id' ? 'Tahun Ini' : 'This Year' },
+            ].map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={`btn btn-sm ${activePreset === p.id ? 'btn-primary' : 'btn-secondary'}`}
+                style={{ fontSize: '11px', padding: '3px 10px', height: '28px', borderRadius: 'var(--radius-full)', fontWeight: activePreset === p.id ? 800 : 500 }}
+                onClick={() => applyPreset(p.id)}
+              >
+                {p.label}
+              </button>
+            ))}
           </div>
-          <button
-            type="button"
-            onClick={loadActiveReport}
-            className="btn btn-secondary btn-sm"
-            style={{ height: '32px', display: 'flex', alignItems: 'center', gap: '6px' }}
-            disabled={loading}
-          >
-            {loading ? (
-              <>
-                <span className="spinner spinner-sm" style={{ width: 14, height: 14 }} />
-                <span>{locale === 'id' ? 'Memuat...' : 'Loading...'}</span>
-              </>
-            ) : (
-              <>
-                <span>🔄</span>
-                <span>Refresh</span>
-              </>
-            )}
-          </button>
+
+          {/* Date Pickers & Refresh Button */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: 'var(--bg-subtle)',
+                padding: '2px 8px',
+                borderRadius: 'var(--radius-md)',
+                border: '1px solid var(--border-subtle)',
+              }}
+            >
+              <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Mulai:' : 'From:'}</span>
+              <input
+                type="date"
+                className="form-input"
+                style={{ fontSize: '11.5px', padding: '2px 6px', height: '26px', border: 'none', background: 'transparent' }}
+                value={startDate}
+                onChange={(e) => {
+                  setStartDate(e.target.value);
+                  setActivePreset('custom');
+                }}
+              />
+              <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>{locale === 'id' ? 's/d:' : 'To:'}</span>
+              <input
+                type="date"
+                className="form-input"
+                style={{ fontSize: '11.5px', padding: '2px 6px', height: '26px', border: 'none', background: 'transparent' }}
+                value={endDate}
+                onChange={(e) => {
+                  setEndDate(e.target.value);
+                  setActivePreset('custom');
+                }}
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={loadActiveReport}
+              className="btn btn-secondary btn-sm"
+              style={{ height: '30px', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', borderRadius: 'var(--radius-full)' }}
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <span className="spinner spinner-sm" style={{ width: 13, height: 13 }} />
+                  <span>{locale === 'id' ? 'Memuat...' : 'Loading...'}</span>
+                </>
+              ) : (
+                <>
+                  <span>🔄</span>
+                  <span>Refresh</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
 

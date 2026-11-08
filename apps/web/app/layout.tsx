@@ -6,6 +6,7 @@ import { I18nProvider } from '@/lib/i18n';
 import { AuthProvider } from '@/lib/auth-context';
 import { ToastProvider } from '@/lib/toast-context';
 import { AppLayout } from '@/components/layout/AppLayout';
+import { NumericInputGuard } from '@/components/common/NumericInputGuard';
 
 export const metadata: Metadata = {
   title: 'RjPOS - Modern Enterprise Retail POS & Inventory Platform',
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           <I18nProvider>
             <AuthProvider>
               <ToastProvider>
+                <NumericInputGuard />
                 <AppLayout>{children}</AppLayout>
               </ToastProvider>
             </AuthProvider>

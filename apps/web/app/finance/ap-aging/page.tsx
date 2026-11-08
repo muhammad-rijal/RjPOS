@@ -515,22 +515,21 @@ export default function ApAgingPage() {
 
       {/* Supplier Statement Modal */}
       <ModalPortal isOpen={statementModalOpen} onClose={() => setStatementModalOpen(false)}>
-        <div className="modal-backdrop" onClick={() => setStatementModalOpen(false)}>
-            <div
-              className="modal-content"
-              style={{ maxWidth: '850px', width: '95%', maxHeight: '90vh', overflowY: 'auto' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>📑</span> {locale === 'id' ? 'Rekening Koran Hutang Supplier (Statement of Account)' : 'Supplier Statement of Account'}
-                </h3>
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStatementModalOpen(false)}>
-                  ✕
-                </button>
-              </div>
+        <div
+          className="modal-card modal-card-xl"
+          style={{ maxWidth: '850px', width: '95%', maxHeight: '90vh', overflowY: 'auto' }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span>📑</span> {locale === 'id' ? 'Rekening Koran Hutang Supplier (Statement of Account)' : 'Supplier Statement of Account'}
+            </h3>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStatementModalOpen(false)}>
+              ✕
+            </button>
+          </div>
 
-              <div className="modal-body" style={{ padding: '20px' }}>
+          <div className="modal-body" style={{ padding: '20px' }}>
                 {loadingStatement ? (
                   <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
                     ⏳ {locale === 'id' ? 'Menyiapkan rekening koran...' : 'Preparing statement...'}
@@ -629,17 +628,16 @@ export default function ApAgingPage() {
                 )}
               </div>
 
-              <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '12px 20px', borderTop: '1px solid var(--border-subtle)' }}>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={handlePrintStatement}>
-                  🖨️ {locale === 'id' ? 'Cetak Rekening Koran' : 'Print Statement'}
-                </button>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => setStatementModalOpen(false)}>
-                  {locale === 'id' ? 'Tutup' : 'Close'}
-                </button>
-              </div>
-            </div>
+          <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '12px 20px', borderTop: '1px solid var(--border-subtle)' }}>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={handlePrintStatement}>
+              🖨️ {locale === 'id' ? 'Cetak Rekening Koran' : 'Print Statement'}
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setStatementModalOpen(false)}>
+              {locale === 'id' ? 'Tutup' : 'Close'}
+            </button>
           </div>
-        </ModalPortal>
+        </div>
+      </ModalPortal>
     </div>
   );
 }

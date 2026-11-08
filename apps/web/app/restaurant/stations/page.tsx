@@ -1935,7 +1935,7 @@ export default function KitchenStationsPage() {
       {/* MODAL CREATE / EDIT KITCHEN STATION */}
       <ModalPortal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
         <div
-          className="modal-content"
+          className="modal-card modal-card-xl"
           style={{
             maxWidth: '820px',
             width: '100%',
@@ -1943,9 +1943,6 @@ export default function KitchenStationsPage() {
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
-            background: 'var(--bg-surface)',
-            borderRadius: '16px',
-            boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
           }}
           onClick={(e) => e.stopPropagation()}
         >

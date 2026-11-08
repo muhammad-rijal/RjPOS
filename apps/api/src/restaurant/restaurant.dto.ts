@@ -862,10 +862,15 @@ export class CreateRestaurantReservationDto {
 }
 
 export class UpdateRestaurantReservationDto {
-  @ApiPropertyOptional({ type: String })
+  @ApiPropertyOptional({ type: String, description: 'ID Meja yang di-booking' })
   @IsOptional()
   @IsString()
   tableId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'ID Pelanggan (jika terdaftar di Master Pelanggan)' })
+  @IsOptional()
+  @IsString()
+  customerId?: string;
 
   @ApiPropertyOptional({ type: String })
   @IsOptional()

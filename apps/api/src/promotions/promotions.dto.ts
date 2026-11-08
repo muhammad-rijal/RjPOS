@@ -90,6 +90,14 @@ export class CreatePromotionDto {
   @IsBoolean()
   isVoucher?: boolean;
 
+  @IsOptional()
+  @IsString()
+  voucherMode?: string; // 'SINGLE_CODE' | 'UNIQUE_SERIALS'
+
+  @IsOptional()
+  @IsString()
+  voucherImageUrl?: string;
+
   @IsEnum(PromotionType)
   type!: PromotionType;
 
@@ -302,6 +310,46 @@ export class PromotionQueryDto {
   @IsOptional()
   @IsBoolean()
   isVoucher?: boolean;
+}
+
+export class GenerateUniqueVoucherSerialsDto {
+  @IsNumber()
+  @Min(1)
+  @Max(500)
+  @Type(() => Number)
+  count!: number;
+
+  @IsOptional()
+  @IsString()
+  prefix?: string;
+}
+
+export class VoucherQueryDto {
+  @IsOptional()
+  @IsString()
+  status?: string;
+
+  @IsOptional()
+  @IsString()
+  search?: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  @Type(() => Number)
+  page?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(1)
+  @Max(200)
+  @Type(() => Number)
+  pageSize?: number;
+}
+
+export class UpdateVoucherTemplateDto {
+  @IsString()
+  voucherImageUrl!: string;
 }
 
 export class GenerateVoucherBatchDto {

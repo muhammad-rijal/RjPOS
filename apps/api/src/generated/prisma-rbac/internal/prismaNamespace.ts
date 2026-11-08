@@ -475,6 +475,7 @@ export const ModelName = {
   PromotionOutletScope: 'PromotionOutletScope',
   PromotionTier: 'PromotionTier',
   PromotionUsage: 'PromotionUsage',
+  PromotionVoucherCode: 'PromotionVoucherCode',
   LoyaltyProgramConfig: 'LoyaltyProgramConfig',
   LoyaltyPointLedger: 'LoyaltyPointLedger',
   RestaurantSection: 'RestaurantSection',
@@ -505,7 +506,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productVariantOutletPrice" | "productUomConversion" | "productComboItem" | "productAttribute" | "productAttributeValue" | "productAttributeLine" | "productAttributeLineValue" | "productVariant" | "productVariantCombination" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "stockRequisition" | "stockRequisitionLine" | "deliveryBatch" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "loyaltyProgramConfig" | "loyaltyPointLedger" | "restaurantSection" | "restaurantTable" | "billOfMaterial" | "billOfMaterialItem" | "billOfMaterialOutput" | "manufacturingOrder" | "manufacturingOrderLine" | "manufacturingOrderOutput" | "kitchenStation" | "kitchenTicket" | "kitchenTicketItem" | "foodWasteLog" | "restaurantReservation"
+    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productVariantOutletPrice" | "productUomConversion" | "productComboItem" | "productAttribute" | "productAttributeValue" | "productAttributeLine" | "productAttributeLineValue" | "productVariant" | "productVariantCombination" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "stockRequisition" | "stockRequisitionLine" | "deliveryBatch" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "promotionVoucherCode" | "loyaltyProgramConfig" | "loyaltyPointLedger" | "restaurantSection" | "restaurantTable" | "billOfMaterial" | "billOfMaterialItem" | "billOfMaterialOutput" | "manufacturingOrder" | "manufacturingOrderLine" | "manufacturingOrderOutput" | "kitchenStation" | "kitchenTicket" | "kitchenTicketItem" | "foodWasteLog" | "restaurantReservation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -5855,6 +5856,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PromotionVoucherCode: {
+      payload: Prisma.$PromotionVoucherCodePayload<ExtArgs>
+      fields: Prisma.PromotionVoucherCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PromotionVoucherCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PromotionVoucherCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload>
+        }
+        findFirst: {
+          args: Prisma.PromotionVoucherCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PromotionVoucherCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload>
+        }
+        findMany: {
+          args: Prisma.PromotionVoucherCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload>[]
+        }
+        create: {
+          args: Prisma.PromotionVoucherCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload>
+        }
+        createMany: {
+          args: Prisma.PromotionVoucherCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.PromotionVoucherCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload>
+        }
+        update: {
+          args: Prisma.PromotionVoucherCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.PromotionVoucherCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PromotionVoucherCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.PromotionVoucherCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload>
+        }
+        aggregate: {
+          args: Prisma.PromotionVoucherCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePromotionVoucherCode>
+        }
+        groupBy: {
+          args: Prisma.PromotionVoucherCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionVoucherCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PromotionVoucherCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PromotionVoucherCodeCountAggregateOutputType> | number
+        }
+      }
+    }
     LoyaltyProgramConfig: {
       payload: Prisma.$LoyaltyProgramConfigPayload<ExtArgs>
       fields: Prisma.LoyaltyProgramConfigFieldRefs
@@ -8304,6 +8371,8 @@ export const PromotionScalarFieldEnum = {
   description: 'description',
   voucherCode: 'voucherCode',
   isVoucher: 'isVoucher',
+  voucherMode: 'voucherMode',
+  voucherImageUrl: 'voucherImageUrl',
   type: 'type',
   status: 'status',
   priority: 'priority',
@@ -8396,6 +8465,25 @@ export const PromotionUsageScalarFieldEnum = {
 } as const
 
 export type PromotionUsageScalarFieldEnum = (typeof PromotionUsageScalarFieldEnum)[keyof typeof PromotionUsageScalarFieldEnum]
+
+
+export const PromotionVoucherCodeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  promotionId: 'promotionId',
+  code: 'code',
+  status: 'status',
+  redeemedAt: 'redeemedAt',
+  redeemedByCustomerId: 'redeemedByCustomerId',
+  salesOrderId: 'salesOrderId',
+  salesInvoiceId: 'salesInvoiceId',
+  posCartId: 'posCartId',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PromotionVoucherCodeScalarFieldEnum = (typeof PromotionVoucherCodeScalarFieldEnum)[keyof typeof PromotionVoucherCodeScalarFieldEnum]
 
 
 export const LoyaltyProgramConfigScalarFieldEnum = {
@@ -9699,6 +9787,8 @@ export const PromotionOrderByRelevanceFieldEnum = {
   name: 'name',
   description: 'description',
   voucherCode: 'voucherCode',
+  voucherMode: 'voucherMode',
+  voucherImageUrl: 'voucherImageUrl',
   stackGroup: 'stackGroup',
   rewardType: 'rewardType',
   rewardProductId: 'rewardProductId',
@@ -9744,6 +9834,21 @@ export const PromotionUsageOrderByRelevanceFieldEnum = {
 } as const
 
 export type PromotionUsageOrderByRelevanceFieldEnum = (typeof PromotionUsageOrderByRelevanceFieldEnum)[keyof typeof PromotionUsageOrderByRelevanceFieldEnum]
+
+
+export const PromotionVoucherCodeOrderByRelevanceFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  promotionId: 'promotionId',
+  code: 'code',
+  redeemedByCustomerId: 'redeemedByCustomerId',
+  salesOrderId: 'salesOrderId',
+  salesInvoiceId: 'salesInvoiceId',
+  posCartId: 'posCartId',
+  notes: 'notes'
+} as const
+
+export type PromotionVoucherCodeOrderByRelevanceFieldEnum = (typeof PromotionVoucherCodeOrderByRelevanceFieldEnum)[keyof typeof PromotionVoucherCodeOrderByRelevanceFieldEnum]
 
 
 export const LoyaltyProgramConfigOrderByRelevanceFieldEnum = {
@@ -10374,6 +10479,13 @@ export type EnumPromotionTierTypeFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'VoucherCodeStatus'
+ */
+export type EnumVoucherCodeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VoucherCodeStatus'>
+    
+
+
+/**
  * Reference to a field of type 'LoyaltyPeriodType'
  */
 export type EnumLoyaltyPeriodTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LoyaltyPeriodType'>
@@ -10591,6 +10703,7 @@ export type GlobalOmitConfig = {
   promotionOutletScope?: Prisma.PromotionOutletScopeOmit
   promotionTier?: Prisma.PromotionTierOmit
   promotionUsage?: Prisma.PromotionUsageOmit
+  promotionVoucherCode?: Prisma.PromotionVoucherCodeOmit
   loyaltyProgramConfig?: Prisma.LoyaltyProgramConfigOmit
   loyaltyPointLedger?: Prisma.LoyaltyPointLedgerOmit
   restaurantSection?: Prisma.RestaurantSectionOmit

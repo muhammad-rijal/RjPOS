@@ -153,9 +153,10 @@ export function QuantityWithUomInput({
           min={min}
           step={step}
           disabled={disabled}
-          placeholder={placeholder}
-          value={qty}
+          placeholder={placeholder || '0'}
+          value={qty === 0 ? '' : (qty ?? '')}
           onChange={(e) => onChangeQty(e.target.value)}
+          onFocus={(e) => e.target.select()}
           onBlur={onBlur}
           style={{
             width: '70px',

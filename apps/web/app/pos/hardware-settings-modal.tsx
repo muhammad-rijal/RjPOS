@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { hardwareManager, HardwareSettings, soundSynthesizer } from '@/lib/hardware';
 import { useToast } from '@/lib/toast-context';
+import { useAuth } from '@/lib/auth-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { generateBarcode128Svg } from '@/lib/barcode-svg';
 
@@ -11,12 +12,15 @@ interface HardwareSettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   locale?: 'id' | 'en';
+  isRestaurantOutlet?: boolean;
 }
 
-export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale }: HardwareSettingsModalProps) {
+export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isRestaurantOutlet: propIsRestaurant }: HardwareSettingsModalProps) {
   const { locale: contextLocale } = useI18n();
   const locale = propLocale || contextLocale || 'id';
   const { showToast } = useToast();
+  const { activeOutlet } = useAuth();
+  const isRestaurantOutlet = propIsRestaurant !== undefined ? Boolean(propIsRestaurant) : ((activeOutlet as any)?.outletType === 'RESTAURANT');
   const [settings, setSettings] = useState<HardwareSettings>(hardwareManager.getSettings());
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
   const [isSampleReceiptOpen, setIsSampleReceiptOpen] = useState(false);
@@ -152,7 +156,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale }: H
     if (settings.connectionType !== 'SYSTEM_DIALOG') {
       setLoadingAction('test_print');
       try {
-        const res = await hardwareManager.testPrint();
+        const res = await hardwareManager.testPrint(isRestaurantOutlet);
         if (res.success) {
           showToast(
             locale === 'id' ? 'Struk uji cetak ESC/POS berhasil dikirim ke printer!' : 'Test print sent successfully!',
@@ -234,40 +238,17 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale }: H
 
   return (
     <>
-      <div
-        className="modal-backdrop"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.75)',
-        backdropFilter: 'blur(4px)',
-        zIndex: 9999,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
-      }}
-      onClick={onClose}
-    >
-      <div
-        className="modal-content"
-        style={{
-          backgroundColor: 'var(--bg-surface, #ffffff)',
-          color: 'var(--text-main, #0f172a)',
-          borderRadius: '16px',
-          maxWidth: '780px',
-          width: '100%',
-          maxHeight: '92vh',
-          overflowY: 'auto',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.35)',
-          border: '1px solid var(--border-subtle, #e2e8f0)',
-          padding: '24px',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <ModalPortal isOpen={isOpen} onClose={onClose}>
+        <div
+          className="modal-card modal-card-lg"
+          style={{
+            maxWidth: '780px',
+            width: '100%',
+            maxHeight: '92vh',
+            overflowY: 'auto',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Modal Header */}
         <div
           style={{
@@ -819,7 +800,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale }: H
           </button>
         </div>
       </div>
-    </div>
+    </ModalPortal>
 
     {/* =====================================================================
         MODAL PREVIEW STRUK SAMPLE TEST PRINT (ELIMINATES BLANK WHITE SCREEN)
@@ -910,22 +891,28 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale }: H
                   <span>Kasir:</span>
                   <span>Kasir Sample</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Waiter / Pramusaji:</span>
-                  <span>Waiter Sample</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Tipe Layanan:</span>
-                  <span>Dine In (Makan di Tempat)</span>
-                </div>
+                {isRestaurantOutlet && (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Waiter / Pramusaji:</span>
+                      <span>Waiter Sample</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Tipe Layanan:</span>
+                      <span>Dine In (Makan di Tempat)</span>
+                    </div>
+                  </>
+                )}
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>Channel:</span>
                   <span>POS Kasir</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Meja / Tamu:</span>
-                  <span>Meja Sample #XX</span>
-                </div>
+                {isRestaurantOutlet && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Meja / Tamu:</span>
+                    <span>Meja Sample #XX</span>
+                  </div>
+                )}
               </div>
 
               <div style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
@@ -986,16 +973,20 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale }: H
                   <span>Diskon Sample:</span>
                   <span>-Rp. XX.XXX</span>
                 </div>
+                {isRestaurantOutlet && (
+                  <>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Biaya Kemasan Sample:</span>
+                      <span>Rp. XX.XXX</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <span>Service Charge Sample:</span>
+                      <span>Rp. XX.XXX</span>
+                    </div>
+                  </>
+                )}
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Biaya Kemasan Sample:</span>
-                  <span>Rp. XX.XXX</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Service Charge Sample:</span>
-                  <span>Rp. XX.XXX</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span>Pajak PB1 Sample (10%):</span>
+                  <span>{isRestaurantOutlet ? 'Pajak PB1 Sample (10%):' : 'Pajak PPN Sample (11%):'}</span>
                   <span>Rp. XX.XXX</span>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -1061,7 +1052,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale }: H
               type="button"
               onClick={() => {
                 window.print();
-                hardwareManager.testPrint();
+                hardwareManager.testPrint(isRestaurantOutlet);
               }}
               className="btn btn-primary btn-sm"
               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}

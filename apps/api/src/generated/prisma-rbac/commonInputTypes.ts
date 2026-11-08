@@ -1288,6 +1288,23 @@ export type EnumPromotionTierTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumPromotionTierTypeFilter<$PrismaModel>
 }
 
+export type EnumVoucherCodeStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.VoucherCodeStatus | Prisma.EnumVoucherCodeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VoucherCodeStatus[]
+  notIn?: $Enums.VoucherCodeStatus[]
+  not?: Prisma.NestedEnumVoucherCodeStatusFilter<$PrismaModel> | $Enums.VoucherCodeStatus
+}
+
+export type EnumVoucherCodeStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VoucherCodeStatus | Prisma.EnumVoucherCodeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VoucherCodeStatus[]
+  notIn?: $Enums.VoucherCodeStatus[]
+  not?: Prisma.NestedEnumVoucherCodeStatusWithAggregatesFilter<$PrismaModel> | $Enums.VoucherCodeStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVoucherCodeStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVoucherCodeStatusFilter<$PrismaModel>
+}
+
 export type EnumLoyaltyPeriodTypeFilter<$PrismaModel = never> = {
   equals?: $Enums.LoyaltyPeriodType | Prisma.EnumLoyaltyPeriodTypeFieldRefInput<$PrismaModel>
   in?: $Enums.LoyaltyPeriodType[]
@@ -2682,6 +2699,23 @@ export type NestedEnumPromotionTierTypeWithAggregatesFilter<$PrismaModel = never
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPromotionTierTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPromotionTierTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumVoucherCodeStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.VoucherCodeStatus | Prisma.EnumVoucherCodeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VoucherCodeStatus[]
+  notIn?: $Enums.VoucherCodeStatus[]
+  not?: Prisma.NestedEnumVoucherCodeStatusFilter<$PrismaModel> | $Enums.VoucherCodeStatus
+}
+
+export type NestedEnumVoucherCodeStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VoucherCodeStatus | Prisma.EnumVoucherCodeStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.VoucherCodeStatus[]
+  notIn?: $Enums.VoucherCodeStatus[]
+  not?: Prisma.NestedEnumVoucherCodeStatusWithAggregatesFilter<$PrismaModel> | $Enums.VoucherCodeStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVoucherCodeStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVoucherCodeStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumLoyaltyPeriodTypeFilter<$PrismaModel = never> = {

@@ -3171,8 +3171,10 @@ export default function ProductsPage() {
                             min="0"
                             step="any"
                             className="form-input"
-                            value={formData.baseSellingPrice}
-                            onChange={(e) => setFormData((prev) => ({ ...prev, baseSellingPrice: parseFloat(e.target.value) || 0 }))}
+                            value={formData.baseSellingPrice === 0 ? '' : formData.baseSellingPrice}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, baseSellingPrice: e.target.value === '' ? 0 : (parseFloat(e.target.value) || 0) }))}
+                            onFocus={(e) => e.target.select()}
+                            placeholder="0"
                             required
                             style={{ fontWeight: 700, fontSize: '15px' }}
                           />
@@ -3188,8 +3190,10 @@ export default function ProductsPage() {
                             min="0"
                             step="any"
                             className="form-input"
-                            value={formData.basePurchasePrice}
-                            onChange={(e) => setFormData((prev) => ({ ...prev, basePurchasePrice: parseFloat(e.target.value) || 0 }))}
+                            value={formData.basePurchasePrice === 0 ? '' : formData.basePurchasePrice}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, basePurchasePrice: e.target.value === '' ? 0 : (parseFloat(e.target.value) || 0) }))}
+                            onFocus={(e) => e.target.select()}
+                            placeholder="0"
                             style={{ fontSize: '15px' }}
                           />
                           <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
@@ -3443,13 +3447,14 @@ export default function ProductsPage() {
                               step="any"
                               className="form-input"
                               placeholder="0"
-                              value={formData.takeawayPackagingFee}
+                              value={formData.takeawayPackagingFee === 0 ? '' : formData.takeawayPackagingFee}
                               onChange={(e) =>
                                 setFormData((prev) => ({
                                   ...prev,
-                                  takeawayPackagingFee: Math.max(0, parseFloat(e.target.value) || 0),
+                                  takeawayPackagingFee: e.target.value === '' ? 0 : Math.max(0, parseFloat(e.target.value) || 0),
                                 }))
                               }
+                              onFocus={(e) => e.target.select()}
                             />
                             <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginTop: '3px' }}>
                               Otomatis ditambahkan saat Takeaway atau Delivery (BASE_PLUS_TAKEAWAY_FEE).
@@ -4376,10 +4381,11 @@ export default function ProductsPage() {
                                                     <input
                                                       type="number"
                                                       placeholder="0"
-                                                      value={lineVal?.priceExtra ?? 0}
+                                                      value={lineVal?.priceExtra ? lineVal.priceExtra : ''}
                                                       onChange={(e) =>
-                                                        handleUpdateValuePriceExtra(lineIdx, val.id, parseFloat(e.target.value) || 0)
+                                                        handleUpdateValuePriceExtra(lineIdx, val.id, e.target.value === '' ? 0 : (parseFloat(e.target.value) || 0))
                                                       }
+                                                      onFocus={(e) => e.target.select()}
                                                       style={{
                                                         width: '84px',
                                                         padding: '3px 6px',

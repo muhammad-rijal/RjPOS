@@ -999,7 +999,7 @@ export default function PosSessionsPage() {
                       </div>
 
                       {/* THERMAL: RESTAURANT & F&B OPERATIONS (M12-025) */}
-                      {xReportData?.restaurantSummary && (
+                      {xReportData?.session?.outlet?.outletType === 'RESTAURANT' && xReportData?.restaurantSummary && (
                         (xReportData.restaurantSummary.totalServiceCharge > 0 ||
                          xReportData.restaurantSummary.totalPackagingFee > 0 ||
                          (xReportData.restaurantSummary.diningBreakdown?.dineIn?.orderCount || 0) > 0 ||
@@ -1386,7 +1386,7 @@ export default function PosSessionsPage() {
                       </div>
 
                       {/* A4: RESTAURANT & F&B OPERATIONS BREAKDOWN (M12-025) */}
-                      {xReportData?.restaurantSummary && (
+                      {xReportData?.session?.outlet?.outletType === 'RESTAURANT' && xReportData?.restaurantSummary && (
                         (xReportData.restaurantSummary.totalServiceCharge > 0 ||
                          xReportData.restaurantSummary.totalPackagingFee > 0 ||
                          (xReportData.restaurantSummary.diningBreakdown?.dineIn?.orderCount || 0) > 0 ||

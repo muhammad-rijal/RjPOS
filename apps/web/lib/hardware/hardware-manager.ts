@@ -756,7 +756,7 @@ class HardwareManager {
   /**
    * Test Print directly to thermal printer
    */
-  public async testPrint(): Promise<{ success: boolean; error?: string; usedFallback?: boolean }> {
+  public async testPrint(isRestaurant: boolean = false): Promise<{ success: boolean; error?: string; usedFallback?: boolean }> {
     if (this.settings.connectionType === 'NETWORK_WIFI') {
       if (!this.settings.networkPrinterIp) {
         return { success: false, error: 'Silakan isi Alamat IP Printer WiFi/LAN terlebih dahulu.' };
@@ -774,6 +774,7 @@ class HardwareManager {
             printerIp: this.settings.networkPrinterIp,
             printerPort: this.settings.networkPrinterPort || 9100,
             isTestPrint: true,
+            isRestaurant,
             paperWidth: this.settings.paperWidth,
           }),
         });
@@ -788,7 +789,7 @@ class HardwareManager {
     }
 
     const encoder = new EscPosEncoder(this.settings.paperWidth);
-    encoder.buildTestReceipt(this.settings.paperWidth);
+    encoder.buildTestReceipt(this.settings.paperWidth, isRestaurant);
     const bytes = encoder.getBytes();
     return await this.sendRawBytes(bytes);
   }

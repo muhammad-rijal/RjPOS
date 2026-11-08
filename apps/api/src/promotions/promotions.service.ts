@@ -7,6 +7,9 @@ import {
   PromotionQueryDto,
   SimulatePromotionDto,
   GenerateVoucherBatchDto,
+  GenerateUniqueVoucherSerialsDto,
+  VoucherQueryDto,
+  UpdateVoucherTemplateDto,
   PromotionType,
   PromotionStatus,
   StackingMode,
@@ -101,6 +104,14 @@ export class PromotionsService {
     if (sanitized.maxDiscountAmount !== undefined) {
       sanitized.maxDiscountAmount = sanitized.maxDiscountAmount && Number(sanitized.maxDiscountAmount) > 0 ? Number(sanitized.maxDiscountAmount) : null;
     }
+    if (sanitized.isVoucher && sanitized.voucherMode === 'UNIQUE_SERIALS') {
+      // For unique serial numbers (Single-Use), periodic resets are incompatible and nullified
+      sanitized.usageLimitPerDay = null;
+      sanitized.usageLimitPerWeek = null;
+      sanitized.usageLimitPerMonth = null;
+      sanitized.usageLimitPerYear = null;
+      sanitized.usageLimitPerCustomerPerDay = null;
+    }
     if (sanitized.isDeliveryOnly) {
       sanitized.applicableForDelivery = true;
     }
@@ -142,6 +153,8 @@ export class PromotionsService {
         ...sanitizedData,
         organizationId,
         isVoucher: dto.isVoucher ?? (!!dto.voucherCode),
+        voucherMode: dto.voucherMode || (dto.isVoucher ? 'SINGLE_CODE' : 'SINGLE_CODE'),
+        voucherImageUrl: dto.voucherImageUrl || null,
         startDate: dto.startDate ? new Date(dto.startDate) : new Date(),
         endDate: dto.endDate ? new Date(dto.endDate) : null,
         domainConditions: dto.domainConditions ? (dto.domainConditions as any) : undefined,
@@ -370,6 +383,8 @@ export class PromotionsService {
         where: { id },
         data: {
           ...sanitizedData,
+          voucherMode: dto.voucherMode !== undefined ? dto.voucherMode : undefined,
+          voucherImageUrl: dto.voucherImageUrl !== undefined ? dto.voucherImageUrl : undefined,
           startDate: dto.startDate ? new Date(dto.startDate) : undefined,
           endDate: dto.endDate ? new Date(dto.endDate) : undefined,
           domainConditions: dto.domainConditions ? (dto.domainConditions as any) : undefined,
@@ -389,6 +404,218 @@ export class PromotionsService {
       where: { id },
       data: { status: PromotionStatus.INACTIVE as any },
     });
+  }
+
+  /**
+   * Generates a batch of unique, single-use voucher serial numbers under an existing promotion.
+   */
+  async generateUniqueSerials(
+    organizationId: string,
+    promotionId: string,
+    dto: GenerateUniqueVoucherSerialsDto,
+  ) {
+    const promotion = await this.prisma.promotion.findFirst({
+      where: { id: promotionId, organizationId },
+    });
+    if (!promotion) {
+      throw new NotFoundException('Promosi tidak ditemukan');
+    }
+    if (!promotion.isVoucher) {
+      throw new BadRequestException('Promosi ini bukan bertipe voucher');
+    }
+
+    // Check Global Issuance Cap (Total Kuota Global)
+    const totalExistingCount = await this.prisma.promotionVoucherCode.count({
+      where: { organizationId, promotionId, status: { in: ['AVAILABLE', 'REDEEMED'] } },
+    });
+
+    if (promotion.usageLimitGlobal && Number(promotion.usageLimitGlobal) > 0) {
+      const remainingQuota = Math.max(0, promotion.usageLimitGlobal - totalExistingCount);
+      if (remainingQuota <= 0) {
+        throw new BadRequestException(
+          `Plafon kuota penerbitan telah habis (${totalExistingCount} dari ${promotion.usageLimitGlobal} tiket telah diterbitkan).`
+        );
+      }
+      const requested = Number(dto.count) || 1;
+      if (requested > remainingQuota) {
+        throw new BadRequestException(
+          `Jumlah tiket yang diminta (${requested}) melebihi sisa kuota penerbitan (${remainingQuota} tiket tersisa dari total plafon ${promotion.usageLimitGlobal}).`
+        );
+      }
+    }
+
+    const count = Math.min(500, Math.max(1, Number(dto.count) || 1));
+    const prefix = (dto.prefix || 'VCH-').trim().toUpperCase();
+    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+    const generateCode = () => {
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return `${prefix}${code}`;
+    };
+
+    const newCodesSet = new Set<string>();
+    let attempts = 0;
+    while (newCodesSet.size < count && attempts < count * 20) {
+      attempts++;
+      const candidate = generateCode();
+      if (!newCodesSet.has(candidate)) {
+        newCodesSet.add(candidate);
+      }
+    }
+
+    // Verify against existing codes in DB for this organization
+    const existing = await this.prisma.promotionVoucherCode.findMany({
+      where: {
+        organizationId,
+        code: { in: Array.from(newCodesSet) },
+      },
+      select: { code: true },
+    });
+    const existingCodes = new Set(existing.map((e: any) => e.code));
+    const uniqueCodesToInsert = Array.from(newCodesSet).filter((c) => !existingCodes.has(c));
+
+    // If collisions eliminated some codes, generate extra
+    while (uniqueCodesToInsert.length < count) {
+      const candidate = generateCode();
+      if (!newCodesSet.has(candidate) && !existingCodes.has(candidate)) {
+        newCodesSet.add(candidate);
+        uniqueCodesToInsert.push(candidate);
+      }
+    }
+
+    // Insert batch in transaction & update promotion voucherMode without altering usageLimitGlobal cap
+    await this.prisma.$transaction(async (tx) => {
+      await tx.promotionVoucherCode.createMany({
+        data: uniqueCodesToInsert.map((code) => ({
+          organizationId,
+          promotionId,
+          code,
+          status: 'AVAILABLE',
+        })),
+      });
+
+      await tx.promotion.update({
+        where: { id: promotionId },
+        data: {
+          voucherMode: 'UNIQUE_SERIALS',
+        },
+      });
+    });
+
+    return {
+      message: `Berhasil membuat ${uniqueCodesToInsert.length} nomor voucher unik.`,
+      generatedCount: uniqueCodesToInsert.length,
+      codes: uniqueCodesToInsert,
+    };
+  }
+
+  /**
+   * Retrieves paginated unique voucher codes under a promotion with status & usage info.
+   */
+  async getVouchers(
+    organizationId: string,
+    promotionId: string,
+    query: VoucherQueryDto,
+  ) {
+    const promotion = await this.prisma.promotion.findFirst({
+      where: { id: promotionId, organizationId },
+    });
+    if (!promotion) {
+      throw new NotFoundException('Promosi tidak ditemukan');
+    }
+
+    const page = Math.max(1, Number(query.page) || 1);
+    const pageSize = Math.min(200, Math.max(1, Number(query.pageSize) || 20));
+    const skip = (page - 1) * pageSize;
+
+    const where: any = { organizationId, promotionId };
+    if (query.status && query.status !== 'ALL') {
+      where.status = query.status;
+    }
+    if (query.search && query.search.trim()) {
+      where.code = { contains: query.search.trim() };
+    }
+
+    const [vouchers, total, availableCount, redeemedCount, voidCount] = await Promise.all([
+      this.prisma.promotionVoucherCode.findMany({
+        where,
+        orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+        skip,
+        take: pageSize,
+        include: {
+          customer: { select: { id: true, code: true, name: true, phone: true } },
+          salesOrder: { select: { id: true, orderNumber: true, totalAmount: true } },
+          salesInvoice: { select: { id: true, invoiceNumber: true, totalAmount: true } },
+        },
+      }),
+      this.prisma.promotionVoucherCode.count({ where }),
+      this.prisma.promotionVoucherCode.count({ where: { organizationId, promotionId, status: 'AVAILABLE' } }),
+      this.prisma.promotionVoucherCode.count({ where: { organizationId, promotionId, status: 'REDEEMED' } }),
+      this.prisma.promotionVoucherCode.count({ where: { organizationId, promotionId, status: 'VOID' } }),
+    ]);
+
+    return {
+      data: vouchers,
+      meta: {
+        page,
+        pageSize,
+        total,
+        totalPages: Math.ceil(total / pageSize),
+        usageLimitGlobal: promotion.usageLimitGlobal,
+        counts: {
+          total: availableCount + redeemedCount + voidCount,
+          available: availableCount,
+          redeemed: redeemedCount,
+          void: voidCount,
+        },
+      },
+    };
+  }
+
+  /**
+   * Updates voucher design template image for card printing.
+   */
+  async updateVoucherTemplate(
+    organizationId: string,
+    promotionId: string,
+    dto: UpdateVoucherTemplateDto,
+  ) {
+    const promo = await this.prisma.promotion.findFirst({
+      where: { id: promotionId, organizationId },
+    });
+    if (!promo) {
+      throw new NotFoundException('Promosi tidak ditemukan');
+    }
+    return this.prisma.promotion.update({
+      where: { id: promotionId },
+      data: { voucherImageUrl: dto.voucherImageUrl },
+    });
+  }
+
+  /**
+   * Deletes an unredeemed voucher serial code.
+   */
+  async deleteVoucher(
+    organizationId: string,
+    promotionId: string,
+    codeId: string,
+  ) {
+    const voucher = await this.prisma.promotionVoucherCode.findFirst({
+      where: { id: codeId, organizationId, promotionId },
+    });
+    if (!voucher) {
+      throw new NotFoundException('Voucher tidak ditemukan');
+    }
+    if (voucher.status === 'REDEEMED') {
+      throw new BadRequestException('Voucher yang sudah diredeem tidak dapat dihapus');
+    }
+
+    await this.prisma.promotionVoucherCode.delete({ where: { id: codeId } });
+
+    return { success: true, message: 'Nomor voucher berhasil dihapus' };
   }
 
   /**
@@ -424,6 +651,17 @@ export class PromotionsService {
       lineDiscounts: AppliedPromotionLine[];
     }> = [];
 
+    // Pre-fetch unique voucher code record if a voucher code was supplied in context
+    let matchedUniqueVoucher: any = null;
+    if (context.voucherCode && context.voucherCode.trim()) {
+      matchedUniqueVoucher = await this.prisma.promotionVoucherCode.findFirst({
+        where: {
+          organizationId,
+          code: context.voucherCode.trim().toUpperCase(),
+        },
+      });
+    }
+
     // 2. Evaluate eligibility & calculate theoretical benefit for each candidate
     for (const promo of candidatePromotions) {
       // Check if manually excluded by cashier for this cart
@@ -439,14 +677,35 @@ export class PromotionsService {
 
       // Check Voucher Code matching if promo is voucher
       if (promo.isVoucher) {
-        if (!context.voucherCode || (context.voucherCode.trim().toUpperCase() !== (promo.voucherCode || '').trim().toUpperCase())) {
-          disqualifiedPromotions.push({
-            promotionId: promo.id,
-            promotionCode: promo.code,
-            promotionName: promo.name,
-            rejectionReason: 'VOUCHER_CODE_MISMATCH',
-          });
-          continue;
+        if (promo.voucherMode === 'UNIQUE_SERIALS') {
+          if (!matchedUniqueVoucher || matchedUniqueVoucher.promotionId !== promo.id) {
+            disqualifiedPromotions.push({
+              promotionId: promo.id,
+              promotionCode: promo.code,
+              promotionName: promo.name,
+              rejectionReason: 'VOUCHER_CODE_MISMATCH',
+            });
+            continue;
+          }
+          if (matchedUniqueVoucher.status !== 'AVAILABLE') {
+            disqualifiedPromotions.push({
+              promotionId: promo.id,
+              promotionCode: promo.code,
+              promotionName: promo.name,
+              rejectionReason: 'VOUCHER_ALREADY_REDEEMED',
+            });
+            continue;
+          }
+        } else {
+          if (!context.voucherCode || (context.voucherCode.trim().toUpperCase() !== (promo.voucherCode || '').trim().toUpperCase())) {
+            disqualifiedPromotions.push({
+              promotionId: promo.id,
+              promotionCode: promo.code,
+              promotionName: promo.name,
+              rejectionReason: 'VOUCHER_CODE_MISMATCH',
+            });
+            continue;
+          }
         }
       }
 
@@ -558,103 +817,109 @@ export class PromotionsService {
         }
       }
 
-      // Check Global Usage Limit (0 or null = Unlimited)
-      if (promo.usageLimitGlobal && Number(promo.usageLimitGlobal) > 0 && promo.currentUsageCount >= promo.usageLimitGlobal) {
-        disqualifiedPromotions.push({
-          promotionId: promo.id,
-          promotionCode: promo.code,
-          promotionName: promo.name,
-          rejectionReason: 'GLOBAL_USAGE_LIMIT_EXCEEDED',
-        });
-        continue;
-      }
+      const isUniqueSerials = Boolean(promo.isVoucher && promo.voucherMode === 'UNIQUE_SERIALS');
 
-      // Check Daily Usage Limit (Max redemptions per day, 0 or null = Unlimited)
-      if (promo.usageLimitPerDay && Number(promo.usageLimitPerDay) > 0) {
-        const startOfDay = new Date();
-        startOfDay.setHours(0, 0, 0, 0);
-        const dailyUsage = await this.prisma.promotionUsage.count({
-          where: {
-            organizationId,
-            promotionId: promo.id,
-            usedAt: { gte: startOfDay },
-          },
-        });
-        if (dailyUsage >= promo.usageLimitPerDay) {
+      // For UNIQUE_SERIALS, redemptions are strictly gated by individual single-use serials (status: AVAILABLE)
+      // and periodic reset quotas (daily, weekly, monthly, yearly) are bypassed to prevent rejecting valid physical/digital vouchers.
+      if (!isUniqueSerials) {
+        // Check Global Usage Limit (0 or null = Unlimited)
+        if (promo.usageLimitGlobal && Number(promo.usageLimitGlobal) > 0 && promo.currentUsageCount >= promo.usageLimitGlobal) {
           disqualifiedPromotions.push({
             promotionId: promo.id,
             promotionCode: promo.code,
             promotionName: promo.name,
-            rejectionReason: 'DAILY_USAGE_LIMIT_EXCEEDED',
+            rejectionReason: 'GLOBAL_USAGE_LIMIT_EXCEEDED',
           });
           continue;
         }
-      }
 
-      // Check Weekly Usage Limit (Max redemptions per week, 0 or null = Unlimited)
-      if (promo.usageLimitPerWeek && Number(promo.usageLimitPerWeek) > 0) {
-        const startOfWeek = new Date();
-        const day = startOfWeek.getDay();
-        const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1);
-        startOfWeek.setDate(diff);
-        startOfWeek.setHours(0, 0, 0, 0);
-        const weeklyUsage = await this.prisma.promotionUsage.count({
-          where: {
-            organizationId,
-            promotionId: promo.id,
-            usedAt: { gte: startOfWeek },
-          },
-        });
-        if (weeklyUsage >= promo.usageLimitPerWeek) {
-          disqualifiedPromotions.push({
-            promotionId: promo.id,
-            promotionCode: promo.code,
-            promotionName: promo.name,
-            rejectionReason: 'WEEKLY_USAGE_LIMIT_EXCEEDED',
+        // Check Daily Usage Limit (Max redemptions per day, 0 or null = Unlimited)
+        if (promo.usageLimitPerDay && Number(promo.usageLimitPerDay) > 0) {
+          const startOfDay = new Date();
+          startOfDay.setHours(0, 0, 0, 0);
+          const dailyUsage = await this.prisma.promotionUsage.count({
+            where: {
+              organizationId,
+              promotionId: promo.id,
+              usedAt: { gte: startOfDay },
+            },
           });
-          continue;
+          if (dailyUsage >= promo.usageLimitPerDay) {
+            disqualifiedPromotions.push({
+              promotionId: promo.id,
+              promotionCode: promo.code,
+              promotionName: promo.name,
+              rejectionReason: 'DAILY_USAGE_LIMIT_EXCEEDED',
+            });
+            continue;
+          }
         }
-      }
 
-      // Check Monthly Usage Limit (Max redemptions per month, 0 or null = Unlimited)
-      if (promo.usageLimitPerMonth && Number(promo.usageLimitPerMonth) > 0) {
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-        const monthlyUsage = await this.prisma.promotionUsage.count({
-          where: {
-            organizationId,
-            promotionId: promo.id,
-            usedAt: { gte: startOfMonth },
-          },
-        });
-        if (monthlyUsage >= promo.usageLimitPerMonth) {
-          disqualifiedPromotions.push({
-            promotionId: promo.id,
-            promotionCode: promo.code,
-            promotionName: promo.name,
-            rejectionReason: 'MONTHLY_USAGE_LIMIT_EXCEEDED',
+        // Check Weekly Usage Limit (Max redemptions per week, 0 or null = Unlimited)
+        if (promo.usageLimitPerWeek && Number(promo.usageLimitPerWeek) > 0) {
+          const startOfWeek = new Date();
+          const day = startOfWeek.getDay();
+          const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1);
+          startOfWeek.setDate(diff);
+          startOfWeek.setHours(0, 0, 0, 0);
+          const weeklyUsage = await this.prisma.promotionUsage.count({
+            where: {
+              organizationId,
+              promotionId: promo.id,
+              usedAt: { gte: startOfWeek },
+            },
           });
-          continue;
+          if (weeklyUsage >= promo.usageLimitPerWeek) {
+            disqualifiedPromotions.push({
+              promotionId: promo.id,
+              promotionCode: promo.code,
+              promotionName: promo.name,
+              rejectionReason: 'WEEKLY_USAGE_LIMIT_EXCEEDED',
+            });
+            continue;
+          }
         }
-      }
 
-      // Check Yearly Usage Limit (Max redemptions per year, 0 or null = Unlimited)
-      if (promo.usageLimitPerYear && Number(promo.usageLimitPerYear) > 0) {
-        const startOfYear = new Date(now.getFullYear(), 0, 1);
-        const yearlyUsage = await this.prisma.promotionUsage.count({
-          where: {
-            organizationId,
-            promotionId: promo.id,
-            usedAt: { gte: startOfYear },
-          },
-        });
-        if (yearlyUsage >= promo.usageLimitPerYear) {
-          disqualifiedPromotions.push({
-            promotionId: promo.id,
-            promotionCode: promo.code,
-            promotionName: promo.name,
-            rejectionReason: 'YEARLY_USAGE_LIMIT_EXCEEDED',
+        // Check Monthly Usage Limit (Max redemptions per month, 0 or null = Unlimited)
+        if (promo.usageLimitPerMonth && Number(promo.usageLimitPerMonth) > 0) {
+          const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+          const monthlyUsage = await this.prisma.promotionUsage.count({
+            where: {
+              organizationId,
+              promotionId: promo.id,
+              usedAt: { gte: startOfMonth },
+            },
           });
-          continue;
+          if (monthlyUsage >= promo.usageLimitPerMonth) {
+            disqualifiedPromotions.push({
+              promotionId: promo.id,
+              promotionCode: promo.code,
+              promotionName: promo.name,
+              rejectionReason: 'MONTHLY_USAGE_LIMIT_EXCEEDED',
+            });
+            continue;
+          }
+        }
+
+        // Check Yearly Usage Limit (Max redemptions per year, 0 or null = Unlimited)
+        if (promo.usageLimitPerYear && Number(promo.usageLimitPerYear) > 0) {
+          const startOfYear = new Date(now.getFullYear(), 0, 1);
+          const yearlyUsage = await this.prisma.promotionUsage.count({
+            where: {
+              organizationId,
+              promotionId: promo.id,
+              usedAt: { gte: startOfYear },
+            },
+          });
+          if (yearlyUsage >= promo.usageLimitPerYear) {
+            disqualifiedPromotions.push({
+              promotionId: promo.id,
+              promotionCode: promo.code,
+              promotionName: promo.name,
+              rejectionReason: 'YEARLY_USAGE_LIMIT_EXCEEDED',
+            });
+            continue;
+          }
         }
       }
 
@@ -678,8 +943,8 @@ export class PromotionsService {
         }
       }
 
-      // Check Per-Customer Daily Usage Limit (0 or null = Unlimited)
-      if (promo.usageLimitPerCustomerPerDay && Number(promo.usageLimitPerCustomerPerDay) > 0 && context.customerId) {
+      // Check Per-Customer Daily Usage Limit (0 or null = Unlimited, bypassed for unique serials)
+      if (!isUniqueSerials && promo.usageLimitPerCustomerPerDay && Number(promo.usageLimitPerCustomerPerDay) > 0 && context.customerId) {
         const startOfDay = new Date();
         startOfDay.setHours(0, 0, 0, 0);
         const custDailyUsage = await this.prisma.promotionUsage.count({
@@ -1303,6 +1568,16 @@ export class PromotionsService {
     // 2. Evaluate current cart state to determine what is currently applied
     const evaluationResult = await this.evaluatePromotions(organizationId, context);
     const appliedPromoIds = new Set(evaluationResult.appliedPromotions.map((p) => p.id));
+
+    let matchedUniqueVoucher: any = null;
+    if (context.voucherCode && context.voucherCode.trim()) {
+      matchedUniqueVoucher = await this.prisma.promotionVoucherCode.findFirst({
+        where: {
+          organizationId,
+          code: context.voucherCode.trim().toUpperCase(),
+        },
+      });
+    }
     const excludedIds = new Set(context.excludedPromotionIds || []);
     const forcedIds = new Set(context.forcedPromotionIds || []);
 
@@ -1355,8 +1630,10 @@ export class PromotionsService {
       // We compute either the real benefit (if code matches) or a theoretical estimate (if not yet entered).
       let calcResult: { totalBenefit: number; headerDiscount: number; lineDiscounts: any[] };
       const isVoucherPromo = promo.isVoucher;
-      const voucherAlreadyApplied = isVoucherPromo && context.voucherCode &&
-        context.voucherCode.trim().toUpperCase() === (promo.voucherCode || '').trim().toUpperCase();
+      const voucherAlreadyApplied = isVoucherPromo && context.voucherCode && (
+        (promo.voucherMode === 'UNIQUE_SERIALS' && matchedUniqueVoucher && matchedUniqueVoucher.promotionId === promo.id) ||
+        (promo.voucherMode !== 'UNIQUE_SERIALS' && context.voucherCode.trim().toUpperCase() === (promo.voucherCode || '').trim().toUpperCase())
+      );
 
       if (isVoucherPromo && !voucherAlreadyApplied) {
         // Voucher not yet entered — compute theoretical benefit with a fake matching context

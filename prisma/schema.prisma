@@ -468,6 +468,7 @@ model Organization {
   consolidatedBillings ConsolidatedBilling[]
   promotions        Promotion[]
   promotionUsages   PromotionUsage[]
+  promotionVoucherCodes PromotionVoucherCode[]
   loyaltyConfig     LoyaltyProgramConfig?
   loyaltyLedgers    LoyaltyPointLedger[]
   smtpConfig        SmtpConfig?
@@ -1241,6 +1242,7 @@ model Customer {
   creditNotes            CreditNote[]
   consolidatedBillings   ConsolidatedBilling[]
   promotionUsages        PromotionUsage[]
+  promotionVoucherCodes  PromotionVoucherCode[]
   loyaltyLedgers         LoyaltyPointLedger[]
   restaurantReservations RestaurantReservation[]
 
@@ -2025,6 +2027,7 @@ model SalesOrder {
   payments              SalesPayment[]
   returns               SalesReturn[]
   promotionUsages       PromotionUsage[]
+  promotionVoucherCodes PromotionVoucherCode[]
   loyaltyLedgers        LoyaltyPointLedger[]
   kitchenTickets        KitchenTicket[]
 
@@ -2096,6 +2099,7 @@ model SalesInvoice {
   creditNotes              CreditNote[]
   consolidatedBillingLines ConsolidatedBillingLine[]
   promotionUsages          PromotionUsage[]
+  promotionVoucherCodes    PromotionVoucherCode[]
 
   @@unique([organizationId, invoiceNumber])
   @@map("sales_invoices")
@@ -2423,6 +2427,8 @@ model Promotion {
   description             String?                 @db.Text
   voucherCode             String?                 @db.VarChar(100)
   isVoucher               Boolean                 @default(false)
+  voucherMode             String?                 @default("SINGLE_CODE") @db.VarChar(50)
+  voucherImageUrl         String?                 @db.Text
   type                    PromotionType           @default(PERCENTAGE)
   status                  PromotionStatus         @default(ACTIVE)
   priority                Int                     @default(0)
@@ -2473,6 +2479,7 @@ model Promotion {
   outletScopes            PromotionOutletScope[]
   tiers                   PromotionTier[]
   usages                  PromotionUsage[]
+  voucherCodes            PromotionVoucherCode[]
 
   @@unique([organizationId, code])
   @@index([organizationId, status])
@@ -2533,6 +2540,40 @@ model PromotionUsage {
   @@index([organizationId, promotionId])
   @@index([organizationId, customerId])
   @@map("promotion_usages")
+}
+
+enum VoucherCodeStatus {
+  AVAILABLE
+  REDEEMED
+  VOID
+}
+
+model PromotionVoucherCode {
+  id                   String            @id @default(cuid())
+  organizationId       String
+  promotionId          String
+  code                 String            @db.VarChar(100)
+  status               VoucherCodeStatus @default(AVAILABLE)
+  redeemedAt           DateTime?
+  redeemedByCustomerId String?
+  salesOrderId         String?
+  salesInvoiceId       String?
+  posCartId            String?           @db.VarChar(100)
+  notes                String?           @db.Text
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  organization         Organization      @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  promotion            Promotion         @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  customer             Customer?         @relation(fields: [redeemedByCustomerId], references: [id], onDelete: SetNull)
+  salesOrder           SalesOrder?       @relation(fields: [salesOrderId], references: [id], onDelete: SetNull)
+  salesInvoice         SalesInvoice?     @relation(fields: [salesInvoiceId], references: [id], onDelete: SetNull)
+
+  @@unique([organizationId, code])
+  @@index([organizationId, promotionId])
+  @@index([organizationId, status])
+  @@index([organizationId, promotionId, status])
+  @@map("promotion_voucher_codes")
 }
 
 enum LoyaltyTransactionType {

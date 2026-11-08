@@ -34,6 +34,16 @@ export async function wipeTransactionsOnly(prisma: PrismaClient, organizationId:
   // 7. Sales Payments
   await prisma.salesPayment.deleteMany({ where: { organizationId } }).catch(() => {});
 
+  // 7.5 Unlink Sales Orders & Invoices from Promotion Voucher Codes
+  await prisma.promotionVoucherCode.updateMany({
+    where: { organizationId },
+    data: {
+      salesOrderId: null,
+      salesInvoiceId: null,
+      posCartId: null,
+    },
+  }).catch(() => {});
+
   // 8. Customer Debts & Invoices
   await prisma.customerDebt.deleteMany({ where: { organizationId } }).catch(() => {});
   await prisma.salesInvoiceLine.deleteMany({}).catch(() => {});
@@ -86,7 +96,8 @@ export async function wipeDatabase(prisma: PrismaClient, organizationId: string)
   await prisma.restaurantSection.deleteMany({ where: { organizationId } }).catch(() => {});
   await prisma.kitchenStation.deleteMany({ where: { organizationId } }).catch(() => {});
 
-  // 14. Promotions, Tiers, Scopes
+  // 14. Promotions, Tiers, Scopes & Voucher Serials
+  await prisma.promotionVoucherCode.deleteMany({ where: { organizationId } }).catch(() => {});
   await prisma.promotionTier.deleteMany({ where: { promotion: { organizationId } } }).catch(() => {});
   await prisma.promotionOutletScope.deleteMany({ where: { promotion: { organizationId } } }).catch(() => {});
   await prisma.promotionChannelScope.deleteMany({ where: { promotion: { organizationId } } }).catch(() => {});

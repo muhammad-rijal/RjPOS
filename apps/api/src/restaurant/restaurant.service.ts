@@ -3505,6 +3505,7 @@ export class RestaurantService {
       where: { id },
       data: {
         ...(dto.tableId !== undefined ? { tableId: dto.tableId || null } : {}),
+        ...(dto.customerId !== undefined ? { customerId: dto.customerId || null } : {}),
         ...(dto.customerName ? { customerName: dto.customerName } : {}),
         ...(dto.customerPhone ? { customerPhone: dto.customerPhone } : {}),
         ...(dto.customerEmail !== undefined ? { customerEmail: dto.customerEmail } : {}),
@@ -3518,6 +3519,7 @@ export class RestaurantService {
       },
       include: {
         table: { select: { id: true, code: true, name: true, capacity: true } },
+        customer: { select: { id: true, name: true, phone: true, email: true } },
       },
     });
 

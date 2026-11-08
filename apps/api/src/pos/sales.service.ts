@@ -126,6 +126,16 @@ export class SalesService {
         throw new BadRequestException('Sesi POS aktif ini milik pengguna lain dan tidak dapat digunakan untuk menyelesaikan transaksi.');
       }
 
+      // RESTAURANT INVARIANT: Pembayaran pesanan Makan di Tempat (Dine-In) wajib mengikat nomor meja aktif
+      if (isRestaurantOutlet) {
+        const diningType = cart.diningType ?? 'DINE_IN';
+        if (diningType === 'DINE_IN' && !cart.tableId) {
+          throw new BadRequestException(
+            'Meja belum dipilih. Untuk pesanan makan di tempat (Dine-In) pada outlet restoran, meja wajib dipilih sebelum pembayaran dapat diproses.',
+          );
+        }
+      }
+
       if (!cart.warehouse?.isSalesWarehouse) {
         throw new BadRequestException('Hanya gudang penjualan (Sales Warehouse) yang dapat digunakan untuk transaksi penjualan.');
       }
@@ -320,8 +330,8 @@ export class SalesService {
           })
         : null;
 
-      let queueNumber = cart.queueNumber;
-      if ((cart.diningType === 'TAKE_AWAY' || cart.diningType === 'DELIVERY') && !queueNumber) {
+      let queueNumber = isRestaurantOutlet ? cart.queueNumber : null;
+      if (isRestaurantOutlet && (cart.diningType === 'TAKE_AWAY' || cart.diningType === 'DELIVERY') && !queueNumber) {
         queueNumber = await this.posCartService.getNextDailyQueueNumber(organizationId, cart.outletId);
       }
 
@@ -334,8 +344,8 @@ export class SalesService {
             customerId: cart.customerId,
             salesChannelId: cart.salesChannelId,
             status: orderStatus,
-            tableOrderStatus: 'COMPLETED',
-            queueNumber: queueNumber ?? existingOpenOrder.queueNumber ?? null,
+            tableOrderStatus: isRestaurantOutlet ? 'COMPLETED' : null,
+            queueNumber: isRestaurantOutlet ? (queueNumber ?? existingOpenOrder.queueNumber ?? null) : null,
             subtotal: rawSubtotal,
             discountAmount: totalDiscount,
             serviceChargeAmount,
@@ -398,23 +408,23 @@ export class SalesService {
             registerId: cart.registerId,
             posSessionId: cart.posSessionId,
             cashierUserId,
-            waiterUserId: cart.waiterUserId ?? null,
+            waiterUserId: isRestaurantOutlet ? (cart.waiterUserId ?? null) : null,
             customerId: cart.customerId,
             salesChannelId: cart.salesChannelId,
             orderNumber,
             orderDate: new Date(),
             status: orderStatus,
             orderType: 'POS_DIRECT',
-            diningType: cart.diningType ?? 'DINE_IN',
-            tableId: cart.tableId ?? null,
-            queueNumber: queueNumber ?? null,
-            guestCount: cart.guestCount ?? null,
+            diningType: isRestaurantOutlet ? (cart.diningType ?? 'DINE_IN') : null,
+            tableId: isRestaurantOutlet ? (cart.tableId ?? null) : null,
+            queueNumber: isRestaurantOutlet ? (queueNumber ?? null) : null,
+            guestCount: isRestaurantOutlet ? (cart.guestCount ?? null) : null,
             customerName: cart.customerName ?? null,
-            tableOrderStatus: 'COMPLETED',
+            tableOrderStatus: isRestaurantOutlet ? 'COMPLETED' : null,
             subtotal: rawSubtotal,
             discountAmount: totalDiscount,
-            serviceChargeAmount,
-            packagingFeeAmount,
+            serviceChargeAmount: isRestaurantOutlet ? serviceChargeAmount : 0,
+            packagingFeeAmount: isRestaurantOutlet ? packagingFeeAmount : 0,
             taxAmount: totalTax,
             roundingAmount,
             totalAmount: grandTotal,
@@ -502,6 +512,31 @@ export class SalesService {
           where: { id: applied.id },
           data: { currentUsageCount: { increment: 1 } },
         });
+      }
+
+      // If a unique voucher serial code was used, mark it as REDEEMED
+      if (cart.voucherCode) {
+        const cleanVchCode = cart.voucherCode.trim().toUpperCase();
+        const voucherRec = await tx.promotionVoucherCode.findFirst({
+          where: {
+            organizationId,
+            code: cleanVchCode,
+            status: 'AVAILABLE',
+          },
+        });
+        if (voucherRec) {
+          await tx.promotionVoucherCode.update({
+            where: { id: voucherRec.id },
+            data: {
+              status: 'REDEEMED',
+              redeemedAt: new Date(),
+              redeemedByCustomerId: cart.customerId || null,
+              salesOrderId: salesOrder.id,
+              salesInvoiceId: salesInvoice.id,
+              posCartId: cart.id,
+            },
+          });
+        }
       }
 
       for (const line of cart.lines) {
@@ -1157,9 +1192,9 @@ export class SalesService {
         totalAmount: salesOrder.totalAmount,
         grandTotal: salesOrder.totalAmount,
         paidAmount: salesOrder.paidAmount,
-        diningType: salesOrder.diningType,
-        queueNumber: salesOrder.queueNumber,
-        formattedQueueNumber: salesOrder.queueNumber ? `#${String(salesOrder.queueNumber).padStart(3, '0')}` : null,
+        diningType: isRestaurantOutlet ? salesOrder.diningType : null,
+        queueNumber: isRestaurantOutlet ? salesOrder.queueNumber : null,
+        formattedQueueNumber: (isRestaurantOutlet && salesOrder.queueNumber) ? `#${String(salesOrder.queueNumber).padStart(3, '0')}` : null,
         outstandingAmount: salesInvoice.outstandingAmount,
         changeAmount: salesOrder.changeAmount,
         cartId: cart.id,
@@ -1257,6 +1292,19 @@ export class SalesService {
           data: { currentUsageCount: { decrement: 1 } },
         }).catch(() => {});
       }
+
+      // Revert unique voucher serial if one was redeemed
+      await tx.promotionVoucherCode.updateMany({
+        where: { organizationId, salesOrderId: order.id, status: 'REDEEMED' },
+        data: {
+          status: 'AVAILABLE',
+          redeemedAt: null,
+          redeemedByCustomerId: null,
+          salesOrderId: null,
+          salesInvoiceId: null,
+          posCartId: null,
+        },
+      });
 
       // Rollback Member Loyalty Points (Both Earned and Redeemed)
       if (order.customerId) {
@@ -1747,6 +1795,19 @@ export class SalesService {
         }
         await tx.promotionUsage.deleteMany({
           where: { salesOrderId: order.id },
+        });
+
+        // Revert unique voucher serial if one was redeemed
+        await tx.promotionVoucherCode.updateMany({
+          where: { organizationId, salesOrderId: order.id, status: 'REDEEMED' },
+          data: {
+            status: 'AVAILABLE',
+            redeemedAt: null,
+            redeemedByCustomerId: null,
+            salesOrderId: null,
+            salesInvoiceId: null,
+            posCartId: null,
+          },
         });
 
         // Revert redeemed loyalty points if any

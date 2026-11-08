@@ -371,6 +371,7 @@ export type SalesInvoiceWhereInput = {
   creditNotes?: Prisma.CreditNoteListRelationFilter
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeListRelationFilter
 }
 
 export type SalesInvoiceOrderByWithRelationInput = {
@@ -406,6 +407,7 @@ export type SalesInvoiceOrderByWithRelationInput = {
   creditNotes?: Prisma.CreditNoteOrderByRelationAggregateInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineOrderByRelationAggregateInput
   promotionUsages?: Prisma.PromotionUsageOrderByRelationAggregateInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeOrderByRelationAggregateInput
   _relevance?: Prisma.SalesInvoiceOrderByRelevanceInput
 }
 
@@ -446,6 +448,7 @@ export type SalesInvoiceWhereUniqueInput = Prisma.AtLeast<{
   creditNotes?: Prisma.CreditNoteListRelationFilter
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeListRelationFilter
 }, "id" | "organizationId_invoiceNumber">
 
 export type SalesInvoiceOrderByWithAggregationInput = {
@@ -530,6 +533,7 @@ export type SalesInvoiceCreateInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateInput = {
@@ -560,6 +564,7 @@ export type SalesInvoiceUncheckedCreateInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUpdateInput = {
@@ -590,6 +595,7 @@ export type SalesInvoiceUpdateInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateInput = {
@@ -620,6 +626,7 @@ export type SalesInvoiceUncheckedUpdateInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceCreateManyInput = {
@@ -1124,6 +1131,22 @@ export type SalesInvoiceUpdateOneWithoutPromotionUsagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SalesInvoiceUpdateToOneWithWhereWithoutPromotionUsagesInput, Prisma.SalesInvoiceUpdateWithoutPromotionUsagesInput>, Prisma.SalesInvoiceUncheckedUpdateWithoutPromotionUsagesInput>
 }
 
+export type SalesInvoiceCreateNestedOneWithoutPromotionVoucherCodesInput = {
+  create?: Prisma.XOR<Prisma.SalesInvoiceCreateWithoutPromotionVoucherCodesInput, Prisma.SalesInvoiceUncheckedCreateWithoutPromotionVoucherCodesInput>
+  connectOrCreate?: Prisma.SalesInvoiceCreateOrConnectWithoutPromotionVoucherCodesInput
+  connect?: Prisma.SalesInvoiceWhereUniqueInput
+}
+
+export type SalesInvoiceUpdateOneWithoutPromotionVoucherCodesNestedInput = {
+  create?: Prisma.XOR<Prisma.SalesInvoiceCreateWithoutPromotionVoucherCodesInput, Prisma.SalesInvoiceUncheckedCreateWithoutPromotionVoucherCodesInput>
+  connectOrCreate?: Prisma.SalesInvoiceCreateOrConnectWithoutPromotionVoucherCodesInput
+  upsert?: Prisma.SalesInvoiceUpsertWithoutPromotionVoucherCodesInput
+  disconnect?: Prisma.SalesInvoiceWhereInput | boolean
+  delete?: Prisma.SalesInvoiceWhereInput | boolean
+  connect?: Prisma.SalesInvoiceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SalesInvoiceUpdateToOneWithWhereWithoutPromotionVoucherCodesInput, Prisma.SalesInvoiceUpdateWithoutPromotionVoucherCodesInput>, Prisma.SalesInvoiceUncheckedUpdateWithoutPromotionVoucherCodesInput>
+}
+
 export type SalesInvoiceCreateWithoutOrganizationInput = {
   id?: string
   invoiceNumber: string
@@ -1151,6 +1174,7 @@ export type SalesInvoiceCreateWithoutOrganizationInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutOrganizationInput = {
@@ -1180,6 +1204,7 @@ export type SalesInvoiceUncheckedCreateWithoutOrganizationInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutOrganizationInput = {
@@ -1261,6 +1286,7 @@ export type SalesInvoiceCreateWithoutOutletInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutOutletInput = {
@@ -1290,6 +1316,7 @@ export type SalesInvoiceUncheckedCreateWithoutOutletInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutOutletInput = {
@@ -1345,6 +1372,7 @@ export type SalesInvoiceCreateWithoutWarehouseInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutWarehouseInput = {
@@ -1374,6 +1402,7 @@ export type SalesInvoiceUncheckedCreateWithoutWarehouseInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutWarehouseInput = {
@@ -1429,6 +1458,7 @@ export type SalesInvoiceCreateWithoutCustomerInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutCustomerInput = {
@@ -1458,6 +1488,7 @@ export type SalesInvoiceUncheckedCreateWithoutCustomerInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutCustomerInput = {
@@ -1513,6 +1544,7 @@ export type SalesInvoiceCreateWithoutSalesOrderInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutSalesOrderInput = {
@@ -1542,6 +1574,7 @@ export type SalesInvoiceUncheckedCreateWithoutSalesOrderInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutSalesOrderInput = {
@@ -1597,6 +1630,7 @@ export type SalesInvoiceCreateWithoutLinesInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutLinesInput = {
@@ -1626,6 +1660,7 @@ export type SalesInvoiceUncheckedCreateWithoutLinesInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutLinesInput = {
@@ -1671,6 +1706,7 @@ export type SalesInvoiceUpdateWithoutLinesInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutLinesInput = {
@@ -1700,6 +1736,7 @@ export type SalesInvoiceUncheckedUpdateWithoutLinesInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceCreateWithoutPaymentsInput = {
@@ -1729,6 +1766,7 @@ export type SalesInvoiceCreateWithoutPaymentsInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutPaymentsInput = {
@@ -1758,6 +1796,7 @@ export type SalesInvoiceUncheckedCreateWithoutPaymentsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutPaymentsInput = {
@@ -1803,6 +1842,7 @@ export type SalesInvoiceUpdateWithoutPaymentsInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutPaymentsInput = {
@@ -1832,6 +1872,7 @@ export type SalesInvoiceUncheckedUpdateWithoutPaymentsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceCreateWithoutCustomerDebtsInput = {
@@ -1861,6 +1902,7 @@ export type SalesInvoiceCreateWithoutCustomerDebtsInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutCustomerDebtsInput = {
@@ -1890,6 +1932,7 @@ export type SalesInvoiceUncheckedCreateWithoutCustomerDebtsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutCustomerDebtsInput = {
@@ -1935,6 +1978,7 @@ export type SalesInvoiceUpdateWithoutCustomerDebtsInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutCustomerDebtsInput = {
@@ -1964,6 +2008,7 @@ export type SalesInvoiceUncheckedUpdateWithoutCustomerDebtsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceCreateWithoutArAllocationsInput = {
@@ -1993,6 +2038,7 @@ export type SalesInvoiceCreateWithoutArAllocationsInput = {
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutArAllocationsInput = {
@@ -2022,6 +2068,7 @@ export type SalesInvoiceUncheckedCreateWithoutArAllocationsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutArAllocationsInput = {
@@ -2067,6 +2114,7 @@ export type SalesInvoiceUpdateWithoutArAllocationsInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutArAllocationsInput = {
@@ -2096,6 +2144,7 @@ export type SalesInvoiceUncheckedUpdateWithoutArAllocationsInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceCreateWithoutCreditNotesInput = {
@@ -2125,6 +2174,7 @@ export type SalesInvoiceCreateWithoutCreditNotesInput = {
   arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutCreditNotesInput = {
@@ -2154,6 +2204,7 @@ export type SalesInvoiceUncheckedCreateWithoutCreditNotesInput = {
   arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutCreditNotesInput = {
@@ -2199,6 +2250,7 @@ export type SalesInvoiceUpdateWithoutCreditNotesInput = {
   arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutCreditNotesInput = {
@@ -2228,6 +2280,7 @@ export type SalesInvoiceUncheckedUpdateWithoutCreditNotesInput = {
   arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceCreateWithoutConsolidatedBillingLinesInput = {
@@ -2257,6 +2310,7 @@ export type SalesInvoiceCreateWithoutConsolidatedBillingLinesInput = {
   arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutSalesInvoiceInput
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutConsolidatedBillingLinesInput = {
@@ -2286,6 +2340,7 @@ export type SalesInvoiceUncheckedCreateWithoutConsolidatedBillingLinesInput = {
   arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutSalesInvoiceInput
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutConsolidatedBillingLinesInput = {
@@ -2331,6 +2386,7 @@ export type SalesInvoiceUpdateWithoutConsolidatedBillingLinesInput = {
   arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutSalesInvoiceNestedInput
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutConsolidatedBillingLinesInput = {
@@ -2360,6 +2416,7 @@ export type SalesInvoiceUncheckedUpdateWithoutConsolidatedBillingLinesInput = {
   arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceCreateWithoutPromotionUsagesInput = {
@@ -2389,6 +2446,7 @@ export type SalesInvoiceCreateWithoutPromotionUsagesInput = {
   arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutSalesInvoiceInput
   creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceUncheckedCreateWithoutPromotionUsagesInput = {
@@ -2418,6 +2476,7 @@ export type SalesInvoiceUncheckedCreateWithoutPromotionUsagesInput = {
   arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutSalesInvoiceInput
   creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesInvoiceInput
 }
 
 export type SalesInvoiceCreateOrConnectWithoutPromotionUsagesInput = {
@@ -2463,6 +2522,7 @@ export type SalesInvoiceUpdateWithoutPromotionUsagesInput = {
   arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutSalesInvoiceNestedInput
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutPromotionUsagesInput = {
@@ -2492,6 +2552,143 @@ export type SalesInvoiceUncheckedUpdateWithoutPromotionUsagesInput = {
   arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+}
+
+export type SalesInvoiceCreateWithoutPromotionVoucherCodesInput = {
+  id?: string
+  invoiceNumber: string
+  invoiceDate?: Date | string
+  dueDate?: Date | string | null
+  status?: $Enums.SalesInvoiceStatus
+  subtotal?: number
+  discountAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  outstandingAmount?: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSalesInvoicesInput
+  outlet: Prisma.OutletCreateNestedOneWithoutSalesInvoicesInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutSalesInvoicesInput
+  salesOrder?: Prisma.SalesOrderCreateNestedOneWithoutInvoicesInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutSalesInvoicesInput
+  lines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutSalesInvoiceInput
+  payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesInvoiceInput
+  customerDebts?: Prisma.CustomerDebtCreateNestedManyWithoutSalesInvoiceInput
+  arAllocations?: Prisma.ArPaymentAllocationCreateNestedManyWithoutSalesInvoiceInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutSalesInvoiceInput
+  consolidatedBillingLines?: Prisma.ConsolidatedBillingLineCreateNestedManyWithoutSalesInvoiceInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesInvoiceInput
+}
+
+export type SalesInvoiceUncheckedCreateWithoutPromotionVoucherCodesInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  salesOrderId?: string | null
+  customerId?: string | null
+  invoiceNumber: string
+  invoiceDate?: Date | string
+  dueDate?: Date | string | null
+  status?: $Enums.SalesInvoiceStatus
+  subtotal?: number
+  discountAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  outstandingAmount?: number
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  customerDebts?: Prisma.CustomerDebtUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedCreateNestedManyWithoutSalesInvoiceInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesInvoiceInput
+}
+
+export type SalesInvoiceCreateOrConnectWithoutPromotionVoucherCodesInput = {
+  where: Prisma.SalesInvoiceWhereUniqueInput
+  create: Prisma.XOR<Prisma.SalesInvoiceCreateWithoutPromotionVoucherCodesInput, Prisma.SalesInvoiceUncheckedCreateWithoutPromotionVoucherCodesInput>
+}
+
+export type SalesInvoiceUpsertWithoutPromotionVoucherCodesInput = {
+  update: Prisma.XOR<Prisma.SalesInvoiceUpdateWithoutPromotionVoucherCodesInput, Prisma.SalesInvoiceUncheckedUpdateWithoutPromotionVoucherCodesInput>
+  create: Prisma.XOR<Prisma.SalesInvoiceCreateWithoutPromotionVoucherCodesInput, Prisma.SalesInvoiceUncheckedCreateWithoutPromotionVoucherCodesInput>
+  where?: Prisma.SalesInvoiceWhereInput
+}
+
+export type SalesInvoiceUpdateToOneWithWhereWithoutPromotionVoucherCodesInput = {
+  where?: Prisma.SalesInvoiceWhereInput
+  data: Prisma.XOR<Prisma.SalesInvoiceUpdateWithoutPromotionVoucherCodesInput, Prisma.SalesInvoiceUncheckedUpdateWithoutPromotionVoucherCodesInput>
+}
+
+export type SalesInvoiceUpdateWithoutPromotionVoucherCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumSalesInvoiceStatusFieldUpdateOperationsInput | $Enums.SalesInvoiceStatus
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesInvoicesNestedInput
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutSalesInvoicesNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutSalesInvoicesNestedInput
+  salesOrder?: Prisma.SalesOrderUpdateOneWithoutInvoicesNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutSalesInvoicesNestedInput
+  lines?: Prisma.SalesInvoiceLineUpdateManyWithoutSalesInvoiceNestedInput
+  payments?: Prisma.SalesPaymentUpdateManyWithoutSalesInvoiceNestedInput
+  customerDebts?: Prisma.CustomerDebtUpdateManyWithoutSalesInvoiceNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUpdateManyWithoutSalesInvoiceNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
+  consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+}
+
+export type SalesInvoiceUncheckedUpdateWithoutPromotionVoucherCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoiceNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  invoiceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  dueDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumSalesInvoiceStatusFieldUpdateOperationsInput | $Enums.SalesInvoiceStatus
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  outstandingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  customerDebts?: Prisma.CustomerDebtUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  arAllocations?: Prisma.ArPaymentAllocationUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceCreateManyOrganizationInput = {
@@ -2543,6 +2740,7 @@ export type SalesInvoiceUpdateWithoutOrganizationInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutOrganizationInput = {
@@ -2572,6 +2770,7 @@ export type SalesInvoiceUncheckedUpdateWithoutOrganizationInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2645,6 +2844,7 @@ export type SalesInvoiceUpdateWithoutOutletInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutOutletInput = {
@@ -2674,6 +2874,7 @@ export type SalesInvoiceUncheckedUpdateWithoutOutletInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateManyWithoutOutletInput = {
@@ -2747,6 +2948,7 @@ export type SalesInvoiceUpdateWithoutWarehouseInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutWarehouseInput = {
@@ -2776,6 +2978,7 @@ export type SalesInvoiceUncheckedUpdateWithoutWarehouseInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateManyWithoutWarehouseInput = {
@@ -2849,6 +3052,7 @@ export type SalesInvoiceUpdateWithoutCustomerInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutCustomerInput = {
@@ -2878,6 +3082,7 @@ export type SalesInvoiceUncheckedUpdateWithoutCustomerInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateManyWithoutCustomerInput = {
@@ -2951,6 +3156,7 @@ export type SalesInvoiceUpdateWithoutSalesOrderInput = {
   creditNotes?: Prisma.CreditNoteUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateWithoutSalesOrderInput = {
@@ -2980,6 +3186,7 @@ export type SalesInvoiceUncheckedUpdateWithoutSalesOrderInput = {
   creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   consolidatedBillingLines?: Prisma.ConsolidatedBillingLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesInvoiceNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesInvoiceNestedInput
 }
 
 export type SalesInvoiceUncheckedUpdateManyWithoutSalesOrderInput = {
@@ -3017,6 +3224,7 @@ export type SalesInvoiceCountOutputType = {
   creditNotes: number
   consolidatedBillingLines: number
   promotionUsages: number
+  promotionVoucherCodes: number
 }
 
 export type SalesInvoiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3027,6 +3235,7 @@ export type SalesInvoiceCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   creditNotes?: boolean | SalesInvoiceCountOutputTypeCountCreditNotesArgs
   consolidatedBillingLines?: boolean | SalesInvoiceCountOutputTypeCountConsolidatedBillingLinesArgs
   promotionUsages?: boolean | SalesInvoiceCountOutputTypeCountPromotionUsagesArgs
+  promotionVoucherCodes?: boolean | SalesInvoiceCountOutputTypeCountPromotionVoucherCodesArgs
 }
 
 /**
@@ -3088,6 +3297,13 @@ export type SalesInvoiceCountOutputTypeCountPromotionUsagesArgs<ExtArgs extends 
   where?: Prisma.PromotionUsageWhereInput
 }
 
+/**
+ * SalesInvoiceCountOutputType without action
+ */
+export type SalesInvoiceCountOutputTypeCountPromotionVoucherCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PromotionVoucherCodeWhereInput
+}
+
 
 export type SalesInvoiceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3122,6 +3338,7 @@ export type SalesInvoiceSelect<ExtArgs extends runtime.Types.Extensions.Internal
   creditNotes?: boolean | Prisma.SalesInvoice$creditNotesArgs<ExtArgs>
   consolidatedBillingLines?: boolean | Prisma.SalesInvoice$consolidatedBillingLinesArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.SalesInvoice$promotionUsagesArgs<ExtArgs>
+  promotionVoucherCodes?: boolean | Prisma.SalesInvoice$promotionVoucherCodesArgs<ExtArgs>
   _count?: boolean | Prisma.SalesInvoiceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["salesInvoice"]>
 
@@ -3164,6 +3381,7 @@ export type SalesInvoiceInclude<ExtArgs extends runtime.Types.Extensions.Interna
   creditNotes?: boolean | Prisma.SalesInvoice$creditNotesArgs<ExtArgs>
   consolidatedBillingLines?: boolean | Prisma.SalesInvoice$consolidatedBillingLinesArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.SalesInvoice$promotionUsagesArgs<ExtArgs>
+  promotionVoucherCodes?: boolean | Prisma.SalesInvoice$promotionVoucherCodesArgs<ExtArgs>
   _count?: boolean | Prisma.SalesInvoiceCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -3182,6 +3400,7 @@ export type $SalesInvoicePayload<ExtArgs extends runtime.Types.Extensions.Intern
     creditNotes: Prisma.$CreditNotePayload<ExtArgs>[]
     consolidatedBillingLines: Prisma.$ConsolidatedBillingLinePayload<ExtArgs>[]
     promotionUsages: Prisma.$PromotionUsagePayload<ExtArgs>[]
+    promotionVoucherCodes: Prisma.$PromotionVoucherCodePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3556,6 +3775,7 @@ export interface Prisma__SalesInvoiceClient<T, Null = never, ExtArgs extends run
   creditNotes<T extends Prisma.SalesInvoice$creditNotesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesInvoice$creditNotesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CreditNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   consolidatedBillingLines<T extends Prisma.SalesInvoice$consolidatedBillingLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesInvoice$consolidatedBillingLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConsolidatedBillingLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   promotionUsages<T extends Prisma.SalesInvoice$promotionUsagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesInvoice$promotionUsagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  promotionVoucherCodes<T extends Prisma.SalesInvoice$promotionVoucherCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesInvoice$promotionVoucherCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionVoucherCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4151,6 +4371,30 @@ export type SalesInvoice$promotionUsagesArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.PromotionUsageScalarFieldEnum | Prisma.PromotionUsageScalarFieldEnum[]
+}
+
+/**
+ * SalesInvoice.promotionVoucherCodes
+ */
+export type SalesInvoice$promotionVoucherCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionVoucherCode
+   */
+  select?: Prisma.PromotionVoucherCodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionVoucherCode
+   */
+  omit?: Prisma.PromotionVoucherCodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionVoucherCodeInclude<ExtArgs> | null
+  where?: Prisma.PromotionVoucherCodeWhereInput
+  orderBy?: Prisma.PromotionVoucherCodeOrderByWithRelationInput | Prisma.PromotionVoucherCodeOrderByWithRelationInput[]
+  cursor?: Prisma.PromotionVoucherCodeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PromotionVoucherCodeScalarFieldEnum | Prisma.PromotionVoucherCodeScalarFieldEnum[]
 }
 
 /**

@@ -966,6 +966,14 @@ export default function KitchenDisplaySystemPage() {
                   ? 'var(--color-success)'
                   : 'var(--border-strong)';
 
+                const cardGlow = ticket.isOverdue
+                  ? '0 0 16px rgba(239, 68, 68, 0.22)'
+                  : ticket.isWarning
+                  ? '0 0 12px rgba(245, 158, 11, 0.18)'
+                  : ticket.ticketStatus === 'DONE'
+                  ? '0 0 12px rgba(16, 185, 129, 0.16)'
+                  : '0 2px 8px rgba(0,0,0,0.04)';
+
                 const activeStation = stations.find((s) => s.id === selectedStationId);
                 const isCheckerTicket = Boolean(ticket.isCheckerScreen || activeStation?.isChecker);
 
@@ -976,9 +984,12 @@ export default function KitchenDisplaySystemPage() {
                     style={{
                       padding: 0,
                       overflow: 'hidden',
+                      borderRadius: '14px',
                       border: `2px solid ${borderColor}`,
+                      boxShadow: cardGlow,
                       display: 'flex',
                       flexDirection: 'column',
+                      transition: 'box-shadow 0.25s ease, border-color 0.25s ease',
                     }}
                   >
                     {/* TICKET HEADER */}
@@ -1038,16 +1049,32 @@ export default function KitchenDisplaySystemPage() {
                           )}
                         </div>
 
-                        {/* Timer Pill */}
+                        {/* Modern Adaptive Timer Pill */}
                         <span
-                          className={`badge ${
-                            ticket.isOverdue
-                              ? 'badge-danger'
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            fontWeight: 800,
+                            fontSize: '12px',
+                            padding: '3px 10px',
+                            borderRadius: '999px',
+                            background: ticket.isOverdue
+                              ? 'rgba(239, 68, 68, 0.15)'
                               : ticket.isWarning
-                              ? 'badge-warning'
-                              : 'badge-neutral'
-                          }`}
-                          style={{ fontWeight: 800 }}
+                              ? 'rgba(245, 158, 11, 0.15)'
+                              : 'rgba(16, 185, 129, 0.15)',
+                            color: ticket.isOverdue
+                              ? '#dc2626'
+                              : ticket.isWarning
+                              ? '#d97706'
+                              : '#059669',
+                            border: ticket.isOverdue
+                              ? '1px solid rgba(239, 68, 68, 0.4)'
+                              : ticket.isWarning
+                              ? '1px solid rgba(245, 158, 11, 0.4)'
+                              : '1px solid rgba(16, 185, 129, 0.4)',
+                          }}
                         >
                           ⏱️ {ticket.elapsedMinutes} {isId ? 'mnt' : 'min'}
                         </span>
@@ -1257,7 +1284,8 @@ export default function KitchenDisplaySystemPage() {
                                       {item.status === 'NEW' && (
                                         <button
                                           type="button"
-                                          className="btn btn-primary btn-sm"
+                                          className="btn btn-primary"
+                                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: 800, borderRadius: '8px' }}
                                           disabled={busyItemId === item.id}
                                           onClick={() => handleItemStatusChange(item, 'COOKING')}
                                         >
@@ -1267,7 +1295,8 @@ export default function KitchenDisplaySystemPage() {
                                       {(item.status === 'NEW' || item.status === 'COOKING') && (
                                         <button
                                           type="button"
-                                          className="btn btn-secondary btn-sm"
+                                          className="btn btn-secondary"
+                                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: 800, borderRadius: '8px' }}
                                           disabled={busyItemId === item.id}
                                           onClick={() => handleItemStatusChange(item, 'DONE')}
                                         >
@@ -1277,7 +1306,8 @@ export default function KitchenDisplaySystemPage() {
                                       {item.status === 'DONE' && (
                                         <button
                                           type="button"
-                                          className="btn btn-primary btn-sm"
+                                          className="btn btn-primary"
+                                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: 800, borderRadius: '8px', background: '#10b981', borderColor: '#10b981' }}
                                           disabled={busyItemId === item.id}
                                           onClick={() => handleItemStatusChange(item, 'CHECKED')}
                                         >
@@ -1379,7 +1409,8 @@ export default function KitchenDisplaySystemPage() {
                               {ticket.ticketStatus === 'NEW' && (
                                 <button
                                   type="button"
-                                  className="btn btn-secondary btn-sm"
+                                  className="btn btn-secondary"
+                                  style={{ padding: '8px 14px', fontSize: '12px', fontWeight: 800, borderRadius: '8px' }}
                                   disabled={busyTicketId === ticket.id}
                                   onClick={() =>
                                     setBumpConfirm({ ticket, targetStatus: 'COOKING' })
@@ -1391,7 +1422,8 @@ export default function KitchenDisplaySystemPage() {
                               {(ticket.ticketStatus === 'NEW' || ticket.ticketStatus === 'COOKING') && (
                                 <button
                                   type="button"
-                                  className="btn btn-secondary btn-sm"
+                                  className="btn btn-secondary"
+                                  style={{ padding: '8px 14px', fontSize: '12px', fontWeight: 800, borderRadius: '8px' }}
                                   disabled={busyTicketId === ticket.id}
                                   onClick={() =>
                                     setBumpConfirm({ ticket, targetStatus: 'DONE' })
@@ -1402,7 +1434,8 @@ export default function KitchenDisplaySystemPage() {
                               )}
                               <button
                                 type="button"
-                                className="btn btn-primary btn-sm"
+                                className="btn btn-primary"
+                                style={{ padding: '8px 16px', fontSize: '12px', fontWeight: 800, borderRadius: '8px', background: '#10b981', borderColor: '#10b981' }}
                                 disabled={busyTicketId === ticket.id}
                                 onClick={() =>
                                   setBumpConfirm({ ticket, targetStatus: 'CHECKED' })

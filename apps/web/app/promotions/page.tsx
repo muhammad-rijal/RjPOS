@@ -8,6 +8,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
+import { VoucherManagementModal } from '@/components/promotions/VoucherManagementModal';
 import { useToast } from '@/lib/toast-context';
 
 interface Promotion {
@@ -17,6 +18,9 @@ interface Promotion {
   description?: string;
   voucherCode?: string;
   isVoucher?: boolean;
+  voucherMode?: 'SINGLE_CODE' | 'UNIQUE_SERIALS';
+  voucherImageUrl?: string | null;
+  currentUsageCount?: number;
   type: 'PERCENTAGE' | 'FIXED_AMOUNT' | 'BUY_X_GET_Y' | 'TIERED_DISCOUNT' | 'BUNDLE_PRICE';
   rewardType?: 'SAME_OR_CATEGORY' | 'SPECIFIC_PRODUCT';
   rewardProductId?: string;
@@ -84,24 +88,8 @@ export default function PromotionsPage() {
     { id: 'b2b_sales', name: 'Sales B2B / Wholesale' },
   ]);
 
-  // Batch Voucher Generator State
-  const [batchModalOpen, setBatchModalOpen] = useState(false);
-  const [batchForm, setBatchForm] = useState({
-    prefix: 'VCH-',
-    count: 5,
-    name: 'Voucher Diskon Ritel',
-    type: 'PERCENTAGE' as Promotion['type'],
-    discountValue: 10,
-    minSpendAmount: 50000,
-    maxDiscountAmount: 25000,
-    usageLimitGlobal: 1, // 0 = unlimited, 1 = single-use coupon
-    usageLimitPerCustomer: 1, // 0 = unlimited
-    usageLimitPerDay: 0, // 0 = unlimited
-    startDate: new Date().toISOString().slice(0, 10),
-    endDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
-  });
-  const [isGeneratingBatch, setIsGeneratingBatch] = useState(false);
-  const [generatedBatchResult, setGeneratedBatchResult] = useState<any[] | null>(null);
+  // Voucher Management Modal State
+  const [voucherManagementPromo, setVoucherManagementPromo] = useState<Promotion | null>(null);
 
   // Modal State
   const [modalOpen, setModalOpen] = useState(false);
@@ -122,6 +110,8 @@ export default function PromotionsPage() {
     description: '',
     isVoucher: false,
     voucherCode: '',
+    voucherMode: 'SINGLE_CODE' as 'SINGLE_CODE' | 'UNIQUE_SERIALS',
+    voucherImageUrl: '',
     type: 'PERCENTAGE' as Promotion['type'],
     rewardType: 'SAME_OR_CATEGORY' as 'SAME_OR_CATEGORY' | 'SPECIFIC_PRODUCT',
     rewardProductId: '',
@@ -207,6 +197,8 @@ export default function PromotionsPage() {
       description: '',
       isVoucher: false,
       voucherCode: '',
+      voucherMode: 'SINGLE_CODE',
+      voucherImageUrl: '',
       type: 'PERCENTAGE',
       rewardType: 'SAME_OR_CATEGORY',
       rewardProductId: '',
@@ -277,6 +269,8 @@ export default function PromotionsPage() {
       description: p.description || '',
       isVoucher: p.isVoucher || !!p.voucherCode,
       voucherCode: p.voucherCode || '',
+      voucherMode: (p.voucherMode || (p.isVoucher ? 'SINGLE_CODE' : 'SINGLE_CODE')) as 'SINGLE_CODE' | 'UNIQUE_SERIALS',
+      voucherImageUrl: p.voucherImageUrl || '',
       type: p.type,
       rewardType: p.rewardType || 'SAME_OR_CATEGORY',
       rewardProductId: p.rewardProductId || '',
@@ -336,8 +330,8 @@ export default function PromotionsPage() {
       setFormError(isId ? 'Nama promosi dan kode unik wajib diisi.' : 'Promotion name and unique code are required.');
       return;
     }
-    if (formData.isVoucher && !formData.voucherCode.trim()) {
-      setFormError(isId ? 'Kode voucher kupon wajib diisi jika tipe adalah voucher.' : 'Coupon voucher code is required if type is voucher.');
+    if (formData.isVoucher && formData.voucherMode === 'SINGLE_CODE' && !formData.voucherCode.trim()) {
+      setFormError(isId ? 'Kode voucher bersama wajib diisi jika tipe adalah voucher dengan kode tetap.' : 'Coupon voucher code is required if type is single code voucher.');
       return;
     }
 
@@ -365,7 +359,9 @@ export default function PromotionsPage() {
         name: formData.name.trim(),
         description: formData.description.trim() || undefined,
         isVoucher: formData.isVoucher,
-        voucherCode: formData.isVoucher ? formData.voucherCode.trim().toUpperCase() : undefined,
+        voucherMode: formData.isVoucher ? formData.voucherMode : 'SINGLE_CODE',
+        voucherCode: formData.isVoucher && formData.voucherMode === 'SINGLE_CODE' ? formData.voucherCode.trim().toUpperCase() : undefined,
+        voucherImageUrl: formData.isVoucher && formData.voucherImageUrl ? formData.voucherImageUrl : undefined,
         type: formData.type,
         rewardType: formData.type === 'BUY_X_GET_Y' ? formData.rewardType : undefined,
         rewardProductId: formData.type === 'BUY_X_GET_Y' && formData.rewardType === 'SPECIFIC_PRODUCT' && formData.rewardProductId ? formData.rewardProductId : undefined,
@@ -427,42 +423,6 @@ export default function PromotionsPage() {
       setFormError(err.message || 'Terjadi kesalahan saat menyimpan.');
     } finally {
       setIsSubmitting(false);
-    }
-  };
-
-  const handleGenerateBatchVouchers = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!batchForm.prefix.trim()) {
-      showToast('error', 'Prefix kode voucher wajib diisi');
-      return;
-    }
-    const count = Math.min(100, Math.max(1, Number(batchForm.count) || 5));
-    setIsGeneratingBatch(true);
-    setGeneratedBatchResult(null);
-
-    try {
-      const res = await api.post<any>('/promotions/batch', {
-        prefix: batchForm.prefix.trim().toUpperCase(),
-        nameTemplate: batchForm.name.trim(),
-        count,
-        type: batchForm.type,
-        discountValue: Number(batchForm.discountValue) || 0,
-        minSpendAmount: Number(batchForm.minSpendAmount) > 0 ? Number(batchForm.minSpendAmount) : undefined,
-        maxDiscountAmount: Number(batchForm.maxDiscountAmount) > 0 ? Number(batchForm.maxDiscountAmount) : undefined,
-        usageLimitGlobal: Number(batchForm.usageLimitGlobal) > 0 ? Number(batchForm.usageLimitGlobal) : undefined,
-        usageLimitPerCustomer: Number(batchForm.usageLimitPerCustomer) > 0 ? Number(batchForm.usageLimitPerCustomer) : undefined,
-        usageLimitPerDay: Number(batchForm.usageLimitPerDay) > 0 ? Number(batchForm.usageLimitPerDay) : undefined,
-        startDate: batchForm.startDate ? new Date(batchForm.startDate).toISOString() : undefined,
-        endDate: batchForm.endDate ? new Date(batchForm.endDate).toISOString() : undefined,
-      });
-
-      setGeneratedBatchResult(res.vouchers || []);
-      showToast('success', `${count} kode voucher berhasil dibuat secara instan`);
-      await loadData();
-    } catch (err: any) {
-      showToast('error', err.message || 'Gagal membuat batch voucher');
-    } finally {
-      setIsGeneratingBatch(false);
     }
   };
 
@@ -595,16 +555,6 @@ export default function PromotionsPage() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={() => {
-              setGeneratedBatchResult(null);
-              setBatchModalOpen(true);
-            }}
-            className="btn btn-secondary"
-          >
-            ⚡ Generator Batch Voucher
-          </button>
           <Link href="/promotions/simulator" className="btn btn-secondary">
             🧪 {t('promo.simulatorBtn')}
           </Link>
@@ -617,9 +567,9 @@ export default function PromotionsPage() {
       {/* Tabs */}
       <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
         {[
-          { key: 'ALL', label: `Semua Promosi (${promotions.length})` },
-          { key: 'PROMO', label: `Diskon Otomatis (${promotions.filter((p) => !p.isVoucher && !p.voucherCode).length})` },
-          { key: 'VOUCHER', label: `Voucher & Kupon (${promotions.filter((p) => p.isVoucher || !!p.voucherCode).length})` },
+          { key: 'ALL', label: `${isId ? 'Semua Promosi' : 'All Promotions'} (${promotions.length})` },
+          { key: 'PROMO', label: `${isId ? 'Diskon Otomatis' : 'Automatic Discounts'} (${promotions.filter((p) => !p.isVoucher && !p.voucherCode).length})` },
+          { key: 'VOUCHER', label: `${isId ? 'Voucher & Kupon' : 'Vouchers & Coupons'} (${promotions.filter((p) => p.isVoucher || !!p.voucherCode).length})` },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -745,11 +695,37 @@ export default function PromotionsPage() {
                           <span className="badge badge-sand" style={{ fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
                             {p.code}
                           </span>
-                          {p.voucherCode && (
+                          {p.isVoucher ? (
+                            <button
+                              type="button"
+                              onClick={() => setVoucherManagementPromo(p)}
+                              className="badge badge-primary"
+                              style={{
+                                fontFamily: 'var(--font-mono)',
+                                fontSize: '11px',
+                                border: 'none',
+                                cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                              }}
+                              title={
+                                isId
+                                  ? (p.voucherMode === 'UNIQUE_SERIALS'
+                                      ? 'Klik untuk Kelola Nomor Seri Voucher & Cetak'
+                                      : 'Klik untuk Desain Template Kartu & Cetak')
+                                  : (p.voucherMode === 'UNIQUE_SERIALS'
+                                      ? 'Click to Manage Voucher Serials & Print'
+                                      : 'Click to Design Card Template & Print')
+                              }
+                            >
+                              🎟️ {p.voucherMode === 'UNIQUE_SERIALS' ? (isId ? 'Nomor Seri Unik' : 'Unique Serials') : p.voucherCode || 'Voucher'}
+                            </button>
+                          ) : p.voucherCode ? (
                             <span className="badge badge-primary" style={{ fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
                               🎟️ {p.voucherCode}
                             </span>
-                          )}
+                          ) : null}
                           {p.isDeliveryOnly ? (
                             <span className="badge badge-warning" style={{ fontSize: '10px' }}>
                               🛵 Khusus Delivery
@@ -816,6 +792,24 @@ export default function PromotionsPage() {
                       <td style={{ textAlign: 'right' }}>
                         <ActionMenu
                           actions={[
+                            ...(p.isVoucher
+                              ? [
+                                  {
+                                    label:
+                                      p.voucherMode === 'UNIQUE_SERIALS'
+                                        ? (isId ? '🎟️ Kelola Nomor Seri & Cetak' : '🎟️ Manage Serials & Print')
+                                        : (isId ? '🎨 Desain Template & Cetak' : '🎨 Template Design & Print'),
+                                    icon: (
+                                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <rect x="2" y="6" width="20" height="12" rx="2" />
+                                        <circle cx="12" cy="12" r="2" />
+                                        <path d="M6 12h.01M18 12h.01" />
+                                      </svg>
+                                    ),
+                                    onClick: () => setVoucherManagementPromo(p),
+                                  },
+                                ]
+                              : []),
                             {
                               label: 'Ubah Promosi',
                               icon: (
@@ -1012,17 +1006,95 @@ export default function PromotionsPage() {
                   </label>
 
                   {formData.isVoucher && (
-                    <div style={{ marginTop: '10px' }}>
-                      <label className="form-label">Kode Voucher (Wajib diinput kasir/pembeli di POS) *</label>
-                      <input
-                        type="text"
-                        className="form-input"
-                        placeholder="Contoh: FOODSAVER20 / RJVIP2026"
-                        value={formData.voucherCode}
-                        onChange={(e) => setFormData({ ...formData, voucherCode: e.target.value.toUpperCase() })}
-                        style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, width: '280px' }}
-                        required={formData.isVoucher}
-                      />
+                    <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
+                      <label className="form-label" style={{ fontWeight: 700, marginBottom: '6px' }}>Mode Kode Voucher</label>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
+                        <label
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '8px',
+                            padding: '10px 12px',
+                            borderRadius: '8px',
+                            border: `1px solid ${formData.voucherMode === 'UNIQUE_SERIALS' ? 'var(--brand-ocean, #2563eb)' : 'var(--border-subtle)'}`,
+                            backgroundColor: formData.voucherMode === 'UNIQUE_SERIALS' ? 'rgba(37, 99, 235, 0.05)' : 'transparent',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <input
+                            type="radio"
+                            name="voucherMode"
+                            checked={formData.voucherMode === 'UNIQUE_SERIALS'}
+                            onChange={() => setFormData({ ...formData, voucherMode: 'UNIQUE_SERIALS' })}
+                            style={{ marginTop: '3px' }}
+                          />
+                          <div>
+                            <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text-main)' }}>
+                              {isId ? '⚡ Nomor Seri Unik (Single-Use)' : '⚡ Unique Serial Numbers (Single-Use)'}
+                            </div>
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                              {isId
+                                ? 'Setiap nomor voucher unik di-generate otomatis dan hanya berlaku 1 kali pakai. Master promosi tetap 1 baris.'
+                                : 'Each voucher code is generated uniquely and valid for single use only. Promotion rule stays as 1 master row.'}
+                            </div>
+                          </div>
+                        </label>
+
+                        <label
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            gap: '8px',
+                            padding: '10px 12px',
+                            borderRadius: '8px',
+                            border: `1px solid ${formData.voucherMode === 'SINGLE_CODE' ? 'var(--brand-ocean, #2563eb)' : 'var(--border-subtle)'}`,
+                            backgroundColor: formData.voucherMode === 'SINGLE_CODE' ? 'rgba(37, 99, 235, 0.05)' : 'transparent',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <input
+                            type="radio"
+                            name="voucherMode"
+                            checked={formData.voucherMode === 'SINGLE_CODE'}
+                            onChange={() => setFormData({ ...formData, voucherMode: 'SINGLE_CODE' })}
+                            style={{ marginTop: '3px' }}
+                          />
+                          <div>
+                            <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text-main)' }}>
+                              {isId ? '🔑 Satu Kode Promo Bersama' : '🔑 Shared Coupon Code'}
+                            </div>
+                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                              {isId
+                                ? 'Semua pelanggan memakai kode yang sama (contoh: DISKONHEMAT) sesuai batas kuota.'
+                                : 'All customers redeem the same promo code (e.g. SAVER20) up to the quota limit.'}
+                            </div>
+                          </div>
+                        </label>
+                      </div>
+
+                      {formData.voucherMode === 'SINGLE_CODE' ? (
+                        <div>
+                          <label className="form-label">{isId ? 'Kode Voucher Bersama *' : 'Shared Coupon Code *'}</label>
+                          <input
+                            type="text"
+                            className="form-input"
+                            placeholder={isId ? 'Contoh: FOODSAVER20 / RJVIP2026' : 'e.g. FOODSAVER20 / RJVIP2026'}
+                            value={formData.voucherCode}
+                            onChange={(e) => setFormData({ ...formData, voucherCode: e.target.value.toUpperCase() })}
+                            style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, width: '280px' }}
+                            required={formData.voucherMode === 'SINGLE_CODE'}
+                          />
+                        </div>
+                      ) : (
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                          💡{' '}
+                          <em>
+                            {isId
+                              ? 'Nomor seri unik dapat di-generate otomatis (1 - 500 nomor per klik) dan dicetak melalui tombol 🎟️ Kelola Nomor Seri & Cetak pada daftar promosi.'
+                              : 'Unique serial numbers can be generated automatically (1 - 500 codes per click) and printed via 🎟️ Manage Serials & Print button in promotions list.'}
+                          </em>
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -2026,88 +2098,156 @@ export default function PromotionsPage() {
 
                 <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                   <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)', marginBottom: '6px' }}>
-                    📊 BATAS KUOTA PENGGUNAAN PERIODIK
+                    {formData.isVoucher && formData.voucherMode === 'UNIQUE_SERIALS'
+                      ? (isId ? '🎟️ BATAS KUOTA PENERBITAN & KLAIM NOMOR SERI UNIK' : '🎟️ UNIQUE SERIAL ISSUANCE & REDEMPTION LIMITS')
+                      : (isId ? '📊 BATAS KUOTA PENGGUNAAN PERIODIK' : '📊 PERIODIC USAGE LIMITS')}
                   </div>
-                  <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '14px' }}>
-                    💡 <strong>Aturan Kuota:</strong> Jika bernilai <strong>0</strong> atau dikosongkan, kuota dihitung sebagai <strong>Tak Terbatas (Unlimited)</strong>.
-                  </p>
 
-                  <div className="grid-3" style={{ gap: '14px' }}>
-                    <div className="form-group">
-                      <label className="form-label">Total Kuota Global (0 = Tak Terbatas)</label>
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-input"
-                        value={formData.usageLimitGlobal}
-                        onChange={(e) => setFormData({ ...formData, usageLimitGlobal: parseInt(e.target.value) || 0 })}
-                      />
-                      <small style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
-                        {formData.usageLimitGlobal === 0 ? '✓ Tak Terbatas' : `Maks ${formData.usageLimitGlobal}x total`}
-                      </small>
-                    </div>
+                  {formData.isVoucher && formData.voucherMode === 'UNIQUE_SERIALS' ? (
+                    <div>
+                      <div
+                        style={{
+                          background: 'var(--bg-subtle)',
+                          padding: '12px 14px',
+                          borderRadius: 'var(--radius-sm)',
+                          border: '1px solid var(--border-subtle)',
+                          marginBottom: '16px',
+                          fontSize: '12px',
+                          color: 'var(--text-main)',
+                          lineHeight: 1.5,
+                        }}
+                      >
+                        ℹ️ <strong>{isId ? 'Mode Voucher Seri Unik (Single-Use):' : 'Unique Serial Voucher Mode (Single-Use):'}</strong>{' '}
+                        {isId
+                          ? 'Setiap tiket/nomor seri hanya berlaku 1 kali pakai. Kuota periodik (reset harian, mingguan, bulanan) dinonaktifkan otomatis agar tiket fisik/digital yang sah tidak ditolak di kasir POS.'
+                          : 'Each ticket serial is strictly single-use. Periodic reset quotas (daily, weekly, monthly) are automatically disabled so valid physical/digital vouchers are never rejected at the POS checkout.'}
+                      </div>
 
-                    <div className="form-group">
-                      <label className="form-label">Maks Pakai per Pelanggan (0 = Tak Terbatas)</label>
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-input"
-                        value={formData.usageLimitPerCustomer}
-                        onChange={(e) => setFormData({ ...formData, usageLimitPerCustomer: parseInt(e.target.value) || 0 })}
-                      />
-                      <small style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
-                        {formData.usageLimitPerCustomer === 0 ? '✓ Tak Terbatas' : `Maks ${formData.usageLimitPerCustomer}x per user`}
-                      </small>
-                    </div>
+                      <div className="grid-2" style={{ gap: '14px' }}>
+                        <div className="form-group">
+                          <label className="form-label">
+                            {isId ? 'Plafon Maksimal Tiket Diterbitkan (0 = Tak Terbatas)' : 'Max Generated Serials Quota (0 = Unlimited)'}
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            className="form-input"
+                            value={formData.usageLimitGlobal}
+                            onChange={(e) => setFormData({ ...formData, usageLimitGlobal: parseInt(e.target.value) || 0 })}
+                          />
+                          <small style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                            {formData.usageLimitGlobal === 0
+                              ? (isId ? '✓ Tak Terbatas (Admin bebas generate tiket kapan saja)' : '✓ Unlimited (Admin can generate tickets anytime)')
+                              : (isId ? `Maksimal ${formData.usageLimitGlobal} tiket voucher dapat digenerate` : `Max ${formData.usageLimitGlobal} voucher tickets can be generated`)}
+                          </small>
+                        </div>
 
-                    <div className="form-group">
-                      <label className="form-label">Kuota Reset Harian (0 = Tak Terbatas)</label>
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-input"
-                        value={formData.usageLimitPerDay}
-                        onChange={(e) => setFormData({ ...formData, usageLimitPerDay: parseInt(e.target.value) || 0 })}
-                      />
-                      <small style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
-                        {formData.usageLimitPerDay === 0 ? '✓ Tak Terbatas' : `Reset ${formData.usageLimitPerDay}x per hari`}
-                      </small>
+                        <div className="form-group">
+                          <label className="form-label">
+                            {isId ? 'Maks Klaim per Pelanggan (0 = Bebas / Tak Terbatas)' : 'Max Redemptions per Customer (0 = Unlimited)'}
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            className="form-input"
+                            value={formData.usageLimitPerCustomer}
+                            onChange={(e) => setFormData({ ...formData, usageLimitPerCustomer: parseInt(e.target.value) || 0 })}
+                          />
+                          <small style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                            {formData.usageLimitPerCustomer === 0
+                              ? (isId ? '✓ Bebas klaim per pelanggan' : '✓ Unlimited claims per customer')
+                              : (isId ? `Maksimal ${formData.usageLimitPerCustomer} tiket per akun member` : `Max ${formData.usageLimitPerCustomer} tickets per member account`)}
+                          </small>
+                        </div>
+                      </div>
                     </div>
+                  ) : (
+                    <div>
+                      <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '14px' }}>
+                        💡 <strong>{isId ? 'Aturan Kuota:' : 'Quota Rules:'}</strong>{' '}
+                        {isId
+                          ? 'Jika bernilai 0 atau dikosongkan, kuota dihitung sebagai Tak Terbatas (Unlimited).'
+                          : 'If set to 0 or left empty, quota is calculated as Unlimited.'}
+                      </p>
 
-                    <div className="form-group">
-                      <label className="form-label">Kuota Reset Mingguan (0 = Bebas)</label>
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-input"
-                        value={formData.usageLimitPerWeek}
-                        onChange={(e) => setFormData({ ...formData, usageLimitPerWeek: parseInt(e.target.value) || 0 })}
-                      />
-                    </div>
+                      <div className="grid-3" style={{ gap: '14px' }}>
+                        <div className="form-group">
+                          <label className="form-label">{isId ? 'Total Kuota Global (0 = Tak Terbatas)' : 'Total Global Quota (0 = Unlimited)'}</label>
+                          <input
+                            type="number"
+                            min="0"
+                            className="form-input"
+                            value={formData.usageLimitGlobal}
+                            onChange={(e) => setFormData({ ...formData, usageLimitGlobal: parseInt(e.target.value) || 0 })}
+                          />
+                          <small style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                            {formData.usageLimitGlobal === 0 ? (isId ? '✓ Tak Terbatas' : '✓ Unlimited') : (isId ? `Maks ${formData.usageLimitGlobal}x total` : `Max ${formData.usageLimitGlobal}x total`)}
+                          </small>
+                        </div>
 
-                    <div className="form-group">
-                      <label className="form-label">Kuota Reset Bulanan (0 = Bebas)</label>
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-input"
-                        value={formData.usageLimitPerMonth}
-                        onChange={(e) => setFormData({ ...formData, usageLimitPerMonth: parseInt(e.target.value) || 0 })}
-                      />
-                    </div>
+                        <div className="form-group">
+                          <label className="form-label">{isId ? 'Maks Pakai per Pelanggan (0 = Tak Terbatas)' : 'Max Usage per Customer (0 = Unlimited)'}</label>
+                          <input
+                            type="number"
+                            min="0"
+                            className="form-input"
+                            value={formData.usageLimitPerCustomer}
+                            onChange={(e) => setFormData({ ...formData, usageLimitPerCustomer: parseInt(e.target.value) || 0 })}
+                          />
+                          <small style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                            {formData.usageLimitPerCustomer === 0 ? (isId ? '✓ Tak Terbatas' : '✓ Unlimited') : (isId ? `Maks ${formData.usageLimitPerCustomer}x per user` : `Max ${formData.usageLimitPerCustomer}x per user`)}
+                          </small>
+                        </div>
 
-                    <div className="form-group">
-                      <label className="form-label">Maks Pakai User per Hari (0 = Bebas)</label>
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-input"
-                        value={formData.usageLimitPerCustomerPerDay}
-                        onChange={(e) => setFormData({ ...formData, usageLimitPerCustomerPerDay: parseInt(e.target.value) || 0 })}
-                      />
+                        <div className="form-group">
+                          <label className="form-label">{isId ? 'Kuota Reset Harian (0 = Tak Terbatas)' : 'Daily Reset Quota (0 = Unlimited)'}</label>
+                          <input
+                            type="number"
+                            min="0"
+                            className="form-input"
+                            value={formData.usageLimitPerDay}
+                            onChange={(e) => setFormData({ ...formData, usageLimitPerDay: parseInt(e.target.value) || 0 })}
+                          />
+                          <small style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
+                            {formData.usageLimitPerDay === 0 ? (isId ? '✓ Tak Terbatas' : '✓ Unlimited') : (isId ? `Reset ${formData.usageLimitPerDay}x per hari` : `Reset ${formData.usageLimitPerDay}x per day`)}
+                          </small>
+                        </div>
+
+                        <div className="form-group">
+                          <label className="form-label">{isId ? 'Kuota Reset Mingguan (0 = Bebas)' : 'Weekly Reset Quota (0 = Unlimited)'}</label>
+                          <input
+                            type="number"
+                            min="0"
+                            className="form-input"
+                            value={formData.usageLimitPerWeek}
+                            onChange={(e) => setFormData({ ...formData, usageLimitPerWeek: parseInt(e.target.value) || 0 })}
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label className="form-label">{isId ? 'Kuota Reset Bulanan (0 = Bebas)' : 'Monthly Reset Quota (0 = Unlimited)'}</label>
+                          <input
+                            type="number"
+                            min="0"
+                            className="form-input"
+                            value={formData.usageLimitPerMonth}
+                            onChange={(e) => setFormData({ ...formData, usageLimitPerMonth: parseInt(e.target.value) || 0 })}
+                          />
+                        </div>
+
+                        <div className="form-group">
+                          <label className="form-label">{isId ? 'Maks Pakai User per Hari (0 = Bebas)' : 'Max User Usage per Day (0 = Unlimited)'}</label>
+                          <input
+                            type="number"
+                            min="0"
+                            className="form-input"
+                            value={formData.usageLimitPerCustomerPerDay}
+                            onChange={(e) => setFormData({ ...formData, usageLimitPerCustomerPerDay: parseInt(e.target.value) || 0 })}
+                          />
+                        </div>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             )}
@@ -2221,245 +2361,15 @@ export default function PromotionsPage() {
         </div>
       </ModalPortal>
 
-      {/* Batch Voucher Generator Modal */}
-      {batchModalOpen && (
-        <ModalPortal isOpen={batchModalOpen} onClose={() => setBatchModalOpen(false)}>
-          <div className="modal-card" style={{ maxWidth: '640px' }}>
-            <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                ⚡ Generator Batch Kode Voucher
-              </h2>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setBatchModalOpen(false)}>✕</button>
-            </div>
-
-            {generatedBatchResult && generatedBatchResult.length > 0 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                <div className="alert alert-success">
-                  🎉 <strong>Berhasil!</strong> Dibuat {generatedBatchResult.length} kode voucher unik.
-                </div>
-
-                <div style={{ maxHeight: '240px', overflowY: 'auto', background: 'var(--bg-canvas)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', padding: '12px' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '8px' }}>
-                    {generatedBatchResult.map((v: any, idx: number) => (
-                      <div
-                        key={idx}
-                        style={{
-                          background: 'var(--bg-surface)',
-                          padding: '6px 10px',
-                          borderRadius: '4px',
-                          fontFamily: 'var(--font-mono)',
-                          fontWeight: 700,
-                          fontSize: '12px',
-                          border: '1px solid var(--border-subtle)',
-                          textAlign: 'center',
-                          color: 'var(--brand-ocean)',
-                        }}
-                      >
-                        {v.voucherCode}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      const allCodes = generatedBatchResult.map((v) => v.voucherCode).join('\n');
-                      navigator.clipboard.writeText(allCodes);
-                      showToast('success', locale === 'id' ? 'Semua kode voucher disalin ke clipboard!' : 'All voucher codes copied to clipboard!');
-                    }}
-                  >
-                    📋 Salin Semua Kode ({generatedBatchResult.length})
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => {
-                      setGeneratedBatchResult(null);
-                      setBatchModalOpen(false);
-                    }}
-                  >
-                    Selesai
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleGenerateBatchVouchers} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0 }}>
-                  Buat hingga 100 kode voucher unik secara instan untuk kampanye pemasaran, event promosi, atau reward pelanggan.
-                </p>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">Prefix Kupon *</label>
-                    <input
-                      type="text"
-                      className="form-input"
-                      value={batchForm.prefix}
-                      onChange={(e) => setBatchForm({ ...batchForm, prefix: e.target.value.toUpperCase() })}
-                      placeholder="Contoh: HEMAT-"
-                      required
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Jumlah Voucher Dibuat (1 - 100)</label>
-                    <input
-                      type="number"
-                      className="form-input"
-                      min="1"
-                      max="100"
-                      value={batchForm.count}
-                      onChange={(e) => setBatchForm({ ...batchForm, count: Math.min(100, Math.max(1, Number(e.target.value) || 1)) })}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Nama Kampanye Voucher</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    value={batchForm.name}
-                    onChange={(e) => setBatchForm({ ...batchForm, name: e.target.value })}
-                    required
-                  />
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">{isId ? 'Tipe Diskon' : 'Discount Type'}</label>
-                    <select
-                      className="form-select"
-                      value={batchForm.type}
-                      onChange={(e) => setBatchForm({ ...batchForm, type: e.target.value as any })}
-                    >
-                      <option value="PERCENTAGE">Persentase (%)</option>
-                      <option value="FIXED_AMOUNT">Potongan Tetap (Rp)</option>
-                    </select>
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">
-                      Nilai Diskon ({batchForm.type === 'PERCENTAGE' ? '%' : 'Rp'})
-                    </label>
-                    <input
-                      type="number"
-                      className="form-input"
-                      min="1"
-                      value={batchForm.discountValue}
-                      onChange={(e) => setBatchForm({ ...batchForm, discountValue: Number(e.target.value) || 0 })}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">Min. Belanja (0 = Bebas)</label>
-                    <input
-                      type="number"
-                      className="form-input"
-                      min="0"
-                      value={batchForm.minSpendAmount}
-                      onChange={(e) => setBatchForm({ ...batchForm, minSpendAmount: Number(e.target.value) || 0 })}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">{isId ? 'Maks. Diskon (0 = Bebas)' : 'Max Discount (0 = Unlimited)'}</label>
-                    <input
-                      type="number"
-                      className="form-input"
-                      min="0"
-                      value={batchForm.maxDiscountAmount}
-                      onChange={(e) => setBatchForm({ ...batchForm, maxDiscountAmount: Number(e.target.value) || 0 })}
-                    />
-                  </div>
-                </div>
-
-                {/* Quota Rules in Batch Generator */}
-                <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '8px' }}>
-                    📊 BATAS PENGGUNAAN (0 = TAK TERBATAS)
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
-                    <div className="form-group" style={{ margin: 0 }}>
-                      <label className="form-label" style={{ fontSize: '11px' }}>Total Kuota per Kode</label>
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-input form-input-sm"
-                        value={batchForm.usageLimitGlobal}
-                        onChange={(e) => setBatchForm({ ...batchForm, usageLimitGlobal: Number(e.target.value) || 0 })}
-                      />
-                      <small style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                        {batchForm.usageLimitGlobal === 0 ? '∞ Tak Terbatas' : `${batchForm.usageLimitGlobal}x pakai`}
-                      </small>
-                    </div>
-                    <div className="form-group" style={{ margin: 0 }}>
-                      <label className="form-label" style={{ fontSize: '11px' }}>Maks Pakai / User</label>
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-input form-input-sm"
-                        value={batchForm.usageLimitPerCustomer}
-                        onChange={(e) => setBatchForm({ ...batchForm, usageLimitPerCustomer: Number(e.target.value) || 0 })}
-                      />
-                      <small style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                        {batchForm.usageLimitPerCustomer === 0 ? '∞ Tak Terbatas' : `${batchForm.usageLimitPerCustomer}x/user`}
-                      </small>
-                    </div>
-                    <div className="form-group" style={{ margin: 0 }}>
-                      <label className="form-label" style={{ fontSize: '11px' }}>Kuota Reset / Hari</label>
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-input form-input-sm"
-                        value={batchForm.usageLimitPerDay}
-                        onChange={(e) => setBatchForm({ ...batchForm, usageLimitPerDay: Number(e.target.value) || 0 })}
-                      />
-                      <small style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                        {batchForm.usageLimitPerDay === 0 ? '∞ Tak Terbatas' : `${batchForm.usageLimitPerDay}x/hari`}
-                      </small>
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                  <div className="form-group">
-                    <label className="form-label">Tanggal Mulai</label>
-                    <input
-                      type="date"
-                      className="form-input"
-                      value={batchForm.startDate}
-                      onChange={(e) => setBatchForm({ ...batchForm, startDate: e.target.value })}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Tanggal Kedaluwarsa</label>
-                    <input
-                      type="date"
-                      className="form-input"
-                      value={batchForm.endDate}
-                      onChange={(e) => setBatchForm({ ...batchForm, endDate: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', marginTop: '8px' }}>
-                  <button type="button" className="btn btn-secondary" onClick={() => setBatchModalOpen(false)}>
-                    Batal
-                  </button>
-                  <button type="submit" className="btn btn-primary" disabled={isGeneratingBatch}>
-                    {isGeneratingBatch ? 'Membuat Voucher...' : `⚡ Buat ${batchForm.count} Voucher Sekarang`}
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </ModalPortal>
+      {/* Voucher Management & Print Modal */}
+      {voucherManagementPromo && (
+        <VoucherManagementModal
+          isOpen={!!voucherManagementPromo}
+          onClose={() => setVoucherManagementPromo(null)}
+          promotion={voucherManagementPromo}
+          onPromotionUpdated={loadData}
+          locale={locale}
+        />
       )}
 
       {/* Standardized Confirmation Modal */}

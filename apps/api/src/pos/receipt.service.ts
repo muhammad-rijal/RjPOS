@@ -275,14 +275,15 @@ export class ReceiptService {
     textLines.push(`DATE       : ${orderDateStr}`);
     textLines.push(`CASHIER    : ${order.cashier?.displayName ?? order.cashier?.email ?? 'Kasir'}`);
     textLines.push(`REGISTER   : ${order.register?.name ?? 'POS'}`);
-    if (order.diningType) {
+    const isRestaurant = order.outlet?.outletType === 'RESTAURANT';
+    if (isRestaurant && order.diningType) {
       const diningLabel = order.diningType === 'TAKE_AWAY' ? 'TAKE-AWAY' : order.diningType === 'DELIVERY' ? 'DELIVERY' : 'DINE-IN';
       textLines.push(`SERVICE    : ${diningLabel}`);
     }
-    if ((order as any).table?.name || order.tableId) {
+    if (isRestaurant && ((order as any).table?.name || order.tableId)) {
       textLines.push(`TABLE      : Meja ${(order as any).table?.name ?? order.tableId}`);
     }
-    if (order.queueNumber) {
+    if (isRestaurant && order.queueNumber) {
       textLines.push('========================================');
       textLines.push(`      *** NO. ANTREAN: #${String(order.queueNumber).padStart(3, '0')} ***`);
       textLines.push('========================================');
@@ -320,6 +321,12 @@ export class ReceiptService {
     textLines.push(`SUBTOTAL   : ${subtotalNum.toLocaleString('id-ID').padStart(25)}`);
     if (discountNum > 0) {
       textLines.push(`DISCOUNT   : ${(-discountNum).toLocaleString('id-ID').padStart(25)}`);
+    }
+    if (isRestaurant && Number(order.packagingFeeAmount || 0) > 0) {
+      textLines.push(`PACKAGING  : ${Number(order.packagingFeeAmount).toLocaleString('id-ID').padStart(25)}`);
+    }
+    if (isRestaurant && Number(order.serviceChargeAmount || 0) > 0) {
+      textLines.push(`SVC CHARGE : ${Number(order.serviceChargeAmount).toLocaleString('id-ID').padStart(25)}`);
     }
     if (taxNum > 0) {
       textLines.push(`TAX        : ${taxNum.toLocaleString('id-ID').padStart(25)}`);
@@ -374,10 +381,10 @@ export class ReceiptService {
         warehouseName: order.warehouse?.name ?? 'Gudang Utama',
         customerName: order.customer?.name ?? (order as any).customerName ?? null,
         salesChannelName: order.salesChannel?.name ?? null,
-        diningType: order.diningType ?? null,
-        tableName: (order as any).table?.name ?? null,
-        queueNumber: order.queueNumber ?? null,
-        formattedQueueNumber: order.queueNumber ? `#${String(order.queueNumber).padStart(3, '0')}` : null,
+        diningType: isRestaurant ? (order.diningType ?? null) : null,
+        tableName: isRestaurant ? ((order as any).table?.name ?? null) : null,
+        queueNumber: isRestaurant ? (order.queueNumber ?? null) : null,
+        formattedQueueNumber: (isRestaurant && order.queueNumber) ? `#${String(order.queueNumber).padStart(3, '0')}` : null,
       },
       items: displayedItems,
       financials: {

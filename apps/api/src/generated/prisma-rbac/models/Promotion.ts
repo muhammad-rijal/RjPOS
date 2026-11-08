@@ -75,6 +75,8 @@ export type PromotionMinAggregateOutputType = {
   description: string | null
   voucherCode: string | null
   isVoucher: boolean | null
+  voucherMode: string | null
+  voucherImageUrl: string | null
   type: $Enums.PromotionType | null
   status: $Enums.PromotionStatus | null
   priority: number | null
@@ -122,6 +124,8 @@ export type PromotionMaxAggregateOutputType = {
   description: string | null
   voucherCode: string | null
   isVoucher: boolean | null
+  voucherMode: string | null
+  voucherImageUrl: string | null
   type: $Enums.PromotionType | null
   status: $Enums.PromotionStatus | null
   priority: number | null
@@ -169,6 +173,8 @@ export type PromotionCountAggregateOutputType = {
   description: number
   voucherCode: number
   isVoucher: number
+  voucherMode: number
+  voucherImageUrl: number
   type: number
   status: number
   priority: number
@@ -268,6 +274,8 @@ export type PromotionMinAggregateInputType = {
   description?: true
   voucherCode?: true
   isVoucher?: true
+  voucherMode?: true
+  voucherImageUrl?: true
   type?: true
   status?: true
   priority?: true
@@ -315,6 +323,8 @@ export type PromotionMaxAggregateInputType = {
   description?: true
   voucherCode?: true
   isVoucher?: true
+  voucherMode?: true
+  voucherImageUrl?: true
   type?: true
   status?: true
   priority?: true
@@ -362,6 +372,8 @@ export type PromotionCountAggregateInputType = {
   description?: true
   voucherCode?: true
   isVoucher?: true
+  voucherMode?: true
+  voucherImageUrl?: true
   type?: true
   status?: true
   priority?: true
@@ -504,6 +516,8 @@ export type PromotionGroupByOutputType = {
   description: string | null
   voucherCode: string | null
   isVoucher: boolean
+  voucherMode: string | null
+  voucherImageUrl: string | null
   type: $Enums.PromotionType
   status: $Enums.PromotionStatus
   priority: number
@@ -582,6 +596,8 @@ export type PromotionWhereInput = {
   description?: Prisma.StringNullableFilter<"Promotion"> | string | null
   voucherCode?: Prisma.StringNullableFilter<"Promotion"> | string | null
   isVoucher?: Prisma.BoolFilter<"Promotion"> | boolean
+  voucherMode?: Prisma.StringNullableFilter<"Promotion"> | string | null
+  voucherImageUrl?: Prisma.StringNullableFilter<"Promotion"> | string | null
   type?: Prisma.EnumPromotionTypeFilter<"Promotion"> | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFilter<"Promotion"> | $Enums.PromotionStatus
   priority?: Prisma.IntFilter<"Promotion"> | number
@@ -632,6 +648,7 @@ export type PromotionWhereInput = {
   outletScopes?: Prisma.PromotionOutletScopeListRelationFilter
   tiers?: Prisma.PromotionTierListRelationFilter
   usages?: Prisma.PromotionUsageListRelationFilter
+  voucherCodes?: Prisma.PromotionVoucherCodeListRelationFilter
 }
 
 export type PromotionOrderByWithRelationInput = {
@@ -642,6 +659,8 @@ export type PromotionOrderByWithRelationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   voucherCode?: Prisma.SortOrderInput | Prisma.SortOrder
   isVoucher?: Prisma.SortOrder
+  voucherMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  voucherImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
   priority?: Prisma.SortOrder
@@ -692,6 +711,7 @@ export type PromotionOrderByWithRelationInput = {
   outletScopes?: Prisma.PromotionOutletScopeOrderByRelationAggregateInput
   tiers?: Prisma.PromotionTierOrderByRelationAggregateInput
   usages?: Prisma.PromotionUsageOrderByRelationAggregateInput
+  voucherCodes?: Prisma.PromotionVoucherCodeOrderByRelationAggregateInput
   _relevance?: Prisma.PromotionOrderByRelevanceInput
 }
 
@@ -707,6 +727,8 @@ export type PromotionWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringNullableFilter<"Promotion"> | string | null
   voucherCode?: Prisma.StringNullableFilter<"Promotion"> | string | null
   isVoucher?: Prisma.BoolFilter<"Promotion"> | boolean
+  voucherMode?: Prisma.StringNullableFilter<"Promotion"> | string | null
+  voucherImageUrl?: Prisma.StringNullableFilter<"Promotion"> | string | null
   type?: Prisma.EnumPromotionTypeFilter<"Promotion"> | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFilter<"Promotion"> | $Enums.PromotionStatus
   priority?: Prisma.IntFilter<"Promotion"> | number
@@ -757,6 +779,7 @@ export type PromotionWhereUniqueInput = Prisma.AtLeast<{
   outletScopes?: Prisma.PromotionOutletScopeListRelationFilter
   tiers?: Prisma.PromotionTierListRelationFilter
   usages?: Prisma.PromotionUsageListRelationFilter
+  voucherCodes?: Prisma.PromotionVoucherCodeListRelationFilter
 }, "id" | "organizationId_code">
 
 export type PromotionOrderByWithAggregationInput = {
@@ -767,6 +790,8 @@ export type PromotionOrderByWithAggregationInput = {
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   voucherCode?: Prisma.SortOrderInput | Prisma.SortOrder
   isVoucher?: Prisma.SortOrder
+  voucherMode?: Prisma.SortOrderInput | Prisma.SortOrder
+  voucherImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
   priority?: Prisma.SortOrder
@@ -830,6 +855,8 @@ export type PromotionScalarWhereWithAggregatesInput = {
   description?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
   voucherCode?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
   isVoucher?: Prisma.BoolWithAggregatesFilter<"Promotion"> | boolean
+  voucherMode?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
+  voucherImageUrl?: Prisma.StringNullableWithAggregatesFilter<"Promotion"> | string | null
   type?: Prisma.EnumPromotionTypeWithAggregatesFilter<"Promotion"> | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusWithAggregatesFilter<"Promotion"> | $Enums.PromotionStatus
   priority?: Prisma.IntWithAggregatesFilter<"Promotion"> | number
@@ -884,6 +911,8 @@ export type PromotionCreateInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -934,6 +963,7 @@ export type PromotionCreateInput = {
   outletScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutPromotionInput
   tiers?: Prisma.PromotionTierCreateNestedManyWithoutPromotionInput
   usages?: Prisma.PromotionUsageCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionUncheckedCreateInput = {
@@ -944,6 +974,8 @@ export type PromotionUncheckedCreateInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -993,6 +1025,7 @@ export type PromotionUncheckedCreateInput = {
   outletScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutPromotionInput
   tiers?: Prisma.PromotionTierUncheckedCreateNestedManyWithoutPromotionInput
   usages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionUpdateInput = {
@@ -1002,6 +1035,8 @@ export type PromotionUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1052,6 +1087,7 @@ export type PromotionUpdateInput = {
   outletScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutPromotionNestedInput
   tiers?: Prisma.PromotionTierUpdateManyWithoutPromotionNestedInput
   usages?: Prisma.PromotionUsageUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionUncheckedUpdateInput = {
@@ -1062,6 +1098,8 @@ export type PromotionUncheckedUpdateInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1111,6 +1149,7 @@ export type PromotionUncheckedUpdateInput = {
   outletScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutPromotionNestedInput
   tiers?: Prisma.PromotionTierUncheckedUpdateManyWithoutPromotionNestedInput
   usages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionCreateManyInput = {
@@ -1121,6 +1160,8 @@ export type PromotionCreateManyInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -1175,6 +1216,8 @@ export type PromotionUpdateManyMutationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1230,6 +1273,8 @@ export type PromotionUncheckedUpdateManyInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1306,6 +1351,8 @@ export type PromotionCountOrderByAggregateInput = {
   description?: Prisma.SortOrder
   voucherCode?: Prisma.SortOrder
   isVoucher?: Prisma.SortOrder
+  voucherMode?: Prisma.SortOrder
+  voucherImageUrl?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
   priority?: Prisma.SortOrder
@@ -1382,6 +1429,8 @@ export type PromotionMaxOrderByAggregateInput = {
   description?: Prisma.SortOrder
   voucherCode?: Prisma.SortOrder
   isVoucher?: Prisma.SortOrder
+  voucherMode?: Prisma.SortOrder
+  voucherImageUrl?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
   priority?: Prisma.SortOrder
@@ -1429,6 +1478,8 @@ export type PromotionMinOrderByAggregateInput = {
   description?: Prisma.SortOrder
   voucherCode?: Prisma.SortOrder
   isVoucher?: Prisma.SortOrder
+  voucherMode?: Prisma.SortOrder
+  voucherImageUrl?: Prisma.SortOrder
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
   priority?: Prisma.SortOrder
@@ -1608,6 +1659,20 @@ export type PromotionUpdateOneRequiredWithoutUsagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PromotionUpdateToOneWithWhereWithoutUsagesInput, Prisma.PromotionUpdateWithoutUsagesInput>, Prisma.PromotionUncheckedUpdateWithoutUsagesInput>
 }
 
+export type PromotionCreateNestedOneWithoutVoucherCodesInput = {
+  create?: Prisma.XOR<Prisma.PromotionCreateWithoutVoucherCodesInput, Prisma.PromotionUncheckedCreateWithoutVoucherCodesInput>
+  connectOrCreate?: Prisma.PromotionCreateOrConnectWithoutVoucherCodesInput
+  connect?: Prisma.PromotionWhereUniqueInput
+}
+
+export type PromotionUpdateOneRequiredWithoutVoucherCodesNestedInput = {
+  create?: Prisma.XOR<Prisma.PromotionCreateWithoutVoucherCodesInput, Prisma.PromotionUncheckedCreateWithoutVoucherCodesInput>
+  connectOrCreate?: Prisma.PromotionCreateOrConnectWithoutVoucherCodesInput
+  upsert?: Prisma.PromotionUpsertWithoutVoucherCodesInput
+  connect?: Prisma.PromotionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PromotionUpdateToOneWithWhereWithoutVoucherCodesInput, Prisma.PromotionUpdateWithoutVoucherCodesInput>, Prisma.PromotionUncheckedUpdateWithoutVoucherCodesInput>
+}
+
 export type PromotionCreateWithoutOrganizationInput = {
   id?: string
   code: string
@@ -1615,6 +1680,8 @@ export type PromotionCreateWithoutOrganizationInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -1664,6 +1731,7 @@ export type PromotionCreateWithoutOrganizationInput = {
   outletScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutPromotionInput
   tiers?: Prisma.PromotionTierCreateNestedManyWithoutPromotionInput
   usages?: Prisma.PromotionUsageCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionUncheckedCreateWithoutOrganizationInput = {
@@ -1673,6 +1741,8 @@ export type PromotionUncheckedCreateWithoutOrganizationInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -1722,6 +1792,7 @@ export type PromotionUncheckedCreateWithoutOrganizationInput = {
   outletScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutPromotionInput
   tiers?: Prisma.PromotionTierUncheckedCreateNestedManyWithoutPromotionInput
   usages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionCreateOrConnectWithoutOrganizationInput = {
@@ -1761,6 +1832,8 @@ export type PromotionScalarWhereInput = {
   description?: Prisma.StringNullableFilter<"Promotion"> | string | null
   voucherCode?: Prisma.StringNullableFilter<"Promotion"> | string | null
   isVoucher?: Prisma.BoolFilter<"Promotion"> | boolean
+  voucherMode?: Prisma.StringNullableFilter<"Promotion"> | string | null
+  voucherImageUrl?: Prisma.StringNullableFilter<"Promotion"> | string | null
   type?: Prisma.EnumPromotionTypeFilter<"Promotion"> | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFilter<"Promotion"> | $Enums.PromotionStatus
   priority?: Prisma.IntFilter<"Promotion"> | number
@@ -1815,6 +1888,8 @@ export type PromotionCreateWithoutChannelScopesInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -1864,6 +1939,7 @@ export type PromotionCreateWithoutChannelScopesInput = {
   outletScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutPromotionInput
   tiers?: Prisma.PromotionTierCreateNestedManyWithoutPromotionInput
   usages?: Prisma.PromotionUsageCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionUncheckedCreateWithoutChannelScopesInput = {
@@ -1874,6 +1950,8 @@ export type PromotionUncheckedCreateWithoutChannelScopesInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -1922,6 +2000,7 @@ export type PromotionUncheckedCreateWithoutChannelScopesInput = {
   outletScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutPromotionInput
   tiers?: Prisma.PromotionTierUncheckedCreateNestedManyWithoutPromotionInput
   usages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionCreateOrConnectWithoutChannelScopesInput = {
@@ -1947,6 +2026,8 @@ export type PromotionUpdateWithoutChannelScopesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1996,6 +2077,7 @@ export type PromotionUpdateWithoutChannelScopesInput = {
   outletScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutPromotionNestedInput
   tiers?: Prisma.PromotionTierUpdateManyWithoutPromotionNestedInput
   usages?: Prisma.PromotionUsageUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionUncheckedUpdateWithoutChannelScopesInput = {
@@ -2006,6 +2088,8 @@ export type PromotionUncheckedUpdateWithoutChannelScopesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2054,6 +2138,7 @@ export type PromotionUncheckedUpdateWithoutChannelScopesInput = {
   outletScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutPromotionNestedInput
   tiers?: Prisma.PromotionTierUncheckedUpdateManyWithoutPromotionNestedInput
   usages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionCreateWithoutOutletScopesInput = {
@@ -2063,6 +2148,8 @@ export type PromotionCreateWithoutOutletScopesInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -2112,6 +2199,7 @@ export type PromotionCreateWithoutOutletScopesInput = {
   channelScopes?: Prisma.PromotionChannelScopeCreateNestedManyWithoutPromotionInput
   tiers?: Prisma.PromotionTierCreateNestedManyWithoutPromotionInput
   usages?: Prisma.PromotionUsageCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionUncheckedCreateWithoutOutletScopesInput = {
@@ -2122,6 +2210,8 @@ export type PromotionUncheckedCreateWithoutOutletScopesInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -2170,6 +2260,7 @@ export type PromotionUncheckedCreateWithoutOutletScopesInput = {
   channelScopes?: Prisma.PromotionChannelScopeUncheckedCreateNestedManyWithoutPromotionInput
   tiers?: Prisma.PromotionTierUncheckedCreateNestedManyWithoutPromotionInput
   usages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionCreateOrConnectWithoutOutletScopesInput = {
@@ -2195,6 +2286,8 @@ export type PromotionUpdateWithoutOutletScopesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2244,6 +2337,7 @@ export type PromotionUpdateWithoutOutletScopesInput = {
   channelScopes?: Prisma.PromotionChannelScopeUpdateManyWithoutPromotionNestedInput
   tiers?: Prisma.PromotionTierUpdateManyWithoutPromotionNestedInput
   usages?: Prisma.PromotionUsageUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionUncheckedUpdateWithoutOutletScopesInput = {
@@ -2254,6 +2348,8 @@ export type PromotionUncheckedUpdateWithoutOutletScopesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2302,6 +2398,7 @@ export type PromotionUncheckedUpdateWithoutOutletScopesInput = {
   channelScopes?: Prisma.PromotionChannelScopeUncheckedUpdateManyWithoutPromotionNestedInput
   tiers?: Prisma.PromotionTierUncheckedUpdateManyWithoutPromotionNestedInput
   usages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionCreateWithoutTiersInput = {
@@ -2311,6 +2408,8 @@ export type PromotionCreateWithoutTiersInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -2360,6 +2459,7 @@ export type PromotionCreateWithoutTiersInput = {
   channelScopes?: Prisma.PromotionChannelScopeCreateNestedManyWithoutPromotionInput
   outletScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutPromotionInput
   usages?: Prisma.PromotionUsageCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionUncheckedCreateWithoutTiersInput = {
@@ -2370,6 +2470,8 @@ export type PromotionUncheckedCreateWithoutTiersInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -2418,6 +2520,7 @@ export type PromotionUncheckedCreateWithoutTiersInput = {
   channelScopes?: Prisma.PromotionChannelScopeUncheckedCreateNestedManyWithoutPromotionInput
   outletScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutPromotionInput
   usages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionCreateOrConnectWithoutTiersInput = {
@@ -2443,6 +2546,8 @@ export type PromotionUpdateWithoutTiersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2492,6 +2597,7 @@ export type PromotionUpdateWithoutTiersInput = {
   channelScopes?: Prisma.PromotionChannelScopeUpdateManyWithoutPromotionNestedInput
   outletScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutPromotionNestedInput
   usages?: Prisma.PromotionUsageUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionUncheckedUpdateWithoutTiersInput = {
@@ -2502,6 +2608,8 @@ export type PromotionUncheckedUpdateWithoutTiersInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2550,6 +2658,7 @@ export type PromotionUncheckedUpdateWithoutTiersInput = {
   channelScopes?: Prisma.PromotionChannelScopeUncheckedUpdateManyWithoutPromotionNestedInput
   outletScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutPromotionNestedInput
   usages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionCreateWithoutUsagesInput = {
@@ -2559,6 +2668,8 @@ export type PromotionCreateWithoutUsagesInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -2608,6 +2719,7 @@ export type PromotionCreateWithoutUsagesInput = {
   channelScopes?: Prisma.PromotionChannelScopeCreateNestedManyWithoutPromotionInput
   outletScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutPromotionInput
   tiers?: Prisma.PromotionTierCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionUncheckedCreateWithoutUsagesInput = {
@@ -2618,6 +2730,8 @@ export type PromotionUncheckedCreateWithoutUsagesInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -2666,6 +2780,7 @@ export type PromotionUncheckedCreateWithoutUsagesInput = {
   channelScopes?: Prisma.PromotionChannelScopeUncheckedCreateNestedManyWithoutPromotionInput
   outletScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutPromotionInput
   tiers?: Prisma.PromotionTierUncheckedCreateNestedManyWithoutPromotionInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutPromotionInput
 }
 
 export type PromotionCreateOrConnectWithoutUsagesInput = {
@@ -2691,6 +2806,8 @@ export type PromotionUpdateWithoutUsagesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2740,6 +2857,7 @@ export type PromotionUpdateWithoutUsagesInput = {
   channelScopes?: Prisma.PromotionChannelScopeUpdateManyWithoutPromotionNestedInput
   outletScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutPromotionNestedInput
   tiers?: Prisma.PromotionTierUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionUncheckedUpdateWithoutUsagesInput = {
@@ -2750,6 +2868,8 @@ export type PromotionUncheckedUpdateWithoutUsagesInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2798,6 +2918,267 @@ export type PromotionUncheckedUpdateWithoutUsagesInput = {
   channelScopes?: Prisma.PromotionChannelScopeUncheckedUpdateManyWithoutPromotionNestedInput
   outletScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutPromotionNestedInput
   tiers?: Prisma.PromotionTierUncheckedUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutPromotionNestedInput
+}
+
+export type PromotionCreateWithoutVoucherCodesInput = {
+  id?: string
+  code: string
+  name: string
+  description?: string | null
+  voucherCode?: string | null
+  isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
+  type?: $Enums.PromotionType
+  status?: $Enums.PromotionStatus
+  priority?: number
+  stackingMode?: $Enums.StackingMode
+  stackGroup?: string | null
+  ignoreOtherPromo?: boolean
+  isMultiple?: boolean
+  startDate?: Date | string
+  endDate?: Date | string | null
+  applyTarget?: $Enums.ApplyTarget
+  discountValue?: number
+  maxDiscountAmount?: number | null
+  minSpendAmount?: number | null
+  minQuantity?: number | null
+  buyQty?: number | null
+  getQty?: number | null
+  getDiscountPercent?: number | null
+  rewardType?: string | null
+  rewardProductId?: string | null
+  domainConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  targetCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  minCategorySpend?: number | null
+  minCategoryQty?: number | null
+  usageLimitGlobal?: number | null
+  usageLimitPerCustomer?: number | null
+  usageLimitPerDay?: number | null
+  usageLimitPerWeek?: number | null
+  usageLimitPerMonth?: number | null
+  usageLimitPerYear?: number | null
+  usageLimitPerCustomerPerDay?: number | null
+  currentUsageCount?: number
+  isChannelExclusive?: boolean
+  isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isCustomerTierExclusive?: boolean
+  allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  excludedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutPromotionsInput
+  channelScopes?: Prisma.PromotionChannelScopeCreateNestedManyWithoutPromotionInput
+  outletScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutPromotionInput
+  tiers?: Prisma.PromotionTierCreateNestedManyWithoutPromotionInput
+  usages?: Prisma.PromotionUsageCreateNestedManyWithoutPromotionInput
+}
+
+export type PromotionUncheckedCreateWithoutVoucherCodesInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  description?: string | null
+  voucherCode?: string | null
+  isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
+  type?: $Enums.PromotionType
+  status?: $Enums.PromotionStatus
+  priority?: number
+  stackingMode?: $Enums.StackingMode
+  stackGroup?: string | null
+  ignoreOtherPromo?: boolean
+  isMultiple?: boolean
+  startDate?: Date | string
+  endDate?: Date | string | null
+  applyTarget?: $Enums.ApplyTarget
+  discountValue?: number
+  maxDiscountAmount?: number | null
+  minSpendAmount?: number | null
+  minQuantity?: number | null
+  buyQty?: number | null
+  getQty?: number | null
+  getDiscountPercent?: number | null
+  rewardType?: string | null
+  rewardProductId?: string | null
+  domainConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  targetCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  minCategorySpend?: number | null
+  minCategoryQty?: number | null
+  usageLimitGlobal?: number | null
+  usageLimitPerCustomer?: number | null
+  usageLimitPerDay?: number | null
+  usageLimitPerWeek?: number | null
+  usageLimitPerMonth?: number | null
+  usageLimitPerYear?: number | null
+  usageLimitPerCustomerPerDay?: number | null
+  currentUsageCount?: number
+  isChannelExclusive?: boolean
+  isOutletExclusive?: boolean
+  restaurantOrderType?: string | null
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isCustomerTierExclusive?: boolean
+  allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  excludedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  channelScopes?: Prisma.PromotionChannelScopeUncheckedCreateNestedManyWithoutPromotionInput
+  outletScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutPromotionInput
+  tiers?: Prisma.PromotionTierUncheckedCreateNestedManyWithoutPromotionInput
+  usages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutPromotionInput
+}
+
+export type PromotionCreateOrConnectWithoutVoucherCodesInput = {
+  where: Prisma.PromotionWhereUniqueInput
+  create: Prisma.XOR<Prisma.PromotionCreateWithoutVoucherCodesInput, Prisma.PromotionUncheckedCreateWithoutVoucherCodesInput>
+}
+
+export type PromotionUpsertWithoutVoucherCodesInput = {
+  update: Prisma.XOR<Prisma.PromotionUpdateWithoutVoucherCodesInput, Prisma.PromotionUncheckedUpdateWithoutVoucherCodesInput>
+  create: Prisma.XOR<Prisma.PromotionCreateWithoutVoucherCodesInput, Prisma.PromotionUncheckedCreateWithoutVoucherCodesInput>
+  where?: Prisma.PromotionWhereInput
+}
+
+export type PromotionUpdateToOneWithWhereWithoutVoucherCodesInput = {
+  where?: Prisma.PromotionWhereInput
+  data: Prisma.XOR<Prisma.PromotionUpdateWithoutVoucherCodesInput, Prisma.PromotionUncheckedUpdateWithoutVoucherCodesInput>
+}
+
+export type PromotionUpdateWithoutVoucherCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
+  status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  stackingMode?: Prisma.EnumStackingModeFieldUpdateOperationsInput | $Enums.StackingMode
+  stackGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ignoreOtherPromo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMultiple?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  applyTarget?: Prisma.EnumApplyTargetFieldUpdateOperationsInput | $Enums.ApplyTarget
+  discountValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  maxDiscountAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  minSpendAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  minQuantity?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  buyQty?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  getQty?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  getDiscountPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  rewardType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rewardProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  domainConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  targetCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  minCategorySpend?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  minCategoryQty?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  usageLimitGlobal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerCustomer?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerCustomerPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  excludedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPromotionsNestedInput
+  channelScopes?: Prisma.PromotionChannelScopeUpdateManyWithoutPromotionNestedInput
+  outletScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutPromotionNestedInput
+  tiers?: Prisma.PromotionTierUpdateManyWithoutPromotionNestedInput
+  usages?: Prisma.PromotionUsageUpdateManyWithoutPromotionNestedInput
+}
+
+export type PromotionUncheckedUpdateWithoutVoucherCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
+  status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
+  priority?: Prisma.IntFieldUpdateOperationsInput | number
+  stackingMode?: Prisma.EnumStackingModeFieldUpdateOperationsInput | $Enums.StackingMode
+  stackGroup?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ignoreOtherPromo?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMultiple?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  applyTarget?: Prisma.EnumApplyTargetFieldUpdateOperationsInput | $Enums.ApplyTarget
+  discountValue?: Prisma.FloatFieldUpdateOperationsInput | number
+  maxDiscountAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  minSpendAmount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  minQuantity?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  buyQty?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  getQty?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  getDiscountPercent?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  rewardType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  rewardProductId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  domainConditions?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  targetCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  minCategorySpend?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  minCategoryQty?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  usageLimitGlobal?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerCustomer?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerWeek?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerMonth?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  usageLimitPerCustomerPerDay?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  currentUsageCount?: Prisma.IntFieldUpdateOperationsInput | number
+  isChannelExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isOutletExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  restaurantOrderType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  applicableForDelivery?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isDeliveryOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  deliveryChannelIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  isCustomerTierExclusive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowedCustomerTierIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  includedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  excludedProductIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  includedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  excludedCategoryIds?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  channelScopes?: Prisma.PromotionChannelScopeUncheckedUpdateManyWithoutPromotionNestedInput
+  outletScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutPromotionNestedInput
+  tiers?: Prisma.PromotionTierUncheckedUpdateManyWithoutPromotionNestedInput
+  usages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionCreateManyOrganizationInput = {
@@ -2807,6 +3188,8 @@ export type PromotionCreateManyOrganizationInput = {
   description?: string | null
   voucherCode?: string | null
   isVoucher?: boolean
+  voucherMode?: string | null
+  voucherImageUrl?: string | null
   type?: $Enums.PromotionType
   status?: $Enums.PromotionStatus
   priority?: number
@@ -2861,6 +3244,8 @@ export type PromotionUpdateWithoutOrganizationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2910,6 +3295,7 @@ export type PromotionUpdateWithoutOrganizationInput = {
   outletScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutPromotionNestedInput
   tiers?: Prisma.PromotionTierUpdateManyWithoutPromotionNestedInput
   usages?: Prisma.PromotionUsageUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionUncheckedUpdateWithoutOrganizationInput = {
@@ -2919,6 +3305,8 @@ export type PromotionUncheckedUpdateWithoutOrganizationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2968,6 +3356,7 @@ export type PromotionUncheckedUpdateWithoutOrganizationInput = {
   outletScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutPromotionNestedInput
   tiers?: Prisma.PromotionTierUncheckedUpdateManyWithoutPromotionNestedInput
   usages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutPromotionNestedInput
+  voucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutPromotionNestedInput
 }
 
 export type PromotionUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2977,6 +3366,8 @@ export type PromotionUncheckedUpdateManyWithoutOrganizationInput = {
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isVoucher?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  voucherMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voucherImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   type?: Prisma.EnumPromotionTypeFieldUpdateOperationsInput | $Enums.PromotionType
   status?: Prisma.EnumPromotionStatusFieldUpdateOperationsInput | $Enums.PromotionStatus
   priority?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3034,6 +3425,7 @@ export type PromotionCountOutputType = {
   outletScopes: number
   tiers: number
   usages: number
+  voucherCodes: number
 }
 
 export type PromotionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3041,6 +3433,7 @@ export type PromotionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   outletScopes?: boolean | PromotionCountOutputTypeCountOutletScopesArgs
   tiers?: boolean | PromotionCountOutputTypeCountTiersArgs
   usages?: boolean | PromotionCountOutputTypeCountUsagesArgs
+  voucherCodes?: boolean | PromotionCountOutputTypeCountVoucherCodesArgs
 }
 
 /**
@@ -3081,6 +3474,13 @@ export type PromotionCountOutputTypeCountUsagesArgs<ExtArgs extends runtime.Type
   where?: Prisma.PromotionUsageWhereInput
 }
 
+/**
+ * PromotionCountOutputType without action
+ */
+export type PromotionCountOutputTypeCountVoucherCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PromotionVoucherCodeWhereInput
+}
+
 
 export type PromotionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3090,6 +3490,8 @@ export type PromotionSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   description?: boolean
   voucherCode?: boolean
   isVoucher?: boolean
+  voucherMode?: boolean
+  voucherImageUrl?: boolean
   type?: boolean
   status?: boolean
   priority?: boolean
@@ -3140,6 +3542,7 @@ export type PromotionSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   outletScopes?: boolean | Prisma.Promotion$outletScopesArgs<ExtArgs>
   tiers?: boolean | Prisma.Promotion$tiersArgs<ExtArgs>
   usages?: boolean | Prisma.Promotion$usagesArgs<ExtArgs>
+  voucherCodes?: boolean | Prisma.Promotion$voucherCodesArgs<ExtArgs>
   _count?: boolean | Prisma.PromotionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["promotion"]>
 
@@ -3153,6 +3556,8 @@ export type PromotionSelectScalar = {
   description?: boolean
   voucherCode?: boolean
   isVoucher?: boolean
+  voucherMode?: boolean
+  voucherImageUrl?: boolean
   type?: boolean
   status?: boolean
   priority?: boolean
@@ -3200,13 +3605,14 @@ export type PromotionSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PromotionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "voucherCode" | "isVoucher" | "type" | "status" | "priority" | "stackingMode" | "stackGroup" | "ignoreOtherPromo" | "isMultiple" | "startDate" | "endDate" | "applyTarget" | "discountValue" | "maxDiscountAmount" | "minSpendAmount" | "minQuantity" | "buyQty" | "getQty" | "getDiscountPercent" | "rewardType" | "rewardProductId" | "domainConditions" | "targetCategoryIds" | "minCategorySpend" | "minCategoryQty" | "usageLimitGlobal" | "usageLimitPerCustomer" | "usageLimitPerDay" | "usageLimitPerWeek" | "usageLimitPerMonth" | "usageLimitPerYear" | "usageLimitPerCustomerPerDay" | "currentUsageCount" | "isChannelExclusive" | "isOutletExclusive" | "restaurantOrderType" | "applicableForDelivery" | "isDeliveryOnly" | "deliveryChannelIds" | "isCustomerTierExclusive" | "allowedCustomerTierIds" | "includedProductIds" | "excludedProductIds" | "includedCategoryIds" | "excludedCategoryIds" | "createdAt" | "updatedAt", ExtArgs["result"]["promotion"]>
+export type PromotionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "code" | "name" | "description" | "voucherCode" | "isVoucher" | "voucherMode" | "voucherImageUrl" | "type" | "status" | "priority" | "stackingMode" | "stackGroup" | "ignoreOtherPromo" | "isMultiple" | "startDate" | "endDate" | "applyTarget" | "discountValue" | "maxDiscountAmount" | "minSpendAmount" | "minQuantity" | "buyQty" | "getQty" | "getDiscountPercent" | "rewardType" | "rewardProductId" | "domainConditions" | "targetCategoryIds" | "minCategorySpend" | "minCategoryQty" | "usageLimitGlobal" | "usageLimitPerCustomer" | "usageLimitPerDay" | "usageLimitPerWeek" | "usageLimitPerMonth" | "usageLimitPerYear" | "usageLimitPerCustomerPerDay" | "currentUsageCount" | "isChannelExclusive" | "isOutletExclusive" | "restaurantOrderType" | "applicableForDelivery" | "isDeliveryOnly" | "deliveryChannelIds" | "isCustomerTierExclusive" | "allowedCustomerTierIds" | "includedProductIds" | "excludedProductIds" | "includedCategoryIds" | "excludedCategoryIds" | "createdAt" | "updatedAt", ExtArgs["result"]["promotion"]>
 export type PromotionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   channelScopes?: boolean | Prisma.Promotion$channelScopesArgs<ExtArgs>
   outletScopes?: boolean | Prisma.Promotion$outletScopesArgs<ExtArgs>
   tiers?: boolean | Prisma.Promotion$tiersArgs<ExtArgs>
   usages?: boolean | Prisma.Promotion$usagesArgs<ExtArgs>
+  voucherCodes?: boolean | Prisma.Promotion$voucherCodesArgs<ExtArgs>
   _count?: boolean | Prisma.PromotionCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -3218,6 +3624,7 @@ export type $PromotionPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     outletScopes: Prisma.$PromotionOutletScopePayload<ExtArgs>[]
     tiers: Prisma.$PromotionTierPayload<ExtArgs>[]
     usages: Prisma.$PromotionUsagePayload<ExtArgs>[]
+    voucherCodes: Prisma.$PromotionVoucherCodePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3227,6 +3634,8 @@ export type $PromotionPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     description: string | null
     voucherCode: string | null
     isVoucher: boolean
+    voucherMode: string | null
+    voucherImageUrl: string | null
     type: $Enums.PromotionType
     status: $Enums.PromotionStatus
     priority: number
@@ -3617,6 +4026,7 @@ export interface Prisma__PromotionClient<T, Null = never, ExtArgs extends runtim
   outletScopes<T extends Prisma.Promotion$outletScopesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Promotion$outletScopesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionOutletScopePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   tiers<T extends Prisma.Promotion$tiersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Promotion$tiersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionTierPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   usages<T extends Prisma.Promotion$usagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Promotion$usagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  voucherCodes<T extends Prisma.Promotion$voucherCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Promotion$voucherCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionVoucherCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3653,6 +4063,8 @@ export interface PromotionFieldRefs {
   readonly description: Prisma.FieldRef<"Promotion", 'String'>
   readonly voucherCode: Prisma.FieldRef<"Promotion", 'String'>
   readonly isVoucher: Prisma.FieldRef<"Promotion", 'Boolean'>
+  readonly voucherMode: Prisma.FieldRef<"Promotion", 'String'>
+  readonly voucherImageUrl: Prisma.FieldRef<"Promotion", 'String'>
   readonly type: Prisma.FieldRef<"Promotion", 'PromotionType'>
   readonly status: Prisma.FieldRef<"Promotion", 'PromotionStatus'>
   readonly priority: Prisma.FieldRef<"Promotion", 'Int'>
@@ -4134,6 +4546,30 @@ export type Promotion$usagesArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.PromotionUsageScalarFieldEnum | Prisma.PromotionUsageScalarFieldEnum[]
+}
+
+/**
+ * Promotion.voucherCodes
+ */
+export type Promotion$voucherCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionVoucherCode
+   */
+  select?: Prisma.PromotionVoucherCodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionVoucherCode
+   */
+  omit?: Prisma.PromotionVoucherCodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionVoucherCodeInclude<ExtArgs> | null
+  where?: Prisma.PromotionVoucherCodeWhereInput
+  orderBy?: Prisma.PromotionVoucherCodeOrderByWithRelationInput | Prisma.PromotionVoucherCodeOrderByWithRelationInput[]
+  cursor?: Prisma.PromotionVoucherCodeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PromotionVoucherCodeScalarFieldEnum | Prisma.PromotionVoucherCodeScalarFieldEnum[]
 }
 
 /**

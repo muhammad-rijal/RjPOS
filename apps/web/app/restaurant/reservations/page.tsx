@@ -29,6 +29,15 @@ interface RestaurantTableOption {
   section?: { id: string; name: string };
 }
 
+interface CustomerOption {
+  id: string;
+  name: string;
+  phone?: string | null;
+  email?: string | null;
+  memberLevel?: { id: string; name: string; discountPct?: number } | null;
+  customerType?: string | null;
+}
+
 interface ReservationItem {
   id: string;
   organizationId: string;
@@ -114,7 +123,11 @@ export default function RestaurantReservationsPage() {
     return new Date().toISOString().slice(0, 10);
   });
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [memberFilter, setMemberFilter] = useState<'ALL' | 'MEMBER' | 'NON_MEMBER'>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  // Customers (Master Pelanggan / Members)
+  const [customers, setCustomers] = useState<CustomerOption[]>([]);
 
   // Pagination
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -124,6 +137,8 @@ export default function RestaurantReservationsPage() {
   const [formModalOpen, setFormModalOpen] = useState<boolean>(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<{
+    customerType: 'NON_MEMBER' | 'MEMBER';
+    customerId: string;
     customerName: string;
     customerPhone: string;
     customerEmail: string;
@@ -136,6 +151,8 @@ export default function RestaurantReservationsPage() {
     specialRequests: string;
     notes: string;
   }>({
+    customerType: 'NON_MEMBER',
+    customerId: '',
     customerName: '',
     customerPhone: '',
     customerEmail: '',
@@ -167,13 +184,18 @@ export default function RestaurantReservationsPage() {
     message: string;
   }>({ open: false, id: '', status: 'CANCELLED', title: '', message: '' });
 
-  // 1. Load Outlets on Mount
+  // 1. Load Outlets and Customers on Mount
   useEffect(() => {
-    async function loadOutlets() {
+    async function loadInitialData() {
       try {
-        const res = await api.get<OutletOption[]>('/company/outlets');
-        const list = Array.isArray(res) ? res : [];
+        const [outletsRes, customersRes] = await Promise.all([
+          api.get<OutletOption[]>('/company/outlets').catch(() => []),
+          api.get<CustomerOption[]>('/contacts/customers').catch(() => []),
+        ]);
+        const list = Array.isArray(outletsRes) ? outletsRes : [];
         setOutlets(list);
+        setCustomers(Array.isArray(customersRes) ? customersRes : []);
+
         if (activeOutlet?.id) {
           setSelectedOutletId(activeOutlet.id);
         } else if (list.length > 0) {
@@ -186,7 +208,7 @@ export default function RestaurantReservationsPage() {
         }
       }
     }
-    loadOutlets();
+    loadInitialData();
   }, [activeOutlet?.id]);
 
   // 2. Load Reservations & Tables for Selected Outlet
@@ -220,6 +242,17 @@ export default function RestaurantReservationsPage() {
     }
   }, [selectedOutletId, dateFilter, statusFilter, searchQuery]);
 
+  // Filtered reservations by Member / Non-Member
+  const filteredReservations = useMemo(() => {
+    if (memberFilter === 'MEMBER') {
+      return reservations.filter((r) => Boolean(r.customerId || r.customer));
+    }
+    if (memberFilter === 'NON_MEMBER') {
+      return reservations.filter((r) => !r.customerId && !r.customer);
+    }
+    return reservations;
+  }, [reservations, memberFilter]);
+
   // KPI Computations
   const kpi = useMemo(() => {
     return {
@@ -234,8 +267,8 @@ export default function RestaurantReservationsPage() {
   // Paginated Table Data
   const paginatedItems = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
-    return reservations.slice(start, start + pageSize);
-  }, [reservations, currentPage, pageSize]);
+    return filteredReservations.slice(start, start + pageSize);
+  }, [filteredReservations, currentPage, pageSize]);
 
   // Handlers
   const openCreateModal = () => {
@@ -247,6 +280,8 @@ export default function RestaurantReservationsPage() {
 
     setEditingId(null);
     setForm({
+      customerType: 'NON_MEMBER',
+      customerId: '',
       customerName: '',
       customerPhone: '',
       customerEmail: '',
@@ -269,6 +304,8 @@ export default function RestaurantReservationsPage() {
 
     setEditingId(rsv.id);
     setForm({
+      customerType: rsv.customerId ? 'MEMBER' : 'NON_MEMBER',
+      customerId: rsv.customerId || '',
       customerName: rsv.customerName,
       customerPhone: rsv.customerPhone,
       customerEmail: rsv.customerEmail || '',
@@ -295,10 +332,16 @@ export default function RestaurantReservationsPage() {
     try {
       const payload = {
         outletId: selectedOutletId,
-        ...form,
+        customerId: form.customerType === 'MEMBER' && form.customerId ? form.customerId : undefined,
+        customerName: form.customerName.trim(),
+        customerPhone: form.customerPhone.trim(),
+        customerEmail: form.customerEmail.trim() || undefined,
         reservationTime: new Date(form.reservationTime).toISOString(),
         tableId: form.tableId || undefined,
-        customerEmail: form.customerEmail.trim() || undefined,
+        durationMinutes: form.durationMinutes,
+        guestCount: form.guestCount,
+        depositAmount: form.depositAmount,
+        depositPaid: form.depositPaid,
         specialRequests: form.specialRequests.trim() || undefined,
         notes: form.notes.trim() || undefined,
       };
@@ -524,6 +567,17 @@ export default function RestaurantReservationsPage() {
             <option value="CANCELLED">{locale === 'id' ? '✕ Dibatalkan' : '✕ Cancelled'}</option>
             <option value="NO_SHOW">{locale === 'id' ? '⚠️ No Show' : '⚠️ No Show'}</option>
           </select>
+
+          <select
+            className="form-input"
+            style={{ fontWeight: 600, minWidth: '170px' }}
+            value={memberFilter}
+            onChange={(e) => setMemberFilter(e.target.value as any)}
+          >
+            <option value="ALL">{locale === 'id' ? '👥 Semua Tamu (Member/Non)' : '👥 All (Member/Non)'}</option>
+            <option value="MEMBER">{locale === 'id' ? '⭐ Hanya Member Terdaftar' : '⭐ Members Only'}</option>
+            <option value="NON_MEMBER">{locale === 'id' ? '👤 Hanya Non-Member (Umum)' : '👤 Non-Members Only'}</option>
+          </select>
         </div>
 
         <div style={{ minWidth: '240px' }}>
@@ -626,9 +680,41 @@ export default function RestaurantReservationsPage() {
                         )}
                       </td>
                       <td>
-                        <div style={{ fontWeight: 800 }}>{rsv.customerName}</div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          <span style={{ fontWeight: 800 }}>{rsv.customerName}</span>
+                          {rsv.customerId || rsv.customer ? (
+                            <span
+                              style={{
+                                fontSize: '10px',
+                                fontWeight: 800,
+                                padding: '1px 6px',
+                                borderRadius: '4px',
+                                background: 'rgba(245, 158, 11, 0.15)',
+                                color: '#d97706',
+                                border: '1px solid rgba(245, 158, 11, 0.35)',
+                              }}
+                              title={rsv.customer?.name ? `Member: ${rsv.customer.name}` : 'Member Terdaftar'}
+                            >
+                              ⭐ Member
+                            </span>
+                          ) : (
+                            <span
+                              style={{
+                                fontSize: '10px',
+                                fontWeight: 600,
+                                padding: '1px 5px',
+                                borderRadius: '4px',
+                                background: 'var(--bg-canvas)',
+                                color: 'var(--text-muted)',
+                                border: '1px solid var(--border-subtle)',
+                              }}
+                            >
+                              Non-Member
+                            </span>
+                          )}
+                        </div>
                         <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                          📞 {rsv.customerPhone}
+                          📞 {rsv.customerPhone} {rsv.customerEmail && `• ✉️ ${rsv.customerEmail}`}
                         </div>
                         {rsv.specialRequests && (
                           <div
@@ -764,8 +850,7 @@ export default function RestaurantReservationsPage() {
       {/* MODAL: CREATE / EDIT RESERVATION */}
       <ModalPortal isOpen={formModalOpen} onClose={() => setFormModalOpen(false)}>
         <div
-          className="modal-content"
-          style={{ maxWidth: '560px', width: '100%' }}
+          className="modal-card modal-card-md"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="modal-header">
@@ -784,7 +869,179 @@ export default function RestaurantReservationsPage() {
           </div>
           <form onSubmit={handleSaveForm}>
             <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              {/* Customer Category Toggle: Non-Member vs Member */}
+              <div>
+                <label className="form-label" style={{ marginBottom: '6px' }}>
+                  {locale === 'id' ? 'Kategori Tamu / Pemesan *' : 'Guest / Customer Category *'}
+                </label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForm((prev) => ({
+                        ...prev,
+                        customerType: 'NON_MEMBER',
+                        customerId: '',
+                      }));
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      border: form.customerType === 'NON_MEMBER' ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
+                      background: form.customerType === 'NON_MEMBER' ? 'rgba(37, 141, 203, 0.12)' : 'var(--bg-canvas)',
+                      color: form.customerType === 'NON_MEMBER' ? 'var(--brand-ocean)' : 'var(--text-main)',
+                      fontWeight: form.customerType === 'NON_MEMBER' ? 800 : 600,
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease',
+                      fontSize: '13px',
+                    }}
+                  >
+                    <span>👤</span>
+                    <span>{locale === 'id' ? 'Tamu Umum (Non-Member)' : 'Walk-in / Non-Member'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForm((prev) => ({
+                        ...prev,
+                        customerType: 'MEMBER',
+                      }));
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: '8px',
+                      padding: '10px 14px',
+                      borderRadius: '8px',
+                      border: form.customerType === 'MEMBER' ? '2px solid #f59e0b' : '1px solid var(--border-subtle)',
+                      background: form.customerType === 'MEMBER' ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-canvas)',
+                      color: form.customerType === 'MEMBER' ? '#d97706' : 'var(--text-main)',
+                      fontWeight: form.customerType === 'MEMBER' ? 800 : 600,
+                      cursor: 'pointer',
+                      transition: 'all 0.15s ease',
+                      fontSize: '13px',
+                    }}
+                  >
+                    <span>⭐</span>
+                    <span>{locale === 'id' ? 'Pelanggan Terdaftar (Member)' : 'Registered Member'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* If Member: Selection Dropdown & Info Card */}
+              {form.customerType === 'MEMBER' && (
+                <div
+                  style={{
+                    background: 'var(--bg-canvas)',
+                    border: '1px solid #f59e0b',
+                    borderRadius: '8px',
+                    padding: '12px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <label style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: '#d97706' }}>
+                      ⭐ {locale === 'id' ? 'Pilih Akun Member dari Database Master' : 'Select Registered Member'}
+                    </label>
+                    {form.customerId && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        style={{ fontSize: '11px', padding: '2px 8px' }}
+                        onClick={() => {
+                          setForm((prev) => ({
+                            ...prev,
+                            customerId: '',
+                            customerName: '',
+                            customerPhone: '',
+                            customerEmail: '',
+                          }));
+                        }}
+                      >
+                        ✕ {locale === 'id' ? 'Lepas Pilihan Member' : 'Clear Member'}
+                      </button>
+                    )}
+                  </div>
+
+                  <select
+                    className="form-input"
+                    value={form.customerId}
+                    onChange={(e) => {
+                      const selectedId = e.target.value;
+                      const member = customers.find((c) => c.id === selectedId);
+                      if (member) {
+                        setForm((prev) => ({
+                          ...prev,
+                          customerId: member.id,
+                          customerName: member.name,
+                          customerPhone: member.phone || '',
+                          customerEmail: member.email || '',
+                        }));
+                      } else {
+                        setForm((prev) => ({
+                          ...prev,
+                          customerId: '',
+                        }));
+                      }
+                    }}
+                  >
+                    <option value="">-- {locale === 'id' ? 'Cari / Pilih Member Terdaftar...' : 'Search / Select Registered Member...'} --</option>
+                    {customers.map((c) => {
+                      const tier = c.memberLevel?.name ? ` [Tier: ${c.memberLevel.name}]` : '';
+                      const phone = c.phone ? ` (${c.phone})` : '';
+                      return (
+                        <option key={c.id} value={c.id}>
+                          {c.name} {phone} {tier}
+                        </option>
+                      );
+                    })}
+                  </select>
+
+                  {form.customerId && (() => {
+                    const selectedMember = customers.find((c) => c.id === form.customerId);
+                    if (!selectedMember) return null;
+                    return (
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '10px',
+                          background: 'rgba(245, 158, 11, 0.08)',
+                          padding: '8px 12px',
+                          borderRadius: '6px',
+                          border: '1px dashed #f59e0b',
+                        }}
+                      >
+                        <div style={{ fontSize: '20px' }}>⭐</div>
+                        <div style={{ flex: 1, fontSize: '12px' }}>
+                          <div style={{ fontWeight: 800, color: 'var(--text-main)' }}>
+                            {selectedMember.name}{' '}
+                            {selectedMember.memberLevel && (
+                              <span style={{ fontSize: '10.5px', color: '#d97706', fontWeight: 700 }}>
+                                ({selectedMember.memberLevel.name})
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginTop: '2px' }}>
+                            📞 {selectedMember.phone || '-'} • ✉️ {selectedMember.email || '-'}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
+
+              {/* Guest Details: Name, Phone, Email */}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                 <div>
                   <label className="form-label">{locale === 'id' ? 'Nama Tamu / Pemesan *' : 'Guest / Customer Name *'}</label>
                   <input
@@ -805,6 +1062,16 @@ export default function RestaurantReservationsPage() {
                     value={form.customerPhone}
                     onChange={(e) => setForm({ ...form, customerPhone: e.target.value })}
                     required
+                  />
+                </div>
+                <div>
+                  <label className="form-label">{locale === 'id' ? 'Email (Opsional)' : 'Email (Optional)'}</label>
+                  <input
+                    type="email"
+                    className="form-input"
+                    placeholder="nama@email.com"
+                    value={form.customerEmail}
+                    onChange={(e) => setForm({ ...form, customerEmail: e.target.value })}
                   />
                 </div>
               </div>
@@ -877,8 +1144,9 @@ export default function RestaurantReservationsPage() {
                     placeholder="0"
                     value={form.depositAmount || ''}
                     onChange={(e) =>
-                      setForm({ ...form, depositAmount: Math.max(0, Number(e.target.value) || 0) })
+                      setForm({ ...form, depositAmount: e.target.value === '' ? 0 : Math.max(0, Number(e.target.value) || 0) })
                     }
+                    onFocus={(e) => e.target.select()}
                   />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', paddingBottom: '6px' }}>
@@ -939,8 +1207,7 @@ export default function RestaurantReservationsPage() {
       {/* MODAL: CHECK-IN RESERVATION */}
       <ModalPortal isOpen={checkInModal.open} onClose={() => setCheckInModal({ open: false, item: null, selectedTableId: '' })}>
         <div
-          className="modal-content"
-          style={{ maxWidth: '460px', width: '100%' }}
+          className="modal-card modal-card-sm"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="modal-header">
@@ -964,8 +1231,24 @@ export default function RestaurantReservationsPage() {
                 border: '1px solid rgba(37, 141, 203, 0.25)',
               }}
             >
-              <div style={{ fontWeight: 800, fontSize: '15px' }}>
-                {checkInModal.item?.customerName} ({checkInModal.item?.guestCount} Pax)
+              <div style={{ fontWeight: 800, fontSize: '15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>{checkInModal.item?.customerName}</span>
+                {checkInModal.item?.customerId && (
+                  <span
+                    style={{
+                      fontSize: '10px',
+                      fontWeight: 800,
+                      padding: '1px 6px',
+                      borderRadius: '4px',
+                      background: 'rgba(245, 158, 11, 0.15)',
+                      color: '#d97706',
+                      border: '1px solid rgba(245, 158, 11, 0.35)',
+                    }}
+                  >
+                    ⭐ Member
+                  </span>
+                )}
+                <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>({checkInModal.item?.guestCount} Pax)</span>
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
                 {locale === 'id' ? 'No. Reservasi:' : 'Reservation No:'} <strong>{checkInModal.item?.reservationNo}</strong> • {locale === 'id' ? 'Telepon:' : 'Phone:'}{' '}

@@ -602,6 +602,7 @@ export type SalesOrderWhereInput = {
   payments?: Prisma.SalesPaymentListRelationFilter
   returns?: Prisma.SalesReturnListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeListRelationFilter
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerListRelationFilter
   kitchenTickets?: Prisma.KitchenTicketListRelationFilter
 }
@@ -666,6 +667,7 @@ export type SalesOrderOrderByWithRelationInput = {
   payments?: Prisma.SalesPaymentOrderByRelationAggregateInput
   returns?: Prisma.SalesReturnOrderByRelationAggregateInput
   promotionUsages?: Prisma.PromotionUsageOrderByRelationAggregateInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeOrderByRelationAggregateInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerOrderByRelationAggregateInput
   kitchenTickets?: Prisma.KitchenTicketOrderByRelationAggregateInput
   _relevance?: Prisma.SalesOrderOrderByRelevanceInput
@@ -735,6 +737,7 @@ export type SalesOrderWhereUniqueInput = Prisma.AtLeast<{
   payments?: Prisma.SalesPaymentListRelationFilter
   returns?: Prisma.SalesReturnListRelationFilter
   promotionUsages?: Prisma.PromotionUsageListRelationFilter
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeListRelationFilter
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerListRelationFilter
   kitchenTickets?: Prisma.KitchenTicketListRelationFilter
 }, "id" | "organizationId_orderNumber">
@@ -891,6 +894,7 @@ export type SalesOrderCreateInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -945,6 +949,7 @@ export type SalesOrderUncheckedCreateInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -999,6 +1004,7 @@ export type SalesOrderUpdateInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -1053,6 +1059,7 @@ export type SalesOrderUncheckedUpdateInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -1868,6 +1875,22 @@ export type SalesOrderUpdateOneWithoutPromotionUsagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.SalesOrderUpdateToOneWithWhereWithoutPromotionUsagesInput, Prisma.SalesOrderUpdateWithoutPromotionUsagesInput>, Prisma.SalesOrderUncheckedUpdateWithoutPromotionUsagesInput>
 }
 
+export type SalesOrderCreateNestedOneWithoutPromotionVoucherCodesInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutPromotionVoucherCodesInput, Prisma.SalesOrderUncheckedCreateWithoutPromotionVoucherCodesInput>
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutPromotionVoucherCodesInput
+  connect?: Prisma.SalesOrderWhereUniqueInput
+}
+
+export type SalesOrderUpdateOneWithoutPromotionVoucherCodesNestedInput = {
+  create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutPromotionVoucherCodesInput, Prisma.SalesOrderUncheckedCreateWithoutPromotionVoucherCodesInput>
+  connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutPromotionVoucherCodesInput
+  upsert?: Prisma.SalesOrderUpsertWithoutPromotionVoucherCodesInput
+  disconnect?: Prisma.SalesOrderWhereInput | boolean
+  delete?: Prisma.SalesOrderWhereInput | boolean
+  connect?: Prisma.SalesOrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SalesOrderUpdateToOneWithWhereWithoutPromotionVoucherCodesInput, Prisma.SalesOrderUpdateWithoutPromotionVoucherCodesInput>, Prisma.SalesOrderUncheckedUpdateWithoutPromotionVoucherCodesInput>
+}
+
 export type SalesOrderCreateNestedOneWithoutLoyaltyLedgersInput = {
   create?: Prisma.XOR<Prisma.SalesOrderCreateWithoutLoyaltyLedgersInput, Prisma.SalesOrderUncheckedCreateWithoutLoyaltyLedgersInput>
   connectOrCreate?: Prisma.SalesOrderCreateOrConnectWithoutLoyaltyLedgersInput
@@ -1989,6 +2012,7 @@ export type SalesOrderCreateWithoutOrganizationInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -2042,6 +2066,7 @@ export type SalesOrderUncheckedCreateWithoutOrganizationInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -2171,6 +2196,7 @@ export type SalesOrderCreateWithoutCashierInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -2224,6 +2250,7 @@ export type SalesOrderUncheckedCreateWithoutCashierInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -2287,6 +2314,7 @@ export type SalesOrderCreateWithoutWaiterInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -2340,6 +2368,7 @@ export type SalesOrderUncheckedCreateWithoutWaiterInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -2435,6 +2464,7 @@ export type SalesOrderCreateWithoutOutletInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -2488,6 +2518,7 @@ export type SalesOrderUncheckedCreateWithoutOutletInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -2567,6 +2598,7 @@ export type SalesOrderCreateWithoutWarehouseInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -2620,6 +2652,7 @@ export type SalesOrderUncheckedCreateWithoutWarehouseInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -2699,6 +2732,7 @@ export type SalesOrderCreateWithoutRegisterInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -2752,6 +2786,7 @@ export type SalesOrderUncheckedCreateWithoutRegisterInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -2831,6 +2866,7 @@ export type SalesOrderCreateWithoutCustomerInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -2884,6 +2920,7 @@ export type SalesOrderUncheckedCreateWithoutCustomerInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -2963,6 +3000,7 @@ export type SalesOrderCreateWithoutSalesChannelInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -3016,6 +3054,7 @@ export type SalesOrderUncheckedCreateWithoutSalesChannelInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -3095,6 +3134,7 @@ export type SalesOrderCreateWithoutPosSessionInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -3148,6 +3188,7 @@ export type SalesOrderUncheckedCreateWithoutPosSessionInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -3227,6 +3268,7 @@ export type SalesOrderCreateWithoutLinesInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -3280,6 +3322,7 @@ export type SalesOrderUncheckedCreateWithoutLinesInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -3349,6 +3392,7 @@ export type SalesOrderUpdateWithoutLinesInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -3402,6 +3446,7 @@ export type SalesOrderUncheckedUpdateWithoutLinesInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -3455,6 +3500,7 @@ export type SalesOrderCreateWithoutInvoicesInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -3508,6 +3554,7 @@ export type SalesOrderUncheckedCreateWithoutInvoicesInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -3577,6 +3624,7 @@ export type SalesOrderUpdateWithoutInvoicesInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -3630,6 +3678,7 @@ export type SalesOrderUncheckedUpdateWithoutInvoicesInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -3683,6 +3732,7 @@ export type SalesOrderCreateWithoutPaymentsInput = {
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -3736,6 +3786,7 @@ export type SalesOrderUncheckedCreateWithoutPaymentsInput = {
   invoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -3805,6 +3856,7 @@ export type SalesOrderUpdateWithoutPaymentsInput = {
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -3858,6 +3910,7 @@ export type SalesOrderUncheckedUpdateWithoutPaymentsInput = {
   invoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -3911,6 +3964,7 @@ export type SalesOrderCreateWithoutReturnsInput = {
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -3964,6 +4018,7 @@ export type SalesOrderUncheckedCreateWithoutReturnsInput = {
   invoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -4033,6 +4088,7 @@ export type SalesOrderUpdateWithoutReturnsInput = {
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -4086,6 +4142,7 @@ export type SalesOrderUncheckedUpdateWithoutReturnsInput = {
   invoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -4139,6 +4196,7 @@ export type SalesOrderCreateWithoutPromotionUsagesInput = {
   invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -4192,6 +4250,7 @@ export type SalesOrderUncheckedCreateWithoutPromotionUsagesInput = {
   invoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutSalesOrderInput
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -4261,6 +4320,7 @@ export type SalesOrderUpdateWithoutPromotionUsagesInput = {
   invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -4314,6 +4374,239 @@ export type SalesOrderUncheckedUpdateWithoutPromotionUsagesInput = {
   invoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutSalesOrderNestedInput
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
+}
+
+export type SalesOrderCreateWithoutPromotionVoucherCodesInput = {
+  id?: string
+  orderNumber: string
+  orderDate?: Date | string
+  status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  queueNumber?: number | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
+  subtotal?: number
+  discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  changeAmount?: number
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  loyaltyPointsEarned?: number
+  paymentStatus?: $Enums.PaymentStatus
+  notes?: string | null
+  receiptPrintCount?: number
+  voidReason?: string | null
+  voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutSalesOrdersInput
+  outlet: Prisma.OutletCreateNestedOneWithoutSalesOrdersInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutSalesOrdersInput
+  register: Prisma.RegisterCreateNestedOneWithoutSalesOrdersInput
+  posSession: Prisma.PosSessionCreateNestedOneWithoutSalesOrdersInput
+  cashier: Prisma.UserCreateNestedOneWithoutSalesOrdersInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutSalesOrdersInput
+  salesChannel?: Prisma.SalesChannelCreateNestedOneWithoutSalesOrdersInput
+  table?: Prisma.RestaurantTableCreateNestedOneWithoutOrdersInput
+  waiter?: Prisma.UserCreateNestedOneWithoutWaiterSalesOrdersInput
+  lines?: Prisma.SalesOrderLineCreateNestedManyWithoutSalesOrderInput
+  invoices?: Prisma.SalesInvoiceCreateNestedManyWithoutSalesOrderInput
+  payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
+  returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
+  promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
+}
+
+export type SalesOrderUncheckedCreateWithoutPromotionVoucherCodesInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  registerId: string
+  posSessionId: string
+  cashierUserId: string
+  customerId?: string | null
+  salesChannelId?: string | null
+  orderNumber: string
+  orderDate?: Date | string
+  status?: $Enums.SalesOrderStatus
+  orderType?: $Enums.SalesOrderType
+  diningType?: $Enums.DiningType | null
+  tableId?: string | null
+  queueNumber?: number | null
+  waiterUserId?: string | null
+  guestCount?: number | null
+  customerName?: string | null
+  tableOrderStatus?: $Enums.TableOrderStatus | null
+  subtotal?: number
+  discountAmount?: number
+  serviceChargeAmount?: number
+  packagingFeeAmount?: number
+  taxAmount?: number
+  roundingAmount?: number
+  totalAmount?: number
+  paidAmount?: number
+  changeAmount?: number
+  voucherCode?: string | null
+  loyaltyPointsRedeemed?: number
+  loyaltyDiscountAmount?: number
+  loyaltyPointsEarned?: number
+  paymentStatus?: $Enums.PaymentStatus
+  notes?: string | null
+  receiptPrintCount?: number
+  voidReason?: string | null
+  voidedById?: string | null
+  ratingScore?: number | null
+  ratingFeedback?: string | null
+  ratingTags?: string | null
+  ratingCreatedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutSalesOrderInput
+  invoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutSalesOrderInput
+  payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
+  returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
+  kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
+}
+
+export type SalesOrderCreateOrConnectWithoutPromotionVoucherCodesInput = {
+  where: Prisma.SalesOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.SalesOrderCreateWithoutPromotionVoucherCodesInput, Prisma.SalesOrderUncheckedCreateWithoutPromotionVoucherCodesInput>
+}
+
+export type SalesOrderUpsertWithoutPromotionVoucherCodesInput = {
+  update: Prisma.XOR<Prisma.SalesOrderUpdateWithoutPromotionVoucherCodesInput, Prisma.SalesOrderUncheckedUpdateWithoutPromotionVoucherCodesInput>
+  create: Prisma.XOR<Prisma.SalesOrderCreateWithoutPromotionVoucherCodesInput, Prisma.SalesOrderUncheckedCreateWithoutPromotionVoucherCodesInput>
+  where?: Prisma.SalesOrderWhereInput
+}
+
+export type SalesOrderUpdateToOneWithWhereWithoutPromotionVoucherCodesInput = {
+  where?: Prisma.SalesOrderWhereInput
+  data: Prisma.XOR<Prisma.SalesOrderUpdateWithoutPromotionVoucherCodesInput, Prisma.SalesOrderUncheckedUpdateWithoutPromotionVoucherCodesInput>
+}
+
+export type SalesOrderUpdateWithoutPromotionVoucherCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  changeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyPointsEarned?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutSalesOrdersNestedInput
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutSalesOrdersNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutSalesOrdersNestedInput
+  register?: Prisma.RegisterUpdateOneRequiredWithoutSalesOrdersNestedInput
+  posSession?: Prisma.PosSessionUpdateOneRequiredWithoutSalesOrdersNestedInput
+  cashier?: Prisma.UserUpdateOneRequiredWithoutSalesOrdersNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutSalesOrdersNestedInput
+  salesChannel?: Prisma.SalesChannelUpdateOneWithoutSalesOrdersNestedInput
+  table?: Prisma.RestaurantTableUpdateOneWithoutOrdersNestedInput
+  waiter?: Prisma.UserUpdateOneWithoutWaiterSalesOrdersNestedInput
+  lines?: Prisma.SalesOrderLineUpdateManyWithoutSalesOrderNestedInput
+  invoices?: Prisma.SalesInvoiceUpdateManyWithoutSalesOrderNestedInput
+  payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
+  returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
+  promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
+  kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
+}
+
+export type SalesOrderUncheckedUpdateWithoutPromotionVoucherCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  registerId?: Prisma.StringFieldUpdateOperationsInput | string
+  posSessionId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesChannelId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  orderNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  orderDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumSalesOrderStatusFieldUpdateOperationsInput | $Enums.SalesOrderStatus
+  orderType?: Prisma.EnumSalesOrderTypeFieldUpdateOperationsInput | $Enums.SalesOrderType
+  diningType?: Prisma.NullableEnumDiningTypeFieldUpdateOperationsInput | $Enums.DiningType | null
+  tableId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  queueNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  waiterUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  customerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableOrderStatus?: Prisma.NullableEnumTableOrderStatusFieldUpdateOperationsInput | $Enums.TableOrderStatus | null
+  subtotal?: Prisma.FloatFieldUpdateOperationsInput | number
+  discountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  packagingFeeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  taxAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  roundingAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paidAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  changeAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  voucherCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  loyaltyPointsRedeemed?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyDiscountAmount?: Prisma.FloatFieldUpdateOperationsInput | number
+  loyaltyPointsEarned?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptPrintCount?: Prisma.IntFieldUpdateOperationsInput | number
+  voidReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  voidedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ratingFeedback?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingTags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ratingCreatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutSalesOrderNestedInput
+  invoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutSalesOrderNestedInput
+  payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
+  returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -4368,6 +4661,7 @@ export type SalesOrderCreateWithoutLoyaltyLedgersInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
 
@@ -4421,6 +4715,7 @@ export type SalesOrderUncheckedCreateWithoutLoyaltyLedgersInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
@@ -4490,6 +4785,7 @@ export type SalesOrderUpdateWithoutLoyaltyLedgersInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
 
@@ -4543,6 +4839,7 @@ export type SalesOrderUncheckedUpdateWithoutLoyaltyLedgersInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
@@ -4595,6 +4892,7 @@ export type SalesOrderCreateWithoutTableInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketCreateNestedManyWithoutSalesOrderInput
 }
@@ -4648,6 +4946,7 @@ export type SalesOrderUncheckedCreateWithoutTableInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedCreateNestedManyWithoutSalesOrderInput
 }
@@ -4728,6 +5027,7 @@ export type SalesOrderCreateWithoutKitchenTicketsInput = {
   payments?: Prisma.SalesPaymentCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerCreateNestedManyWithoutSalesOrderInput
 }
 
@@ -4781,6 +5081,7 @@ export type SalesOrderUncheckedCreateWithoutKitchenTicketsInput = {
   payments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutSalesOrderInput
   returns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutSalesOrderInput
   promotionUsages?: Prisma.PromotionUsageUncheckedCreateNestedManyWithoutSalesOrderInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedCreateNestedManyWithoutSalesOrderInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedCreateNestedManyWithoutSalesOrderInput
 }
 
@@ -4850,6 +5151,7 @@ export type SalesOrderUpdateWithoutKitchenTicketsInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
 }
 
@@ -4903,6 +5205,7 @@ export type SalesOrderUncheckedUpdateWithoutKitchenTicketsInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
 
@@ -5001,6 +5304,7 @@ export type SalesOrderUpdateWithoutOrganizationInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -5054,6 +5358,7 @@ export type SalesOrderUncheckedUpdateWithoutOrganizationInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -5245,6 +5550,7 @@ export type SalesOrderUpdateWithoutCashierInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -5298,6 +5604,7 @@ export type SalesOrderUncheckedUpdateWithoutCashierInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -5397,6 +5704,7 @@ export type SalesOrderUpdateWithoutWaiterInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -5450,6 +5758,7 @@ export type SalesOrderUncheckedUpdateWithoutWaiterInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -5595,6 +5904,7 @@ export type SalesOrderUpdateWithoutOutletInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -5648,6 +5958,7 @@ export type SalesOrderUncheckedUpdateWithoutOutletInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -5793,6 +6104,7 @@ export type SalesOrderUpdateWithoutWarehouseInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -5846,6 +6158,7 @@ export type SalesOrderUncheckedUpdateWithoutWarehouseInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -5991,6 +6304,7 @@ export type SalesOrderUpdateWithoutRegisterInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -6044,6 +6358,7 @@ export type SalesOrderUncheckedUpdateWithoutRegisterInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -6189,6 +6504,7 @@ export type SalesOrderUpdateWithoutCustomerInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -6242,6 +6558,7 @@ export type SalesOrderUncheckedUpdateWithoutCustomerInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -6387,6 +6704,7 @@ export type SalesOrderUpdateWithoutSalesChannelInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -6440,6 +6758,7 @@ export type SalesOrderUncheckedUpdateWithoutSalesChannelInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -6585,6 +6904,7 @@ export type SalesOrderUpdateWithoutPosSessionInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -6638,6 +6958,7 @@ export type SalesOrderUncheckedUpdateWithoutPosSessionInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -6783,6 +7104,7 @@ export type SalesOrderUpdateWithoutTableInput = {
   payments?: Prisma.SalesPaymentUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUpdateManyWithoutSalesOrderNestedInput
 }
@@ -6836,6 +7158,7 @@ export type SalesOrderUncheckedUpdateWithoutTableInput = {
   payments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutSalesOrderNestedInput
   returns?: Prisma.SalesReturnUncheckedUpdateManyWithoutSalesOrderNestedInput
   promotionUsages?: Prisma.PromotionUsageUncheckedUpdateManyWithoutSalesOrderNestedInput
+  promotionVoucherCodes?: Prisma.PromotionVoucherCodeUncheckedUpdateManyWithoutSalesOrderNestedInput
   loyaltyLedgers?: Prisma.LoyaltyPointLedgerUncheckedUpdateManyWithoutSalesOrderNestedInput
   kitchenTickets?: Prisma.KitchenTicketUncheckedUpdateManyWithoutSalesOrderNestedInput
 }
@@ -6897,6 +7220,7 @@ export type SalesOrderCountOutputType = {
   payments: number
   returns: number
   promotionUsages: number
+  promotionVoucherCodes: number
   loyaltyLedgers: number
   kitchenTickets: number
 }
@@ -6907,6 +7231,7 @@ export type SalesOrderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   payments?: boolean | SalesOrderCountOutputTypeCountPaymentsArgs
   returns?: boolean | SalesOrderCountOutputTypeCountReturnsArgs
   promotionUsages?: boolean | SalesOrderCountOutputTypeCountPromotionUsagesArgs
+  promotionVoucherCodes?: boolean | SalesOrderCountOutputTypeCountPromotionVoucherCodesArgs
   loyaltyLedgers?: boolean | SalesOrderCountOutputTypeCountLoyaltyLedgersArgs
   kitchenTickets?: boolean | SalesOrderCountOutputTypeCountKitchenTicketsArgs
 }
@@ -6954,6 +7279,13 @@ export type SalesOrderCountOutputTypeCountReturnsArgs<ExtArgs extends runtime.Ty
  */
 export type SalesOrderCountOutputTypeCountPromotionUsagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PromotionUsageWhereInput
+}
+
+/**
+ * SalesOrderCountOutputType without action
+ */
+export type SalesOrderCountOutputTypeCountPromotionVoucherCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PromotionVoucherCodeWhereInput
 }
 
 /**
@@ -7031,6 +7363,7 @@ export type SalesOrderSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   payments?: boolean | Prisma.SalesOrder$paymentsArgs<ExtArgs>
   returns?: boolean | Prisma.SalesOrder$returnsArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.SalesOrder$promotionUsagesArgs<ExtArgs>
+  promotionVoucherCodes?: boolean | Prisma.SalesOrder$promotionVoucherCodesArgs<ExtArgs>
   loyaltyLedgers?: boolean | Prisma.SalesOrder$loyaltyLedgersArgs<ExtArgs>
   kitchenTickets?: boolean | Prisma.SalesOrder$kitchenTicketsArgs<ExtArgs>
   _count?: boolean | Prisma.SalesOrderCountOutputTypeDefaultArgs<ExtArgs>
@@ -7102,6 +7435,7 @@ export type SalesOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   payments?: boolean | Prisma.SalesOrder$paymentsArgs<ExtArgs>
   returns?: boolean | Prisma.SalesOrder$returnsArgs<ExtArgs>
   promotionUsages?: boolean | Prisma.SalesOrder$promotionUsagesArgs<ExtArgs>
+  promotionVoucherCodes?: boolean | Prisma.SalesOrder$promotionVoucherCodesArgs<ExtArgs>
   loyaltyLedgers?: boolean | Prisma.SalesOrder$loyaltyLedgersArgs<ExtArgs>
   kitchenTickets?: boolean | Prisma.SalesOrder$kitchenTicketsArgs<ExtArgs>
   _count?: boolean | Prisma.SalesOrderCountOutputTypeDefaultArgs<ExtArgs>
@@ -7125,6 +7459,7 @@ export type $SalesOrderPayload<ExtArgs extends runtime.Types.Extensions.Internal
     payments: Prisma.$SalesPaymentPayload<ExtArgs>[]
     returns: Prisma.$SalesReturnPayload<ExtArgs>[]
     promotionUsages: Prisma.$PromotionUsagePayload<ExtArgs>[]
+    promotionVoucherCodes: Prisma.$PromotionVoucherCodePayload<ExtArgs>[]
     loyaltyLedgers: Prisma.$LoyaltyPointLedgerPayload<ExtArgs>[]
     kitchenTickets: Prisma.$KitchenTicketPayload<ExtArgs>[]
   }
@@ -7528,6 +7863,7 @@ export interface Prisma__SalesOrderClient<T, Null = never, ExtArgs extends runti
   payments<T extends Prisma.SalesOrder$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesPaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   returns<T extends Prisma.SalesOrder$returnsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$returnsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesReturnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   promotionUsages<T extends Prisma.SalesOrder$promotionUsagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$promotionUsagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionUsagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  promotionVoucherCodes<T extends Prisma.SalesOrder$promotionVoucherCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$promotionVoucherCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionVoucherCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   loyaltyLedgers<T extends Prisma.SalesOrder$loyaltyLedgersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$loyaltyLedgersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoyaltyPointLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   kitchenTickets<T extends Prisma.SalesOrder$kitchenTicketsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.SalesOrder$kitchenTicketsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KitchenTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -8139,6 +8475,30 @@ export type SalesOrder$promotionUsagesArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.PromotionUsageScalarFieldEnum | Prisma.PromotionUsageScalarFieldEnum[]
+}
+
+/**
+ * SalesOrder.promotionVoucherCodes
+ */
+export type SalesOrder$promotionVoucherCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionVoucherCode
+   */
+  select?: Prisma.PromotionVoucherCodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionVoucherCode
+   */
+  omit?: Prisma.PromotionVoucherCodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionVoucherCodeInclude<ExtArgs> | null
+  where?: Prisma.PromotionVoucherCodeWhereInput
+  orderBy?: Prisma.PromotionVoucherCodeOrderByWithRelationInput | Prisma.PromotionVoucherCodeOrderByWithRelationInput[]
+  cursor?: Prisma.PromotionVoucherCodeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PromotionVoucherCodeScalarFieldEnum | Prisma.PromotionVoucherCodeScalarFieldEnum[]
 }
 
 /**

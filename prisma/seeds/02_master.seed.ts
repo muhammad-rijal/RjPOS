@@ -1401,6 +1401,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
   // 12. PROMOTIONS & VOUCHERS
   try {
     await prisma.promotionUsage.deleteMany({ where: { organizationId } });
+    await prisma.promotionVoucherCode.deleteMany({ where: { organizationId } });
     await prisma.promotionTier.deleteMany({ where: { promotion: { organizationId } } });
     await prisma.promotionOutletScope.deleteMany({ where: { promotion: { organizationId } } });
     await prisma.promotionChannelScope.deleteMany({ where: { promotion: { organizationId } } });
@@ -1585,6 +1586,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       name: 'Voucher Eksklusif Member VIP 20%',
       description: 'Voucher diskon 20% khusus anggota keanggotaan Gold, Platinum, dan Diamond.',
       isVoucher: true,
+      voucherMode: 'SINGLE_CODE',
       voucherCode: 'VIP20GLOW',
       type: 'PERCENTAGE',
       status: 'ACTIVE',
@@ -1611,6 +1613,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       name: 'Voucher Belanja Kasir Toko Rp 15.000',
       description: 'Voucher potongan Rp 15.000 khusus transaksi langsung di kasir outlet offline (POS).',
       isVoucher: true,
+      voucherMode: 'SINGLE_CODE',
       voucherCode: 'KASIR15K',
       type: 'FIXED_AMOUNT',
       status: 'ACTIVE',
@@ -1652,6 +1655,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       name: 'Voucher Potongan Ongkir Rp 10.000',
       description: 'Voucher potongan biaya kirim atau pesanan senilai Rp 10.000 untuk minimal belanja Rp 50.000.',
       isVoucher: true,
+      voucherMode: 'SINGLE_CODE',
       voucherCode: 'ONGKIRGRATIS',
       type: 'FIXED_AMOUNT',
       status: 'ACTIVE',
@@ -1675,6 +1679,7 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
       name: 'Super Voucher Spesial Rp 50.000 (Non-Stackable)',
       description: 'Voucher diskon Rp 50.000 non-stackable dengan min belanja Rp 200.000.',
       isVoucher: true,
+      voucherMode: 'SINGLE_CODE',
       voucherCode: 'EXCLUSIVE50K',
       type: 'FIXED_AMOUNT',
       status: 'ACTIVE',
@@ -1690,29 +1695,87 @@ export async function seedMaster(prisma: PrismaClient, organizationId: string) {
     },
   });
 
-  // 12. Batch Vouchers Demo (5 single-use coupons)
-  for (let i = 1; i <= 5; i++) {
-    const couponCode = `WELCOME-${1000 + i}`;
-    await prisma.promotion.create({
+  // 12. Voucher Nomor Seri Unik (Single-Use Serials - Anti Duplikasi Master)
+  const welcomeUniquePromo = await prisma.promotion.create({
+    data: {
+      organizationId,
+      code: 'VCH-WELCOME-SERI',
+      name: 'Voucher Kupon Selamat Datang 10% (Nomor Seri Unik)',
+      description: 'Voucher selamat datang untuk pelanggan baru dengan nomor seri unik (1 nomor kupon hanya berlaku 1 kali pakai).',
+      isVoucher: true,
+      voucherMode: 'UNIQUE_SERIALS',
+      type: 'PERCENTAGE',
+      status: 'ACTIVE',
+      priority: 25,
+      stackingMode: 'STACKABLE',
+      applyTarget: 'ORDER_HEADER',
+      discountValue: 10,
+      maxDiscountAmount: 25000,
+      minSpendAmount: 50000,
+      usageLimitGlobal: 50,
+      currentUsageCount: 2,
+      usageLimitPerCustomer: 1,
+      startDate: new Date(),
+      endDate: new Date(Date.now() + 60 * 86400000),
+    },
+  });
+
+  // Seed 10 unique serial codes (8 AVAILABLE, 2 REDEEMED)
+  const sampleCustomer = await prisma.customer.findFirst({ where: { organizationId } });
+  for (let i = 1; i <= 10; i++) {
+    const isRedeemed = i <= 2;
+    const serialCode = `WEL-${String(1000 + i)}`;
+    await prisma.promotionVoucherCode.create({
       data: {
         organizationId,
-        code: `VCH-${couponCode}`,
-        name: `Voucher Kupon Selamat Datang (${couponCode})`,
-        description: 'Kupon voucher batch unik single-use (1x pakai) untuk pelanggan baru.',
-        isVoucher: true,
-        voucherCode: couponCode,
-        type: 'PERCENTAGE',
-        status: 'ACTIVE',
-        priority: 10,
-        stackingMode: 'STACKABLE',
-        applyTarget: 'ORDER_HEADER',
-        discountValue: 10,
-        maxDiscountAmount: 20000,
-        minSpendAmount: 50000,
-        usageLimitGlobal: 1,
-        usageLimitPerCustomer: 1,
-        startDate: new Date(),
-        endDate: new Date(Date.now() + 30 * 86400000),
+        promotionId: welcomeUniquePromo.id,
+        code: serialCode,
+        status: isRedeemed ? 'REDEEMED' : 'AVAILABLE',
+        redeemedAt: isRedeemed ? new Date(Date.now() - (3 - i) * 86400000) : null,
+        redeemedByCustomerId: isRedeemed ? sampleCustomer?.id : null,
+        notes: isRedeemed ? 'Digunakan saat transaksi kasir outlet' : null,
+      },
+    });
+  }
+
+  // 13. Gift Voucher Fisik Siap Cetak (Nomor Seri di Kiri Bawah)
+  const giftCardPromo = await prisma.promotion.create({
+    data: {
+      organizationId,
+      code: 'VCH-GIFT-EVENT',
+      name: 'Gift Voucher Event Spesial Rp 25.000',
+      description: 'Voucher hadiah belanja fisik cetak dengan nomor seri di pojok kiri bawah (1x pakai per kupon).',
+      isVoucher: true,
+      voucherMode: 'UNIQUE_SERIALS',
+      type: 'FIXED_AMOUNT',
+      status: 'ACTIVE',
+      priority: 30,
+      stackingMode: 'STACKABLE',
+      applyTarget: 'ORDER_HEADER',
+      discountValue: 25000,
+      minSpendAmount: 100000,
+      usageLimitGlobal: 100,
+      currentUsageCount: 3,
+      usageLimitPerCustomer: 1,
+      startDate: new Date(),
+      endDate: new Date(Date.now() + 90 * 86400000),
+    },
+  });
+
+  // Seed 15 unique gift codes (11 AVAILABLE, 3 REDEEMED, 1 VOID)
+  for (let i = 1; i <= 15; i++) {
+    const isRedeemed = i <= 3;
+    const isVoid = i === 4;
+    const serialCode = `GIFT-2026-${String(i).padStart(4, '0')}`;
+    await prisma.promotionVoucherCode.create({
+      data: {
+        organizationId,
+        promotionId: giftCardPromo.id,
+        code: serialCode,
+        status: isVoid ? 'VOID' : isRedeemed ? 'REDEEMED' : 'AVAILABLE',
+        redeemedAt: isRedeemed ? new Date(Date.now() - (4 - i) * 86400000) : null,
+        redeemedByCustomerId: isRedeemed ? sampleCustomer?.id : null,
+        notes: isVoid ? 'Kupon ditarik / rusak saat proses cetak' : isRedeemed ? 'Redeem kasir pameran' : null,
       },
     });
   }

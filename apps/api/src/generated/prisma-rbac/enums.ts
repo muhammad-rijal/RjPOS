@@ -622,6 +622,15 @@ export const PromotionTierType = {
 export type PromotionTierType = (typeof PromotionTierType)[keyof typeof PromotionTierType]
 
 
+export const VoucherCodeStatus = {
+  AVAILABLE: 'AVAILABLE',
+  REDEEMED: 'REDEEMED',
+  VOID: 'VOID'
+} as const
+
+export type VoucherCodeStatus = (typeof VoucherCodeStatus)[keyof typeof VoucherCodeStatus]
+
+
 export const LoyaltyTransactionType = {
   EARN: 'EARN',
   REDEEM: 'REDEEM',

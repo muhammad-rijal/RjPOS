@@ -421,6 +421,7 @@ export class PosSessionService {
 
   async getSessionSummary(organizationId: string, sessionId: string) {
     const session = await this.getSessionById(organizationId, sessionId);
+    const isRestaurantOutlet = (session.outlet as any)?.outletType === 'RESTAURANT';
 
     // Aggregate sales orders in this session
     const salesOrders = await this.db.salesOrder.findMany({
@@ -486,19 +487,24 @@ export class PosSessionService {
       totalDiscounts += order.discountAmount;
       totalTaxes += order.taxAmount;
       totalNetSales += order.totalAmount;
-      totalServiceCharge += order.serviceChargeAmount || 0;
-      totalPackagingFee += order.packagingFeeAmount || 0;
+      if (isRestaurantOutlet) {
+        totalServiceCharge += order.serviceChargeAmount || 0;
+        totalPackagingFee += order.packagingFeeAmount || 0;
 
-      // Dining type categorization
-      if (order.diningType === 'DINE_IN') {
-        diningBreakdown.dineIn.orderCount += 1;
-        diningBreakdown.dineIn.totalAmount += order.totalAmount;
-      } else if (order.diningType === 'TAKE_AWAY') {
-        diningBreakdown.takeaway.orderCount += 1;
-        diningBreakdown.takeaway.totalAmount += order.totalAmount;
-      } else if (order.diningType === 'DELIVERY') {
-        diningBreakdown.delivery.orderCount += 1;
-        diningBreakdown.delivery.totalAmount += order.totalAmount;
+        // Dining type categorization
+        if (order.diningType === 'DINE_IN') {
+          diningBreakdown.dineIn.orderCount += 1;
+          diningBreakdown.dineIn.totalAmount += order.totalAmount;
+        } else if (order.diningType === 'TAKE_AWAY') {
+          diningBreakdown.takeaway.orderCount += 1;
+          diningBreakdown.takeaway.totalAmount += order.totalAmount;
+        } else if (order.diningType === 'DELIVERY') {
+          diningBreakdown.delivery.orderCount += 1;
+          diningBreakdown.delivery.totalAmount += order.totalAmount;
+        } else {
+          diningBreakdown.retail.orderCount += 1;
+          diningBreakdown.retail.totalAmount += order.totalAmount;
+        }
       } else {
         diningBreakdown.retail.orderCount += 1;
         diningBreakdown.retail.totalAmount += order.totalAmount;
@@ -647,29 +653,31 @@ export class PosSessionService {
         returnCount: salesReturns.length,
         totalRefunds,
       },
-      restaurantSummary: {
-        totalServiceCharge,
-        totalPackagingFee,
-        diningBreakdown,
-        foodWaste: {
-          totalCount: foodWasteLogs.length,
-          totalQty: totalFoodWasteQty,
-          totalCost: totalFoodWasteCost,
-          logs: foodWasteLogs.map((w) => ({
-            id: w.id,
-            productName: w.product?.name || '-',
-            quantity: w.quantity,
-            totalCost: w.totalCost,
-            reason: w.reason,
-            createdAt: w.createdAt,
-          })),
-        },
-        voidedOrders: {
-          totalCount: voidedOrders.length,
-          totalAmount: voidedOrders.reduce((sum, v) => sum + Number(v.totalAmount || 0), 0),
-          orders: voidedOrders,
-        },
-      },
+      restaurantSummary: isRestaurantOutlet
+        ? {
+            totalServiceCharge,
+            totalPackagingFee,
+            diningBreakdown,
+            foodWaste: {
+              totalCount: foodWasteLogs.length,
+              totalQty: totalFoodWasteQty,
+              totalCost: totalFoodWasteCost,
+              logs: foodWasteLogs.map((w) => ({
+                id: w.id,
+                productName: w.product?.name || '-',
+                quantity: w.quantity,
+                totalCost: w.totalCost,
+                reason: w.reason,
+                createdAt: w.createdAt,
+              })),
+            },
+            voidedOrders: {
+              totalCount: voidedOrders.length,
+              totalAmount: voidedOrders.reduce((sum, v) => sum + Number(v.totalAmount || 0), 0),
+              orders: voidedOrders,
+            },
+          }
+        : null,
       transactions: salesOrders.map((order) => {
         const totalQty = (order.lines || []).reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
         const itemCount = (order.lines || []).length;

@@ -802,24 +802,23 @@ export default function SalesCreditNotesPage() {
 
       {/* MODAL 1: ISSUE CREDIT NOTE (USING STANDARD .modal-card) */}
       <ModalPortal isOpen={issueModalOpen} onClose={() => setIssueModalOpen(false)}>
-        <div className="modal-overlay" onClick={() => setIssueModalOpen(false)}>
-          <div
-            className="modal-card modal-card-lg"
-            style={{
-              maxWidth: '820px',
-              width: '95vw',
-              maxHeight: '92vh',
-              display: 'flex',
-              flexDirection: 'column',
-              padding: '24px',
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border-strong)',
-              borderRadius: 'var(--radius-lg)',
-              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
-              overflow: 'hidden',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div
+          className="modal-card modal-card-lg"
+          style={{
+            maxWidth: '820px',
+            width: '95vw',
+            maxHeight: '92vh',
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '24px',
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-strong)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
+            overflow: 'hidden',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
             {/* Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
               <div>
@@ -1261,29 +1260,27 @@ export default function SalesCreditNotesPage() {
               </div>
             </form>
           </div>
-        </div>
       </ModalPortal>
 
       {/* SUB-MODAL: INVOICE SEARCH PICKER (DEDICATED FULL POPUP) */}
       <ModalPortal isOpen={invoicePickerOpen} onClose={() => setInvoicePickerOpen(false)}>
-        <div className="modal-overlay" onClick={() => setInvoicePickerOpen(false)}>
-          <div
-            className="modal-card modal-card-lg"
-            style={{
-              maxWidth: '840px',
-              width: '95vw',
-              maxHeight: '85vh',
-              display: 'flex',
-              flexDirection: 'column',
-              padding: '24px',
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border-strong)',
-              borderRadius: 'var(--radius-lg)',
-              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
-              overflow: 'hidden',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div
+          className="modal-card modal-card-lg"
+          style={{
+            maxWidth: '840px',
+            width: '95vw',
+            maxHeight: '85vh',
+            display: 'flex',
+            flexDirection: 'column',
+            padding: '24px',
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-strong)',
+            borderRadius: 'var(--radius-lg)',
+            boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
+            overflow: 'hidden',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1376,26 +1373,24 @@ export default function SalesCreditNotesPage() {
               </button>
             </div>
           </div>
-        </div>
       </ModalPortal>
 
       {/* MODAL 2: DETAIL CREDIT NOTE */}
       <ModalPortal isOpen={detailModalOpen && !!selectedCN} onClose={() => setDetailModalOpen(false)}>
         {selectedCN && (
-          <div className="modal-overlay" onClick={() => setDetailModalOpen(false)}>
-            <div
-              className="modal-card"
-              style={{
-                maxWidth: '640px',
-                width: '95vw',
-                padding: '24px',
-                background: 'var(--bg-surface)',
-                border: '1px solid var(--border-strong)',
-                borderRadius: 'var(--radius-lg)',
-                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
+          <div
+            className="modal-card"
+            style={{
+              maxWidth: '640px',
+              width: '95vw',
+              padding: '24px',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>Rincian Nota Kredit #{selectedCN.creditNoteNumber}</h3>
@@ -1487,27 +1482,25 @@ export default function SalesCreditNotesPage() {
                 </button>
               </div>
             </div>
-          </div>
         )}
       </ModalPortal>
 
       {/* MODAL 3: APPROVE SUPERVISOR */}
       <ModalPortal isOpen={approveModalOpen && !!targetApproveCn} onClose={() => setApproveModalOpen(false)}>
         {targetApproveCn && (
-          <div className="modal-overlay" onClick={() => setApproveModalOpen(false)}>
-            <div
-              className="modal-card"
-              style={{
-                maxWidth: '460px',
-                width: '95vw',
-                padding: '24px',
-                background: 'var(--bg-surface)',
-                border: '1px solid var(--border-strong)',
-                borderRadius: 'var(--radius-lg)',
-                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
+          <div
+            className="modal-card"
+            style={{
+              maxWidth: '460px',
+              width: '95vw',
+              padding: '24px',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
                 <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>🔑 Otorisasi Supervisor PIN</h3>
                 <button
@@ -1570,27 +1563,25 @@ export default function SalesCreditNotesPage() {
                 </div>
               </form>
             </div>
-          </div>
         )}
       </ModalPortal>
 
       {/* MODAL 4: APPLY CREDIT NOTE TO INVOICE */}
       <ModalPortal isOpen={applyModalOpen && !!targetApplyCn} onClose={() => setApplyModalOpen(false)}>
         {targetApplyCn && (
-          <div className="modal-overlay" onClick={() => setApplyModalOpen(false)}>
-            <div
-              className="modal-card"
-              style={{
-                maxWidth: '560px',
-                width: '95vw',
-                padding: '24px',
-                background: 'var(--bg-surface)',
-                border: '1px solid var(--border-strong)',
-                borderRadius: 'var(--radius-lg)',
-                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
+          <div
+            className="modal-card"
+            style={{
+              maxWidth: '560px',
+              width: '95vw',
+              padding: '24px',
+              background: 'var(--bg-surface)',
+              border: '1px solid var(--border-strong)',
+              borderRadius: 'var(--radius-lg)',
+              boxShadow: '0 20px 40px rgba(0, 0, 0, 0.35)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
                 <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>⚡ Potongkan Saldo Kredit ke Faktur</h3>
                 <button
@@ -1661,7 +1652,6 @@ export default function SalesCreditNotesPage() {
                 </div>
               </form>
             </div>
-          </div>
         )}
       </ModalPortal>
     </div>

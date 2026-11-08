@@ -376,7 +376,7 @@ export class EscPosEncoder {
     }
     if (data.diningType || data.channelName) {
       this.twoColumnLine(
-        data.diningType ? `Tipe: ${data.diningType}` : '',
+        data.diningType ? `${isEn ? 'Service' : 'Layanan'}: ${data.diningType}` : '',
         data.channelName ? `Channel: ${data.channelName}` : ''
       );
     }
@@ -682,7 +682,7 @@ export class EscPosEncoder {
     return this;
   }
 
-  public buildTestReceipt(paperWidth: 58 | 80 = 80): this {
+  public buildTestReceipt(paperWidth: 58 | 80 = 80, isRestaurant: boolean = false): this {
     this.setPaperWidth(paperWidth);
     this.init();
     this.alignCenter();
@@ -694,9 +694,11 @@ export class EscPosEncoder {
     this.twoColumnLine('Waktu Uji:', new Date().toLocaleString('id-ID'));
     this.twoColumnLine('No. Struk:', 'SAMPLE-STRUK-#001');
     this.twoColumnLine('Kasir:', 'Kasir Sample');
-    this.twoColumnLine('Waiter / Pramusaji:', 'Waiter Sample');
-    this.twoColumnLine('Meja / Tamu:', 'Meja Sample #XX');
-    this.twoColumnLine('Tipe Layanan:', 'Dine In (Makan di Tempat)');
+    if (isRestaurant) {
+      this.twoColumnLine('Waiter / Pramusaji:', 'Waiter Sample');
+      this.twoColumnLine('Meja / Tamu:', 'Meja Sample #XX');
+      this.twoColumnLine('Tipe Layanan:', 'Dine In (Makan di Tempat)');
+    }
     this.twoColumnLine('Channel:', 'POS Kasir');
     this.divider();
 
@@ -721,9 +723,13 @@ export class EscPosEncoder {
     // Financial Breakdown Sample
     this.twoColumnLine('Subtotal:', 'Rp. XX.XXX');
     this.twoColumnLine('Diskon Promo Sample:', '-Rp. XX.XXX');
-    this.twoColumnLine('Biaya Kemasan Sample:', 'Rp. XX.XXX');
-    this.twoColumnLine('Service Charge Sample:', 'Rp. XX.XXX');
-    this.twoColumnLine('Pajak PB1 Sample (10%):', 'Rp. XX.XXX');
+    if (isRestaurant) {
+      this.twoColumnLine('Biaya Kemasan Sample:', 'Rp. XX.XXX');
+      this.twoColumnLine('Service Charge Sample:', 'Rp. XX.XXX');
+      this.twoColumnLine('Pajak PB1 Sample (10%):', 'Rp. XX.XXX');
+    } else {
+      this.twoColumnLine('Pajak PPN Sample (11%):', 'Rp. XX.XXX');
+    }
     this.twoColumnLine('Pembulatan Sample:', 'Rp. XX.XXX');
     this.divider();
 

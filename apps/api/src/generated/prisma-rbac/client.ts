@@ -451,6 +451,11 @@ export type PromotionTier = Prisma.PromotionTierModel
  */
 export type PromotionUsage = Prisma.PromotionUsageModel
 /**
+ * Model PromotionVoucherCode
+ * 
+ */
+export type PromotionVoucherCode = Prisma.PromotionVoucherCodeModel
+/**
  * Model LoyaltyProgramConfig
  * 
  */
@@ -711,6 +716,9 @@ export const ApplyTarget = $Enums.ApplyTarget
 
 export type PromotionTierType = $Enums.PromotionTierType
 export const PromotionTierType = $Enums.PromotionTierType
+
+export type VoucherCodeStatus = $Enums.VoucherCodeStatus
+export const VoucherCodeStatus = $Enums.VoucherCodeStatus
 
 export type LoyaltyTransactionType = $Enums.LoyaltyTransactionType
 export const LoyaltyTransactionType = $Enums.LoyaltyTransactionType

@@ -980,7 +980,7 @@ export class PosCartService {
   async clearCart(organizationId: string, _cashierUserId: string, cartId: string) {
     const cart = await this.db.posCart.findFirst({
       where: { id: cartId, organizationId },
-      include: { lines: true, table: true },
+      include: { lines: true, table: true, outlet: true },
     });
     if (!cart) {
       throw new NotFoundException('Keranjang tidak ditemukan');
@@ -1052,6 +1052,7 @@ export class PosCartService {
     }
 
     // Reset tableId, customer, and notes on this cart
+    const isRestaurant = (cart as any).outlet?.outletType === 'RESTAURANT';
     await this.db.posCart.update({
       where: { id: cartId },
       data: {
@@ -1061,8 +1062,8 @@ export class PosCartService {
         notes: null,
         voucherCode: null,
         queueNumber: null,
-        diningType: 'DINE_IN',
-        guestCount: 1,
+        diningType: isRestaurant ? 'DINE_IN' : null,
+        guestCount: isRestaurant ? 1 : null,
       },
     });
 
@@ -1396,14 +1397,44 @@ export class PosCartService {
       );
     }
 
-    // Verify voucher validity via PromotionsService
-    const voucherPromo = await this.db.promotion.findFirst({
+    // Verify voucher validity: Check unique serials first, then fallback to shared voucherCode
+    const uniqueVoucher = await this.db.promotionVoucherCode.findFirst({
       where: {
         organizationId,
-        voucherCode: cleanCode,
-        status: 'ACTIVE',
+        code: cleanCode,
+      },
+      include: {
+        promotion: true,
       },
     });
+
+    let voucherPromo: any = null;
+    if (uniqueVoucher) {
+      if (uniqueVoucher.status === 'REDEEMED') {
+        const redeemedDateStr = uniqueVoucher.redeemedAt
+          ? new Date(uniqueVoucher.redeemedAt).toLocaleString('id-ID')
+          : '';
+        throw new BadRequestException(
+          `Nomor voucher '${cleanCode}' sudah pernah digunakan${redeemedDateStr ? ` pada ${redeemedDateStr}` : ''} dan tidak dapat digunakan lagi.`,
+        );
+      }
+      if (uniqueVoucher.status === 'VOID') {
+        throw new BadRequestException(`Nomor voucher '${cleanCode}' sudah dibatalkan (VOID) dan tidak berlaku.`);
+      }
+      if (uniqueVoucher.promotion.status !== 'ACTIVE') {
+        throw new BadRequestException(`Promosi untuk nomor voucher '${cleanCode}' sudah tidak aktif.`);
+      }
+      voucherPromo = uniqueVoucher.promotion;
+    } else {
+      voucherPromo = await this.db.promotion.findFirst({
+        where: {
+          organizationId,
+          voucherCode: cleanCode,
+          status: 'ACTIVE',
+        },
+      });
+    }
+
     if (!voucherPromo) {
       throw new BadRequestException(`Kode voucher '${cleanCode}' tidak valid atau sudah kadaluarsa.`);
     }
@@ -2289,7 +2320,7 @@ export class PosCartService {
         ? await this.db.outlet.findUnique({ where: { id: cart.outletId } })
         : null);
     const isRestaurantOutlet = outlet?.outletType === 'RESTAURANT';
-    const diningType = cart.diningType || 'DINE_IN';
+    const diningType = isRestaurantOutlet ? (cart.diningType || 'DINE_IN') : null;
     const channelFoldsPackaging =
       (cart.salesChannel as any)?.basePriceMode === 'BASE_PLUS_TAKEAWAY_FEE';
     const isEligiblePackaging =
@@ -2377,7 +2408,7 @@ export class PosCartService {
       customerId: cart.customerId ?? undefined,
       memberLevelId: cart.customer?.memberLevelId ?? undefined,
       voucherCode: cart.voucherCode ?? undefined,
-      diningType: cart.diningType ?? 'DINE_IN',
+      diningType: isRestaurantOutlet ? (cart.diningType ?? 'DINE_IN') : undefined,
       isDelivery,
       subtotal: rawSubtotal,
       totalQuantity: totalItemsCount,
@@ -2488,11 +2519,11 @@ export class PosCartService {
       restaurantPaymentTiming: outlet?.restaurantPaymentTiming ?? 'PAY_LATER',
       registerId: cart.registerId,
       cashierUserId: cart.cashierUserId,
-      diningType,
-      tableId: cart.tableId ?? null,
-      queueNumber: cart.queueNumber ?? null,
-      formattedQueueNumber: cart.queueNumber ? `#${String(cart.queueNumber).padStart(3, '0')}` : null,
-      table: cart.table
+      diningType: isRestaurantOutlet ? diningType : null,
+      tableId: isRestaurantOutlet ? (cart.tableId ?? null) : null,
+      queueNumber: isRestaurantOutlet ? (cart.queueNumber ?? null) : null,
+      formattedQueueNumber: isRestaurantOutlet && cart.queueNumber ? `#${String(cart.queueNumber).padStart(3, '0')}` : null,
+      table: isRestaurantOutlet && cart.table
         ? {
             id: cart.table.id,
             name: cart.table.name,
@@ -2502,10 +2533,10 @@ export class PosCartService {
             occupiedSince: cart.table.occupiedSince ?? null,
           }
         : null,
-      guestCount: cart.guestCount ?? null,
+      guestCount: isRestaurantOutlet ? (cart.guestCount ?? null) : null,
       customerName: cart.customerName ?? null,
-      waiterUserId: cart.waiterUserId ?? null,
-      waiter: cart.waiter ?? null,
+      waiterUserId: isRestaurantOutlet ? (cart.waiterUserId ?? null) : null,
+      waiter: isRestaurantOutlet ? (cart.waiter ?? null) : null,
       voucherCode: cart.voucherCode ?? null,
       loyaltyPointsRedeemed: cart.loyaltyPointsRedeemed ?? 0,
       customer: cart.customer

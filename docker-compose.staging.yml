@@ -44,7 +44,7 @@ services:
     environment:
       NODE_ENV: staging
       PORT: 3001
-      DATABASE_URL: mysql://${DB_USER:-rjpos_staging}:${DB_PASSWORD:-StagingSecret123!}@rjpos-staging-db:3306/${DB_NAME:-rjpos_staging}
+      DATABASE_URL: mysql://rjpos_staging:StagingSecret123!@rjpos-staging-db:3306/rjpos_staging
       JWT_SECRET: ${JWT_SECRET:-staging-secret-jwt-key-min32chars-for-testing}
       JWT_ACCESS_EXPIRES: ${JWT_ACCESS_EXPIRES:-30m}
       JWT_REFRESH_EXPIRES: ${JWT_REFRESH_EXPIRES:-7d}
