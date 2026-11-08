@@ -1069,7 +1069,7 @@ function CustomerDisplayContent() {
                         setRatingSubmitted(false);
                       }}
                       className="btn btn-warning"
-                      style={{ width: '100%', fontWeight: 800, padding: '10px', fontSize: '13px', background: '#f59e0b', borderColor: '#d97706', color: '#000', borderRadius: '10px' }}
+                      style={{ width: '100%', fontWeight: 800, padding: '10px', fontSize: '13px', borderRadius: '10px' }}
                     >
                       ⭐ {locale === 'id' ? 'Beri Penilaian Pelayanan Kasir' : 'Rate Your Customer Experience'}
                     </button>
