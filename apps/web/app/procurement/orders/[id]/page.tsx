@@ -207,8 +207,14 @@ export default function PurchaseOrderDetailPage() {
     }
   };
 
-  const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
-  const fmtCurrency = (v: number) => `Rp ${Number(v || 0).toLocaleString(currencyLocale)}`;
+  const fmtCurrency = (v: number) =>
+    new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    })
+      .format(Number(v || 0))
+      .replace(/\u00a0/g, ' ');
   const fmtDate = (d?: string) =>
     d ? new Date(d).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium' }) : '-';
 
@@ -574,15 +580,15 @@ export default function PurchaseOrderDetailPage() {
                         {line.variant?.sku || line.product?.sku || '-'}
                       </td>
                       <td>
-                        <span className="badge badge-neutral">{baseUom?.code || line.uom?.code || line.uom?.name || '-'}</span>
+                        <span className="badge badge-neutral">{line.uom?.code || line.uom?.name || baseUom?.code || '-'}</span>
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
                         <div style={{ fontSize: '13px', fontWeight: 700 }}>
-                          {Number(line.qtyOrdered).toLocaleString()} {baseUom?.code || line.uom?.code || ''}
+                          {Number(line.qtyOrdered).toLocaleString()} {line.uom?.code || line.uom?.name || baseUom?.code || ''}
                         </div>
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>
-                        {Number(rcv).toLocaleString()}
+                        {Number(rcv).toLocaleString()} {line.uom?.code || line.uom?.name || baseUom?.code || ''}
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 700, color: ret > 0 ? 'var(--color-danger)' : 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                         {ret > 0 ? `-${Number(ret).toLocaleString()}` : '0'}

@@ -259,7 +259,7 @@ export default function StockOverviewPage() {
           item.barcode || '-',
           item.name,
           item.categoryName || '-',
-          item.uomName || 'PCS',
+          item.uomName || 'Unit',
           item.beginningStock,
           item.totalIn,
           item.totalOut,

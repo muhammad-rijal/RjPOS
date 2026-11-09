@@ -694,14 +694,16 @@ export default function PosPage() {
     showToast(type, finalMsg);
   };
 
-  // Safe Format Currency (Never displays Rp NaN)
+  // Safe Format Currency (Always displays Rp in both ID and EN)
   const formatCurrency = (val: number | any) => {
     const num = typeof val === 'number' && !isNaN(val) ? val : Number(val) || 0;
-    return new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-US', {
+    return new Intl.NumberFormat('id-ID', {
       style: 'currency',
       currency: 'IDR',
       maximumFractionDigits: 0,
-    }).format(num);
+    })
+      .format(num)
+      .replace(/\u00a0/g, ' ');
   };
 
   // Helper: Broadcast state to Customer Display second screen
@@ -4822,12 +4824,12 @@ export default function PosPage() {
             const list: Array<{ id: string; code: string; name: string; ratio: number; isBase: boolean }> = [];
             if (!prodForEdit) return list;
             const bId = prodForEdit.baseUom?.id || prodForEdit.baseUomId || '';
-            const bCode = prodForEdit.baseUom?.code || 'PCS';
+            const bCode = prodForEdit.baseUom?.code || prodForEdit.baseUom?.name || 'Unit';
             const bName = prodForEdit.baseUom?.name || bCode;
             if (bId) list.push({ id: bId, code: bCode, name: bName, ratio: 1, isBase: true });
             for (const c of (prodForEdit.uomConversions || [])) {
               const fromId = c.fromUom?.id || c.fromUomId;
-              const fromCode = c.fromUom?.code || 'DUS';
+              const fromCode = c.fromUom?.code || c.fromUom?.name || 'Unit';
               const fromName = c.fromUom?.name || fromCode;
               const ratio = Number(c.conversionRatio) || 1;
               if (fromId && fromId !== bId && !list.some((u) => u.id === fromId)) {
@@ -4838,7 +4840,7 @@ export default function PosPage() {
           })();
           const activeUomObj = availableUomsForEdit.find((u) => u.id === editLineUomId) || availableUomsForEdit[0];
           const activeRatio = activeUomObj?.ratio || 1;
-          const isNonBaseSelected = Boolean(activeUomObj && !activeUomObj.isBase && activeRatio > 1);
+          const isNonBaseSelected = Boolean(activeUomObj && !activeUomObj.isBase && activeRatio !== 1);
 
           return (
             <div className="modal-card modal-card-md" style={{ maxWidth: '540px', width: '92vw', padding: '24px', background: 'var(--bg-surface)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xl)' }}>

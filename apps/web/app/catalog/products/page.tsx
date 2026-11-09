@@ -806,8 +806,8 @@ export default function ProductsPage() {
     brandId: string;
     baseUomId: string;
     type: 'STORABLE' | 'CONSUMABLE' | 'SERVICE' | 'COMBO';
-    baseSellingPrice: number;
-    basePurchasePrice: number;
+    baseSellingPrice: number | '';
+    basePurchasePrice: number | '';
     salesTaxIds: string[];
     purchaseTaxIds: string[];
     isLotTracked: boolean;
@@ -815,7 +815,7 @@ export default function ProductsPage() {
     canBeSold: boolean;
     canBePurchased: boolean;
     isAddon: boolean;
-    takeawayPackagingFee: number;
+    takeawayPackagingFee: number | '';
     shelfLifeDays: number | '';
     isActive: boolean;
     negativeStockMode: 'INHERIT' | 'ALLOW' | 'BLOCK';
@@ -1192,13 +1192,14 @@ export default function ProductsPage() {
     });
   };
 
-  const handleUpdateValuePriceExtra = (lineIndex: number, valId: string, priceExtra: number) => {
+  const handleUpdateValuePriceExtra = (lineIndex: number, valId: string, priceExtra: number | '') => {
     setFormData((prev) => {
       const nextLines = [...prev.attributeLines];
       const targetLine = nextLines[lineIndex];
       if (!targetLine) return prev;
+      const numPrice = priceExtra === '' ? 0 : Number(priceExtra);
       const updatedValues = targetLine.values.map((v) =>
-        v.attributeValueId === valId ? { ...v, priceExtra } : v
+        v.attributeValueId === valId ? { ...v, priceExtra: numPrice } : v
       );
       nextLines[lineIndex] = { ...targetLine, values: updatedValues };
       return { ...prev, attributeLines: nextLines };
@@ -1765,7 +1766,7 @@ export default function ProductsPage() {
             `"${row.barcode || ''}"`,
             `"${row.categoryName || ''}"`,
             `"${row.brandName || ''}"`,
-            `"${row.uomName || 'PCS'}"`,
+            `"${row.uomName || 'Unit'}"`,
             row.baseSellingPrice || 0,
             row.basePurchasePrice || 0,
             row.isLotTracked ? 'TRUE' : 'FALSE',
@@ -2213,7 +2214,7 @@ export default function ProductsPage() {
                   <td>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       <span className="badge badge-primary" style={{ fontWeight: 700, alignSelf: 'flex-start' }}>
-                        {p.baseUom?.name || p.baseUom?.code || 'PCS'}
+                        {p.baseUom?.name || p.baseUom?.code || 'Unit'}
                       </span>
                       {p.uomConversions && p.uomConversions.length > 0 && (
                         <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
@@ -2222,9 +2223,9 @@ export default function ProductsPage() {
                               key={i}
                               className="badge badge-subtle"
                               style={{ fontSize: '10px', padding: '1px 6px', background: 'rgba(16, 185, 129, 0.1)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)' }}
-                              title={`1 ${c.fromUom?.code || 'Satuan'} = ${c.conversionRatio} ${p.baseUom?.code || 'PCS'}`}
+                              title={`1 ${c.fromUom?.code || c.fromUom?.name || 'Satuan'} = ${c.conversionRatio} ${p.baseUom?.code || p.baseUom?.name || 'Unit'}`}
                             >
-                              1 {c.fromUom?.code || 'DUS'} = {c.conversionRatio} {p.baseUom?.code || 'PCS'}
+                              1 {c.fromUom?.code || c.fromUom?.name || 'Unit'} = {c.conversionRatio} {p.baseUom?.code || p.baseUom?.name || 'Unit'}
                             </span>
                           ))}
                         </div>
@@ -2860,7 +2861,7 @@ export default function ProductsPage() {
                       ) : formData.uomConversions.length === 0 ? (
                         <div style={{ padding: '16px', textAlign: 'center', background: 'var(--bg-surface)', borderRadius: '8px', border: '1px dashed var(--border-subtle)', color: 'var(--text-muted)', fontSize: '12px' }}>
                           📦 {locale === 'id' ? 'Belum ada konversi satuan. Produk ini menggunakan satuan dasar' : 'No conversion yet. Product uses base unit'}{' '}
-                          <strong>{uoms.find((u) => u.id === formData.baseUomId)?.code || 'PCS'}</strong>.{' '}
+                          <strong>{uoms.find((u) => u.id === formData.baseUomId)?.code || uoms.find((u) => u.id === formData.baseUomId)?.name || 'Unit'}</strong>.{' '}
                           {locale === 'id' ? 'Klik tombol di atas jika produk ini juga diperjualbelikan dalam Dus, Pak, Karton, dll.' : 'Click button above if sold in Boxes, Packs, etc.'}
                         </div>
                       ) : (
@@ -2916,10 +2917,10 @@ export default function ProductsPage() {
                                     <td>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                         <span className="badge badge-primary" style={{ padding: '4px 10px', fontSize: '12px' }}>
-                                          {selectedBaseUom?.name || 'Pieces'} ({selectedBaseUom?.code || 'PCS'})
+                                          {selectedBaseUom?.name || selectedBaseUom?.code || 'Unit'} ({selectedBaseUom?.code || 'Unit'})
                                         </span>
                                         <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                          (1 {currentFromUom?.code || 'DUS'} = {currentRatio} {selectedBaseUom?.code || 'PCS'})
+                                          (1 {currentFromUom?.code || currentFromUom?.name || 'Unit'} = {currentRatio} {selectedBaseUom?.code || selectedBaseUom?.name || 'Unit'})
                                         </span>
                                       </div>
                                     </td>
@@ -3016,7 +3017,7 @@ export default function ProductsPage() {
                                         <td>
                                           <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{p?.name || ci.componentProductId}</div>
                                           <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                            SKU: {p?.sku || '-'} | {t('product.uom')}: {p?.baseUom?.name || 'PCS'}
+                                            SKU: {p?.sku || '-'} | {t('product.uom')}: {p?.baseUom?.name || p?.baseUom?.code || 'Unit'}
                                           </div>
                                         </td>
                                         <td>
@@ -3171,8 +3172,14 @@ export default function ProductsPage() {
                             min="0"
                             step="any"
                             className="form-input"
-                            value={formData.baseSellingPrice === 0 ? '' : formData.baseSellingPrice}
-                            onChange={(e) => setFormData((prev) => ({ ...prev, baseSellingPrice: e.target.value === '' ? 0 : (parseFloat(e.target.value) || 0) }))}
+                            value={formData.baseSellingPrice}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setFormData((prev) => ({
+                                ...prev,
+                                baseSellingPrice: val === '' ? '' : (parseFloat(val) || 0),
+                              }));
+                            }}
                             onFocus={(e) => e.target.select()}
                             placeholder="0"
                             required
@@ -3190,8 +3197,14 @@ export default function ProductsPage() {
                             min="0"
                             step="any"
                             className="form-input"
-                            value={formData.basePurchasePrice === 0 ? '' : formData.basePurchasePrice}
-                            onChange={(e) => setFormData((prev) => ({ ...prev, basePurchasePrice: e.target.value === '' ? 0 : (parseFloat(e.target.value) || 0) }))}
+                            value={formData.basePurchasePrice}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setFormData((prev) => ({
+                                ...prev,
+                                basePurchasePrice: val === '' ? '' : (parseFloat(val) || 0),
+                              }));
+                            }}
                             onFocus={(e) => e.target.select()}
                             placeholder="0"
                             style={{ fontSize: '15px' }}
@@ -3447,13 +3460,14 @@ export default function ProductsPage() {
                               step="any"
                               className="form-input"
                               placeholder="0"
-                              value={formData.takeawayPackagingFee === 0 ? '' : formData.takeawayPackagingFee}
-                              onChange={(e) =>
+                              value={formData.takeawayPackagingFee}
+                              onChange={(e) => {
+                                const val = e.target.value;
                                 setFormData((prev) => ({
                                   ...prev,
-                                  takeawayPackagingFee: e.target.value === '' ? 0 : Math.max(0, parseFloat(e.target.value) || 0),
-                                }))
-                              }
+                                  takeawayPackagingFee: val === '' ? '' : Math.max(0, parseFloat(val) || 0),
+                                }));
+                              }}
                               onFocus={(e) => e.target.select()}
                             />
                             <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginTop: '3px' }}>
@@ -3521,7 +3535,7 @@ export default function ProductsPage() {
                     >
                       <span style={{ fontSize: '20px' }}>💡</span>
                       <div>
-                        <strong>Petunjuk Pengaturan Outlet:</strong> Kosongkan kolom jika outlet mengikuti pengaturan master default (Harga Jual: <strong>Rp {formData.baseSellingPrice.toLocaleString(currencyLocale)}</strong>, Harga Beli: <strong>Rp {formData.basePurchasePrice.toLocaleString(currencyLocale)}</strong>, Pajak: <strong>{formData.salesTaxIds.length} Sales / {formData.purchaseTaxIds.length} Purchase</strong>). Atur nilai khusus jika cabang memiliki kebijakan tersendiri.
+                        <strong>Petunjuk Pengaturan Outlet:</strong> Kosongkan kolom jika outlet mengikuti pengaturan master default (Harga Jual: <strong>Rp {Number(formData.baseSellingPrice || 0).toLocaleString(currencyLocale)}</strong>, Harga Beli: <strong>Rp {Number(formData.basePurchasePrice || 0).toLocaleString(currencyLocale)}</strong>, Pajak: <strong>{formData.salesTaxIds.length} Sales / {formData.purchaseTaxIds.length} Purchase</strong>). Atur nilai khusus jika cabang memiliki kebijakan tersendiri.
                       </div>
                     </div>
 
@@ -3767,7 +3781,7 @@ export default function ProductsPage() {
                                   🏬 {currentOutlet?.name} ({currentOutlet?.code})
                                 </strong>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                  Acuan Master: Jual <strong>Rp {formData.baseSellingPrice.toLocaleString(currencyLocale)}</strong> | Beli <strong>Rp {formData.basePurchasePrice.toLocaleString(currencyLocale)}</strong>
+                                  Acuan Master: Jual <strong>Rp {Number(formData.baseSellingPrice || 0).toLocaleString(currencyLocale)}</strong> | Beli <strong>Rp {Number(formData.basePurchasePrice || 0).toLocaleString(currencyLocale)}</strong>
                                 </span>
                               </div>
 
@@ -3895,7 +3909,7 @@ export default function ProductsPage() {
                                     min="0"
                                     step="any"
                                     className="form-input"
-                                    placeholder={`Default Master: Rp ${formData.baseSellingPrice.toLocaleString(currencyLocale)}`}
+                                    placeholder={`Default Master: Rp ${Number(formData.baseSellingPrice || 0).toLocaleString(currencyLocale)}`}
                                     value={op.sellingPrice}
                                     onChange={(e) => updateCurrentOutletField('sellingPrice', e.target.value === '' ? '' : parseFloat(e.target.value))}
                                     style={{ fontWeight: op.sellingPrice !== '' ? 700 : 400 }}
@@ -3926,7 +3940,7 @@ export default function ProductsPage() {
                                     min="0"
                                     step="any"
                                     className="form-input"
-                                    placeholder={`Default Master: Rp ${formData.basePurchasePrice.toLocaleString(currencyLocale)}`}
+                                    placeholder={`Default Master: Rp ${Number(formData.basePurchasePrice || 0).toLocaleString(currencyLocale)}`}
                                     value={op.purchasePrice}
                                     onChange={(e) => updateCurrentOutletField('purchasePrice', e.target.value === '' ? '' : parseFloat(e.target.value))}
                                     style={{ fontWeight: op.purchasePrice !== '' ? 700 : 400 }}
@@ -4381,9 +4395,9 @@ export default function ProductsPage() {
                                                     <input
                                                       type="number"
                                                       placeholder="0"
-                                                      value={lineVal?.priceExtra ? lineVal.priceExtra : ''}
+                                                      value={lineVal?.priceExtra !== undefined && lineVal?.priceExtra !== null ? lineVal.priceExtra : ''}
                                                       onChange={(e) =>
-                                                        handleUpdateValuePriceExtra(lineIdx, val.id, e.target.value === '' ? 0 : (parseFloat(e.target.value) || 0))
+                                                        handleUpdateValuePriceExtra(lineIdx, val.id, e.target.value === '' ? '' : (parseFloat(e.target.value) || 0))
                                                       }
                                                       onFocus={(e) => e.target.select()}
                                                       style={{
@@ -5570,7 +5584,7 @@ export default function ProductsPage() {
                         </div>
                         <div style={{ textAlign: 'right' }}>
                           <span style={{ fontSize: '8px', border: '1px solid #000', padding: '1px 4px', fontWeight: 700 }}>
-                            {selectedProductForLabel.baseUom?.code || 'PCS'}
+                            {selectedProductForLabel.baseUom?.code || selectedProductForLabel.baseUom?.name || 'Unit'}
                           </span>
                         </div>
                       </div>

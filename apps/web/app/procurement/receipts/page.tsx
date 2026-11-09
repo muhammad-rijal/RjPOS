@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
@@ -70,8 +70,12 @@ interface ReceiptFormLine {
   sku: string;
   uomId: string;
   uomName: string;
-  conversionRatio?: number;
-  baseUomId?: string;
+  conversionRatio: number;
+  poUomId: string;
+  poUomName: string;
+  poRatio: number;
+  baseUomId: string;
+  baseUomCode: string;
   qtyOrdered: number;
   alreadyReceived: number;
   remainingQty: number;
@@ -89,6 +93,7 @@ export default function GoodsReceiptPage() {
   const { showToast } = useToast();
   const searchParams = useSearchParams();
   const initialPoId = searchParams.get('poId');
+  const hasAutoOpenedPoRef = useRef(false);
 
   const [receipts, setReceipts] = useState<PurchaseReceiptItem[]>([]);
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrderItem[]>([]);
@@ -157,10 +162,14 @@ export default function GoodsReceiptPage() {
         setOutlets(outletsRes || []);
         setProducts(prodsRes?.items || prodsRes || []);
 
-        if (initialPoId && approvedPos && approvedPos.length > 0) {
+        if (initialPoId && !hasAutoOpenedPoRef.current && approvedPos && approvedPos.length > 0) {
           const found = approvedPos.find((p) => p.id === initialPoId);
           if (found) {
+            hasAutoOpenedPoRef.current = true;
             openCreateModal(found.id);
+            if (typeof window !== 'undefined' && window.history?.replaceState) {
+              window.history.replaceState({}, '', window.location.pathname);
+            }
           }
         }
       }
@@ -238,20 +247,44 @@ export default function GoodsReceiptPage() {
           const sku = l.variant?.sku || l.product?.sku || l.product?.code || 'SKU';
           const remaining = Math.max(0, l.qtyOrdered - (l.qtyReceived || 0));
           const isLotTracked = l.product?.isLotTracked === true;
-          const uomName = l.uom?.name || l.uom?.code || l.product?.baseUom?.name || l.product?.baseUom?.code || 'PCS';
-          const uomId = l.uomId || l.uom?.id || l.product?.baseUomId || l.product?.baseUom?.id || '';
+          const baseUomId = l.product?.baseUomId || l.product?.baseUom?.id || '';
+          const baseUomCode = l.product?.baseUom?.code || l.product?.baseUom?.name || 'Unit';
+          const poUomId = l.uomId || l.uom?.id || baseUomId;
+          const poUomName = l.uom?.code || l.uom?.name || baseUomCode;
+
+          // Find ratio of the PO line's UoM to product.baseUom
+          let poRatio = 1;
+          const allConversions = l.product?.uomConversions || products.find((p) => p.id === l.productId)?.uomConversions || [];
+          if (poUomId !== baseUomId) {
+            const conv = allConversions.find((c: any) => c.fromUomId === poUomId || c.fromUom?.id === poUomId);
+            poRatio = Number(conv?.conversionRatio) || 1;
+          }
+
+          // Ensure product object has full uomConversions
+          const fullProduct = l.product || products.find((p) => p.id === l.productId);
+          if (fullProduct && (!fullProduct.uomConversions || fullProduct.uomConversions.length === 0)) {
+            const foundP = products.find((p) => p.id === l.productId);
+            if (foundP?.uomConversions) {
+              fullProduct.uomConversions = foundP.uomConversions;
+            }
+          }
+
           return {
             poLineId: l.id,
             productId: l.productId,
             variantId: l.variantId || undefined,
             variantName,
-            product: l.product,
+            product: fullProduct,
             productName: variantName ? `${l.product?.name || 'Produk'} (${variantName})` : (l.product?.name || 'Produk'),
             sku,
-            uomId,
-            uomName,
-            conversionRatio: 1,
-            baseUomId: l.product?.baseUomId || l.product?.baseUom?.id || uomId,
+            uomId: poUomId,
+            uomName: poUomName,
+            conversionRatio: poRatio,
+            poUomId,
+            poUomName,
+            poRatio,
+            baseUomId,
+            baseUomCode,
             qtyOrdered: l.qtyOrdered,
             alreadyReceived: l.qtyReceived || 0,
             remainingQty: remaining,
@@ -267,6 +300,18 @@ export default function GoodsReceiptPage() {
       }
     } catch (err: any) {
       setFormError('Gagal memuat detail item Purchase Order');
+    }
+  };
+
+  // Close Create GRN Modal
+  const closeCreateModal = () => {
+    setModalOpen(false);
+    setSelectedPoId('');
+    setFormLines([]);
+    setFormError(null);
+    hasAutoOpenedPoRef.current = true;
+    if (typeof window !== 'undefined' && window.history?.replaceState) {
+      window.history.replaceState({}, '', window.location.pathname);
     }
   };
 
@@ -294,33 +339,66 @@ export default function GoodsReceiptPage() {
 
   // Split / Add extra Lot Batch for the same product line
   const handleAddSplitLot = (index: number) => {
-    const baseLine = formLines[index];
-    if (!baseLine) return;
+    setFormLines((prev) => {
+      const baseLine = prev[index];
+      if (!baseLine) return prev;
 
-    // Count existing batches for this product
-    const existingBatches = formLines.filter((l) => l.productId === baseLine.productId);
-    const nextSeq = existingBatches.length + 1;
-    const defaultExp = getDefaultExpiryDate();
+      // Batches for this same product
+      const existingBatches = prev.filter((l) => (l.poLineId ? l.poLineId === baseLine.poLineId : l.productId === baseLine.productId));
+      const nextSeq = existingBatches.length + 1;
+      const defaultExp = getDefaultExpiryDate();
 
-    const newLine: ReceiptFormLine = {
-      ...baseLine,
-      sequence: nextSeq,
-      qtyReceived: 0,
-      expiryDate: defaultExp,
-      lotNumber: generateLotNumber(baseLine.sku, defaultExp, nextSeq),
-    };
+      // Calculate total allocated in Base UoM
+      const totalAllocatedBase = existingBatches.reduce((acc, b) => {
+        const r = Number(b.conversionRatio) || 1;
+        return acc + (Number(b.qtyReceived) || 0) * r;
+      }, 0);
 
-    // Insert directly after the current line
-    const updated = [...formLines];
-    updated.splice(index + 1, 0, newLine);
-    setFormLines(updated);
+      // Remaining PO quantity converted to Base UoM
+      const remainingBase = baseLine.remainingQty * (baseLine.poRatio || 1);
+      const unallocatedBase = Math.max(0, remainingBase - totalAllocatedBase);
+
+      // Converted into baseLine's current selected UoM
+      const currentRatio = Number(baseLine.conversionRatio) || 1;
+      const unallocatedInCurrentUom = currentRatio > 0 ? Number((unallocatedBase / currentRatio).toFixed(4)) : 0;
+
+      const newLine: ReceiptFormLine = {
+        ...baseLine,
+        sequence: nextSeq,
+        qtyReceived: unallocatedInCurrentUom,
+        expiryDate: defaultExp,
+        lotNumber: generateLotNumber(baseLine.sku, defaultExp, nextSeq),
+      };
+
+      // Insert directly after the last batch of this product
+      let lastIndex = index;
+      for (let i = prev.length - 1; i >= 0; i--) {
+        const l = prev[i]!;
+        if (l.poLineId ? l.poLineId === baseLine.poLineId : l.productId === baseLine.productId) {
+          lastIndex = i;
+          break;
+        }
+      }
+
+      const next = [...prev];
+      next.splice(lastIndex + 1, 0, newLine);
+      return next;
+    });
   };
 
   // Remove a split batch row
   const handleRemoveSplitLot = (index: number) => {
-    if (formLines.length <= 1) return;
-    const updated = formLines.filter((_, i) => i !== index);
-    setFormLines(updated);
+    setFormLines((prev) => {
+      if (prev.length <= 1) return prev;
+      const targetLine = prev[index];
+      if (!targetLine) return prev;
+      const siblings = prev.filter((l) => (l.poLineId ? l.poLineId === targetLine.poLineId : l.productId === targetLine.productId));
+      if (siblings.length <= 1) {
+        showToast(locale === 'id' ? 'Minimal harus ada 1 baris penerimaan untuk produk ini.' : 'At least 1 receiving line is required for this product.', 'warning');
+        return prev;
+      }
+      return prev.filter((_, i) => i !== index);
+    });
   };
 
   // Toggle lot tracking for a line item
@@ -344,19 +422,63 @@ export default function GoodsReceiptPage() {
     });
   };
 
+  // Update line UoM selection & auto recalculate quantity based on conversion ratio
+  const handleUpdateLineUom = (index: number, newUomId: string, newRatio: number) => {
+    setFormLines((prev) => {
+      const next = [...prev];
+      const target = next[index];
+      if (!target) return prev;
+
+      const oldRatio = Number(target.conversionRatio) || 1;
+      const oldQty = Number(target.qtyReceived) || 0;
+
+      // Convert quantity to preserve the physical amount
+      let convertedQty = oldQty;
+      if (oldQty > 0 && oldRatio !== newRatio && newRatio > 0) {
+        const baseQty = oldQty * oldRatio;
+        convertedQty = Number((baseQty / newRatio).toFixed(4));
+      }
+
+      // Convert unit cost
+      let convertedCost = target.unitCost;
+      if (target.unitCost > 0 && oldRatio !== newRatio && oldRatio > 0) {
+        const baseCost = target.unitCost / oldRatio;
+        convertedCost = Number((baseCost * newRatio).toFixed(2));
+      }
+
+      const allConversions = target.product?.uomConversions || [];
+      const foundConv = allConversions.find(
+        (c: any) => c.fromUomId === newUomId || c.fromUom?.id === newUomId,
+      );
+      const uomName = foundConv?.fromUom?.code || foundConv?.fromUom?.name || (newUomId === target.baseUomId ? target.baseUomCode : target.uomName);
+
+      next[index] = {
+        ...target,
+        uomId: newUomId,
+        uomName,
+        conversionRatio: newRatio,
+        qtyReceived: convertedQty,
+        unitCost: convertedCost,
+      };
+      return next;
+    });
+  };
+
   // Update specific line field (with auto lot-number recalculation on expiry change)
   const handleLineChange = (index: number, field: keyof ReceiptFormLine, value: any) => {
-    const updated = [...formLines];
-    if (!updated[index]) return;
-    const current = { ...updated[index]!, [field]: value } as ReceiptFormLine;
+    setFormLines((prev) => {
+      const next = [...prev];
+      if (!next[index]) return prev;
+      const current = { ...next[index]!, [field]: value } as ReceiptFormLine;
 
-    // If expiry date changed, automatically regenerate the lot number using the new expiry date
-    if (field === 'expiryDate') {
-      current.lotNumber = generateLotNumber(current.sku, value, current.sequence);
-    }
+      // If expiry date changed, automatically regenerate the lot number using the new expiry date
+      if (field === 'expiryDate') {
+        current.lotNumber = generateLotNumber(current.sku, value, current.sequence);
+      }
 
-    updated[index] = current;
-    setFormLines(updated);
+      next[index] = current;
+      return next;
+    });
   };
 
   // Submit Goods Receipt
@@ -373,29 +495,19 @@ export default function GoodsReceiptPage() {
     }
 
     // Filter lines that have qtyReceived > 0
-    const validLines = formLines.filter((l) => l.qtyReceived > 0);
+    const validLines = formLines.filter((l) => Number(l.qtyReceived) > 0);
     if (validLines.length === 0) {
       setFormError('Harap masukkan jumlah penerimaan (Qty Diterima > 0) minimal untuk satu item.');
       return;
     }
 
-    // Validation: Total qtyReceived per product must NOT exceed remainingQty
-    const productMap = new Map<string, { name: string; remaining: number; totalReceived: number }>();
-    for (const line of formLines) {
-      const existing = productMap.get(line.productId) || {
-        name: line.productName,
-        remaining: line.remainingQty,
-        totalReceived: 0,
-      };
-      const ratio = Number(line.conversionRatio) || 1;
-      existing.totalReceived += (Number(line.qtyReceived) || 0) * ratio;
-      productMap.set(line.productId, existing);
-    }
-
-    for (const pInfo of productMap.values()) {
-      if (pInfo.totalReceived > pInfo.remaining) {
+    // Validation: Total qtyReceived per product must NOT exceed remainingQty in Base UoM
+    for (const group of groupedFormLines) {
+      const remainingBase = group.baseLine.remainingQty * (group.baseLine.poRatio || 1);
+      if (group.totalReceivedBase > remainingBase + 0.001) {
+        const overInPoUom = Number(((group.totalReceivedBase - remainingBase) / (group.baseLine.poRatio || 1)).toFixed(4));
         setFormError(
-          `Total Qty Diterima untuk "${pInfo.name}" (${pInfo.totalReceived}) melebihi sisa pesanan PO (${pInfo.remaining}). Silakan sesuaikan jumlah qty pada setiap lot.`,
+          `Total Qty Diterima untuk "${group.baseLine.productName}" (${group.totalReceivedInPoUom} ${group.baseLine.poUomName}) melebihi sisa pesanan PO (${group.baseLine.remainingQty} ${group.baseLine.poUomName}). Kelebihan: +${overInPoUom} ${group.baseLine.poUomName}. Silakan sesuaikan jumlah qty pada setiap lot.`,
         );
         return;
       }
@@ -410,30 +522,23 @@ export default function GoodsReceiptPage() {
         supplierId,
         warehouseId,
         notes: `DO: ${deliveryOrderNumber}. ${receiptNotes || ''}`,
-        lines: validLines.map((l) => {
-          const ratio = Number(l.conversionRatio) || 1;
-          const rawQty = Number(l.qtyReceived);
-          const baseQty = rawQty * ratio;
-          const rawUnitCost = Number(l.unitCost);
-          const baseUnitCost = ratio > 1 ? rawUnitCost / ratio : rawUnitCost;
-          return {
-            poLineId: l.poLineId,
-            productId: l.productId,
-            variantId: l.variantId || undefined,
-            lotNumber: l.isLotTracked
-              ? (l.lotNumber || generateLotNumber(l.sku, l.expiryDate || receiptDate, l.sequence))
-              : undefined,
-            expiryDate: l.isLotTracked && l.expiryDate ? l.expiryDate : undefined,
-            uomId: l.baseUomId || l.uomId,
-            qtyReceived: baseQty,
-            unitCost: baseUnitCost,
-          };
-        }),
+        lines: validLines.map((l) => ({
+          poLineId: l.poLineId,
+          productId: l.productId,
+          variantId: l.variantId || undefined,
+          lotNumber: l.isLotTracked
+            ? (l.lotNumber || generateLotNumber(l.sku, l.expiryDate || receiptDate, l.sequence))
+            : undefined,
+          expiryDate: l.isLotTracked && l.expiryDate ? l.expiryDate : undefined,
+          uomId: l.uomId,
+          qtyReceived: Number(l.qtyReceived),
+          unitCost: Number(l.unitCost),
+        })),
       };
 
       const res = await api.post<any>('/procurement/purchase-receipts', payload);
       showToast(`Penerimaan barang #${res.receiptNumber || 'GRN'} berhasil diposting ke stok gudang!`, 'success');
-      setModalOpen(false);
+      closeCreateModal();
       loadData();
     } catch (err: any) {
       setFormError(err.message || 'Gagal mencatat penerimaan barang.');
@@ -448,12 +553,14 @@ export default function GoodsReceiptPage() {
     setDetailModalOpen(true);
   };
 
-  const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-US', {
+  const formatCurrency = (val?: number | null) => {
+    return new Intl.NumberFormat('id-ID', {
       style: 'currency',
       currency: 'IDR',
       maximumFractionDigits: 0,
-    }).format(val || 0);
+    })
+      .format(val || 0)
+      .replace(/\u00a0/g, ' ');
   };
 
   const filteredReceipts = receipts.filter((grn) => {
@@ -469,6 +576,45 @@ export default function GoodsReceiptPage() {
   });
 
   const paginatedReceipts = filteredReceipts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  // Group formLines by unique PO line / product variant with UOM conversion awareness
+  const groupedFormLines = useMemo(() => {
+    const map = new Map<
+      string,
+      {
+        key: string;
+        baseLine: ReceiptFormLine;
+        items: { line: ReceiptFormLine; idx: number }[];
+        totalReceivedBase: number;
+        totalReceivedInPoUom: number;
+      }
+    >();
+
+    formLines.forEach((line, idx) => {
+      const key = line.poLineId || `${line.productId}_${line.variantId || ''}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          baseLine: line,
+          items: [],
+          totalReceivedBase: 0,
+          totalReceivedInPoUom: 0,
+        });
+      }
+      const group = map.get(key)!;
+      group.items.push({ line, idx });
+      const itemRatio = Number(line.conversionRatio) || 1;
+      group.totalReceivedBase += (Number(line.qtyReceived) || 0) * itemRatio;
+    });
+
+    const list = Array.from(map.values());
+    list.forEach((g) => {
+      const poRatio = Number(g.baseLine.poRatio) || 1;
+      g.totalReceivedInPoUom = Number((g.totalReceivedBase / poRatio).toFixed(4));
+    });
+
+    return list;
+  }, [formLines]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -643,7 +789,7 @@ export default function GoodsReceiptPage() {
       </div>
 
       {/* Modal: Create Goods Receipt (GRN) with per-item, per-lot support */}
-      <ModalPortal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
+      <ModalPortal isOpen={modalOpen} onClose={closeCreateModal}>
         <div className="modal-card" style={{ maxWidth: '1120px', width: '96vw' }}>
           <div className="card-header">
             <div>
@@ -652,7 +798,7 @@ export default function GoodsReceiptPage() {
                 Pilih referensi PO untuk memuat item pesanan dan alokasikan nomor lot serta tanggal kedaluwarsa.
               </p>
             </div>
-            <button type="button" onClick={() => setModalOpen(false)} className="btn btn-ghost btn-sm">
+            <button type="button" onClick={closeCreateModal} className="btn btn-ghost btn-sm">
               ✕
             </button>
           </div>
@@ -672,8 +818,8 @@ export default function GoodsReceiptPage() {
                 </label>
                 <SearchableSelect
                   options={purchaseOrders.map((po) => {
-                    const orderDateStr = new Date(po.orderDate || po.createdAt || Date.now()).toLocaleDateString('id-ID');
-                    const totalValStr = (po.totalAmount || 0) > 0 ? ` | Rp ${(po.totalAmount || 0).toLocaleString('id-ID')}` : '';
+                    const orderDateStr = new Date(po.orderDate || po.createdAt || Date.now()).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US');
+                    const totalValStr = (po.totalAmount || 0) > 0 ? ` | ${formatCurrency(po.totalAmount)}` : '';
                     return {
                       value: po.id,
                       label: `${po.poNumber} — ${po.supplier?.name || 'Vendor'}`,
@@ -787,7 +933,7 @@ export default function GoodsReceiptPage() {
                       {formLines.length} Item ({totalUnits} Unit)
                     </div>
                     <div style={{ fontSize: '12px', color: 'var(--color-primary)', fontWeight: 600 }}>
-                      Total: Rp {(activePo.totalAmount || formLines.reduce((acc, l) => acc + (l.qtyOrdered * l.unitCost), 0)).toLocaleString('id-ID')}
+                      Total: {formatCurrency(activePo.totalAmount || formLines.reduce((acc, l) => acc + (l.qtyOrdered * l.unitCost), 0))}
                     </div>
                   </div>
                 </div>
@@ -872,120 +1018,268 @@ export default function GoodsReceiptPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {formLines.map((line, idx) => (
-                        <tr key={`${line.productId}-${line.sequence}-${idx}`}>
-                          <td>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <strong>{line.productName}</strong>
-                              {!line.isLotTracked && (
-                                <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '1px 5px' }}>
-                                  Non-Lot
-                                </span>
-                              )}
-                            </div>
-                            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                              {line.sku}
-                            </div>
-                          </td>
-                          <td>
-                            <span style={{ fontWeight: 600 }}>{line.qtyOrdered}</span>{' '}
-                            <span className="badge badge-neutral" style={{ fontSize: '11px' }}>{line.uomName}</span>
-                          </td>
-                          <td>
-                            <strong className={line.remainingQty > 0 ? 'text-primary' : 'text-muted'}>
-                              {line.remainingQty}
-                            </strong>{' '}
-                            <span className="badge badge-neutral" style={{ fontSize: '11px' }}>{line.uomName}</span>
-                          </td>
-                          <td>
-                            <QuantityWithUomInput
-                              productId={line.productId}
-                              product={line.product}
-                              products={products}
-                              qty={line.qtyReceived === ('' as any) ? '' : line.qtyReceived}
-                              selectedUomId={line.uomId}
-                              onChangeQty={(q) => handleLineChange(idx, 'qtyReceived', q === '' ? ('' as any) : parseFloat(q) || 0)}
-                              onChangeUom={(uomId, ratio) => {
-                                handleLineChange(idx, 'uomId', uomId);
-                                handleLineChange(idx, 'conversionRatio', ratio);
-                              }}
-                              min={0}
-                              size="sm"
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="text"
-                              className="form-input form-input-sm"
+                      {groupedFormLines.map((group) => {
+                        const { baseLine, items, totalReceivedInPoUom, totalReceivedBase } = group;
+                        const rowCount = items.length;
+                        const remainingInPoUom = baseLine.remainingQty;
+                        const poRatio = Number(baseLine.poRatio) || 1;
+                        const remainingBase = remainingInPoUom * poRatio;
+                        const diffBase = remainingBase - totalReceivedBase;
+                        const diffInPoUom = Number((diffBase / poRatio).toFixed(4));
+                        const displayPoUom = baseLine.poUomName || baseLine.uomName;
+
+                        // Status badge styling & text
+                        let statusColor = 'var(--text-muted)';
+                        let badgeBg = 'var(--bg-canvas)';
+                        let badgeBorder = 'var(--border-subtle)';
+                        let badgeText = '';
+
+                        if (totalReceivedBase === 0) {
+                          statusColor = 'var(--text-muted)';
+                          badgeBg = 'var(--bg-canvas)';
+                          badgeBorder = 'var(--border-subtle)';
+                          badgeText = locale === 'id'
+                            ? `Belum Diterima (0 / ${remainingInPoUom} ${displayPoUom})`
+                            : `Not Received (0 / ${remainingInPoUom} ${displayPoUom})`;
+                        } else if (Math.abs(diffBase) < 0.001) {
+                          statusColor = 'var(--color-success, #10b981)';
+                          badgeBg = 'rgba(16, 185, 129, 0.12)';
+                          badgeBorder = 'rgba(16, 185, 129, 0.35)';
+                          badgeText = locale === 'id'
+                            ? `✓ Pas (${totalReceivedInPoUom} / ${remainingInPoUom} ${displayPoUom})`
+                            : `✓ Matched (${totalReceivedInPoUom} / ${remainingInPoUom} ${displayPoUom})`;
+                        } else if (diffBase > 0) {
+                          statusColor = 'var(--color-warning, #d97706)';
+                          badgeBg = 'rgba(245, 158, 11, 0.12)';
+                          badgeBorder = 'rgba(245, 158, 11, 0.35)';
+                          badgeText = locale === 'id'
+                            ? `Kurang ${diffInPoUom} ${displayPoUom} (${totalReceivedInPoUom} / ${remainingInPoUom})`
+                            : `Short by ${diffInPoUom} ${displayPoUom} (${totalReceivedInPoUom} / ${remainingInPoUom})`;
+                        } else {
+                          statusColor = 'var(--color-danger, #ef4444)';
+                          badgeBg = 'rgba(239, 68, 68, 0.12)';
+                          badgeBorder = 'rgba(239, 68, 68, 0.35)';
+                          badgeText = locale === 'id'
+                            ? `⚠️ Melebihi PO (+${Math.abs(diffInPoUom)} ${displayPoUom})`
+                            : `⚠️ Over PO (+${Math.abs(diffInPoUom)} ${displayPoUom})`;
+                        }
+
+                        return items.map(({ line, idx }, itemIndex) => {
+                          const isFirst = itemIndex === 0;
+                          const isLast = itemIndex === rowCount - 1;
+                          const borderBottomStyle = isLast ? '2px solid var(--border-subtle)' : '1px dashed var(--border-subtle)';
+
+                          return (
+                            <tr
+                              key={`${line.productId}-${line.sequence}-${idx}`}
                               style={{
-                                fontFamily: 'var(--font-mono)',
-                                backgroundColor: !line.isLotTracked ? 'var(--bg-canvas)' : undefined,
-                                borderColor: line.isLotTracked ? 'var(--color-primary)' : undefined,
+                                borderBottom: borderBottomStyle,
+                                backgroundColor: rowCount > 1 ? (itemIndex % 2 === 0 ? 'var(--bg-surface)' : 'var(--bg-subtle)') : undefined,
                               }}
-                              value={line.lotNumber || ''}
-                              onChange={(e) => handleLineChange(idx, 'lotNumber', e.target.value.toUpperCase())}
-                              placeholder={line.isLotTracked ? 'Nomor Lot / Batch...' : 'Klik + Aktifkan Lot'}
-                              disabled={!line.isLotTracked}
-                              required={line.isLotTracked}
-                            />
-                          </td>
-                          <td>
-                            <input
-                              type="date"
-                              className="form-input form-input-sm"
-                              style={{
-                                backgroundColor: !line.isLotTracked ? 'var(--bg-canvas)' : undefined,
-                              }}
-                              value={line.expiryDate || ''}
-                              onChange={(e) => handleLineChange(idx, 'expiryDate', e.target.value)}
-                              disabled={!line.isLotTracked}
-                            />
-                          </td>
-                          <td>
-                            {line.isLotTracked ? (
-                              <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-xs"
-                                  onClick={() => handleAddSplitLot(idx)}
-                                  title="Tambah baris batch/lot baru untuk produk ini (misal beda tanggal expired)"
+                            >
+                              {/* 1. NAMA PRODUK & SKU (Rowspan across all lots of this product) */}
+                              {isFirst && (
+                                <td
+                                  rowSpan={rowCount}
+                                  style={{
+                                    verticalAlign: 'top',
+                                    borderRight: '1px solid var(--border-subtle)',
+                                    background: 'var(--bg-surface)',
+                                    padding: '10px 12px',
+                                  }}
                                 >
-                                  + Lot
-                                </button>
-                                {formLines.filter((l) => l.productId === line.productId).length > 1 ? (
-                                  <button
-                                    type="button"
-                                    className="btn btn-danger-outline btn-xs"
-                                    onClick={() => handleRemoveSplitLot(idx)}
-                                    title="Hapus baris lot ini"
-                                  >
-                                    ✕
-                                  </button>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                                    <strong style={{ fontSize: '13px' }}>{baseLine.productName}</strong>
+                                    {baseLine.isLotTracked ? (
+                                      <span
+                                        className="badge badge-sand"
+                                        style={{ fontSize: '10px', padding: '1px 6px', fontWeight: 700 }}
+                                      >
+                                        🏷️ {rowCount > 1 ? `${rowCount} Lots` : 'Lot-Tracked'}
+                                      </span>
+                                    ) : (
+                                      <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '1px 5px' }}>
+                                        Non-Lot
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
+                                    {baseLine.sku}
+                                  </div>
+
+                                  {/* Allocation Summary Badge */}
+                                  <div style={{ marginTop: '8px' }}>
+                                    <div
+                                      style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        padding: '3px 8px',
+                                        borderRadius: '6px',
+                                        fontSize: '11px',
+                                        fontWeight: 700,
+                                        backgroundColor: badgeBg,
+                                        color: statusColor,
+                                        border: `1px solid ${badgeBorder}`,
+                                      }}
+                                    >
+                                      {badgeText}
+                                    </div>
+                                  </div>
+                                </td>
+                              )}
+
+                              {/* 2. PESANAN PO (Rowspan across all lots of this product) */}
+                              {isFirst && (
+                                <td
+                                  rowSpan={rowCount}
+                                  style={{
+                                    verticalAlign: 'top',
+                                    borderRight: '1px solid var(--border-subtle)',
+                                    background: 'var(--bg-surface)',
+                                    padding: '10px 12px',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  <span style={{ fontWeight: 800, fontSize: '13px' }}>{baseLine.qtyOrdered}</span>{' '}
+                                  <span className="badge badge-neutral" style={{ fontSize: '11px' }}>{baseLine.poUomName || baseLine.uomName}</span>
+                                </td>
+                              )}
+
+                              {/* 3. SISA PO (Rowspan across all lots of this product) */}
+                              {isFirst && (
+                                <td
+                                  rowSpan={rowCount}
+                                  style={{
+                                    verticalAlign: 'top',
+                                    borderRight: '1px solid var(--border-subtle)',
+                                    background: 'var(--bg-surface)',
+                                    padding: '10px 12px',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  <strong className={baseLine.remainingQty > 0 ? 'text-primary' : 'text-muted'} style={{ fontSize: '13px' }}>
+                                    {baseLine.remainingQty}
+                                  </strong>{' '}
+                                  <span className="badge badge-neutral" style={{ fontSize: '11px' }}>{baseLine.poUomName || baseLine.uomName}</span>
+                                </td>
+                              )}
+
+                              {/* 4. QTY DITERIMA & SATUAN (Per Lot Line) */}
+                              <td style={{ verticalAlign: 'middle', padding: '8px 10px' }}>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                  {rowCount > 1 && (
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                      <span
+                                        style={{
+                                          fontSize: '10px',
+                                          fontWeight: 800,
+                                          padding: '1px 6px',
+                                          borderRadius: '4px',
+                                          background: 'rgba(59, 130, 246, 0.12)',
+                                          color: 'var(--brand-ocean, #2563eb)',
+                                          border: '1px solid rgba(59, 130, 246, 0.3)',
+                                        }}
+                                      >
+                                        ↳ Lot #{itemIndex + 1}
+                                      </span>
+                                    </div>
+                                  )}
+                                  <QuantityWithUomInput
+                                    productId={line.productId}
+                                    product={line.product}
+                                    products={products}
+                                    qty={line.qtyReceived === ('' as any) ? '' : line.qtyReceived}
+                                    selectedUomId={line.uomId}
+                                    onChangeQty={(q) => handleLineChange(idx, 'qtyReceived', q === '' ? ('' as any) : parseFloat(q) || 0)}
+                                    onChangeUom={(newUomId, ratio) => handleUpdateLineUom(idx, newUomId, ratio)}
+                                    min={0}
+                                    size="sm"
+                                  />
+                                </div>
+                              </td>
+
+                              {/* 5. NO. LOT / BATCH (Per Lot Line) */}
+                              <td style={{ verticalAlign: 'middle', padding: '8px 10px' }}>
+                                <input
+                                  type="text"
+                                  className="form-input form-input-sm"
+                                  style={{
+                                    fontFamily: 'var(--font-mono)',
+                                    backgroundColor: !line.isLotTracked ? 'var(--bg-canvas)' : undefined,
+                                    borderColor: line.isLotTracked ? 'var(--color-primary)' : undefined,
+                                    width: '100%',
+                                  }}
+                                  value={line.lotNumber || ''}
+                                  onChange={(e) => handleLineChange(idx, 'lotNumber', e.target.value.toUpperCase())}
+                                  placeholder={line.isLotTracked ? 'Nomor Lot / Batch...' : 'Klik + Aktifkan Lot'}
+                                  disabled={!line.isLotTracked}
+                                  required={line.isLotTracked}
+                                />
+                              </td>
+
+                              {/* 6. TGL KADALUARSA (Per Lot Line) */}
+                              <td style={{ verticalAlign: 'middle', padding: '8px 10px' }}>
+                                <input
+                                  type="date"
+                                  className="form-input form-input-sm"
+                                  style={{
+                                    backgroundColor: !line.isLotTracked ? 'var(--bg-canvas)' : undefined,
+                                    width: '100%',
+                                  }}
+                                  value={line.expiryDate || ''}
+                                  onChange={(e) => handleLineChange(idx, 'expiryDate', e.target.value)}
+                                  disabled={!line.isLotTracked}
+                                />
+                              </td>
+
+                              {/* 7. AKSI */}
+                              <td style={{ verticalAlign: 'middle', padding: '8px 10px', textAlign: 'center' }}>
+                                {line.isLotTracked ? (
+                                  <div style={{ display: 'flex', gap: '4px', alignItems: 'center', justifyContent: 'center' }}>
+                                    <button
+                                      type="button"
+                                      className="btn btn-secondary btn-xs"
+                                      onClick={() => handleAddSplitLot(idx)}
+                                      title={locale === 'id' ? 'Tambah pecahan lot/batch baru untuk produk ini' : 'Split / Add new batch lot for this product'}
+                                    >
+                                      + Lot
+                                    </button>
+                                    {rowCount > 1 ? (
+                                      <button
+                                        type="button"
+                                        className="btn btn-danger-outline btn-xs"
+                                        onClick={() => handleRemoveSplitLot(idx)}
+                                        title={locale === 'id' ? 'Hapus baris lot ini' : 'Remove this lot line'}
+                                      >
+                                        ✕
+                                      </button>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        className="btn btn-ghost btn-xs text-muted"
+                                        onClick={() => handleToggleLotTracked(idx)}
+                                        title={locale === 'id' ? 'Nonaktifkan tracking lot untuk baris ini' : 'Disable lot tracking'}
+                                      >
+                                        Tutup
+                                      </button>
+                                    )}
+                                  </div>
                                 ) : (
                                   <button
                                     type="button"
-                                    className="btn btn-ghost btn-xs text-muted"
+                                    className="btn btn-ghost btn-xs"
+                                    style={{ color: 'var(--color-primary)', fontWeight: 600, fontSize: '11px', whiteSpace: 'nowrap' }}
                                     onClick={() => handleToggleLotTracked(idx)}
-                                    title="Nonaktifkan tracking lot untuk baris ini"
+                                    title={locale === 'id' ? 'Aktifkan pencatatan Nomor Lot & Tanggal Expired' : 'Enable lot tracking & expiry date'}
                                   >
-                                    Tutup
+                                    + Aktifkan Lot
                                   </button>
                                 )}
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                className="btn btn-ghost btn-xs"
-                                style={{ color: 'var(--color-primary)', fontWeight: 600, fontSize: '11px', whiteSpace: 'nowrap' }}
-                                onClick={() => handleToggleLotTracked(idx)}
-                                title="Aktifkan pencatatan Nomor Lot & Tanggal Expired untuk produk ini"
-                              >
-                                + Aktifkan Lot
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
+                              </td>
+                            </tr>
+                          );
+                        });
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -995,7 +1289,7 @@ export default function GoodsReceiptPage() {
             <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px' }}>
               <button
                 type="button"
-                onClick={() => setModalOpen(false)}
+                onClick={closeCreateModal}
                 className="btn btn-secondary"
                 disabled={isSubmitting}
               >
@@ -1054,44 +1348,88 @@ export default function GoodsReceiptPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {(selectedReceipt.lines || []).map((line, idx) => {
-                      const uomLabel = line.uom?.name || line.uom?.code || (line.product as any)?.baseUom?.name || (line.product as any)?.baseUom?.code || 'Pcs';
-                      return (
-                        <tr key={line.id || idx}>
-                          <td>
-                            <strong>{line.product?.name || 'Produk'}</strong>
-                            <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                              {line.product?.sku || line.product?.code}
-                            </div>
-                          </td>
-                          <td>
-                            <span className="badge badge-neutral">{uomLabel}</span>
-                          </td>
-                          <td>
-                            <strong style={{ color: 'var(--brand-ocean)' }}>{line.qtyReceived}</strong>{' '}
-                            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{uomLabel}</span>
-                          </td>
-                          <td>
-                            {line.lot?.lotNumber ? (
-                              <span className="badge badge-sand" style={{ fontFamily: 'var(--font-mono)' }}>
-                                {line.lot.lotNumber}
-                              </span>
-                            ) : (
-                              <span style={{ color: 'var(--text-muted)' }}>Non-Lot</span>
-                            )}
-                          </td>
-                          <td>
-                            {line.lot?.expiryDate ? (
-                              new Date(line.lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')
-                            ) : (
-                              <span style={{ color: 'var(--text-muted)' }}>-</span>
-                            )}
-                          </td>
-                          <td>{formatCurrency(line.unitCost)}</td>
-                          <td><strong>{formatCurrency(line.subtotal || line.qtyReceived * line.unitCost)}</strong></td>
-                        </tr>
-                      );
-                    })}
+                    {(() => {
+                      const lines = selectedReceipt.lines || [];
+                      const grpMap = new Map<string, typeof lines>();
+                      lines.forEach((l) => {
+                        const k = l.productId || l.id;
+                        if (!grpMap.has(k)) grpMap.set(k, []);
+                        grpMap.get(k)!.push(l);
+                      });
+
+                      return Array.from(grpMap.values()).map((pLines) => {
+                        const pRowSpan = pLines.length;
+                        const firstLine = pLines[0]!;
+                        const totalGroupQty = pLines.reduce((acc, l) => acc + Number(l.qtyReceived || 0), 0);
+                        const firstUom = firstLine.uom?.name || firstLine.uom?.code || (firstLine.product as any)?.baseUom?.name || (firstLine.product as any)?.baseUom?.code || 'Unit';
+
+                        return pLines.map((line, pIdx) => {
+                          const isFirst = pIdx === 0;
+                          const uomLabel = line.uom?.name || line.uom?.code || (line.product as any)?.baseUom?.name || (line.product as any)?.baseUom?.code || 'Unit';
+                          return (
+                            <tr
+                              key={line.id || pIdx}
+                              style={{
+                                borderBottom: pIdx === pRowSpan - 1 ? '2px solid var(--border-subtle)' : '1px dashed var(--border-subtle)',
+                                backgroundColor: pRowSpan > 1 ? (pIdx % 2 === 0 ? 'var(--bg-surface)' : 'var(--bg-subtle)') : undefined,
+                              }}
+                            >
+                              {isFirst && (
+                                <td
+                                  rowSpan={pRowSpan}
+                                  style={{
+                                    verticalAlign: 'top',
+                                    borderRight: '1px solid var(--border-subtle)',
+                                    background: 'var(--bg-surface)',
+                                    padding: '10px 12px',
+                                  }}
+                                >
+                                  <strong>{firstLine.product?.name || 'Produk'}</strong>
+                                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                                    {firstLine.product?.sku || firstLine.product?.code}
+                                  </div>
+                                  {pRowSpan > 1 && (
+                                    <div style={{ marginTop: '6px' }}>
+                                      <span
+                                        className="badge badge-sand"
+                                        style={{ fontSize: '10px', padding: '2px 6px', fontWeight: 700 }}
+                                      >
+                                        🏷️ {pRowSpan} Lots • Total: {totalGroupQty} {firstUom}
+                                      </span>
+                                    </div>
+                                  )}
+                                </td>
+                              )}
+                              <td style={{ verticalAlign: 'middle' }}>
+                                <span className="badge badge-neutral">{uomLabel}</span>
+                              </td>
+                              <td style={{ verticalAlign: 'middle' }}>
+                                <strong style={{ color: 'var(--brand-ocean)' }}>{line.qtyReceived}</strong>{' '}
+                                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{uomLabel}</span>
+                              </td>
+                              <td style={{ verticalAlign: 'middle' }}>
+                                {line.lot?.lotNumber ? (
+                                  <span className="badge badge-sand" style={{ fontFamily: 'var(--font-mono)' }}>
+                                    {line.lot.lotNumber}
+                                  </span>
+                                ) : (
+                                  <span style={{ color: 'var(--text-muted)' }}>Non-Lot</span>
+                                )}
+                              </td>
+                              <td style={{ verticalAlign: 'middle' }}>
+                                {line.lot?.expiryDate ? (
+                                  new Date(line.lot.expiryDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')
+                                ) : (
+                                  <span style={{ color: 'var(--text-muted)' }}>-</span>
+                                )}
+                              </td>
+                              <td style={{ verticalAlign: 'middle' }}>{formatCurrency(line.unitCost)}</td>
+                              <td style={{ verticalAlign: 'middle' }}><strong>{formatCurrency(line.subtotal || line.qtyReceived * line.unitCost)}</strong></td>
+                            </tr>
+                          );
+                        });
+                      });
+                    })()}
                   </tbody>
                 </table>
               </div>

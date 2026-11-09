@@ -123,14 +123,14 @@ export default function StockOpnamePage() {
     if (!selectedProductDetail) return [];
     const list: Array<{ id: string; code: string; name: string; ratio: number; isBase: boolean }> = [];
     const baseId = selectedProductDetail.baseUom?.id || selectedProductDetail.baseUomId;
-    const baseCode = selectedProductDetail.baseUom?.code || 'PCS';
+    const baseCode = selectedProductDetail.baseUom?.code || selectedProductDetail.baseUom?.name || 'Unit';
     const baseName = selectedProductDetail.baseUom?.name || baseCode;
     if (baseId) {
       list.push({ id: baseId, code: baseCode, name: baseName, ratio: 1, isBase: true });
     }
     for (const c of (selectedProductDetail.uomConversions || [])) {
       const fromId = c.fromUom?.id || c.fromUomId;
-      const fromCode = c.fromUom?.code || 'DUS';
+      const fromCode = c.fromUom?.code || c.fromUom?.name || 'Unit';
       const fromName = c.fromUom?.name || fromCode;
       const ratio = Number(c.conversionRatio) || 1;
       if (fromId && fromId !== baseId && !list.some((u) => u.id === fromId)) {

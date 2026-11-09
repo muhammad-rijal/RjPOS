@@ -813,6 +813,85 @@ export async function seedRestaurant(prisma: PrismaClient, organizationId: strin
     });
   }
 
+  // 7b. MANUFACTURE BoMs (Batch Cooking / Central Kitchen WIP)
+  console.log('🏭 Upserting standard MANUFACTURE BoMs...');
+  const mfgBoms = [
+    {
+      code: 'BOM-MFG-TERIYAKI-BATCH',
+      name: 'Produksi Batch: Saus Teriyaki House-Blend (5 Liter)',
+      outputCode: 'RAW_TERIYAKI_SAUCE',
+      yieldQty: 5000,
+      notes: 'Resep masak batch saus teriyaki di Dapur Pusat (Central Kitchen) untuk stok operasional outlet',
+      items: [
+        { rawCode: 'RAW_TERIYAKI_SAUCE', qty: 1000, uomCode: 'ML', notes: 'Saus konsentrat dasar' },
+      ],
+    },
+    {
+      code: 'BOM-MFG-COLDBREW-BATCH',
+      name: 'Produksi Batch: Konsentrat Cold Brew Kopi (5 Liter)',
+      outputCode: 'RAW_COFFEE_BEANS',
+      yieldQty: 5000,
+      notes: 'Steeping konsentrat cold brew 18 jam di chiller dapur untuk base minuman es kopi',
+      items: [
+        { rawCode: 'RAW_COFFEE_BEANS', qty: 500, uomCode: 'GRAM', notes: 'Biji kopi giling coarse' },
+      ],
+    },
+  ];
+
+  for (const mfg of mfgBoms) {
+    const outProd = productMap.get(mfg.outputCode);
+    if (!outProd) continue;
+
+    const mfgBom = await prisma.billOfMaterial.upsert({
+      where: { organizationId_code: { organizationId, code: mfg.code } },
+      update: {
+        name: mfg.name,
+        bomType: 'MANUFACTURE',
+        yieldQuantity: mfg.yieldQty,
+        isActive: true,
+        notes: mfg.notes,
+      },
+      create: {
+        organizationId,
+        code: mfg.code,
+        name: mfg.name,
+        bomType: 'MANUFACTURE',
+        yieldQuantity: mfg.yieldQty,
+        isActive: true,
+        notes: mfg.notes,
+      },
+    });
+
+    await prisma.billOfMaterialItem.deleteMany({ where: { bomId: mfgBom.id } });
+    for (const item of mfg.items) {
+      const ingProd = productMap.get(item.rawCode);
+      const ingUomId = uomMap.get(item.uomCode) || pcsUom!.id;
+      if (ingProd) {
+        await prisma.billOfMaterialItem.create({
+          data: {
+            bomId: mfgBom.id,
+            productId: ingProd.id,
+            quantity: item.qty,
+            uomId: ingUomId,
+            notes: item.notes,
+          },
+        });
+      }
+    }
+
+    await prisma.billOfMaterialOutput.deleteMany({ where: { bomId: mfgBom.id } });
+    await prisma.billOfMaterialOutput.create({
+      data: {
+        bomId: mfgBom.id,
+        productId: outProd.id,
+        targetQuantity: mfg.yieldQty,
+        costAllocationPercent: 100,
+        isByProduct: false,
+        uomId: outProd.baseUomId,
+      },
+    });
+  }
+
   // ==========================================
   // 8. INITIAL STOCK IN WH_BISTRO
   // ==========================================

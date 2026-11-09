@@ -78,8 +78,8 @@ export function QuantityWithUomInput({
 
     // 1. Base UOM (Default)
     const baseId = currentProduct.baseUom?.id || currentProduct.baseUomId || '';
-    const baseCode = currentProduct.baseUom?.code || 'PCS';
-    const baseName = currentProduct.baseUom?.name || 'Pieces';
+    const baseCode = currentProduct.baseUom?.code || currentProduct.baseUom?.name || 'Unit';
+    const baseName = currentProduct.baseUom?.name || baseCode;
 
     if (baseId) {
       list.push({
@@ -95,7 +95,7 @@ export function QuantityWithUomInput({
     const conversions = currentProduct.uomConversions || [];
     for (const c of conversions) {
       const fromId = c.fromUom?.id || c.fromUomId;
-      const fromCode = c.fromUom?.code || 'DUS';
+      const fromCode = c.fromUom?.code || c.fromUom?.name || 'Unit';
       const fromName = c.fromUom?.name || fromCode;
       const ratio = Number(c.conversionRatio) || 1;
 
@@ -129,9 +129,9 @@ export function QuantityWithUomInput({
 
   const isSmall = size === 'sm';
   const numQty = typeof qty === 'number' ? qty : parseFloat(String(qty)) || 0;
-  const isNonBase = Boolean(activeUom && !activeUom.isBase && (activeUom.conversionRatio || 1) > 1 && numQty > 0);
+  const isNonBase = Boolean(activeUom && !activeUom.isBase && (activeUom.conversionRatio || 1) !== 1 && numQty > 0);
   const baseQty = numQty * (activeUom?.conversionRatio || 1);
-  const baseUomCode = availableUoms.find((u) => u.isBase)?.code || 'PCS';
+  const baseUomCode = availableUoms.find((u) => u.isBase)?.code || currentProduct.baseUom?.code || currentProduct.baseUom?.name || 'Unit';
 
   return (
     <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px', ...style }}>
@@ -154,7 +154,7 @@ export function QuantityWithUomInput({
           step={step}
           disabled={disabled}
           placeholder={placeholder || '0'}
-          value={qty === 0 ? '' : (qty ?? '')}
+          value={qty ?? ''}
           onChange={(e) => onChangeQty(e.target.value)}
           onFocus={(e) => e.target.select()}
           onBlur={onBlur}
@@ -220,7 +220,7 @@ export function QuantityWithUomInput({
               ...selectStyle,
             }}
           >
-            {activeUom?.code || (currentProduct ? 'PCS' : '-')}
+            {activeUom?.code || (currentProduct ? (currentProduct.baseUom?.code || currentProduct.baseUom?.name || 'Unit') : '-')}
           </span>
         )}
       </div>

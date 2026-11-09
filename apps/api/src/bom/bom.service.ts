@@ -588,6 +588,8 @@ export class BomService {
         bom: true,
         outlet: { select: { id: true, code: true, name: true } },
         warehouse: { select: { id: true, code: true, name: true } },
+        sourceWarehouse: { select: { id: true, code: true, name: true } },
+        destinationWarehouse: { select: { id: true, code: true, name: true } },
         createdBy: { select: { id: true, displayName: true, email: true } },
         lines: {
           include: {
@@ -623,6 +625,8 @@ export class BomService {
         },
         outlet: true,
         warehouse: true,
+        sourceWarehouse: true,
+        destinationWarehouse: true,
         createdBy: { select: { id: true, displayName: true, email: true } },
         lines: {
           include: {
@@ -668,6 +672,19 @@ export class BomService {
     });
     if (!warehouse) throw new NotFoundException(`Gudang ${dto.warehouseId} tidak ditemukan.`);
 
+    const sourceWarehouseId = dto.sourceWarehouseId || dto.warehouseId;
+    const destinationWarehouseId = dto.destinationWarehouseId || dto.warehouseId;
+
+    const sourceWh = await this.prisma.warehouse.findFirst({
+      where: { id: sourceWarehouseId, organizationId },
+    });
+    if (!sourceWh) throw new NotFoundException(`Gudang sumber bahan baku '${sourceWarehouseId}' tidak ditemukan.`);
+
+    const destWh = await this.prisma.warehouse.findFirst({
+      where: { id: destinationWarehouseId, organizationId },
+    });
+    if (!destWh) throw new NotFoundException(`Gudang tujuan hasil produksi '${destinationWarehouseId}' tidak ditemukan.`);
+
     const batchMultiplier = Number(dto.batchCount || 1);
     const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const randPart = Math.floor(1000 + Math.random() * 9000);
@@ -678,6 +695,8 @@ export class BomService {
         organizationId,
         outletId: dto.outletId || warehouse.outletId || '',
         warehouseId: dto.warehouseId,
+        sourceWarehouseId,
+        destinationWarehouseId,
         moNumber,
         bomId: bom.id,
         status: 'DRAFT',
@@ -738,8 +757,10 @@ export class BomService {
     }
 
     let totalMaterialCost = 0;
+    const sourceWhId = mo.sourceWarehouseId || mo.warehouseId;
+    const destWhId = mo.destinationWarehouseId || mo.warehouseId;
 
-    // 1. Consume raw materials (MANUFACTURE_OUT) using FIFO/FEFO allocation
+    // 1. Consume raw materials (MANUFACTURE_OUT) using FIFO/FEFO allocation from source warehouse
     for (const line of mo.lines) {
       const product = await this.prisma.product.findFirst({
         where: { id: line.productId, organizationId },
@@ -758,7 +779,7 @@ export class BomService {
       const qtyNeededInBase = Number(line.qtyRequired) * conversionRatio;
       const allocations = await this.inventoryService.allocateStock(
         organizationId,
-        mo.warehouseId,
+        sourceWhId,
         line.productId,
         qtyNeededInBase,
         line.variantId,
@@ -767,12 +788,14 @@ export class BomService {
       let lineTotalCost = 0;
       for (const alloc of allocations) {
         if (alloc.qtyAllocated <= 0) continue;
-        const unitCostBase = Number(alloc.avgCost || product.basePurchasePrice || 0);
+        const unitCostBase = alloc.avgCost != null && !isNaN(Number(alloc.avgCost))
+          ? Number(alloc.avgCost)
+          : Number(product.basePurchasePrice ?? 0);
         const allocCost = alloc.qtyAllocated * unitCostBase;
         lineTotalCost += allocCost;
 
         await this.inventoryService.recordMovement(organizationId, actorUserId, {
-          warehouseId: mo.warehouseId,
+          warehouseId: sourceWhId,
           productId: line.productId,
           variantId: line.variantId ?? undefined,
           lotId: alloc.lotId ?? undefined,
@@ -851,7 +874,7 @@ export class BomService {
         }
 
         await this.inventoryService.recordMovement(organizationId, actorUserId, {
-          warehouseId: mo.warehouseId,
+          warehouseId: destWhId,
           productId: out.productId,
           variantId: out.variantId ?? undefined,
           lotId: createdLotId ?? undefined,

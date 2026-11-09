@@ -689,11 +689,16 @@ function SalesOrdersContent() {
     }
   };
 
-  const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
   const fmtCurrency = (v: any) => {
     const num = Number(v);
     const safe = isNaN(num) ? 0 : num;
-    return `Rp ${safe.toLocaleString(currencyLocale)}`;
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    })
+      .format(safe)
+      .replace(/\u00a0/g, ' ');
   };
   const fmtDate = (d?: string) =>
     d ? new Date(d).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '-';
@@ -2346,13 +2351,21 @@ function SalesOrdersContent() {
                                 onChangeUom={(newUomId, ratio) => {
                                   const p = products.find((prod) => prod.id === line.productId);
                                   const basePrice = Number((p as any)?.baseSellingPrice ?? (p as any)?.sellingPrice ?? (p as any)?.price ?? 0);
+                                  const newRatio = ratio || 1;
+                                  const oldRatio = (line as any).ratio || (p?.uomConversions?.find((c: any) => c.fromUomId === line.uomId)?.conversionRatio) || 1;
+                                  let nextQty = line.quantity;
+                                  if (typeof nextQty === 'number' && nextQty > 0 && oldRatio !== newRatio) {
+                                    nextQty = Number(((nextQty * oldRatio) / newRatio).toFixed(4));
+                                  }
                                   setFormLines((prev) =>
                                     prev.map((item, i) =>
                                       i === idx
                                         ? {
                                             ...item,
                                             uomId: newUomId,
-                                            unitPrice: basePrice * (ratio || 1),
+                                            ratio: newRatio,
+                                            quantity: nextQty,
+                                            unitPrice: basePrice * newRatio,
                                           }
                                         : item
                                     )

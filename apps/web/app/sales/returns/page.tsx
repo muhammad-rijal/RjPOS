@@ -275,7 +275,14 @@ function SalesReturnsContent() {
   };
 
   const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
-  const fmtCurrency = (v: number) => `Rp ${Number(v || 0).toLocaleString(currencyLocale)}`;
+  const fmtCurrency = (v: number) =>
+    new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    })
+      .format(Number(v || 0))
+      .replace(/\u00a0/g, ' ');
   const fmtDate = (d?: string) =>
     d ? new Date(d).toLocaleString(currencyLocale, { dateStyle: 'medium', timeStyle: 'short' }) : '-';
 
@@ -759,7 +766,7 @@ function SalesReturnsContent() {
                           <strong>{line.product?.name || 'Produk'}</strong>
                           <div style={{ fontSize: '10px', color: '#64748b' }}>SKU: {line.product?.sku || '-'}</div>
                         </td>
-                        <td style={{ padding: '6px 8px', textAlign: 'center', fontWeight: 700 }}>{line.quantity} Unit</td>
+                        <td style={{ padding: '6px 8px', textAlign: 'center', fontWeight: 700 }}>{line.quantity} {(line as any).uom?.name || (line as any).uom?.code || (line.product as any)?.baseUom?.name || (line.product as any)?.baseUom?.code || 'Unit'}</td>
                         <td style={{ padding: '6px 8px', textAlign: 'right' }}>{fmtCurrency(line.unitPrice)}</td>
                         <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700, color: '#b91c1c' }}>
                           {fmtCurrency(line.subtotal || line.quantity * line.unitPrice)}

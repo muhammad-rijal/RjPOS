@@ -276,7 +276,7 @@ export default function StockRequisitionsPage() {
   };
 
   // Update line field
-  const handleLineChange = (idx: number, field: string, value: any) => {
+  const handleLineChange = (idx: number, field: string, value: any, ratio?: number) => {
     setFormLines((prev) => {
       const updated = [...prev];
       const cur = updated[idx];
@@ -287,6 +287,16 @@ export default function StockRequisitionsPage() {
         const prod = products.find((p) => p.id === value);
         modified.variantId = '';
         modified.uomId = prod?.baseUomId || '';
+        (modified as any).uomRatio = 1;
+      } else if (field === 'uomId') {
+        const prod = products.find((p) => p.id === cur.productId);
+        const oldRatio = (cur as any).uomRatio || (prod?.uomConversions?.find((c: any) => c.fromUomId === cur.uomId)?.conversionRatio) || 1;
+        const newRatio = ratio || (prod?.uomConversions?.find((c: any) => c.fromUomId === value)?.conversionRatio) || 1;
+        if (cur.qtyRequested && oldRatio !== newRatio) {
+          const baseQty = Number(cur.qtyRequested) * oldRatio;
+          modified.qtyRequested = Math.max(1, Math.round(baseQty / newRatio));
+        }
+        (modified as any).uomRatio = newRatio;
       }
 
       updated[idx] = modified;
@@ -1150,7 +1160,7 @@ export default function StockRequisitionsPage() {
                               selectedUomId={line.uomId}
                               min={1}
                               onChangeQty={(newQty) => handleLineChange(idx, 'qtyRequested', Math.max(1, Number(newQty) || 1))}
-                              onChangeUom={(newUomId) => handleLineChange(idx, 'uomId', newUomId)}
+                              onChangeUom={(newUomId, ratio) => handleLineChange(idx, 'uomId', newUomId, ratio)}
                               size="sm"
                             />
                           </td>
@@ -1546,7 +1556,7 @@ export default function StockRequisitionsPage() {
                               <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>-</span>
                             )}
                           </td>
-                          <td style={{ textAlign: 'center' }}>{line.uom?.name || 'PCS'}</td>
+                          <td style={{ textAlign: 'center' }}>{line.uom?.name || (line.uom as any)?.symbol || (line.product as any)?.baseUom?.code || (line.product as any)?.baseUom?.name || 'Unit'}</td>
                           <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--text-main)' }}>
                             {line.qtyRequested}
                           </td>

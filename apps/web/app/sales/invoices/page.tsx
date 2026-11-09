@@ -557,8 +557,14 @@ function SalesInvoicesContent() {
     }
   };
 
-  const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
-  const fmtCurrency = (v: number) => `Rp ${Number(v || 0).toLocaleString(currencyLocale)}`;
+  const fmtCurrency = (v: number) =>
+    new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    })
+      .format(Number(v || 0))
+      .replace(/\u00a0/g, ' ');
   const fmtDate = (d?: string) =>
     d ? new Date(d).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium' }) : '-';
 
@@ -1435,7 +1441,7 @@ function SalesInvoicesContent() {
                         <div style={{ fontSize: '7.5pt', color: '#64748b' }}>SKU: {l.product?.sku}</div>
                       </td>
                       <td style={{ padding: '6px 8px', textAlign: 'center', fontWeight: 600 }}>{Number(l.quantity).toLocaleString()}</td>
-                      <td style={{ padding: '6px 8px', textAlign: 'center' }}>{l.uom?.name || l.product?.baseUom?.code || 'PCS'}</td>
+                      <td style={{ padding: '6px 8px', textAlign: 'center' }}>{l.uom?.name || l.uom?.code || l.product?.baseUom?.code || l.product?.baseUom?.name || 'Unit'}</td>
                       <td style={{ padding: '6px 8px', textAlign: 'right' }}>{fmtCurrency(l.unitPrice)}</td>
                       <td style={{ padding: '6px 8px', textAlign: 'right', color: '#b91c1c' }}>
                         {Number(l.discountAmount || 0) > 0 ? `-${fmtCurrency(Number(l.discountAmount || 0))}` : '-'}
@@ -1669,7 +1675,7 @@ function SalesInvoicesContent() {
                                   return (
                                     <span key={idx} style={{ marginRight: '8px', display: 'inline-block' }}>
                                       {l.product?.name || 'Item'} (
-                                      <strong>{netQty}</strong> {l.uom?.name || 'pcs'}
+                                      <strong>{netQty}</strong> {l.uom?.name || l.uom?.code || l.product?.baseUom?.code || l.product?.baseUom?.name || 'unit'}
                                       {returnedQty > 0 && (
                                         <span style={{ color: 'var(--color-danger)', fontSize: '11px', marginLeft: '4px', fontWeight: 600 }}>
                                           [Retur: {returnedQty}]

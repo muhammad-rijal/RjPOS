@@ -16,6 +16,15 @@ import { useEffect } from 'react';
  * 3. Leading Zero Sanitization: Intercepts input events so values like '01' or '01000' automatically
  *    collapse to '1' or '1000', while preserving pure '0' and decimals like '0.5'.
  */
+function setNativeInputValue(target: HTMLInputElement, value: string) {
+  const descriptor = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+  if (descriptor?.set) {
+    descriptor.set.call(target, value);
+  } else {
+    target.value = value;
+  }
+}
+
 export function NumericInputGuard() {
   useEffect(() => {
     function isNumericInput(target: EventTarget | null): target is HTMLInputElement {
@@ -68,8 +77,8 @@ export function NumericInputGuard() {
       const target = e.target;
       if (isNumericInput(target)) {
         if (target.value === '0') {
-          // If pressing digit 1-9, select '0' so the new key replaces it cleanly
-          if (/^[1-9]$/.test(e.key)) {
+          // If pressing any digit 0-9, select '0' so the new key replaces it cleanly
+          if (/^[0-9]$/.test(e.key)) {
             try {
               target.select();
             } catch (_) {}
@@ -77,7 +86,7 @@ export function NumericInputGuard() {
           // If pressing Backspace or Delete on '0', clear it completely
           else if (e.key === 'Backspace' || e.key === 'Delete') {
             e.preventDefault();
-            target.value = '';
+            setNativeInputValue(target, '');
             target.dispatchEvent(new Event('input', { bubbles: true }));
             target.dispatchEvent(new Event('change', { bubbles: true }));
           }
@@ -92,7 +101,7 @@ export function NumericInputGuard() {
         const val = target.value;
         if (val.length > 1 && /^0[0-9]/.test(val) && !val.startsWith('0.')) {
           const clean = val.replace(/^0+/, '') || '0';
-          target.value = clean;
+          setNativeInputValue(target, clean);
           target.dispatchEvent(new Event('input', { bubbles: true }));
           target.dispatchEvent(new Event('change', { bubbles: true }));
         }

@@ -566,6 +566,7 @@ export class LogisticsService {
             create: validLines.map((l) => ({
               productId: l.productId,
               variantId: l.variantId,
+              uomId: l.uomId || null,
               qtySent: l.qtyApproved,
               qtyReceived: 0,
               unitCost: l.product.basePurchasePrice || 0,
@@ -591,6 +592,7 @@ export class LogisticsService {
             create: validLines.map((l) => ({
               productId: l.productId,
               variantId: l.variantId,
+              uomId: l.uomId || null,
               qtySent: l.qtyApproved,
               qtyReceived: 0,
               unitCost: l.product.basePurchasePrice || 0,
@@ -1600,6 +1602,7 @@ export class LogisticsService {
         productId: l.productId,
         variantId: l.variantId || null,
         lotId,
+        uomId: l.uomId || null,
         qtySent: Number(l.qtySent),
       });
     }
@@ -1629,6 +1632,7 @@ export class LogisticsService {
               productId: l.productId,
               variantId: l.variantId || null,
               lotId: l.lotId || null,
+              uomId: l.uomId || null,
               qtySent: l.qtySent,
               qtyReceived: 0,
             })),
@@ -1654,6 +1658,7 @@ export class LogisticsService {
               productId: l.productId,
               variantId: l.variantId || null,
               lotId: l.lotId || null,
+              uomId: l.uomId || null,
               qtySent: l.qtySent,
               qtyReceived: 0,
             })),
@@ -1727,12 +1732,22 @@ export class LogisticsService {
     return this.db.$transaction(async (tx) => {
       // 1. Deduct stock from store
       for (const line of returnTransfer.lines) {
+        let qtyToAllocate = line.qtySent;
+        if (line.uomId && line.product.baseUomId && line.uomId !== line.product.baseUomId) {
+          const conv = await tx.productUomConversion.findFirst({
+            where: { productId: line.productId, fromUomId: line.uomId },
+          });
+          if (conv && Number(conv.conversionRatio) > 0) {
+            qtyToAllocate = line.qtySent * Number(conv.conversionRatio);
+          }
+        }
+
         if (!line.lotId && line.product.isLotTracked) {
           const allocs = await this.inventoryService.allocateStock(
             organizationId,
             returnTransfer.fromWarehouseId,
             line.productId,
-            line.qtySent,
+            qtyToAllocate,
             line.variantId,
           );
           for (const alloc of allocs) {
@@ -1785,6 +1800,7 @@ export class LogisticsService {
               productId: line.productId,
               variantId: line.variantId || undefined,
               lotId: line.lotId || undefined,
+              uomId: line.uomId || undefined,
               movementType: StockMovementTypeEnum.TRANSFER_OUT,
               quantity: line.qtySent,
               referenceType: 'STOCK_TRANSFER',

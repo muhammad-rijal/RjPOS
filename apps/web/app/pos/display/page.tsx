@@ -603,11 +603,13 @@ function CustomerDisplayContent() {
   };
 
   const formatCurrency = (val: number) => {
-    return new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-US', {
+    return new Intl.NumberFormat('id-ID', {
       style: 'currency',
       currency: 'IDR',
       maximumFractionDigits: 0,
-    }).format(val || 0);
+    })
+      .format(val || 0)
+      .replace(/\u00a0/g, ' ');
   };
 
   const handleRatingSubmit = async (scoreToSubmit?: number) => {

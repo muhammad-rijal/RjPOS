@@ -14,6 +14,17 @@ export default function ManufacturingOrdersPage() {
   const { showToast } = useToast();
   const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
 
+  const formatCurrency = (val: number | any) => {
+    const num = typeof val === 'number' && !isNaN(val) ? val : Number(val) || 0;
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    })
+      .format(num)
+      .replace(/\u00a0/g, ' ');
+  };
+
   const [orders, setOrders] = useState<any[]>([]);
   const [boms, setBoms] = useState<any[]>([]);
   const [warehouses, setWarehouses] = useState<any[]>([]);
@@ -31,11 +42,15 @@ export default function ManufacturingOrdersPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     bomId: '',
-    warehouseId: '',
+    sourceWarehouseId: '',
+    destinationWarehouseId: '',
     batchCount: 1,
     notes: '',
     executeImmediately: true,
   });
+  const [sameAsSource, setSameAsSource] = useState(true);
+  const [enrichedBom, setEnrichedBom] = useState<any | null>(null);
+  const [loadingBomDetail, setLoadingBomDetail] = useState(false);
 
   // Detail Modal
   const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
@@ -46,8 +61,10 @@ export default function ManufacturingOrdersPage() {
         api.get<any[]>('/bom?bomType=MANUFACTURE'),
         api.get<any[]>('/company/warehouses'),
       ]);
-      setBoms(bomRes || []);
-      setWarehouses(whRes || []);
+      const bomList = Array.isArray(bomRes) ? bomRes : (bomRes as any)?.items || [];
+      const whList = Array.isArray(whRes) ? whRes : (whRes as any)?.items || [];
+      setBoms(bomList);
+      setWarehouses(whList);
     } catch (err) {
       console.warn('Failed to load MO metadata:', err);
     }
@@ -91,31 +108,71 @@ export default function ManufacturingOrdersPage() {
     [boms, formData.bomId],
   );
 
+  // Fetch live enriched BoM with warehouse stock balances whenever BoM or Source Warehouse changes
+  useEffect(() => {
+    if (!formData.bomId) {
+      setEnrichedBom(null);
+      return;
+    }
+    let isCancelled = false;
+    const fetchEnrichedBom = async () => {
+      setLoadingBomDetail(true);
+      try {
+        const url = formData.sourceWarehouseId
+          ? `/bom/${formData.bomId}?warehouseId=${formData.sourceWarehouseId}`
+          : `/bom/${formData.bomId}`;
+        const res = await api.get<any>(url);
+        if (!isCancelled) {
+          setEnrichedBom(res);
+        }
+      } catch (err) {
+        console.warn('Failed to load enriched BoM details:', err);
+      } finally {
+        if (!isCancelled) setLoadingBomDetail(false);
+      }
+    };
+    fetchEnrichedBom();
+    return () => {
+      isCancelled = true;
+    };
+  }, [formData.bomId, formData.sourceWarehouseId]);
+
   const openCreateModal = () => {
+    loadMetadata();
+    const initialBomId = boms[0]?.id || '';
+    const initialWhId = warehouses[0]?.id || '';
     setFormData({
-      bomId: boms[0]?.id || '',
-      warehouseId: warehouses[0]?.id || '',
+      bomId: initialBomId,
+      sourceWarehouseId: initialWhId,
+      destinationWarehouseId: initialWhId,
       batchCount: 1,
       notes: '',
       executeImmediately: true,
     });
+    setSameAsSource(true);
     setModalOpen(true);
   };
 
   const handleCreateOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.bomId || !formData.warehouseId) {
-      showToast('error', 'Pilih Resep Produksi (BoM) dan Gudang Dapur terlebih dahulu');
+    if (!formData.bomId || !formData.sourceWarehouseId) {
+      showToast('error', 'Pilih Resep Produksi (BoM) dan Gudang Asal Bahan Baku terlebih dahulu');
       return;
     }
 
-    const wh = warehouses.find((w) => w.id === formData.warehouseId);
+    const effectiveDestWhId = sameAsSource
+      ? formData.sourceWarehouseId
+      : (formData.destinationWarehouseId || formData.sourceWarehouseId);
+
+    const sourceWh = warehouses.find((w) => w.id === formData.sourceWarehouseId);
     setIsSubmitting(true);
     try {
       await api.post('/bom/manufacturing-orders', {
         bomId: formData.bomId,
-        outletId: wh?.outletId || wh?.outlet?.id || '',
-        warehouseId: formData.warehouseId,
+        outletId: sourceWh?.outletId || sourceWh?.outlet?.id || '',
+        warehouseId: formData.sourceWarehouseId,
+        sourceWarehouseId: formData.sourceWarehouseId,
+        destinationWarehouseId: effectiveDestWhId,
         batchCount: Number(formData.batchCount || 1),
         notes: formData.notes.trim() || undefined,
         executeImmediately: Boolean(formData.executeImmediately),
@@ -123,7 +180,7 @@ export default function ManufacturingOrdersPage() {
       showToast(
         'success',
         formData.executeImmediately
-          ? 'Produksi Dapur selesai dieksekusi! Bahan baku telah dipotong & Lot hasil produksi telah dibuat.'
+          ? 'Produksi Dapur selesai dieksekusi! Bahan baku telah dipotong dari Gudang Asal & Hasil produksi telah disimpan di Gudang Tujuan.'
           : 'Draft Manufacturing Order berhasil dibuat.',
       );
       setModalOpen(false);
@@ -271,8 +328,19 @@ export default function ManufacturingOrdersPage() {
                   </td>
 
                   <td>
-                    <div style={{ fontWeight: 600 }}>{mo.warehouse?.name}</div>
-                    <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{mo.outlet?.name}</span>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <div style={{ fontSize: '12px' }}>
+                        <span style={{ color: 'var(--text-muted)' }}>Asal: </span>
+                        <strong>{mo.sourceWarehouse?.name || mo.warehouse?.name || '-'}</strong>
+                      </div>
+                      {(mo.destinationWarehouse || mo.destinationWarehouseId) && (
+                        <div style={{ fontSize: '11px', color: 'var(--brand-ocean)' }}>
+                          <span>↳ Hasil: </span>
+                          <span>{mo.destinationWarehouse?.name || mo.warehouse?.name}</span>
+                        </div>
+                      )}
+                      <span style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>{mo.outlet?.name}</span>
+                    </div>
                   </td>
 
                   <td>
@@ -308,7 +376,7 @@ export default function ManufacturingOrdersPage() {
                   </td>
 
                   <td>
-                    <strong>Rp {Math.round(mo.totalMaterialCost || 0).toLocaleString(currencyLocale)}</strong>
+                    <strong>{formatCurrency(mo.totalMaterialCost)}</strong>
                   </td>
 
                   <td>
@@ -404,7 +472,7 @@ export default function ManufacturingOrdersPage() {
 
       {/* Modal: Create Manufacturing Order */}
       <ModalPortal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
-        <div className="modal-card" style={{ maxWidth: '640px', width: '100%', margin: 'auto' }}>
+        <div className="modal-card" style={{ maxWidth: '840px', width: '96vw', margin: 'auto' }}>
           <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h2 style={{ fontSize: '18px', margin: 0 }}>🍳 Eksekusi Produksi Dapur (Manufacturing Order)</h2>
             <button type="button" onClick={() => setModalOpen(false)} className="btn btn-ghost btn-sm">
@@ -414,83 +482,285 @@ export default function ManufacturingOrdersPage() {
 
           <form onSubmit={handleCreateOrder} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Pilih Resep Produksi (BoM Tipe MANUFACTURE) *</label>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                <label className="form-label" style={{ margin: 0 }}>Pilih Resep Produksi (BoM Tipe MANUFACTURE) *</label>
+                <Link
+                  href="/inventory/bom"
+                  style={{ fontSize: '11px', color: 'var(--color-primary, #3b82f6)', fontWeight: 600, textDecoration: 'none' }}
+                >
+                  + Kelola / Buat Resep di Menu BoM ↗
+                </Link>
+              </div>
               <select
                 className="form-select"
                 value={formData.bomId}
                 onChange={(e) => setFormData((prev) => ({ ...prev, bomId: e.target.value }))}
                 required
+                disabled={boms.length === 0}
               >
-                <option value="">-- Pilih Resep Produksi WIP --</option>
+                <option value="">
+                  {boms.length === 0
+                    ? '-- Belum ada Resep BoM MANUFACTURE (Buat di menu BoM) --'
+                    : '-- Pilih Resep Produksi WIP --'}
+                </option>
                 {boms.map((b) => (
                   <option key={b.id} value={b.id}>
-                    [{b.code}] {b.name} — Estimasi Rp {Math.round(b.estimatedTotalBatchCost || 0).toLocaleString(currencyLocale)}/batch
+                    [{b.code}] {b.name} — Estimasi {formatCurrency(b.estimatedTotalBatchCost)}/batch
                   </option>
                 ))}
               </select>
             </div>
 
-            <div className="grid-2" style={{ gap: '12px' }}>
-              <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label">Gudang Dapur / Produksi *</label>
-                <select
-                  className="form-select"
-                  value={formData.warehouseId}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, warehouseId: e.target.value }))}
-                  required
-                >
-                  <option value="">-- Pilih Gudang --</option>
-                  {warehouses.map((w) => (
-                    <option key={w.id} value={w.id}>
-                      {w.name} ({w.code})
-                    </option>
-                  ))}
-                </select>
+            {boms.length === 0 && (
+              <div
+                style={{
+                  padding: '12px 14px',
+                  backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                  border: '1px solid rgba(239, 68, 68, 0.25)',
+                  borderRadius: '8px',
+                  color: 'var(--text-main)',
+                  fontSize: '12.5px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, color: 'var(--color-danger, #dc2626)' }}>
+                  <span>⚠️ Belum Ada Resep Produksi (BoM Tipe MANUFACTURE)</span>
+                </div>
+                <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '12px', lineHeight: 1.4 }}>
+                  Pencatatan produksi (Manufacturing Orders) membutuhkan Resep BoM bertipe <strong>MANUFACTURE</strong> (bukan tipe KiT/Menu Langsung POS). Resep MANUFACTURE digunakan untuk mengolah bahan baku menjadi produk setengah jadi (WIP) atau produk jadi batch.
+                </p>
+                <div>
+                  <Link
+                    href="/inventory/bom"
+                    className="btn btn-sm btn-primary"
+                    style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                  >
+                    <span>🏭 Buka Menu Resep (BoM) untuk Membuat Resep MANUFACTURE</span>
+                  </Link>
+                </div>
               </div>
+            )}
 
-              <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label">Jumlah Batch Dimasak *</label>
-                <input
-                  type="number"
-                  min="0.1"
-                  step="any"
-                  className="form-input"
-                  value={formData.batchCount}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, batchCount: parseFloat(e.target.value) || 1 }))}
-                  required
-                />
+            {/* Dual Warehouse Selection */}
+            <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+              <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span>📦</span> ALOKASI GUDANG PRODUKSI
+              </div>
+              <div className="grid-2" style={{ gap: '14px', alignItems: 'start' }}>
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label" style={{ fontSize: '12px', fontWeight: 600 }}>
+                    1. Gudang Asal Bahan Baku (Ambil Stok) *
+                  </label>
+                  <select
+                    className="form-select"
+                    value={formData.sourceWarehouseId}
+                    onChange={(e) => {
+                      const newSource = e.target.value;
+                      setFormData((prev) => ({
+                        ...prev,
+                        sourceWarehouseId: newSource,
+                        destinationWarehouseId: sameAsSource ? newSource : prev.destinationWarehouseId,
+                      }));
+                    }}
+                    required
+                  >
+                    <option value="">-- Pilih Gudang Sumber --</option>
+                    {warehouses.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name} ({w.code})
+                      </option>
+                    ))}
+                  </select>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
+                    Stok bahan baku akan dipotong dari gudang ini.
+                  </span>
+                </div>
+
+                <div className="form-group" style={{ margin: 0 }}>
+                  <label className="form-label" style={{ fontSize: '12px', fontWeight: 600 }}>
+                    2. Gudang Tujuan Hasil Produksi *
+                  </label>
+                  <select
+                    className="form-select"
+                    value={sameAsSource ? formData.sourceWarehouseId : formData.destinationWarehouseId}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, destinationWarehouseId: e.target.value }))}
+                    disabled={sameAsSource}
+                    required
+                  >
+                    <option value="">-- Pilih Gudang Hasil --</option>
+                    {warehouses.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.name} ({w.code})
+                      </option>
+                    ))}
+                  </select>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', marginTop: '6px', cursor: 'pointer', color: 'var(--text-main)' }}>
+                    <input
+                      type="checkbox"
+                      checked={sameAsSource}
+                      onChange={(e) => {
+                        const checked = e.target.checked;
+                        setSameAsSource(checked);
+                        if (checked) {
+                          setFormData((prev) => ({ ...prev, destinationWarehouseId: prev.sourceWarehouseId }));
+                        }
+                      }}
+                    />
+                    <span>Sama dengan gudang sumber bahan baku</span>
+                  </label>
+                </div>
               </div>
             </div>
 
-            {/* Live Preview of Selected BoM */}
+            {/* Batch Count & Capacity Calculation */}
+            <div className="grid-2" style={{ gap: '14px', alignItems: 'center' }}>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label" style={{ fontWeight: 600 }}>Jumlah Batch Dimasak *</label>
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <input
+                    type="number"
+                    min="0.1"
+                    step="any"
+                    className="form-input"
+                    value={formData.batchCount}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setFormData((prev) => ({
+                        ...prev,
+                        batchCount: val === '' ? ('' as any) : isNaN(Number(val)) ? prev.batchCount : Number(val),
+                      }));
+                    }}
+                    required
+                  />
+                  {enrichedBom && enrichedBom.maxBatchesAvailable > 0 && (
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setFormData((prev) => ({ ...prev, batchCount: enrichedBom.maxBatchesAvailable }))}
+                      title="Setel ke jumlah batch maksimal yang dapat dibuat dari stok saat ini"
+                      style={{ whiteSpace: 'nowrap', fontWeight: 600 }}
+                    >
+                      ⚡ Max ({enrichedBom.maxBatchesAvailable})
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Live Capacity Card */}
+              {enrichedBom && (
+                <div
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid var(--border-subtle)',
+                    background: enrichedBom.maxBatchesAvailable > 0 ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.08)',
+                    fontSize: '12px',
+                  }}
+                >
+                  <div style={{ fontWeight: 700, color: enrichedBom.maxBatchesAvailable > 0 ? 'var(--color-success, #059669)' : 'var(--color-danger, #dc2626)' }}>
+                    {enrichedBom.maxBatchesAvailable > 0
+                      ? `💡 Kapasitas: Maksimal ${enrichedBom.maxBatchesAvailable} Batch`
+                      : '⚠️ Stok Kurang untuk 1 Batch'}
+                  </div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    {enrichedBom.bottleneckItem
+                      ? `Dibatasi oleh: ${enrichedBom.bottleneckItem.product?.name || 'Bahan'} (sisa ${enrichedBom.bottleneckItem.availableStock ?? 0} ${enrichedBom.bottleneckItem.uom?.code || ''})`
+                      : 'Semua bahan baku tersedia dengan cukup.'}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Reactive Ingredient Live Stock Balance Table */}
             {selectedBom && (
               <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
-                <div style={{ fontWeight: 700, marginBottom: '6px', color: 'var(--brand-ocean)' }}>
-                  📋 Pratinjau Konsumsi Bahan & Hasil ({formData.batchCount}x Batch):
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <div style={{ fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                    📋 Ketersediaan Bahan Baku di Gudang Sumber ({formData.batchCount}x Batch):
+                  </div>
+                  {loadingBomDetail && (
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                      🔄 Memeriksa saldo stok...
+                    </span>
+                  )}
                 </div>
-                <div style={{ marginBottom: '8px' }}>
-                  <strong>Bahan Baku Dipotong (MANUFACTURE_OUT):</strong>
-                  <ul style={{ margin: '4px 0 0 18px', padding: 0 }}>
-                    {(selectedBom.items || []).map((it: any) => (
-                      <li key={it.id}>
-                        {it.product?.name}: <strong>{(Number(it.quantity) * Number(formData.batchCount || 1)).toFixed(2)}</strong> {it.uom?.code || 'unit'}
-                      </li>
-                    ))}
-                  </ul>
+
+                <div className="table-responsive" style={{ maxHeight: '220px', overflowY: 'auto' }}>
+                  <table className="data-table" style={{ fontSize: '12px' }}>
+                    <thead>
+                      <tr>
+                        <th>Bahan Baku</th>
+                        <th>Kebutuhan 1x</th>
+                        <th>Total Butuh ({formData.batchCount}x)</th>
+                        <th>Sisa Stok Tersedia</th>
+                        <th>Status Stok</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(enrichedBom?.items || selectedBom.items || []).map((it: any) => {
+                        const batchCount = Number(formData.batchCount || 1);
+                        const neededTotal = Number(it.quantity) * batchCount;
+                        const uomCode = it.uom?.code || it.uom?.symbol || it.uom?.name || it.product?.baseUom?.code || it.product?.baseUom?.name || '-';
+                        const avail = it.availableStock !== undefined ? Number(it.availableStock) : null;
+                        const hasEnough = avail !== null ? avail >= neededTotal - 0.0001 : null;
+                        const shortage = avail !== null && avail < neededTotal ? neededTotal - avail : 0;
+
+                        return (
+                          <tr key={it.id}>
+                            <td>
+                              <strong>{it.product?.name}</strong>
+                              <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
+                                {it.product?.sku || it.product?.code}
+                              </div>
+                            </td>
+                            <td>{it.quantity} {uomCode}</td>
+                            <td><strong>{neededTotal.toFixed(2)}</strong> {uomCode}</td>
+                            <td>
+                              {avail !== null ? (
+                                <span style={{ fontWeight: 700, color: avail <= 0 ? 'var(--color-danger)' : undefined }}>
+                                  {avail.toFixed(2)} {uomCode}
+                                </span>
+                              ) : (
+                                <span style={{ color: 'var(--text-muted)' }}>-</span>
+                              )}
+                            </td>
+                            <td>
+                              {hasEnough === null ? (
+                                <span className="badge badge-neutral">-</span>
+                              ) : hasEnough ? (
+                                <span className="badge badge-success">✅ Cukup</span>
+                              ) : (
+                                <span className="badge badge-danger">
+                                  ❌ Kurang: -{shortage.toFixed(2)} {uomCode}
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
-                <div>
+
+                {/* Expected Outputs */}
+                <div style={{ marginTop: '12px', borderTop: '1px solid var(--border-subtle)', paddingTop: '8px' }}>
                   <strong>Hasil Produksi Masuk (MANUFACTURE_IN):</strong>
                   {selectedBom.expenseOnCompletion ? (
-                    <div style={{ color: '#B45309', fontWeight: 600, marginTop: '2px' }}>
+                    <div style={{ color: 'var(--color-warning, #B45309)', fontWeight: 600, marginTop: '2px' }}>
                       🌶️ Habis Pakai di Meja (Direct-to-Floor Expense — Tanpa menambah stok jualan)
                     </div>
                   ) : (
                     <ul style={{ margin: '4px 0 0 18px', padding: 0 }}>
-                      {(selectedBom.outputs || []).map((o: any) => (
-                        <li key={o.id}>
-                          {o.product?.name}: <strong>{(Number(o.targetQuantity) * Number(formData.batchCount || 1)).toFixed(2)}</strong> {o.uom?.code || 'unit'} (Alokasi Biaya {o.costAllocationPercent}%)
-                        </li>
-                      ))}
+                      {(selectedBom.outputs || []).map((o: any) => {
+                        const outUom = o.uom?.code || o.uom?.symbol || o.uom?.name || o.product?.baseUom?.code || o.product?.baseUom?.name || '-';
+                        return (
+                          <li key={o.id}>
+                            {o.product?.name}: <strong>{(Number(o.targetQuantity) * Number(formData.batchCount || 1)).toFixed(2)}</strong> {outUom} (Alokasi Biaya {o.costAllocationPercent}%)
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </div>
@@ -536,15 +806,18 @@ export default function ManufacturingOrdersPage() {
       {/* Modal: Detail Manufacturing Order */}
       <ModalPortal isOpen={Boolean(selectedOrder)} onClose={() => setSelectedOrder(null)}>
         {selectedOrder && (
-          <div className="modal-card" style={{ maxWidth: '720px', width: '100%', margin: 'auto' }}>
+          <div className="modal-card" style={{ maxWidth: '760px', width: '100%', margin: 'auto' }}>
             <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
                 <h2 style={{ fontSize: '18px', margin: 0 }}>
                   Detail Produksi: {selectedOrder.moNumber}
                 </h2>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                  Resep: {selectedOrder.bom?.name} ({selectedOrder.batchMultiplier}x Batch) • Status: {selectedOrder.status}
-                </p>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                  <span>Resep: <strong>{selectedOrder.bom?.name}</strong> ({selectedOrder.batchMultiplier}x Batch)</span>
+                  <span>Status: <strong className="badge badge-neutral">{selectedOrder.status}</strong></span>
+                  <span>Gudang Asal: <strong>{selectedOrder.sourceWarehouse?.name || selectedOrder.warehouse?.name}</strong></span>
+                  <span>Gudang Hasil: <strong>{selectedOrder.destinationWarehouse?.name || selectedOrder.warehouse?.name}</strong></span>
+                </div>
               </div>
               <button type="button" onClick={() => setSelectedOrder(null)} className="btn btn-ghost btn-sm">
                 ✕
@@ -554,7 +827,7 @@ export default function ManufacturingOrdersPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
                 <h4 style={{ fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}>
-                  🥩 Rincian Bahan Baku Terpakai (Total: Rp {Math.round(selectedOrder.totalMaterialCost || 0).toLocaleString(currencyLocale)})
+                  🥩 Rincian Bahan Baku Terpakai (Total: {formatCurrency(selectedOrder.totalMaterialCost)})
                 </h4>
                 <table className="data-table" style={{ fontSize: '12px' }}>
                   <thead>
@@ -570,10 +843,10 @@ export default function ManufacturingOrdersPage() {
                     {(selectedOrder.lines || []).map((ln: any) => (
                       <tr key={ln.id}>
                         <td><strong>{ln.product?.name}</strong></td>
-                        <td>{ln.qtyRequired} {ln.uom?.symbol || ln.uom?.name}</td>
-                        <td>{ln.qtyConsumed} {ln.uom?.symbol || ln.uom?.name}</td>
-                        <td>Rp {Math.round(ln.unitCost || 0).toLocaleString(currencyLocale)}</td>
-                        <td><strong>Rp {Math.round(ln.totalCost || 0).toLocaleString(currencyLocale)}</strong></td>
+                        <td>{ln.qtyRequired} {ln.uom?.symbol || ln.uom?.code || ln.uom?.name || ln.product?.baseUom?.code || '-'}</td>
+                        <td>{ln.qtyConsumed} {ln.uom?.symbol || ln.uom?.code || ln.uom?.name || ln.product?.baseUom?.code || '-'}</td>
+                        <td>{formatCurrency(ln.unitCost)}</td>
+                        <td><strong>{formatCurrency(ln.totalCost)}</strong></td>
                       </tr>
                     ))}
                   </tbody>
@@ -599,10 +872,10 @@ export default function ManufacturingOrdersPage() {
                     {(selectedOrder.outputs || []).map((out: any) => (
                       <tr key={out.id}>
                         <td><strong>{out.product?.name}</strong></td>
-                        <td>{out.actualQuantity} {out.uom?.symbol || out.uom?.name}</td>
+                        <td>{out.actualQuantity} {out.uom?.symbol || out.uom?.code || out.uom?.name || out.product?.baseUom?.code || '-'}</td>
                         <td><span className="badge badge-primary">{out.costAllocationPercent}%</span></td>
-                        <td><strong>Rp {Math.round(out.unitCost || 0).toLocaleString(currencyLocale)}</strong></td>
-                        <td>Rp {Math.round(out.allocatedTotalCost || 0).toLocaleString(currencyLocale)}</td>
+                        <td><strong>{formatCurrency(out.unitCost)}</strong></td>
+                        <td>{formatCurrency(out.allocatedTotalCost)}</td>
                         <td>
                           {out.lotNumber ? (
                             <span style={{ fontFamily: 'monospace', fontSize: '11px' }}>

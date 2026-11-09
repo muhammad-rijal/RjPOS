@@ -48,11 +48,13 @@ export default function ApAgingPage() {
   const [loadingStatement, setLoadingStatement] = useState(false);
 
   const formatCurrency = (val: number | undefined | null) =>
-    new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-US', {
+    new Intl.NumberFormat('id-ID', {
       style: 'currency',
       currency: 'IDR',
       maximumFractionDigits: 0,
-    }).format(val || 0);
+    })
+      .format(val || 0)
+      .replace(/\u00a0/g, ' ');
 
   const loadAging = async () => {
     setLoading(true);

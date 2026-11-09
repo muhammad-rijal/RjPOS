@@ -258,6 +258,16 @@ export class CreateManufacturingOrderDto {
   @IsNotEmpty()
   warehouseId!: string;
 
+  @ApiPropertyOptional({ type: String, description: 'Source warehouse ID where raw materials are deducted (defaults to warehouseId)' })
+  @IsString()
+  @IsOptional()
+  sourceWarehouseId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Destination warehouse ID where finished/WIP outputs are stored (defaults to warehouseId)' })
+  @IsString()
+  @IsOptional()
+  destinationWarehouseId?: string;
+
   @ApiProperty({ type: Number, default: 1, example: 2, description: 'Number of recipe batches to produce' })
   @IsNumber()
   @Min(0.0001)

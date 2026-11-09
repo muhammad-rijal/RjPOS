@@ -132,7 +132,7 @@ export default function PurchaseOrdersPage() {
     setDetailPoOpen(true);
     setLoadingPoDetail(true);
     try {
-      const full = await api.get<any>(`/procurement/orders/${po.id}`);
+      const full = await api.get<any>(`/procurement/purchase-orders/${po.id}`);
       setDetailPo(full);
     } catch {
       // Keep existing po
@@ -483,6 +483,17 @@ export default function PurchaseOrdersPage() {
 
   const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
 
+  const formatCurrency = (val: number | any) => {
+    const num = typeof val === 'number' && !isNaN(val) ? val : Number(val) || 0;
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    })
+      .format(num)
+      .replace(/\u00a0/g, ' ');
+  };
+
   // Filtered orders for table
   const filteredOrders = orders.filter((po) => {
     if (statusFilter !== 'ALL' && po.status !== statusFilter) return false;
@@ -646,7 +657,7 @@ export default function PurchaseOrdersPage() {
                   </td>
                   <td style={{ textAlign: 'right' }}>
                     <strong style={{ color: 'var(--text-main)', fontFamily: 'var(--font-mono)' }}>
-                      Rp {Number(po.totalAmount || 0).toLocaleString(currencyLocale)}
+                      {formatCurrency(po.totalAmount)}
                     </strong>
                   </td>
                   <td style={{ textAlign: 'right' }}>
@@ -935,7 +946,7 @@ export default function PurchaseOrdersPage() {
                                   value: p.id,
                                   label: p.name,
                                   subLabel: p.sku,
-                                  badge: p.basePurchasePrice ? `Rp ${p.basePurchasePrice.toLocaleString(currencyLocale)}` : undefined,
+                                  badge: p.basePurchasePrice ? formatCurrency(p.basePurchasePrice) : undefined,
                                 }))}
                                 value={line.productId}
                                 onChange={(val) => handleUpdateLine(idx, 'productId', val)}
@@ -966,7 +977,7 @@ export default function PurchaseOrdersPage() {
                                         const comboText = v.combinations?.map((c) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.name || v.sku;
                                         return (
                                           <option key={v.id} value={v.id}>
-                                            🧩 {comboText} {v.sku ? `(${v.sku})` : ''} {v.costPrice ? `- HPP: Rp ${v.costPrice.toLocaleString(currencyLocale)}` : ''}
+                                            🧩 {comboText} {v.sku ? `(${v.sku})` : ''} {v.costPrice ? `- HPP: ${formatCurrency(v.costPrice)}` : ''}
                                           </option>
                                         );
                                       })}
@@ -996,7 +1007,7 @@ export default function PurchaseOrdersPage() {
                               />
                               {line.conversionRatio && line.conversionRatio !== 1 && typeof line.qty === 'number' && line.qty > 0 && (
                                 <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', marginTop: '4px', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                                  ⚖️ = {(line.qty * line.conversionRatio).toLocaleString(currencyLocale)} {products.find((p) => p.id === line.productId)?.baseUom?.code || 'Pcs'} (Utama)
+                                  ⚖️ = {(line.qty * line.conversionRatio).toLocaleString(currencyLocale)} {products.find((p) => p.id === line.productId)?.baseUom?.code || 'Unit'} (Utama)
                                 </div>
                               )}
                             </td>
@@ -1037,16 +1048,16 @@ export default function PurchaseOrdersPage() {
                                 searchPlaceholder="Cari nama pajak..."
                               />
                               {lineTaxVal > 0 && (
-                                <span style={{ fontSize: '10px', color: '#A16207', display: 'block', marginTop: '3px', fontWeight: 600 }}>
-                                  Pajak: +Rp {Math.round(lineTaxVal).toLocaleString(currencyLocale)} ({lineTaxRate}%)
+                                <span style={{ fontSize: '10px', color: 'var(--color-warning, #A16207)', display: 'block', marginTop: '3px', fontWeight: 600 }}>
+                                  Pajak: +{formatCurrency(lineTaxVal)} ({lineTaxRate}%)
                                 </span>
                               )}
                             </td>
                             <td style={{ textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
-                              <div>Rp {Number(line.subtotal).toLocaleString(currencyLocale)}</div>
+                              <div>{formatCurrency(line.subtotal)}</div>
                               {lineTaxVal > 0 && (
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 400 }}>
-                                  Total: Rp {Math.round(line.subtotal + lineTaxVal).toLocaleString(currencyLocale)}
+                                  Total: {formatCurrency(line.subtotal + lineTaxVal)}
                                 </span>
                               )}
                             </td>
@@ -1084,11 +1095,11 @@ export default function PurchaseOrdersPage() {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', width: '300px', fontSize: '13px' }}>
                   <span>Subtotal Pesanan:</span>
-                  <strong>Rp {subtotalAmount.toLocaleString(currencyLocale)}</strong>
+                  <strong>{formatCurrency(subtotalAmount)}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', width: '300px', fontSize: '13px' }}>
                   <span>Total Pajak Pembelian (Multi-Tax):</span>
-                  <span style={{ color: '#A16207', fontWeight: 600 }}>Rp {Math.round(totalTaxAmount).toLocaleString(currencyLocale)}</span>
+                  <span style={{ color: 'var(--color-warning, #A16207)', fontWeight: 600 }}>{formatCurrency(totalTaxAmount)}</span>
                 </div>
                 <div
                   style={{
@@ -1102,7 +1113,7 @@ export default function PurchaseOrdersPage() {
                   }}
                 >
                   <span>Grand Total:</span>
-                  <strong style={{ color: 'var(--brand-ocean)' }}>Rp {Math.round(grandTotal).toLocaleString(currencyLocale)}</strong>
+                  <strong style={{ color: 'var(--brand-ocean)' }}>{formatCurrency(grandTotal)}</strong>
                 </div>
               </div>
             </div>
@@ -1180,30 +1191,36 @@ export default function PurchaseOrdersPage() {
                         </tr>
                       </thead>
                       <tbody>
-                        {(detailPo.lines || []).map((l: any, idx: number) => (
-                          <tr key={l.id || idx}>
-                            <td>{idx + 1}</td>
-                            <td>
-                              <strong>{l.product?.name || l.productName || 'Produk'}</strong>
-                              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SKU: {l.product?.sku || l.sku || '-'}</div>
-                            </td>
-                            <td style={{ textAlign: 'center', fontWeight: 700 }}>
-                              {Number(l.quantity || l.qty || 0).toLocaleString()} {l.uom?.code || 'PCS'}
-                            </td>
-                            <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
-                              Rp {Number(l.unitPrice || l.unitCost || 0).toLocaleString(currencyLocale)}
-                            </td>
-                            <td style={{ textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
-                              Rp {Number(l.subtotal || (l.quantity || l.qty || 0) * (l.unitPrice || l.unitCost || 0)).toLocaleString(currencyLocale)}
-                            </td>
-                          </tr>
-                        ))}
+                        {(detailPo.lines || []).map((l: any, idx: number) => {
+                          const itemQty = Number(l.qtyOrdered ?? l.qty ?? l.quantity ?? 0);
+                          const itemPrice = Number(l.unitPrice ?? l.unitCost ?? 0);
+                          const itemSubtotal = Number(l.subtotal ?? (itemQty * itemPrice));
+                          const itemUom = l.uom?.code || l.uom?.name || l.product?.baseUom?.code || l.product?.baseUom?.name || 'Unit';
+                          return (
+                            <tr key={l.id || idx}>
+                              <td>{idx + 1}</td>
+                              <td>
+                                <strong>{l.product?.name || l.productName || 'Produk'}</strong>
+                                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SKU: {l.product?.sku || l.sku || '-'}</div>
+                              </td>
+                              <td style={{ textAlign: 'center', fontWeight: 700 }}>
+                                {itemQty.toLocaleString()} {itemUom}
+                              </td>
+                              <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
+                                {formatCurrency(itemPrice)}
+                              </td>
+                              <td style={{ textAlign: 'right', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
+                                {formatCurrency(itemSubtotal)}
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                       <tfoot>
                         <tr style={{ background: 'var(--bg-subtle)', fontWeight: 800 }}>
                           <td colSpan={4} style={{ textAlign: 'right' }}>Total Pembelian:</td>
                           <td style={{ textAlign: 'right', color: 'var(--brand-ocean)', fontSize: '15px', fontFamily: 'var(--font-mono)' }}>
-                            Rp {Number(detailPo.totalAmount || 0).toLocaleString(currencyLocale)}
+                            {formatCurrency(detailPo.totalAmount)}
                           </td>
                         </tr>
                       </tfoot>
@@ -1287,29 +1304,35 @@ export default function PurchaseOrdersPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {(detailPo.lines || []).map((l: any, idx: number) => (
-                        <tr key={l.id || idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                          <td style={{ padding: '6px', textAlign: 'center' }}>{idx + 1}</td>
-                          <td style={{ padding: '6px' }}><strong>{l.product?.name || l.productName || 'Produk'}</strong></td>
-                          <td style={{ padding: '6px', fontFamily: 'monospace' }}>{l.product?.sku || l.sku || '-'}</td>
-                          <td style={{ padding: '6px', textAlign: 'center', fontWeight: 700 }}>
-                            {Number(l.quantity || l.qty || 0).toLocaleString()}
-                          </td>
-                          <td style={{ padding: '6px', textAlign: 'center' }}>{l.uom?.code || 'PCS'}</td>
-                          <td style={{ padding: '6px', textAlign: 'right' }}>
-                            Rp {Number(l.unitPrice || l.unitCost || 0).toLocaleString('id-ID')}
-                          </td>
-                          <td style={{ padding: '6px', textAlign: 'right', fontWeight: 700 }}>
-                            Rp {Number(l.subtotal || (l.quantity || l.qty || 0) * (l.unitPrice || l.unitCost || 0)).toLocaleString('id-ID')}
-                          </td>
-                        </tr>
-                      ))}
+                      {(detailPo.lines || []).map((l: any, idx: number) => {
+                        const itemQty = Number(l.qtyOrdered ?? l.qty ?? l.quantity ?? 0);
+                        const itemPrice = Number(l.unitPrice ?? l.unitCost ?? 0);
+                        const itemSubtotal = Number(l.subtotal ?? (itemQty * itemPrice));
+                        const itemUom = l.uom?.code || l.uom?.name || l.product?.baseUom?.code || l.product?.baseUom?.name || 'Unit';
+                        return (
+                          <tr key={l.id || idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
+                            <td style={{ padding: '6px', textAlign: 'center' }}>{idx + 1}</td>
+                            <td style={{ padding: '6px' }}><strong>{l.product?.name || l.productName || 'Produk'}</strong></td>
+                            <td style={{ padding: '6px', fontFamily: 'monospace' }}>{l.product?.sku || l.sku || '-'}</td>
+                            <td style={{ padding: '6px', textAlign: 'center', fontWeight: 700 }}>
+                              {itemQty.toLocaleString()}
+                            </td>
+                            <td style={{ padding: '6px', textAlign: 'center' }}>{itemUom}</td>
+                            <td style={{ padding: '6px', textAlign: 'right' }}>
+                              {formatCurrency(itemPrice)}
+                            </td>
+                            <td style={{ padding: '6px', textAlign: 'right', fontWeight: 700 }}>
+                              {formatCurrency(itemSubtotal)}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                     <tfoot>
                       <tr style={{ borderTop: '2px solid #000', fontWeight: 800 }}>
                         <td colSpan={6} style={{ padding: '8px', textAlign: 'right' }}>TOTAL PURCHASE ORDER:</td>
                         <td style={{ padding: '8px', textAlign: 'right', fontSize: '11pt' }}>
-                          Rp {Number(detailPo.totalAmount || 0).toLocaleString('id-ID')}
+                          {formatCurrency(detailPo.totalAmount)}
                         </td>
                       </tr>
                     </tfoot>

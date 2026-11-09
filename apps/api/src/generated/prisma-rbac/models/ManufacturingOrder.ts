@@ -40,6 +40,8 @@ export type ManufacturingOrderMinAggregateOutputType = {
   organizationId: string | null
   outletId: string | null
   warehouseId: string | null
+  sourceWarehouseId: string | null
+  destinationWarehouseId: string | null
   moNumber: string | null
   bomId: string | null
   status: $Enums.ManufacturingOrderStatus | null
@@ -58,6 +60,8 @@ export type ManufacturingOrderMaxAggregateOutputType = {
   organizationId: string | null
   outletId: string | null
   warehouseId: string | null
+  sourceWarehouseId: string | null
+  destinationWarehouseId: string | null
   moNumber: string | null
   bomId: string | null
   status: $Enums.ManufacturingOrderStatus | null
@@ -76,6 +80,8 @@ export type ManufacturingOrderCountAggregateOutputType = {
   organizationId: number
   outletId: number
   warehouseId: number
+  sourceWarehouseId: number
+  destinationWarehouseId: number
   moNumber: number
   bomId: number
   status: number
@@ -106,6 +112,8 @@ export type ManufacturingOrderMinAggregateInputType = {
   organizationId?: true
   outletId?: true
   warehouseId?: true
+  sourceWarehouseId?: true
+  destinationWarehouseId?: true
   moNumber?: true
   bomId?: true
   status?: true
@@ -124,6 +132,8 @@ export type ManufacturingOrderMaxAggregateInputType = {
   organizationId?: true
   outletId?: true
   warehouseId?: true
+  sourceWarehouseId?: true
+  destinationWarehouseId?: true
   moNumber?: true
   bomId?: true
   status?: true
@@ -142,6 +152,8 @@ export type ManufacturingOrderCountAggregateInputType = {
   organizationId?: true
   outletId?: true
   warehouseId?: true
+  sourceWarehouseId?: true
+  destinationWarehouseId?: true
   moNumber?: true
   bomId?: true
   status?: true
@@ -247,6 +259,8 @@ export type ManufacturingOrderGroupByOutputType = {
   organizationId: string
   outletId: string
   warehouseId: string
+  sourceWarehouseId: string | null
+  destinationWarehouseId: string | null
   moNumber: string
   bomId: string
   status: $Enums.ManufacturingOrderStatus
@@ -288,6 +302,8 @@ export type ManufacturingOrderWhereInput = {
   organizationId?: Prisma.StringFilter<"ManufacturingOrder"> | string
   outletId?: Prisma.StringFilter<"ManufacturingOrder"> | string
   warehouseId?: Prisma.StringFilter<"ManufacturingOrder"> | string
+  sourceWarehouseId?: Prisma.StringNullableFilter<"ManufacturingOrder"> | string | null
+  destinationWarehouseId?: Prisma.StringNullableFilter<"ManufacturingOrder"> | string | null
   moNumber?: Prisma.StringFilter<"ManufacturingOrder"> | string
   bomId?: Prisma.StringFilter<"ManufacturingOrder"> | string
   status?: Prisma.EnumManufacturingOrderStatusFilter<"ManufacturingOrder"> | $Enums.ManufacturingOrderStatus
@@ -302,6 +318,8 @@ export type ManufacturingOrderWhereInput = {
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   outlet?: Prisma.XOR<Prisma.OutletScalarRelationFilter, Prisma.OutletWhereInput>
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
+  sourceWarehouse?: Prisma.XOR<Prisma.WarehouseNullableScalarRelationFilter, Prisma.WarehouseWhereInput> | null
+  destinationWarehouse?: Prisma.XOR<Prisma.WarehouseNullableScalarRelationFilter, Prisma.WarehouseWhereInput> | null
   bom?: Prisma.XOR<Prisma.BillOfMaterialScalarRelationFilter, Prisma.BillOfMaterialWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   lines?: Prisma.ManufacturingOrderLineListRelationFilter
@@ -313,6 +331,8 @@ export type ManufacturingOrderOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrder
   outletId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
+  sourceWarehouseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  destinationWarehouseId?: Prisma.SortOrderInput | Prisma.SortOrder
   moNumber?: Prisma.SortOrder
   bomId?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -327,6 +347,8 @@ export type ManufacturingOrderOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   outlet?: Prisma.OutletOrderByWithRelationInput
   warehouse?: Prisma.WarehouseOrderByWithRelationInput
+  sourceWarehouse?: Prisma.WarehouseOrderByWithRelationInput
+  destinationWarehouse?: Prisma.WarehouseOrderByWithRelationInput
   bom?: Prisma.BillOfMaterialOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
   lines?: Prisma.ManufacturingOrderLineOrderByRelationAggregateInput
@@ -343,6 +365,8 @@ export type ManufacturingOrderWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.StringFilter<"ManufacturingOrder"> | string
   outletId?: Prisma.StringFilter<"ManufacturingOrder"> | string
   warehouseId?: Prisma.StringFilter<"ManufacturingOrder"> | string
+  sourceWarehouseId?: Prisma.StringNullableFilter<"ManufacturingOrder"> | string | null
+  destinationWarehouseId?: Prisma.StringNullableFilter<"ManufacturingOrder"> | string | null
   moNumber?: Prisma.StringFilter<"ManufacturingOrder"> | string
   bomId?: Prisma.StringFilter<"ManufacturingOrder"> | string
   status?: Prisma.EnumManufacturingOrderStatusFilter<"ManufacturingOrder"> | $Enums.ManufacturingOrderStatus
@@ -357,6 +381,8 @@ export type ManufacturingOrderWhereUniqueInput = Prisma.AtLeast<{
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   outlet?: Prisma.XOR<Prisma.OutletScalarRelationFilter, Prisma.OutletWhereInput>
   warehouse?: Prisma.XOR<Prisma.WarehouseScalarRelationFilter, Prisma.WarehouseWhereInput>
+  sourceWarehouse?: Prisma.XOR<Prisma.WarehouseNullableScalarRelationFilter, Prisma.WarehouseWhereInput> | null
+  destinationWarehouse?: Prisma.XOR<Prisma.WarehouseNullableScalarRelationFilter, Prisma.WarehouseWhereInput> | null
   bom?: Prisma.XOR<Prisma.BillOfMaterialScalarRelationFilter, Prisma.BillOfMaterialWhereInput>
   createdBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   lines?: Prisma.ManufacturingOrderLineListRelationFilter
@@ -368,6 +394,8 @@ export type ManufacturingOrderOrderByWithAggregationInput = {
   organizationId?: Prisma.SortOrder
   outletId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
+  sourceWarehouseId?: Prisma.SortOrderInput | Prisma.SortOrder
+  destinationWarehouseId?: Prisma.SortOrderInput | Prisma.SortOrder
   moNumber?: Prisma.SortOrder
   bomId?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -394,6 +422,8 @@ export type ManufacturingOrderScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.StringWithAggregatesFilter<"ManufacturingOrder"> | string
   outletId?: Prisma.StringWithAggregatesFilter<"ManufacturingOrder"> | string
   warehouseId?: Prisma.StringWithAggregatesFilter<"ManufacturingOrder"> | string
+  sourceWarehouseId?: Prisma.StringNullableWithAggregatesFilter<"ManufacturingOrder"> | string | null
+  destinationWarehouseId?: Prisma.StringNullableWithAggregatesFilter<"ManufacturingOrder"> | string | null
   moNumber?: Prisma.StringWithAggregatesFilter<"ManufacturingOrder"> | string
   bomId?: Prisma.StringWithAggregatesFilter<"ManufacturingOrder"> | string
   status?: Prisma.EnumManufacturingOrderStatusWithAggregatesFilter<"ManufacturingOrder"> | $Enums.ManufacturingOrderStatus
@@ -421,6 +451,8 @@ export type ManufacturingOrderCreateInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutManufacturingOrdersInput
   outlet: Prisma.OutletCreateNestedOneWithoutManufacturingOrdersInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutManufacturingOrdersInput
+  sourceWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoSourcesInput
+  destinationWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoDestinationsInput
   bom: Prisma.BillOfMaterialCreateNestedOneWithoutManufacturingOrdersInput
   createdBy: Prisma.UserCreateNestedOneWithoutManufacturingCreatedInput
   lines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutManufacturingOrderInput
@@ -432,6 +464,8 @@ export type ManufacturingOrderUncheckedCreateInput = {
   organizationId: string
   outletId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -461,6 +495,8 @@ export type ManufacturingOrderUpdateInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   outlet?: Prisma.OutletUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  sourceWarehouse?: Prisma.WarehouseUpdateOneWithoutMoSourcesNestedInput
+  destinationWarehouse?: Prisma.WarehouseUpdateOneWithoutMoDestinationsNestedInput
   bom?: Prisma.BillOfMaterialUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutManufacturingCreatedNestedInput
   lines?: Prisma.ManufacturingOrderLineUpdateManyWithoutManufacturingOrderNestedInput
@@ -472,6 +508,8 @@ export type ManufacturingOrderUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -492,6 +530,8 @@ export type ManufacturingOrderCreateManyInput = {
   organizationId: string
   outletId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -523,6 +563,8 @@ export type ManufacturingOrderUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -562,6 +604,8 @@ export type ManufacturingOrderCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   outletId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
+  sourceWarehouseId?: Prisma.SortOrder
+  destinationWarehouseId?: Prisma.SortOrder
   moNumber?: Prisma.SortOrder
   bomId?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -585,6 +629,8 @@ export type ManufacturingOrderMaxOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   outletId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
+  sourceWarehouseId?: Prisma.SortOrder
+  destinationWarehouseId?: Prisma.SortOrder
   moNumber?: Prisma.SortOrder
   bomId?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -603,6 +649,8 @@ export type ManufacturingOrderMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   outletId?: Prisma.SortOrder
   warehouseId?: Prisma.SortOrder
+  sourceWarehouseId?: Prisma.SortOrder
+  destinationWarehouseId?: Prisma.SortOrder
   moNumber?: Prisma.SortOrder
   bomId?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -759,10 +807,38 @@ export type ManufacturingOrderCreateNestedManyWithoutWarehouseInput = {
   connect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
 }
 
+export type ManufacturingOrderCreateNestedManyWithoutSourceWarehouseInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutSourceWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutSourceWarehouseInput> | Prisma.ManufacturingOrderCreateWithoutSourceWarehouseInput[] | Prisma.ManufacturingOrderUncheckedCreateWithoutSourceWarehouseInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderCreateOrConnectWithoutSourceWarehouseInput | Prisma.ManufacturingOrderCreateOrConnectWithoutSourceWarehouseInput[]
+  createMany?: Prisma.ManufacturingOrderCreateManySourceWarehouseInputEnvelope
+  connect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+}
+
+export type ManufacturingOrderCreateNestedManyWithoutDestinationWarehouseInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutDestinationWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutDestinationWarehouseInput> | Prisma.ManufacturingOrderCreateWithoutDestinationWarehouseInput[] | Prisma.ManufacturingOrderUncheckedCreateWithoutDestinationWarehouseInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderCreateOrConnectWithoutDestinationWarehouseInput | Prisma.ManufacturingOrderCreateOrConnectWithoutDestinationWarehouseInput[]
+  createMany?: Prisma.ManufacturingOrderCreateManyDestinationWarehouseInputEnvelope
+  connect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+}
+
 export type ManufacturingOrderUncheckedCreateNestedManyWithoutWarehouseInput = {
   create?: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutWarehouseInput> | Prisma.ManufacturingOrderCreateWithoutWarehouseInput[] | Prisma.ManufacturingOrderUncheckedCreateWithoutWarehouseInput[]
   connectOrCreate?: Prisma.ManufacturingOrderCreateOrConnectWithoutWarehouseInput | Prisma.ManufacturingOrderCreateOrConnectWithoutWarehouseInput[]
   createMany?: Prisma.ManufacturingOrderCreateManyWarehouseInputEnvelope
+  connect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+}
+
+export type ManufacturingOrderUncheckedCreateNestedManyWithoutSourceWarehouseInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutSourceWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutSourceWarehouseInput> | Prisma.ManufacturingOrderCreateWithoutSourceWarehouseInput[] | Prisma.ManufacturingOrderUncheckedCreateWithoutSourceWarehouseInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderCreateOrConnectWithoutSourceWarehouseInput | Prisma.ManufacturingOrderCreateOrConnectWithoutSourceWarehouseInput[]
+  createMany?: Prisma.ManufacturingOrderCreateManySourceWarehouseInputEnvelope
+  connect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+}
+
+export type ManufacturingOrderUncheckedCreateNestedManyWithoutDestinationWarehouseInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutDestinationWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutDestinationWarehouseInput> | Prisma.ManufacturingOrderCreateWithoutDestinationWarehouseInput[] | Prisma.ManufacturingOrderUncheckedCreateWithoutDestinationWarehouseInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderCreateOrConnectWithoutDestinationWarehouseInput | Prisma.ManufacturingOrderCreateOrConnectWithoutDestinationWarehouseInput[]
+  createMany?: Prisma.ManufacturingOrderCreateManyDestinationWarehouseInputEnvelope
   connect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
 }
 
@@ -780,6 +856,34 @@ export type ManufacturingOrderUpdateManyWithoutWarehouseNestedInput = {
   deleteMany?: Prisma.ManufacturingOrderScalarWhereInput | Prisma.ManufacturingOrderScalarWhereInput[]
 }
 
+export type ManufacturingOrderUpdateManyWithoutSourceWarehouseNestedInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutSourceWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutSourceWarehouseInput> | Prisma.ManufacturingOrderCreateWithoutSourceWarehouseInput[] | Prisma.ManufacturingOrderUncheckedCreateWithoutSourceWarehouseInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderCreateOrConnectWithoutSourceWarehouseInput | Prisma.ManufacturingOrderCreateOrConnectWithoutSourceWarehouseInput[]
+  upsert?: Prisma.ManufacturingOrderUpsertWithWhereUniqueWithoutSourceWarehouseInput | Prisma.ManufacturingOrderUpsertWithWhereUniqueWithoutSourceWarehouseInput[]
+  createMany?: Prisma.ManufacturingOrderCreateManySourceWarehouseInputEnvelope
+  set?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  disconnect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  delete?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  connect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  update?: Prisma.ManufacturingOrderUpdateWithWhereUniqueWithoutSourceWarehouseInput | Prisma.ManufacturingOrderUpdateWithWhereUniqueWithoutSourceWarehouseInput[]
+  updateMany?: Prisma.ManufacturingOrderUpdateManyWithWhereWithoutSourceWarehouseInput | Prisma.ManufacturingOrderUpdateManyWithWhereWithoutSourceWarehouseInput[]
+  deleteMany?: Prisma.ManufacturingOrderScalarWhereInput | Prisma.ManufacturingOrderScalarWhereInput[]
+}
+
+export type ManufacturingOrderUpdateManyWithoutDestinationWarehouseNestedInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutDestinationWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutDestinationWarehouseInput> | Prisma.ManufacturingOrderCreateWithoutDestinationWarehouseInput[] | Prisma.ManufacturingOrderUncheckedCreateWithoutDestinationWarehouseInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderCreateOrConnectWithoutDestinationWarehouseInput | Prisma.ManufacturingOrderCreateOrConnectWithoutDestinationWarehouseInput[]
+  upsert?: Prisma.ManufacturingOrderUpsertWithWhereUniqueWithoutDestinationWarehouseInput | Prisma.ManufacturingOrderUpsertWithWhereUniqueWithoutDestinationWarehouseInput[]
+  createMany?: Prisma.ManufacturingOrderCreateManyDestinationWarehouseInputEnvelope
+  set?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  disconnect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  delete?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  connect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  update?: Prisma.ManufacturingOrderUpdateWithWhereUniqueWithoutDestinationWarehouseInput | Prisma.ManufacturingOrderUpdateWithWhereUniqueWithoutDestinationWarehouseInput[]
+  updateMany?: Prisma.ManufacturingOrderUpdateManyWithWhereWithoutDestinationWarehouseInput | Prisma.ManufacturingOrderUpdateManyWithWhereWithoutDestinationWarehouseInput[]
+  deleteMany?: Prisma.ManufacturingOrderScalarWhereInput | Prisma.ManufacturingOrderScalarWhereInput[]
+}
+
 export type ManufacturingOrderUncheckedUpdateManyWithoutWarehouseNestedInput = {
   create?: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutWarehouseInput> | Prisma.ManufacturingOrderCreateWithoutWarehouseInput[] | Prisma.ManufacturingOrderUncheckedCreateWithoutWarehouseInput[]
   connectOrCreate?: Prisma.ManufacturingOrderCreateOrConnectWithoutWarehouseInput | Prisma.ManufacturingOrderCreateOrConnectWithoutWarehouseInput[]
@@ -791,6 +895,34 @@ export type ManufacturingOrderUncheckedUpdateManyWithoutWarehouseNestedInput = {
   connect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
   update?: Prisma.ManufacturingOrderUpdateWithWhereUniqueWithoutWarehouseInput | Prisma.ManufacturingOrderUpdateWithWhereUniqueWithoutWarehouseInput[]
   updateMany?: Prisma.ManufacturingOrderUpdateManyWithWhereWithoutWarehouseInput | Prisma.ManufacturingOrderUpdateManyWithWhereWithoutWarehouseInput[]
+  deleteMany?: Prisma.ManufacturingOrderScalarWhereInput | Prisma.ManufacturingOrderScalarWhereInput[]
+}
+
+export type ManufacturingOrderUncheckedUpdateManyWithoutSourceWarehouseNestedInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutSourceWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutSourceWarehouseInput> | Prisma.ManufacturingOrderCreateWithoutSourceWarehouseInput[] | Prisma.ManufacturingOrderUncheckedCreateWithoutSourceWarehouseInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderCreateOrConnectWithoutSourceWarehouseInput | Prisma.ManufacturingOrderCreateOrConnectWithoutSourceWarehouseInput[]
+  upsert?: Prisma.ManufacturingOrderUpsertWithWhereUniqueWithoutSourceWarehouseInput | Prisma.ManufacturingOrderUpsertWithWhereUniqueWithoutSourceWarehouseInput[]
+  createMany?: Prisma.ManufacturingOrderCreateManySourceWarehouseInputEnvelope
+  set?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  disconnect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  delete?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  connect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  update?: Prisma.ManufacturingOrderUpdateWithWhereUniqueWithoutSourceWarehouseInput | Prisma.ManufacturingOrderUpdateWithWhereUniqueWithoutSourceWarehouseInput[]
+  updateMany?: Prisma.ManufacturingOrderUpdateManyWithWhereWithoutSourceWarehouseInput | Prisma.ManufacturingOrderUpdateManyWithWhereWithoutSourceWarehouseInput[]
+  deleteMany?: Prisma.ManufacturingOrderScalarWhereInput | Prisma.ManufacturingOrderScalarWhereInput[]
+}
+
+export type ManufacturingOrderUncheckedUpdateManyWithoutDestinationWarehouseNestedInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutDestinationWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutDestinationWarehouseInput> | Prisma.ManufacturingOrderCreateWithoutDestinationWarehouseInput[] | Prisma.ManufacturingOrderUncheckedCreateWithoutDestinationWarehouseInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderCreateOrConnectWithoutDestinationWarehouseInput | Prisma.ManufacturingOrderCreateOrConnectWithoutDestinationWarehouseInput[]
+  upsert?: Prisma.ManufacturingOrderUpsertWithWhereUniqueWithoutDestinationWarehouseInput | Prisma.ManufacturingOrderUpsertWithWhereUniqueWithoutDestinationWarehouseInput[]
+  createMany?: Prisma.ManufacturingOrderCreateManyDestinationWarehouseInputEnvelope
+  set?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  disconnect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  delete?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  connect?: Prisma.ManufacturingOrderWhereUniqueInput | Prisma.ManufacturingOrderWhereUniqueInput[]
+  update?: Prisma.ManufacturingOrderUpdateWithWhereUniqueWithoutDestinationWarehouseInput | Prisma.ManufacturingOrderUpdateWithWhereUniqueWithoutDestinationWarehouseInput[]
+  updateMany?: Prisma.ManufacturingOrderUpdateManyWithWhereWithoutDestinationWarehouseInput | Prisma.ManufacturingOrderUpdateManyWithWhereWithoutDestinationWarehouseInput[]
   deleteMany?: Prisma.ManufacturingOrderScalarWhereInput | Prisma.ManufacturingOrderScalarWhereInput[]
 }
 
@@ -881,6 +1013,8 @@ export type ManufacturingOrderCreateWithoutOrganizationInput = {
   updatedAt?: Date | string
   outlet: Prisma.OutletCreateNestedOneWithoutManufacturingOrdersInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutManufacturingOrdersInput
+  sourceWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoSourcesInput
+  destinationWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoDestinationsInput
   bom: Prisma.BillOfMaterialCreateNestedOneWithoutManufacturingOrdersInput
   createdBy: Prisma.UserCreateNestedOneWithoutManufacturingCreatedInput
   lines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutManufacturingOrderInput
@@ -891,6 +1025,8 @@ export type ManufacturingOrderUncheckedCreateWithoutOrganizationInput = {
   id?: string
   outletId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -940,6 +1076,8 @@ export type ManufacturingOrderScalarWhereInput = {
   organizationId?: Prisma.StringFilter<"ManufacturingOrder"> | string
   outletId?: Prisma.StringFilter<"ManufacturingOrder"> | string
   warehouseId?: Prisma.StringFilter<"ManufacturingOrder"> | string
+  sourceWarehouseId?: Prisma.StringNullableFilter<"ManufacturingOrder"> | string | null
+  destinationWarehouseId?: Prisma.StringNullableFilter<"ManufacturingOrder"> | string | null
   moNumber?: Prisma.StringFilter<"ManufacturingOrder"> | string
   bomId?: Prisma.StringFilter<"ManufacturingOrder"> | string
   status?: Prisma.EnumManufacturingOrderStatusFilter<"ManufacturingOrder"> | $Enums.ManufacturingOrderStatus
@@ -967,6 +1105,8 @@ export type ManufacturingOrderCreateWithoutCreatedByInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutManufacturingOrdersInput
   outlet: Prisma.OutletCreateNestedOneWithoutManufacturingOrdersInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutManufacturingOrdersInput
+  sourceWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoSourcesInput
+  destinationWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoDestinationsInput
   bom: Prisma.BillOfMaterialCreateNestedOneWithoutManufacturingOrdersInput
   lines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutManufacturingOrderInput
   outputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutManufacturingOrderInput
@@ -977,6 +1117,8 @@ export type ManufacturingOrderUncheckedCreateWithoutCreatedByInput = {
   organizationId: string
   outletId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -1030,6 +1172,8 @@ export type ManufacturingOrderCreateWithoutOutletInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutManufacturingOrdersInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutManufacturingOrdersInput
+  sourceWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoSourcesInput
+  destinationWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoDestinationsInput
   bom: Prisma.BillOfMaterialCreateNestedOneWithoutManufacturingOrdersInput
   createdBy: Prisma.UserCreateNestedOneWithoutManufacturingCreatedInput
   lines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutManufacturingOrderInput
@@ -1040,6 +1184,8 @@ export type ManufacturingOrderUncheckedCreateWithoutOutletInput = {
   id?: string
   organizationId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -1094,6 +1240,8 @@ export type ManufacturingOrderCreateWithoutWarehouseInput = {
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutManufacturingOrdersInput
   outlet: Prisma.OutletCreateNestedOneWithoutManufacturingOrdersInput
+  sourceWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoSourcesInput
+  destinationWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoDestinationsInput
   bom: Prisma.BillOfMaterialCreateNestedOneWithoutManufacturingOrdersInput
   createdBy: Prisma.UserCreateNestedOneWithoutManufacturingCreatedInput
   lines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutManufacturingOrderInput
@@ -1104,6 +1252,8 @@ export type ManufacturingOrderUncheckedCreateWithoutWarehouseInput = {
   id?: string
   organizationId: string
   outletId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -1129,6 +1279,110 @@ export type ManufacturingOrderCreateManyWarehouseInputEnvelope = {
   skipDuplicates?: boolean
 }
 
+export type ManufacturingOrderCreateWithoutSourceWarehouseInput = {
+  id?: string
+  moNumber: string
+  status?: $Enums.ManufacturingOrderStatus
+  batchMultiplier?: number
+  totalMaterialCost?: number
+  expenseOnCompletion?: boolean
+  notes?: string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutManufacturingOrdersInput
+  outlet: Prisma.OutletCreateNestedOneWithoutManufacturingOrdersInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutManufacturingOrdersInput
+  destinationWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoDestinationsInput
+  bom: Prisma.BillOfMaterialCreateNestedOneWithoutManufacturingOrdersInput
+  createdBy: Prisma.UserCreateNestedOneWithoutManufacturingCreatedInput
+  lines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutManufacturingOrderInput
+  outputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutManufacturingOrderInput
+}
+
+export type ManufacturingOrderUncheckedCreateWithoutSourceWarehouseInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  destinationWarehouseId?: string | null
+  moNumber: string
+  bomId: string
+  status?: $Enums.ManufacturingOrderStatus
+  batchMultiplier?: number
+  totalMaterialCost?: number
+  expenseOnCompletion?: boolean
+  notes?: string | null
+  createdById: string
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutManufacturingOrderInput
+  outputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutManufacturingOrderInput
+}
+
+export type ManufacturingOrderCreateOrConnectWithoutSourceWarehouseInput = {
+  where: Prisma.ManufacturingOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutSourceWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutSourceWarehouseInput>
+}
+
+export type ManufacturingOrderCreateManySourceWarehouseInputEnvelope = {
+  data: Prisma.ManufacturingOrderCreateManySourceWarehouseInput | Prisma.ManufacturingOrderCreateManySourceWarehouseInput[]
+  skipDuplicates?: boolean
+}
+
+export type ManufacturingOrderCreateWithoutDestinationWarehouseInput = {
+  id?: string
+  moNumber: string
+  status?: $Enums.ManufacturingOrderStatus
+  batchMultiplier?: number
+  totalMaterialCost?: number
+  expenseOnCompletion?: boolean
+  notes?: string | null
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutManufacturingOrdersInput
+  outlet: Prisma.OutletCreateNestedOneWithoutManufacturingOrdersInput
+  warehouse: Prisma.WarehouseCreateNestedOneWithoutManufacturingOrdersInput
+  sourceWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoSourcesInput
+  bom: Prisma.BillOfMaterialCreateNestedOneWithoutManufacturingOrdersInput
+  createdBy: Prisma.UserCreateNestedOneWithoutManufacturingCreatedInput
+  lines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutManufacturingOrderInput
+  outputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutManufacturingOrderInput
+}
+
+export type ManufacturingOrderUncheckedCreateWithoutDestinationWarehouseInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  sourceWarehouseId?: string | null
+  moNumber: string
+  bomId: string
+  status?: $Enums.ManufacturingOrderStatus
+  batchMultiplier?: number
+  totalMaterialCost?: number
+  expenseOnCompletion?: boolean
+  notes?: string | null
+  createdById: string
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  lines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutManufacturingOrderInput
+  outputs?: Prisma.ManufacturingOrderOutputUncheckedCreateNestedManyWithoutManufacturingOrderInput
+}
+
+export type ManufacturingOrderCreateOrConnectWithoutDestinationWarehouseInput = {
+  where: Prisma.ManufacturingOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutDestinationWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutDestinationWarehouseInput>
+}
+
+export type ManufacturingOrderCreateManyDestinationWarehouseInputEnvelope = {
+  data: Prisma.ManufacturingOrderCreateManyDestinationWarehouseInput | Prisma.ManufacturingOrderCreateManyDestinationWarehouseInput[]
+  skipDuplicates?: boolean
+}
+
 export type ManufacturingOrderUpsertWithWhereUniqueWithoutWarehouseInput = {
   where: Prisma.ManufacturingOrderWhereUniqueInput
   update: Prisma.XOR<Prisma.ManufacturingOrderUpdateWithoutWarehouseInput, Prisma.ManufacturingOrderUncheckedUpdateWithoutWarehouseInput>
@@ -1145,6 +1399,38 @@ export type ManufacturingOrderUpdateManyWithWhereWithoutWarehouseInput = {
   data: Prisma.XOR<Prisma.ManufacturingOrderUpdateManyMutationInput, Prisma.ManufacturingOrderUncheckedUpdateManyWithoutWarehouseInput>
 }
 
+export type ManufacturingOrderUpsertWithWhereUniqueWithoutSourceWarehouseInput = {
+  where: Prisma.ManufacturingOrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.ManufacturingOrderUpdateWithoutSourceWarehouseInput, Prisma.ManufacturingOrderUncheckedUpdateWithoutSourceWarehouseInput>
+  create: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutSourceWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutSourceWarehouseInput>
+}
+
+export type ManufacturingOrderUpdateWithWhereUniqueWithoutSourceWarehouseInput = {
+  where: Prisma.ManufacturingOrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.ManufacturingOrderUpdateWithoutSourceWarehouseInput, Prisma.ManufacturingOrderUncheckedUpdateWithoutSourceWarehouseInput>
+}
+
+export type ManufacturingOrderUpdateManyWithWhereWithoutSourceWarehouseInput = {
+  where: Prisma.ManufacturingOrderScalarWhereInput
+  data: Prisma.XOR<Prisma.ManufacturingOrderUpdateManyMutationInput, Prisma.ManufacturingOrderUncheckedUpdateManyWithoutSourceWarehouseInput>
+}
+
+export type ManufacturingOrderUpsertWithWhereUniqueWithoutDestinationWarehouseInput = {
+  where: Prisma.ManufacturingOrderWhereUniqueInput
+  update: Prisma.XOR<Prisma.ManufacturingOrderUpdateWithoutDestinationWarehouseInput, Prisma.ManufacturingOrderUncheckedUpdateWithoutDestinationWarehouseInput>
+  create: Prisma.XOR<Prisma.ManufacturingOrderCreateWithoutDestinationWarehouseInput, Prisma.ManufacturingOrderUncheckedCreateWithoutDestinationWarehouseInput>
+}
+
+export type ManufacturingOrderUpdateWithWhereUniqueWithoutDestinationWarehouseInput = {
+  where: Prisma.ManufacturingOrderWhereUniqueInput
+  data: Prisma.XOR<Prisma.ManufacturingOrderUpdateWithoutDestinationWarehouseInput, Prisma.ManufacturingOrderUncheckedUpdateWithoutDestinationWarehouseInput>
+}
+
+export type ManufacturingOrderUpdateManyWithWhereWithoutDestinationWarehouseInput = {
+  where: Prisma.ManufacturingOrderScalarWhereInput
+  data: Prisma.XOR<Prisma.ManufacturingOrderUpdateManyMutationInput, Prisma.ManufacturingOrderUncheckedUpdateManyWithoutDestinationWarehouseInput>
+}
+
 export type ManufacturingOrderCreateWithoutBomInput = {
   id?: string
   moNumber: string
@@ -1159,6 +1445,8 @@ export type ManufacturingOrderCreateWithoutBomInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutManufacturingOrdersInput
   outlet: Prisma.OutletCreateNestedOneWithoutManufacturingOrdersInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutManufacturingOrdersInput
+  sourceWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoSourcesInput
+  destinationWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoDestinationsInput
   createdBy: Prisma.UserCreateNestedOneWithoutManufacturingCreatedInput
   lines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutManufacturingOrderInput
   outputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutManufacturingOrderInput
@@ -1169,6 +1457,8 @@ export type ManufacturingOrderUncheckedCreateWithoutBomInput = {
   organizationId: string
   outletId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   status?: $Enums.ManufacturingOrderStatus
   batchMultiplier?: number
@@ -1223,6 +1513,8 @@ export type ManufacturingOrderCreateWithoutLinesInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutManufacturingOrdersInput
   outlet: Prisma.OutletCreateNestedOneWithoutManufacturingOrdersInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutManufacturingOrdersInput
+  sourceWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoSourcesInput
+  destinationWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoDestinationsInput
   bom: Prisma.BillOfMaterialCreateNestedOneWithoutManufacturingOrdersInput
   createdBy: Prisma.UserCreateNestedOneWithoutManufacturingCreatedInput
   outputs?: Prisma.ManufacturingOrderOutputCreateNestedManyWithoutManufacturingOrderInput
@@ -1233,6 +1525,8 @@ export type ManufacturingOrderUncheckedCreateWithoutLinesInput = {
   organizationId: string
   outletId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -1277,6 +1571,8 @@ export type ManufacturingOrderUpdateWithoutLinesInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   outlet?: Prisma.OutletUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  sourceWarehouse?: Prisma.WarehouseUpdateOneWithoutMoSourcesNestedInput
+  destinationWarehouse?: Prisma.WarehouseUpdateOneWithoutMoDestinationsNestedInput
   bom?: Prisma.BillOfMaterialUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutManufacturingCreatedNestedInput
   outputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutManufacturingOrderNestedInput
@@ -1287,6 +1583,8 @@ export type ManufacturingOrderUncheckedUpdateWithoutLinesInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -1315,6 +1613,8 @@ export type ManufacturingOrderCreateWithoutOutputsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutManufacturingOrdersInput
   outlet: Prisma.OutletCreateNestedOneWithoutManufacturingOrdersInput
   warehouse: Prisma.WarehouseCreateNestedOneWithoutManufacturingOrdersInput
+  sourceWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoSourcesInput
+  destinationWarehouse?: Prisma.WarehouseCreateNestedOneWithoutMoDestinationsInput
   bom: Prisma.BillOfMaterialCreateNestedOneWithoutManufacturingOrdersInput
   createdBy: Prisma.UserCreateNestedOneWithoutManufacturingCreatedInput
   lines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutManufacturingOrderInput
@@ -1325,6 +1625,8 @@ export type ManufacturingOrderUncheckedCreateWithoutOutputsInput = {
   organizationId: string
   outletId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -1369,6 +1671,8 @@ export type ManufacturingOrderUpdateWithoutOutputsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   outlet?: Prisma.OutletUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  sourceWarehouse?: Prisma.WarehouseUpdateOneWithoutMoSourcesNestedInput
+  destinationWarehouse?: Prisma.WarehouseUpdateOneWithoutMoDestinationsNestedInput
   bom?: Prisma.BillOfMaterialUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutManufacturingCreatedNestedInput
   lines?: Prisma.ManufacturingOrderLineUpdateManyWithoutManufacturingOrderNestedInput
@@ -1379,6 +1683,8 @@ export type ManufacturingOrderUncheckedUpdateWithoutOutputsInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -1397,6 +1703,8 @@ export type ManufacturingOrderCreateManyOrganizationInput = {
   id?: string
   outletId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -1423,6 +1731,8 @@ export type ManufacturingOrderUpdateWithoutOrganizationInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   outlet?: Prisma.OutletUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  sourceWarehouse?: Prisma.WarehouseUpdateOneWithoutMoSourcesNestedInput
+  destinationWarehouse?: Prisma.WarehouseUpdateOneWithoutMoDestinationsNestedInput
   bom?: Prisma.BillOfMaterialUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutManufacturingCreatedNestedInput
   lines?: Prisma.ManufacturingOrderLineUpdateManyWithoutManufacturingOrderNestedInput
@@ -1433,6 +1743,8 @@ export type ManufacturingOrderUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -1452,6 +1764,8 @@ export type ManufacturingOrderUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -1470,6 +1784,8 @@ export type ManufacturingOrderCreateManyCreatedByInput = {
   organizationId: string
   outletId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -1496,6 +1812,8 @@ export type ManufacturingOrderUpdateWithoutCreatedByInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   outlet?: Prisma.OutletUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  sourceWarehouse?: Prisma.WarehouseUpdateOneWithoutMoSourcesNestedInput
+  destinationWarehouse?: Prisma.WarehouseUpdateOneWithoutMoDestinationsNestedInput
   bom?: Prisma.BillOfMaterialUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   lines?: Prisma.ManufacturingOrderLineUpdateManyWithoutManufacturingOrderNestedInput
   outputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutManufacturingOrderNestedInput
@@ -1506,6 +1824,8 @@ export type ManufacturingOrderUncheckedUpdateWithoutCreatedByInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -1525,6 +1845,8 @@ export type ManufacturingOrderUncheckedUpdateManyWithoutCreatedByInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -1541,6 +1863,8 @@ export type ManufacturingOrderCreateManyOutletInput = {
   id?: string
   organizationId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -1567,6 +1891,8 @@ export type ManufacturingOrderUpdateWithoutOutletInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  sourceWarehouse?: Prisma.WarehouseUpdateOneWithoutMoSourcesNestedInput
+  destinationWarehouse?: Prisma.WarehouseUpdateOneWithoutMoDestinationsNestedInput
   bom?: Prisma.BillOfMaterialUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutManufacturingCreatedNestedInput
   lines?: Prisma.ManufacturingOrderLineUpdateManyWithoutManufacturingOrderNestedInput
@@ -1577,6 +1903,8 @@ export type ManufacturingOrderUncheckedUpdateWithoutOutletInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -1596,6 +1924,8 @@ export type ManufacturingOrderUncheckedUpdateManyWithoutOutletInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -1613,6 +1943,46 @@ export type ManufacturingOrderCreateManyWarehouseInput = {
   id?: string
   organizationId: string
   outletId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
+  moNumber: string
+  bomId: string
+  status?: $Enums.ManufacturingOrderStatus
+  batchMultiplier?: number
+  totalMaterialCost?: number
+  expenseOnCompletion?: boolean
+  notes?: string | null
+  createdById: string
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ManufacturingOrderCreateManySourceWarehouseInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  destinationWarehouseId?: string | null
+  moNumber: string
+  bomId: string
+  status?: $Enums.ManufacturingOrderStatus
+  batchMultiplier?: number
+  totalMaterialCost?: number
+  expenseOnCompletion?: boolean
+  notes?: string | null
+  createdById: string
+  completedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ManufacturingOrderCreateManyDestinationWarehouseInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId: string
+  sourceWarehouseId?: string | null
   moNumber: string
   bomId: string
   status?: $Enums.ManufacturingOrderStatus
@@ -1639,6 +2009,8 @@ export type ManufacturingOrderUpdateWithoutWarehouseInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   outlet?: Prisma.OutletUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  sourceWarehouse?: Prisma.WarehouseUpdateOneWithoutMoSourcesNestedInput
+  destinationWarehouse?: Prisma.WarehouseUpdateOneWithoutMoDestinationsNestedInput
   bom?: Prisma.BillOfMaterialUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutManufacturingCreatedNestedInput
   lines?: Prisma.ManufacturingOrderLineUpdateManyWithoutManufacturingOrderNestedInput
@@ -1649,6 +2021,8 @@ export type ManufacturingOrderUncheckedUpdateWithoutWarehouseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -1668,6 +2042,130 @@ export type ManufacturingOrderUncheckedUpdateManyWithoutWarehouseInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  bomId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
+  batchMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalMaterialCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  expenseOnCompletion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ManufacturingOrderUpdateWithoutSourceWarehouseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  moNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
+  batchMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalMaterialCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  expenseOnCompletion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  destinationWarehouse?: Prisma.WarehouseUpdateOneWithoutMoDestinationsNestedInput
+  bom?: Prisma.BillOfMaterialUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutManufacturingCreatedNestedInput
+  lines?: Prisma.ManufacturingOrderLineUpdateManyWithoutManufacturingOrderNestedInput
+  outputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutManufacturingOrderNestedInput
+}
+
+export type ManufacturingOrderUncheckedUpdateWithoutSourceWarehouseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  bomId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
+  batchMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalMaterialCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  expenseOnCompletion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutManufacturingOrderNestedInput
+  outputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutManufacturingOrderNestedInput
+}
+
+export type ManufacturingOrderUncheckedUpdateManyWithoutSourceWarehouseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  bomId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
+  batchMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalMaterialCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  expenseOnCompletion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ManufacturingOrderUpdateWithoutDestinationWarehouseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  moNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
+  batchMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalMaterialCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  expenseOnCompletion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  sourceWarehouse?: Prisma.WarehouseUpdateOneWithoutMoSourcesNestedInput
+  bom?: Prisma.BillOfMaterialUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutManufacturingCreatedNestedInput
+  lines?: Prisma.ManufacturingOrderLineUpdateManyWithoutManufacturingOrderNestedInput
+  outputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutManufacturingOrderNestedInput
+}
+
+export type ManufacturingOrderUncheckedUpdateWithoutDestinationWarehouseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  moNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  bomId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
+  batchMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalMaterialCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  expenseOnCompletion?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdById?: Prisma.StringFieldUpdateOperationsInput | string
+  completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  lines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutManufacturingOrderNestedInput
+  outputs?: Prisma.ManufacturingOrderOutputUncheckedUpdateManyWithoutManufacturingOrderNestedInput
+}
+
+export type ManufacturingOrderUncheckedUpdateManyWithoutDestinationWarehouseInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   bomId?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
@@ -1686,6 +2184,8 @@ export type ManufacturingOrderCreateManyBomInput = {
   organizationId: string
   outletId: string
   warehouseId: string
+  sourceWarehouseId?: string | null
+  destinationWarehouseId?: string | null
   moNumber: string
   status?: $Enums.ManufacturingOrderStatus
   batchMultiplier?: number
@@ -1712,6 +2212,8 @@ export type ManufacturingOrderUpdateWithoutBomInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   outlet?: Prisma.OutletUpdateOneRequiredWithoutManufacturingOrdersNestedInput
   warehouse?: Prisma.WarehouseUpdateOneRequiredWithoutManufacturingOrdersNestedInput
+  sourceWarehouse?: Prisma.WarehouseUpdateOneWithoutMoSourcesNestedInput
+  destinationWarehouse?: Prisma.WarehouseUpdateOneWithoutMoDestinationsNestedInput
   createdBy?: Prisma.UserUpdateOneRequiredWithoutManufacturingCreatedNestedInput
   lines?: Prisma.ManufacturingOrderLineUpdateManyWithoutManufacturingOrderNestedInput
   outputs?: Prisma.ManufacturingOrderOutputUpdateManyWithoutManufacturingOrderNestedInput
@@ -1722,6 +2224,8 @@ export type ManufacturingOrderUncheckedUpdateWithoutBomInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
   batchMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1741,6 +2245,8 @@ export type ManufacturingOrderUncheckedUpdateManyWithoutBomInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  destinationWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   moNumber?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumManufacturingOrderStatusFieldUpdateOperationsInput | $Enums.ManufacturingOrderStatus
   batchMultiplier?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1798,6 +2304,8 @@ export type ManufacturingOrderSelect<ExtArgs extends runtime.Types.Extensions.In
   organizationId?: boolean
   outletId?: boolean
   warehouseId?: boolean
+  sourceWarehouseId?: boolean
+  destinationWarehouseId?: boolean
   moNumber?: boolean
   bomId?: boolean
   status?: boolean
@@ -1812,6 +2320,8 @@ export type ManufacturingOrderSelect<ExtArgs extends runtime.Types.Extensions.In
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  sourceWarehouse?: boolean | Prisma.ManufacturingOrder$sourceWarehouseArgs<ExtArgs>
+  destinationWarehouse?: boolean | Prisma.ManufacturingOrder$destinationWarehouseArgs<ExtArgs>
   bom?: boolean | Prisma.BillOfMaterialDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   lines?: boolean | Prisma.ManufacturingOrder$linesArgs<ExtArgs>
@@ -1826,6 +2336,8 @@ export type ManufacturingOrderSelectScalar = {
   organizationId?: boolean
   outletId?: boolean
   warehouseId?: boolean
+  sourceWarehouseId?: boolean
+  destinationWarehouseId?: boolean
   moNumber?: boolean
   bomId?: boolean
   status?: boolean
@@ -1839,11 +2351,13 @@ export type ManufacturingOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ManufacturingOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "moNumber" | "bomId" | "status" | "batchMultiplier" | "totalMaterialCost" | "expenseOnCompletion" | "notes" | "createdById" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["manufacturingOrder"]>
+export type ManufacturingOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "sourceWarehouseId" | "destinationWarehouseId" | "moNumber" | "bomId" | "status" | "batchMultiplier" | "totalMaterialCost" | "expenseOnCompletion" | "notes" | "createdById" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["manufacturingOrder"]>
 export type ManufacturingOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  sourceWarehouse?: boolean | Prisma.ManufacturingOrder$sourceWarehouseArgs<ExtArgs>
+  destinationWarehouse?: boolean | Prisma.ManufacturingOrder$destinationWarehouseArgs<ExtArgs>
   bom?: boolean | Prisma.BillOfMaterialDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   lines?: boolean | Prisma.ManufacturingOrder$linesArgs<ExtArgs>
@@ -1857,6 +2371,8 @@ export type $ManufacturingOrderPayload<ExtArgs extends runtime.Types.Extensions.
     organization: Prisma.$OrganizationPayload<ExtArgs>
     outlet: Prisma.$OutletPayload<ExtArgs>
     warehouse: Prisma.$WarehousePayload<ExtArgs>
+    sourceWarehouse: Prisma.$WarehousePayload<ExtArgs> | null
+    destinationWarehouse: Prisma.$WarehousePayload<ExtArgs> | null
     bom: Prisma.$BillOfMaterialPayload<ExtArgs>
     createdBy: Prisma.$UserPayload<ExtArgs>
     lines: Prisma.$ManufacturingOrderLinePayload<ExtArgs>[]
@@ -1867,6 +2383,8 @@ export type $ManufacturingOrderPayload<ExtArgs extends runtime.Types.Extensions.
     organizationId: string
     outletId: string
     warehouseId: string
+    sourceWarehouseId: string | null
+    destinationWarehouseId: string | null
     moNumber: string
     bomId: string
     status: $Enums.ManufacturingOrderStatus
@@ -2221,6 +2739,8 @@ export interface Prisma__ManufacturingOrderClient<T, Null = never, ExtArgs exten
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   outlet<T extends Prisma.OutletDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OutletDefaultArgs<ExtArgs>>): Prisma.Prisma__OutletClient<runtime.Types.Result.GetResult<Prisma.$OutletPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   warehouse<T extends Prisma.WarehouseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.WarehouseDefaultArgs<ExtArgs>>): Prisma.Prisma__WarehouseClient<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  sourceWarehouse<T extends Prisma.ManufacturingOrder$sourceWarehouseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ManufacturingOrder$sourceWarehouseArgs<ExtArgs>>): Prisma.Prisma__WarehouseClient<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  destinationWarehouse<T extends Prisma.ManufacturingOrder$destinationWarehouseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ManufacturingOrder$destinationWarehouseArgs<ExtArgs>>): Prisma.Prisma__WarehouseClient<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   bom<T extends Prisma.BillOfMaterialDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BillOfMaterialDefaultArgs<ExtArgs>>): Prisma.Prisma__BillOfMaterialClient<runtime.Types.Result.GetResult<Prisma.$BillOfMaterialPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   lines<T extends Prisma.ManufacturingOrder$linesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ManufacturingOrder$linesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManufacturingOrderLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2258,6 +2778,8 @@ export interface ManufacturingOrderFieldRefs {
   readonly organizationId: Prisma.FieldRef<"ManufacturingOrder", 'String'>
   readonly outletId: Prisma.FieldRef<"ManufacturingOrder", 'String'>
   readonly warehouseId: Prisma.FieldRef<"ManufacturingOrder", 'String'>
+  readonly sourceWarehouseId: Prisma.FieldRef<"ManufacturingOrder", 'String'>
+  readonly destinationWarehouseId: Prisma.FieldRef<"ManufacturingOrder", 'String'>
   readonly moNumber: Prisma.FieldRef<"ManufacturingOrder", 'String'>
   readonly bomId: Prisma.FieldRef<"ManufacturingOrder", 'String'>
   readonly status: Prisma.FieldRef<"ManufacturingOrder", 'ManufacturingOrderStatus'>
@@ -2609,6 +3131,44 @@ export type ManufacturingOrderDeleteManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many ManufacturingOrders to delete.
    */
   limit?: number
+}
+
+/**
+ * ManufacturingOrder.sourceWarehouse
+ */
+export type ManufacturingOrder$sourceWarehouseArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Warehouse
+   */
+  select?: Prisma.WarehouseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Warehouse
+   */
+  omit?: Prisma.WarehouseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WarehouseInclude<ExtArgs> | null
+  where?: Prisma.WarehouseWhereInput
+}
+
+/**
+ * ManufacturingOrder.destinationWarehouse
+ */
+export type ManufacturingOrder$destinationWarehouseArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Warehouse
+   */
+  select?: Prisma.WarehouseSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Warehouse
+   */
+  omit?: Prisma.WarehouseOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WarehouseInclude<ExtArgs> | null
+  where?: Prisma.WarehouseWhereInput
 }
 
 /**

@@ -395,8 +395,14 @@ function SalesPaymentsContent() {
     }
   };
 
-  const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
-  const fmtCurrency = (v: number) => `Rp ${Number(v || 0).toLocaleString(currencyLocale)}`;
+  const fmtCurrency = (v: number) =>
+    new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    })
+      .format(Number(v || 0))
+      .replace(/\u00a0/g, ' ');
   const fmtDate = (d?: string) =>
     d ? new Date(d).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US', { dateStyle: 'medium' }) : '-';
 

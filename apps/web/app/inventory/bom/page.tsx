@@ -33,14 +33,14 @@ function getAvailableUomsForProduct(p?: ProductOption | null): Array<{ id: strin
   if (!p) return [];
   const list: Array<{ id: string; code: string; name: string; ratio: number; isBase: boolean }> = [];
   const baseId = p.baseUom?.id || p.baseUomId;
-  const baseCode = p.baseUom?.code || 'PCS';
+  const baseCode = p.baseUom?.code || p.baseUom?.name || 'Unit';
   const baseName = p.baseUom?.name || baseCode;
   if (baseId) {
     list.push({ id: baseId, code: baseCode, name: baseName, ratio: 1, isBase: true });
   }
   for (const c of (p.uomConversions || [])) {
     const fromId = c.fromUom?.id || c.fromUomId;
-    const fromCode = c.fromUom?.code || 'DUS';
+    const fromCode = c.fromUom?.code || c.fromUom?.name || 'Unit';
     const fromName = c.fromUom?.name || fromCode;
     const ratio = Number(c.conversionRatio) || 1;
     if (fromId && fromId !== baseId && !list.some((u) => u.id === fromId)) {
@@ -76,6 +76,16 @@ export default function BillOfMaterialsPage() {
   const { locale } = useI18n();
   const { showToast } = useToast();
   const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
+  const formatCurrency = (val: number | any) => {
+    const num = typeof val === 'number' && !isNaN(val) ? val : Number(val) || 0;
+    return new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0,
+    })
+      .format(num)
+      .replace(/\u00a0/g, ' ');
+  };
 
   const [boms, setBoms] = useState<any[]>([]);
   const [products, setProducts] = useState<ProductOption[]>([]);
@@ -597,7 +607,7 @@ export default function BillOfMaterialsPage() {
                           • <strong>{it.product?.name}</strong>: {it.quantity}{' '}
                           {it.uom?.code || it.product?.baseUom?.code || 'unit'}{' '}
                           <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
-                            (Rp {Math.round(it.lineCost || 0).toLocaleString(currencyLocale)})
+                            ({formatCurrency(it.lineCost)})
                           </span>
                         </div>
                       ))}
@@ -606,12 +616,11 @@ export default function BillOfMaterialsPage() {
 
                   <td>
                     <strong style={{ color: 'var(--text-main)', display: 'block' }}>
-                      Rp {Math.round(bom.estimatedTotalBatchCost || 0).toLocaleString(currencyLocale)} / batch
+                      {formatCurrency(bom.estimatedTotalBatchCost)} / batch
                     </strong>
                     {bom.bomType === 'KIT' && bom.product?.baseSellingPrice > 0 && (
                       <span style={{ fontSize: '11px', color: 'var(--color-success)', fontWeight: 600 }}>
-                        Margin: Rp{' '}
-                        {Math.round(bom.product.baseSellingPrice - (bom.estimatedUnitHpp || 0)).toLocaleString(currencyLocale)}{' '}
+                        Margin: {formatCurrency(bom.product.baseSellingPrice - (bom.estimatedUnitHpp || 0))}{' '}
                         ({Math.round(((bom.product.baseSellingPrice - (bom.estimatedUnitHpp || 0)) / bom.product.baseSellingPrice) * 100)}%)
                       </span>
                     )}
@@ -814,7 +823,7 @@ export default function BillOfMaterialsPage() {
                     <option value="">-- Pilih Produk Menu --</option>
                     {products.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name} ({p.sku}) - Rp {Number(p.baseSellingPrice).toLocaleString(currencyLocale)}
+                        {p.name} ({p.sku}) - {formatCurrency(p.baseSellingPrice)}
                       </option>
                     ))}
                   </select>
@@ -943,7 +952,7 @@ export default function BillOfMaterialsPage() {
                                 />
                               </td>
                               <td>
-                                <strong>Rp {Math.round(unitEst).toLocaleString(currencyLocale)}</strong>
+                                <strong>{formatCurrency(unitEst)}</strong>
                               </td>
                               <td>
                                 <button
@@ -971,7 +980,7 @@ export default function BillOfMaterialsPage() {
                 <div>
                   <strong style={{ fontSize: '14px' }}>🥩 Komponen Bahan Baku (Input Resep)</strong>
                   <span style={{ fontSize: '12px', color: 'var(--brand-ocean)', fontWeight: 700, marginLeft: '12px' }}>
-                    Estimasi Total Bahan per Batch: Rp {Math.round(liveBatchCost).toLocaleString(currencyLocale)}
+                    Estimasi Total Bahan per Batch: {formatCurrency(liveBatchCost)}
                   </span>
                 </div>
                 <button type="button" onClick={handleAddItem} className="btn btn-primary btn-xs">
@@ -1042,7 +1051,7 @@ export default function BillOfMaterialsPage() {
                           )}
                         </td>
                         <td>
-                          <strong>Rp {Math.round(estCost).toLocaleString(currencyLocale)}</strong>
+                          <strong>{formatCurrency(estCost)}</strong>
                         </td>
                         <td>
                           <input

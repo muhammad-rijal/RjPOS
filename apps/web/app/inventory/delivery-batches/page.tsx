@@ -1488,7 +1488,7 @@ export default function DeliveryBatchesPage() {
                               <td style={{ padding: '4px', fontFamily: 'monospace' }}>{l.product?.sku || '-'}</td>
                               <td style={{ padding: '4px', textAlign: 'center', fontSize: '7.5pt' }}>{t.transferNumber}</td>
                               <td style={{ padding: '4px', textAlign: 'center', fontWeight: 700 }}>
-                                {Number(l.quantitySent || l.quantityRequested || 0).toLocaleString()} {l.product?.baseUom?.code || 'PCS'}
+                                {Number(l.quantitySent || l.quantityRequested || 0).toLocaleString()} {(l as any).uom?.code || (l as any).uom?.name || l.product?.baseUom?.code || l.product?.baseUom?.name || 'Unit'}
                               </td>
                               <td style={{ padding: '4px', textAlign: 'center' }}>[ &nbsp; ]</td>
                             </tr>

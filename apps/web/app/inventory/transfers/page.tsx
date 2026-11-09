@@ -2647,12 +2647,20 @@ export default function StockTransfersPage() {
                                 return updated;
                               });
                             }}
-                            onChangeUom={(newUomId) => {
+                            onChangeUom={(newUomId, newRatio) => {
                               setManualLines((prev) => {
                                 const updated = [...prev];
                                 const cur = updated[idx];
                                 if (cur) {
+                                  const prod = products.find((p) => p.id === cur.productId);
+                                  const oldRatio = (cur as any).uomRatio || (prod?.uomConversions?.find((c: any) => c.fromUomId === cur.uomId)?.conversionRatio) || 1;
+                                  const targetRatio = newRatio || (prod?.uomConversions?.find((c: any) => c.fromUomId === newUomId)?.conversionRatio) || 1;
+                                  if (cur.qtySent && oldRatio !== targetRatio) {
+                                    const baseQty = cur.qtySent * oldRatio;
+                                    cur.qtySent = Math.max(1, Math.round(baseQty / targetRatio));
+                                  }
                                   cur.uomId = newUomId;
+                                  (cur as any).uomRatio = targetRatio;
                                 }
                                 return updated;
                               });
@@ -3275,12 +3283,20 @@ export default function StockTransfersPage() {
                                 return updated;
                               });
                             }}
-                            onChangeUom={(newUomId) => {
+                            onChangeUom={(newUomId, newRatio) => {
                               setReturnLines((prev) => {
                                 const updated = [...prev];
                                 const cur = updated[idx];
                                 if (cur) {
+                                  const prod = products.find((p) => p.id === cur.productId);
+                                  const oldRatio = (cur as any).uomRatio || (prod?.uomConversions?.find((c: any) => c.fromUomId === cur.uomId)?.conversionRatio) || 1;
+                                  const targetRatio = newRatio || (prod?.uomConversions?.find((c: any) => c.fromUomId === newUomId)?.conversionRatio) || 1;
+                                  if (cur.qtySent && oldRatio !== targetRatio) {
+                                    const baseQty = cur.qtySent * oldRatio;
+                                    cur.qtySent = Math.max(1, Math.round(baseQty / targetRatio));
+                                  }
                                   cur.uomId = newUomId;
+                                  (cur as any).uomRatio = targetRatio;
                                 }
                                 return updated;
                               });

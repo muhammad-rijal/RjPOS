@@ -141,7 +141,9 @@ export default function PosSessionsPage() {
   const [adjustInProgress, setAdjustInProgress] = useState(false);
 
   const formatCurrency = (val: number | undefined | null) =>
-    new Intl.NumberFormat(locale === 'id' ? 'id-ID' : 'en-US', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
+    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
+      .format(val || 0)
+      .replace(/\u00a0/g, ' ');
 
 
   const fmtDate = (dt?: string) => dt ? new Date(dt).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US') : '-';

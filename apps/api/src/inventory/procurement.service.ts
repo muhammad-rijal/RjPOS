@@ -195,7 +195,19 @@ export class ProcurementService {
 
     return this.db.purchaseOrder.findMany({
       where,
-      include: { supplier: true, createdBy: true, outlet: true, warehouse: true, lines: { include: { product: true, variant: true } } },
+      include: {
+        supplier: true,
+        createdBy: true,
+        outlet: true,
+        warehouse: true,
+        lines: {
+          include: {
+            product: { include: { baseUom: true, uomConversions: { include: { fromUom: true, toUom: true } } } },
+            variant: true,
+            uom: true,
+          },
+        },
+      },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -762,7 +774,11 @@ export class ProcurementService {
         },
         lines: {
           include: {
-            product: true,
+            product: {
+              include: {
+                baseUom: true,
+              },
+            },
             lot: true,
             uom: true,
             poLine: true,
@@ -853,7 +869,7 @@ export class ProcurementService {
           lotNumber: line.lot?.lotNumber ?? null,
           expiryDate: line.lot?.expiryDate ?? null,
           uomId: line.uomId,
-          uomName: line.uom?.name ?? 'Pcs',
+          uomName: line.uom?.name ?? line.uom?.code ?? line.product?.baseUom?.name ?? line.product?.baseUom?.code ?? 'Unit',
           qtyReceived: line.qtyReceived,
           alreadyReturnedQty,
           returnableQty,
@@ -1055,13 +1071,23 @@ export class ProcurementService {
       });
       movements.push(movement);
 
-      // Decrement PO Line qtyReceived if linked
+      // Decrement PO Line qtyReceived if linked (convert returnQty in Base UOM to PO line's UOM)
       if (receiptLine.poLineId) {
         const poLine = await this.db.purchaseOrderLine.findUnique({ where: { id: receiptLine.poLineId } });
         if (poLine) {
+          let poLineReturnDelta = returnQty;
+          if (poLine.uomId && receiptLine.product?.baseUomId && poLine.uomId !== receiptLine.product.baseUomId) {
+            const poConv = await this.db.productUomConversion.findFirst({
+              where: { productId: receiptLine.productId, fromUomId: poLine.uomId },
+            });
+            const poRatio = Number(poConv?.conversionRatio) || 1;
+            if (poRatio > 0) {
+              poLineReturnDelta = returnQty / poRatio;
+            }
+          }
           await this.db.purchaseOrderLine.update({
             where: { id: receiptLine.poLineId },
-            data: { qtyReceived: Math.max(0, poLine.qtyReceived - returnQty) },
+            data: { qtyReceived: Math.max(0, poLine.qtyReceived - poLineReturnDelta) },
           });
         }
       }
@@ -1268,7 +1294,11 @@ export class ProcurementService {
         supplier: true,
         lines: {
           include: {
-            product: true,
+            product: {
+              include: {
+                baseUom: true,
+              },
+            },
             uom: true,
           },
         },
@@ -1341,7 +1371,7 @@ export class ProcurementService {
         sku: line.product.sku,
         code: line.product.code,
         uomId: line.uomId,
-        uomName: line.uom?.name ?? 'Pcs',
+        uomName: line.uom?.name ?? line.uom?.code ?? line.product?.baseUom?.name ?? line.product?.baseUom?.code ?? 'Unit',
         unitPrice: line.unitPrice,
         taxRate: line.taxRate,
         invoicePolicy,

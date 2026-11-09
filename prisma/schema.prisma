@@ -719,6 +719,8 @@ model Warehouse {
   salesReturns    SalesReturn[]
   kitchenStations KitchenStation[]
   manufacturingOrders ManufacturingOrder[]
+  moSources           ManufacturingOrder[]       @relation("MOSourceWarehouse")
+  moDestinations      ManufacturingOrder[]       @relation("MODestinationWarehouse")
   foodWasteLogs   FoodWasteLog[]
 
   @@unique([organizationId, code])
@@ -2743,28 +2745,32 @@ model BillOfMaterialOutput {
 }
 
 model ManufacturingOrder {
-  id                  String                     @id @default(cuid())
-  organizationId      String
-  outletId            String
-  warehouseId         String
-  moNumber            String                     @db.VarChar(100)
-  bomId               String
-  status              ManufacturingOrderStatus   @default(DRAFT)
-  batchMultiplier     Float                      @default(1)
-  totalMaterialCost   Float                      @default(0)
-  expenseOnCompletion Boolean                    @default(false)
-  notes               String?                    @db.Text
-  createdById         String
-  completedAt         DateTime?
-  createdAt           DateTime                   @default(now())
-  updatedAt           DateTime                   @updatedAt
-  organization        Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  outlet              Outlet                     @relation(fields: [outletId], references: [id], onDelete: Restrict)
-  warehouse           Warehouse                  @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
-  bom                 BillOfMaterial             @relation(fields: [bomId], references: [id], onDelete: Restrict)
-  createdBy           User                       @relation("MOCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
-  lines               ManufacturingOrderLine[]
-  outputs             ManufacturingOrderOutput[]
+  id                     String                     @id @default(cuid())
+  organizationId         String
+  outletId               String
+  warehouseId            String
+  sourceWarehouseId      String?
+  destinationWarehouseId String?
+  moNumber               String                     @db.VarChar(100)
+  bomId                  String
+  status                 ManufacturingOrderStatus   @default(DRAFT)
+  batchMultiplier        Float                      @default(1)
+  totalMaterialCost      Float                      @default(0)
+  expenseOnCompletion    Boolean                    @default(false)
+  notes                  String?                    @db.Text
+  createdById            String
+  completedAt            DateTime?
+  createdAt              DateTime                   @default(now())
+  updatedAt              DateTime                   @updatedAt
+  organization           Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet                 Outlet                     @relation(fields: [outletId], references: [id], onDelete: Restrict)
+  warehouse              Warehouse                  @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  sourceWarehouse        Warehouse?                 @relation("MOSourceWarehouse", fields: [sourceWarehouseId], references: [id], onDelete: SetNull)
+  destinationWarehouse   Warehouse?                 @relation("MODestinationWarehouse", fields: [destinationWarehouseId], references: [id], onDelete: SetNull)
+  bom                    BillOfMaterial             @relation(fields: [bomId], references: [id], onDelete: Restrict)
+  createdBy              User                       @relation("MOCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  lines                  ManufacturingOrderLine[]
+  outputs                ManufacturingOrderOutput[]
 
   @@unique([organizationId, moNumber])
   @@index([organizationId, outletId, status])

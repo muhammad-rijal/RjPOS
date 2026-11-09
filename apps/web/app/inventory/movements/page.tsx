@@ -352,7 +352,7 @@ export default function StockMovementsPage() {
           qtyIn,
           qtyOut,
           m.quantity,
-          m.product?.baseUom?.code || 'PCS',
+          m.product?.baseUom?.code || m.product?.baseUom?.name || 'Unit',
           Math.round(m.unitCost || 0),
           Math.round(m.totalCost || 0),
           m.notes || '-',
