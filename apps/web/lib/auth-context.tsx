@@ -260,14 +260,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
       }
 
-      // Fetch warehouses
-      const warehousesData = await api.get<UserWarehouse[]>('/company/warehouses');
+      // Fetch warehouses (and merge with warehouses embedded in outletsData so all allowed outlets' warehouses are always present)
+      const warehousesData = await api.get<UserWarehouse[]>('/company/warehouses').catch(() => []);
+      const outletEmbeddedWarehouses: UserWarehouse[] = Array.isArray(outletsData)
+        ? outletsData.flatMap((o: any) =>
+            Array.isArray(o.warehouses)
+              ? o.warehouses.map((w: any) => ({
+                  id: w.id,
+                  code: w.code,
+                  name: w.name,
+                  outletId: w.outletId || o.id,
+                }))
+              : [],
+          )
+        : [];
+      const whMap = new Map<string, UserWarehouse>();
+      outletEmbeddedWarehouses.forEach((w) => whMap.set(w.id, w));
       if (Array.isArray(warehousesData)) {
-        setWarehouses(warehousesData);
+        warehousesData.forEach((w) => whMap.set(w.id, w));
+      }
+      const mergedWarehouses = Array.from(whMap.values());
+      if (mergedWarehouses.length > 0) {
+        setWarehouses(mergedWarehouses);
         setActiveWarehouseState((prev) => {
-          const isValid = prev && warehousesData.some((w) => w.id === prev.id);
-          if (!isValid && warehousesData.length > 0) {
-            const defaultWh = warehousesData[0] || null;
+          const isValid = prev && mergedWarehouses.some((w) => w.id === prev.id);
+          if (!isValid && mergedWarehouses.length > 0) {
+            const defaultWh = mergedWarehouses[0] || null;
             safeLocalStorage.setItem('rjpos_active_warehouse', JSON.stringify(sanitizeWarehouseForStorage(defaultWh)));
             return defaultWh;
           }

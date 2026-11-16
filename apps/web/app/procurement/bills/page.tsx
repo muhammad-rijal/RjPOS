@@ -128,7 +128,7 @@ const STATUS_MAP: Record<string, { label: string; badge: string }> = {
 function VendorBillsContent() {
   const { locale } = useI18n();
   const { showToast } = useToast();
-  const { selectedOutletIds } = useAuth();
+  const { activeOutlet, selectedOutletIds } = useAuth();
   const searchParams = useSearchParams();
   const initialPoId = searchParams.get('poId') || '';
 
@@ -442,6 +442,15 @@ function VendorBillsContent() {
   };
 
   const handleOpenCreateModal = () => {
+    if (activeOutlet && activeOutlet.id === 'ALL') {
+      showToast(
+        locale === 'id'
+          ? 'Silakan pilih cabang outlet aktif spesifik pada Header sebelum membuat Faktur Pembelian.'
+          : 'Please select a specific active outlet in the Header before creating a Vendor Bill.',
+        'error',
+      );
+      return;
+    }
     setSelectedPoId(initialPoId);
     setBillablePoInfo(null);
     setBillLines([]);
@@ -949,17 +958,29 @@ function VendorBillsContent() {
               <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 {/* Step 1: Select Purchase Order */}
                 <div style={{ background: 'var(--bg-card-hover)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-color)' }}>
-                  <label className="form-label" style={{ fontWeight: 700, color: 'var(--text-primary)' }}>
-                    {locale === 'id' ? '1. Pilih Purchase Order (PO) *' : '1. Select Purchase Order (PO) *'}
-                  </label>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
+                    <label className="form-label" style={{ fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
+                      {locale === 'id' ? '1. Pilih Purchase Order (PO) *' : '1. Select Purchase Order (PO) *'}
+                    </label>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
+                      <span>🏬 Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
+                      <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                    </div>
+                  </div>
                   <SearchableSelect
                     placeholder={locale === 'id' ? '-- Cari / Pilih Nomor PO atau Supplier --' : '-- Search / Select PO # or Supplier --'}
                     value={selectedPoId}
                     onChange={(val) => setSelectedPoId(val)}
-                    options={purchaseOrders.map((po) => ({
-                      value: po.id,
-                      label: `${po.poNumber} - ${po.supplier?.name || 'Supplier'} [${po.status}] (${fmtCurrency(po.totalAmount)})`,
-                    }))}
+                    options={purchaseOrders
+                      .filter((po: any) => {
+                        if (!activeOutlet?.id || activeOutlet.id === 'ALL') return true;
+                        const poOutId = po.outletId || po.outlet?.id || po.warehouse?.outletId;
+                        return !poOutId || poOutId === activeOutlet.id;
+                      })
+                      .map((po) => ({
+                        value: po.id,
+                        label: `${po.poNumber} - ${po.supplier?.name || 'Supplier'} [${po.status}] (${fmtCurrency(po.totalAmount)})`,
+                      }))}
                   />
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
                     {locale === 'id'

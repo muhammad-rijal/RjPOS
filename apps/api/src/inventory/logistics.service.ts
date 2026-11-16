@@ -302,9 +302,10 @@ export class LogisticsService {
             deliveryBatch: true,
             lines: {
               include: {
-                product: true,
+                product: { include: { baseUom: true } },
                 variant: true,
                 lot: true,
+                uom: true,
               },
             },
           },
@@ -759,12 +760,15 @@ export class LogisticsService {
     const skip = (page - 1) * limit;
 
     const where: any = { organizationId };
+    const andConditions: any[] = [];
 
     if (allowedOutletIds && allowedOutletIds.length > 0) {
-      where.OR = [
-        { toWarehouse: { outletId: { in: allowedOutletIds } } },
-        { fromWarehouse: { outletId: { in: allowedOutletIds } } },
-      ];
+      andConditions.push({
+        OR: [
+          { toWarehouse: { outletId: { in: allowedOutletIds } } },
+          { fromWarehouse: { outletId: { in: allowedOutletIds } } },
+        ],
+      });
     }
 
     if (query.direction && query.direction !== 'ALL') {
@@ -776,10 +780,12 @@ export class LogisticsService {
     }
 
     if (query.warehouseId && query.warehouseId !== 'ALL') {
-      where.OR = [
-        { fromWarehouseId: query.warehouseId },
-        { toWarehouseId: query.warehouseId },
-      ];
+      andConditions.push({
+        OR: [
+          { fromWarehouseId: query.warehouseId },
+          { toWarehouseId: query.warehouseId },
+        ],
+      });
     }
 
     if (query.requisitionId) {
@@ -796,12 +802,18 @@ export class LogisticsService {
 
     if (query.search?.trim()) {
       const q = query.search.trim();
-      where.OR = [
-        { transferNumber: { contains: q } },
-        { notes: { contains: q } },
-        { fromWarehouse: { name: { contains: q } } },
-        { toWarehouse: { name: { contains: q } } },
-      ];
+      andConditions.push({
+        OR: [
+          { transferNumber: { contains: q } },
+          { notes: { contains: q } },
+          { fromWarehouse: { name: { contains: q } } },
+          { toWarehouse: { name: { contains: q } } },
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      where.AND = andConditions;
     }
 
     const [items, total] = await Promise.all([
@@ -819,9 +831,10 @@ export class LogisticsService {
           createdBy: { select: { id: true, displayName: true, email: true } },
           lines: {
             include: {
-              product: { select: { id: true, name: true, sku: true, barcode: true } },
+              product: { select: { id: true, name: true, sku: true, barcode: true, baseUom: { select: { id: true, name: true, code: true } } } },
               variant: { select: { id: true, variantName: true, sku: true, barcode: true } },
               lot: { select: { id: true, lotNumber: true, expiryDate: true } },
+              uom: { select: { id: true, name: true, code: true } },
             },
           },
         },
@@ -860,9 +873,10 @@ export class LogisticsService {
             toWarehouse: true,
             lines: {
               include: {
-                product: true,
+                product: { include: { baseUom: true } },
                 variant: true,
                 lot: true,
+                uom: true,
               },
             },
           },
@@ -871,9 +885,10 @@ export class LogisticsService {
         failedBy: { select: { id: true, displayName: true } },
         lines: {
           include: {
-            product: true,
+            product: { include: { baseUom: true } },
             variant: true,
             lot: true,
+            uom: true,
           },
         },
       },
@@ -1076,11 +1091,11 @@ export class LogisticsService {
               tx as any,
             );
           }
-          const singleAlloc = allocs[0];
-          if (allocs.length === 1 && singleAlloc?.lotId) {
+          const primaryAlloc = allocs.find((a) => a.lotId) || allocs[0];
+          if (primaryAlloc?.lotId) {
             await tx.stockTransferLine.update({
               where: { id: line.id },
-              data: { lotId: singleAlloc.lotId },
+              data: { lotId: primaryAlloc.lotId },
             });
             if (transfer.linkedTransferId) {
               const pairedLine = await tx.stockTransferLine.findFirst({
@@ -1094,7 +1109,7 @@ export class LogisticsService {
               if (pairedLine) {
                 await tx.stockTransferLine.update({
                   where: { id: pairedLine.id },
-                  data: { lotId: singleAlloc.lotId },
+                  data: { lotId: primaryAlloc.lotId },
                 });
               }
             }
@@ -1768,11 +1783,11 @@ export class LogisticsService {
               tx as any,
             );
           }
-          const singleAlloc = allocs[0];
-          if (allocs.length === 1 && singleAlloc?.lotId) {
+          const primaryAlloc = allocs.find((a) => a.lotId) || allocs[0];
+          if (primaryAlloc?.lotId) {
             await tx.stockTransferLine.update({
               where: { id: line.id },
-              data: { lotId: singleAlloc.lotId },
+              data: { lotId: primaryAlloc.lotId },
             });
             if (returnTransfer.linkedTransferId) {
               const pairedLine = await tx.stockTransferLine.findFirst({
@@ -1786,7 +1801,7 @@ export class LogisticsService {
               if (pairedLine) {
                 await tx.stockTransferLine.update({
                   where: { id: pairedLine.id },
-                  data: { lotId: singleAlloc.lotId },
+                  data: { lotId: primaryAlloc.lotId },
                 });
               }
             }
@@ -2138,12 +2153,23 @@ export class LogisticsService {
       limit?: number;
       page?: number;
     },
+    allowedOutletIds?: string[],
   ) {
     const page = Math.max(1, Number(query.page) || 1);
     const limit = Math.max(1, Math.min(200, Number(query.limit) || 20));
     const skip = (page - 1) * limit;
 
     const where: any = { organizationId };
+    const andConditions: any[] = [];
+
+    if (allowedOutletIds && allowedOutletIds.length > 0) {
+      andConditions.push({
+        OR: [
+          { sourceWarehouse: { outletId: { in: allowedOutletIds } } },
+          { transfers: { some: { toWarehouse: { outletId: { in: allowedOutletIds } } } } },
+        ],
+      });
+    }
 
     if (query.status && query.status !== 'ALL') {
       where.status = query.status;
@@ -2155,12 +2181,18 @@ export class LogisticsService {
 
     if (query.search?.trim()) {
       const q = query.search.trim();
-      where.OR = [
-        { batchNumber: { contains: q } },
-        { vehicleNumber: { contains: q } },
-        { driverName: { contains: q } },
-        { vehicleType: { contains: q } },
-      ];
+      andConditions.push({
+        OR: [
+          { batchNumber: { contains: q } },
+          { vehicleNumber: { contains: q } },
+          { driverName: { contains: q } },
+          { vehicleType: { contains: q } },
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      where.AND = andConditions;
     }
 
     const [items, total] = await Promise.all([
@@ -2215,9 +2247,10 @@ export class LogisticsService {
             },
             lines: {
               include: {
-                product: true,
+                product: { include: { baseUom: true } },
                 variant: true,
                 lot: true,
+                uom: true,
               },
             },
           },

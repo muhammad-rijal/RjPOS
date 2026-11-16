@@ -216,11 +216,13 @@ export default function GoodsReceiptPage() {
     if (po) {
       setSupplierId(po.supplierId || po.supplier?.id || '');
       if (po.warehouseId) {
-        const foundOutlet = outlets.find((o) =>
-          o.warehouses?.some((w: any) => w.id === po.warehouseId)
-        );
-        if (foundOutlet) {
-          setOutletId(foundOutlet.id);
+        if (!activeOutlet?.id || activeOutlet.id === 'ALL') {
+          const foundOutlet = outlets.find((o) =>
+            o.warehouses?.some((w: any) => w.id === po.warehouseId)
+          );
+          if (foundOutlet) {
+            setOutletId(foundOutlet.id);
+          }
         }
         setWarehouseId(po.warehouseId);
       }
@@ -232,11 +234,13 @@ export default function GoodsReceiptPage() {
         setSupplierId(poDetail.supplierId || poDetail.supplier?.id || '');
         const whId = poDetail.warehouseId || poDetail.warehouse?.id || '';
         if (whId) {
-          const foundOutlet = outlets.find((o) =>
-            o.warehouses?.some((w: any) => w.id === whId)
-          );
-          if (foundOutlet) {
-            setOutletId(foundOutlet.id);
+          if (!activeOutlet?.id || activeOutlet.id === 'ALL') {
+            const foundOutlet = outlets.find((o) =>
+              o.warehouses?.some((w: any) => w.id === whId)
+            );
+            if (foundOutlet) {
+              setOutletId(foundOutlet.id);
+            }
           }
           setWarehouseId(whId);
         }
@@ -324,8 +328,13 @@ export default function GoodsReceiptPage() {
     const targetPoId = poId || '';
     setSelectedPoId(targetPoId);
     const defOutlet = (activeOutlet && outlets.find((o) => o.id === activeOutlet.id)) || outlets[0];
-    setOutletId(defOutlet?.id || '');
-    setWarehouseId(activeWarehouse?.id || defOutlet?.warehouses?.[0]?.id || '');
+    const outletWhs = defOutlet?.warehouses || [];
+    setOutletId(defOutlet?.id || activeOutlet?.id || '');
+    setWarehouseId(
+      (activeWarehouse?.id && outletWhs.some((w: any) => w.id === activeWarehouse.id))
+        ? activeWarehouse.id
+        : (outletWhs[0]?.id || ''),
+    );
     setFormLines([]);
     setReceiptDate(new Date().toISOString().slice(0, 10));
     setDeliveryOrderNumber(`SJ-${Date.now().toString().slice(-4)}`);
@@ -817,15 +826,26 @@ export default function GoodsReceiptPage() {
                   1. Pilih Referensi Purchase Order (PO) *
                 </label>
                 <SearchableSelect
-                  options={purchaseOrders.map((po) => {
-                    const orderDateStr = new Date(po.orderDate || po.createdAt || Date.now()).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US');
-                    const totalValStr = (po.totalAmount || 0) > 0 ? ` | ${formatCurrency(po.totalAmount)}` : '';
-                    return {
-                      value: po.id,
-                      label: `${po.poNumber} — ${po.supplier?.name || 'Vendor'}`,
-                      subLabel: `Status: ${po.status || 'SUBMITTED'} | Tgl: ${orderDateStr}${totalValStr}`,
-                    };
-                  })}
+                  options={purchaseOrders
+                    .filter((po: any) => {
+                      const targetOutId = outletId || activeOutlet?.id;
+                      if (!targetOutId || targetOutId === 'ALL') return true;
+                      const poOutId =
+                        po.outletId ||
+                        po.outlet?.id ||
+                        po.warehouse?.outletId ||
+                        outlets.find((o) => o.warehouses?.some((w: any) => w.id === po.warehouseId))?.id;
+                      return !poOutId || poOutId === targetOutId;
+                    })
+                    .map((po) => {
+                      const orderDateStr = new Date(po.orderDate || po.createdAt || Date.now()).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US');
+                      const totalValStr = (po.totalAmount || 0) > 0 ? ` | ${formatCurrency(po.totalAmount)}` : '';
+                      return {
+                        value: po.id,
+                        label: `${po.poNumber} — ${po.supplier?.name || 'Vendor'}`,
+                        subLabel: `Status: ${po.status || 'SUBMITTED'} | Tgl: ${orderDateStr}${totalValStr}`,
+                      };
+                    })}
                   value={selectedPoId}
                   onChange={(val) => handlePoChange(val)}
                   placeholder="-- Pilih Purchase Order --"

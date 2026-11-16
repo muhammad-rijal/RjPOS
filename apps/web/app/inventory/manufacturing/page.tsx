@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast-context';
 import { ModalPortal } from '@/components/common/Modal';
@@ -12,6 +13,7 @@ import { Pagination } from '@/components/common/Pagination';
 export default function ManufacturingOrdersPage() {
   const { locale } = useI18n();
   const { showToast } = useToast();
+  const { activeOutlet, activeWarehouse, selectedOutletIds, warehouses: authWarehouses } = useAuth();
   const currencyLocale = locale === 'id' ? 'id-ID' : 'en-US';
 
   const formatCurrency = (val: number | any) => {
@@ -57,9 +59,10 @@ export default function ManufacturingOrdersPage() {
 
   const loadMetadata = async () => {
     try {
+      const outletParam = activeOutlet?.id && activeOutlet.id !== 'ALL' ? `?outletId=${activeOutlet.id}` : '';
       const [bomRes, whRes] = await Promise.all([
         api.get<any[]>('/bom?bomType=MANUFACTURE'),
-        api.get<any[]>('/company/warehouses'),
+        api.get<any[]>(`/company/warehouses${outletParam}`),
       ]);
       const bomList = Array.isArray(bomRes) ? bomRes : (bomRes as any)?.items || [];
       const whList = Array.isArray(whRes) ? whRes : (whRes as any)?.items || [];
@@ -69,6 +72,16 @@ export default function ManufacturingOrdersPage() {
       console.warn('Failed to load MO metadata:', err);
     }
   };
+
+  // Strictly filter warehouses for transaction creation to the active outlet selected in the Header
+  const outletWarehouses = useMemo(() => {
+    const combinedMap = new Map<string, any>();
+    (authWarehouses || []).forEach((w: any) => combinedMap.set(w.id, w));
+    (warehouses || []).forEach((w: any) => combinedMap.set(w.id, w));
+    const allWh = Array.from(combinedMap.values());
+    if (!activeOutlet?.id || activeOutlet.id === 'ALL') return [];
+    return allWh.filter((w: any) => (w.outletId || w.outlet?.id) === activeOutlet.id);
+  }, [warehouses, authWarehouses, activeOutlet]);
 
   const loadOrders = async () => {
     setLoading(true);
@@ -88,14 +101,15 @@ export default function ManufacturingOrdersPage() {
 
   useEffect(() => {
     loadMetadata();
-  }, []);
+  }, [activeOutlet?.id]);
 
   useEffect(() => {
     loadOrders();
-  }, [search, statusFilter]);
+  }, [search, statusFilter, activeOutlet?.id, selectedOutletIds]);
 
   useEffect(() => {
     const handleOutletChanged = () => {
+      setModalOpen(false);
       loadMetadata();
       loadOrders();
     };
@@ -137,10 +151,22 @@ export default function ManufacturingOrdersPage() {
     };
   }, [formData.bomId, formData.sourceWarehouseId]);
 
-  const openCreateModal = () => {
+  const openCreateModal = (presetBomId?: string) => {
+    if (!activeOutlet || activeOutlet.id === 'ALL') {
+      showToast(
+        'error',
+        locale === 'id'
+          ? 'Silakan pilih cabang outlet aktif spesifik pada Header sebelum membuat Produksi Dapur (MO).'
+          : 'Please select a specific active outlet in the Header before creating a Manufacturing Order.',
+      );
+      return;
+    }
     loadMetadata();
-    const initialBomId = boms[0]?.id || '';
-    const initialWhId = warehouses[0]?.id || '';
+    const initialBomId = presetBomId || boms[0]?.id || '';
+    const initialWhId =
+      activeWarehouse?.id && outletWarehouses.some((w: any) => w.id === activeWarehouse.id)
+        ? activeWarehouse.id
+        : outletWarehouses[0]?.id || '';
     setFormData({
       bomId: initialBomId,
       sourceWarehouseId: initialWhId,
@@ -153,6 +179,37 @@ export default function ManufacturingOrdersPage() {
     setModalOpen(true);
   };
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && boms.length > 0 && outletWarehouses.length > 0 && !modalOpen) {
+      const params = new URLSearchParams(window.location.search);
+      const qBomId = params.get('bomId');
+      if (qBomId && boms.some((b) => b.id === qBomId)) {
+        openCreateModal(qBomId);
+        if (window.history?.replaceState) {
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      }
+    }
+  }, [boms, outletWarehouses]);
+
+  // Auto-sync default warehouse when outletWarehouses finishes loading while modal is open
+  useEffect(() => {
+    if (modalOpen && outletWarehouses.length > 0) {
+      const isSourceValid = outletWarehouses.some((w: any) => w.id === formData.sourceWarehouseId);
+      if (!isSourceValid) {
+        const fallbackWhId =
+          activeWarehouse?.id && outletWarehouses.some((w: any) => w.id === activeWarehouse.id)
+            ? activeWarehouse.id
+            : outletWarehouses[0]?.id || '';
+        setFormData((prev) => ({
+          ...prev,
+          sourceWarehouseId: fallbackWhId,
+          destinationWarehouseId: sameAsSource ? fallbackWhId : prev.destinationWarehouseId,
+        }));
+      }
+    }
+  }, [modalOpen, outletWarehouses]);
+
   const handleCreateOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.bomId || !formData.sourceWarehouseId) {
@@ -164,12 +221,12 @@ export default function ManufacturingOrdersPage() {
       ? formData.sourceWarehouseId
       : (formData.destinationWarehouseId || formData.sourceWarehouseId);
 
-    const sourceWh = warehouses.find((w) => w.id === formData.sourceWarehouseId);
+    const sourceWh = outletWarehouses.find((w: any) => w.id === formData.sourceWarehouseId) || warehouses.find((w: any) => w.id === formData.sourceWarehouseId);
     setIsSubmitting(true);
     try {
       await api.post('/bom/manufacturing-orders', {
         bomId: formData.bomId,
-        outletId: sourceWh?.outletId || sourceWh?.outlet?.id || '',
+        outletId: activeOutlet?.id || sourceWh?.outletId || sourceWh?.outlet?.id || '',
         warehouseId: formData.sourceWarehouseId,
         sourceWarehouseId: formData.sourceWarehouseId,
         destinationWarehouseId: effectiveDestWhId,
@@ -235,7 +292,7 @@ export default function ManufacturingOrdersPage() {
           <Link href="/inventory/bom" className="btn btn-secondary">
             🍲 Kelola Master Resep (BoM)
           </Link>
-          <button type="button" onClick={openCreateModal} className="btn btn-primary">
+          <button type="button" onClick={() => openCreateModal()} className="btn btn-primary">
             + Buat Produksi Dapur (MO)
           </button>
         </div>
@@ -545,8 +602,14 @@ export default function ManufacturingOrdersPage() {
 
             {/* Dual Warehouse Selection */}
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
-              <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span>📦</span> ALOKASI GUDANG PRODUKSI
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+                <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span>📦</span> ALOKASI GUDANG PRODUKSI
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
+                  <span>🏬 Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                </div>
               </div>
               <div className="grid-2" style={{ gap: '14px', alignItems: 'start' }}>
                 <div className="form-group" style={{ margin: 0 }}>
@@ -566,15 +629,15 @@ export default function ManufacturingOrdersPage() {
                     }}
                     required
                   >
-                    <option value="">-- Pilih Gudang Sumber --</option>
-                    {warehouses.map((w) => (
+                    <option value="">-- Pilih Gudang Sumber ({activeOutlet?.name || 'Outlet'}) --</option>
+                    {outletWarehouses.map((w: any) => (
                       <option key={w.id} value={w.id}>
                         {w.name} ({w.code})
                       </option>
                     ))}
                   </select>
                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
-                    Stok bahan baku akan dipotong dari gudang ini.
+                    Stok bahan baku akan dipotong dari gudang cabang <strong>{activeOutlet?.name || 'aktif'}</strong> ini.
                   </span>
                 </div>
 
@@ -589,8 +652,8 @@ export default function ManufacturingOrdersPage() {
                     disabled={sameAsSource}
                     required
                   >
-                    <option value="">-- Pilih Gudang Hasil --</option>
-                    {warehouses.map((w) => (
+                    <option value="">-- Pilih Gudang Hasil ({activeOutlet?.name || 'Outlet'}) --</option>
+                    {outletWarehouses.map((w: any) => (
                       <option key={w.id} value={w.id}>
                         {w.name} ({w.code})
                       </option>

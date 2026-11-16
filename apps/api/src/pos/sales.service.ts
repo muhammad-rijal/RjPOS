@@ -540,6 +540,7 @@ export class SalesService {
       }
 
       for (const line of cart.lines) {
+        if (line.kitchenStatus === 'VOIDED') continue;
         const matchingLineDisc = promoResult.lineDiscounts.find(
           (ld) => (ld.lineId && ld.lineId === line.id) || ld.productId === line.productId,
         );
@@ -650,8 +651,6 @@ export class SalesService {
             }
             const rawQtyNeeded = ((Number(bomItem.quantity || 0) * bomItemRatio) / yieldQty) * parentQtyInBase;
             if (rawQtyNeeded <= 0) continue;
-            const rawCost = Number(bomItem.product?.basePurchasePrice || 0);
-
             const rawBalance = await tx.stockBalance.findFirst({
               where: {
                 organizationId,
@@ -660,6 +659,8 @@ export class SalesService {
               },
               orderBy: { qtyOnHand: 'desc' },
             });
+
+            const rawCost = Number(rawBalance?.avgCost ?? bomItem.product?.basePurchasePrice ?? 0);
 
             if (rawBalance) {
               const newOnHand = rawBalance.qtyOnHand - rawQtyNeeded;
@@ -670,6 +671,20 @@ export class SalesService {
                   qtyAvailable: newOnHand - rawBalance.qtyReserved,
                 },
               });
+            } else {
+              await tx.stockBalance.create({
+                data: {
+                  organizationId,
+                  warehouseId: cart.warehouseId,
+                  productId: bomItem.productId,
+                  variantId: bomItem.variantId ?? null,
+                  lotId: null,
+                  qtyOnHand: -rawQtyNeeded,
+                  qtyReserved: 0,
+                  qtyAvailable: -rawQtyNeeded,
+                  avgCost: rawCost,
+                },
+              });
             }
 
             await tx.stockMovement.create({
@@ -677,6 +692,8 @@ export class SalesService {
                 organizationId,
                 warehouseId: cart.warehouseId,
                 productId: bomItem.productId,
+                variantId: bomItem.variantId ?? null,
+                lotId: rawBalance?.lotId ?? null,
                 movementType: 'KITCHEN_CONSUME' as any,
                 quantity: -Math.abs(rawQtyNeeded),
                 unitCost: rawCost,
@@ -718,6 +735,7 @@ export class SalesService {
       }
 
       for (const line of cart.lines) {
+        if (line.kitchenStatus === 'VOIDED') continue;
         const hasActiveKitBom =
           isRestaurantOutlet &&
           Boolean(
@@ -1470,6 +1488,20 @@ export class SalesService {
         // 3. Reverse stock movements (POS_VOID) — RETAIL MODE ONLY
         for (const line of order.lines) {
           if (line.product.type === 'STORABLE') {
+            let voidQtyInBase = line.quantity;
+            if (line.uomId && line.product.baseUomId && line.uomId !== line.product.baseUomId) {
+              const conversion = await tx.productUomConversion.findFirst({
+                where: {
+                  productId: line.productId,
+                  fromUomId: line.uomId,
+                },
+              });
+              if (conversion) {
+                const ratio = Number(conversion.conversionRatio) || 1;
+                voidQtyInBase = line.quantity * ratio;
+              }
+            }
+
             await tx.stockMovement.create({
               data: {
                 organizationId,
@@ -1478,9 +1510,9 @@ export class SalesService {
                 variantId: line.variantId ?? null,
                 lotId: line.lotId ?? null,
                 movementType: 'IN',
-                quantity: line.quantity,
+                quantity: voidQtyInBase,
                 unitCost: line.unitCost,
-                totalCost: line.quantity * line.unitCost,
+                totalCost: voidQtyInBase * line.unitCost,
                 referenceType: 'POS_VOID',
                 referenceId: order.orderNumber,
                 notes: `Void order ${order.orderNumber}: ${dto.reason}`,
@@ -1499,7 +1531,7 @@ export class SalesService {
             });
 
             if (balance) {
-              const newQtyOnHand = balance.qtyOnHand + line.quantity;
+              const newQtyOnHand = balance.qtyOnHand + voidQtyInBase;
               const newQtyAvailable = newQtyOnHand - balance.qtyReserved;
               await tx.stockBalance.update({
                 where: { id: balance.id },
@@ -1625,7 +1657,13 @@ export class SalesService {
         }
 
         const alreadyReturned = (order.returns || []).reduce((sum, ret) => {
-          const lineReturns = ret.lines?.filter((rl) => rl.productId === orderLine.productId) || [];
+          const lineReturns =
+            ret.lines?.filter(
+              (rl) =>
+                rl.productId === orderLine.productId &&
+                (rl.variantId || null) === (orderLine.variantId || null) &&
+                (rl.lotId || null) === (orderLine.lotId || null),
+            ) || [];
           return sum + lineReturns.reduce((s, rl) => s + rl.quantity, 0);
         }, 0);
 
@@ -2500,6 +2538,13 @@ export class SalesService {
 
       // 3a. Create Sales Order Header so Direct Orders are recorded in Sales Orders history
       const defaultUom = await tx.uom.findFirst({ where: { organizationId } });
+      const backOfficeProdIds = dto.lines.map((l) => l.productId);
+      const backOfficeProds = await tx.product.findMany({
+        where: { id: { in: backOfficeProdIds } },
+        select: { id: true, baseUomId: true },
+      });
+      const backOfficeProdMap = new Map(backOfficeProds.map((p) => [p.id, p]));
+
       const salesOrder = await tx.salesOrder.create({
         data: {
           organizationId,
@@ -2526,11 +2571,12 @@ export class SalesService {
             create: dto.lines.map((l) => {
               const lineSubtotal = l.quantity * l.unitPrice - (l.discountAmount || 0);
               const lineTax = l.taxRate ? (lineSubtotal * l.taxRate) / 100 : 0;
+              const pInfo = backOfficeProdMap.get(l.productId);
               return {
                 productId: l.productId,
                 variantId: l.variantId || null,
                 lotId: l.lotId || null,
-                uomId: l.uomId || defaultUom?.id || '',
+                uomId: l.uomId || pInfo?.baseUomId || defaultUom?.id || '',
                 quantity: l.quantity,
                 unitPrice: l.unitPrice,
                 discountAmount: l.discountAmount || 0,
@@ -2659,6 +2705,8 @@ export class SalesService {
               );
             }
 
+            const effUnitCost = Number(balance?.avgCost ?? product.basePurchasePrice ?? 0);
+
             await tx.stockMovement.create({
               data: {
                 organizationId,
@@ -2668,8 +2716,8 @@ export class SalesService {
                 lotId: line.lotId,
                 movementType: 'OUT',
                 quantity: -Math.abs(invoiceQtyInBase),
-                unitCost: 0,
-                totalCost: 0,
+                unitCost: effUnitCost,
+                totalCost: Math.abs(invoiceQtyInBase) * effUnitCost,
                 referenceType: 'SALES_INVOICE',
                 referenceId: invoiceNumber,
                 notes: `Faktur Penjualan ${invoiceNumber}`,
@@ -2765,6 +2813,8 @@ export class SalesService {
               );
             }
 
+            const effUnitCost = Number(balance?.avgCost ?? product.basePurchasePrice ?? 0);
+
             await tx.stockMovement.create({
               data: {
                 organizationId,
@@ -2774,8 +2824,8 @@ export class SalesService {
                 lotId: null,
                 movementType: 'OUT',
                 quantity: -Math.abs(invoiceQtyInBase),
-                unitCost: 0,
-                totalCost: 0,
+                unitCost: effUnitCost,
+                totalCost: Math.abs(invoiceQtyInBase) * effUnitCost,
                 referenceType: 'SALES_INVOICE',
                 referenceId: invoiceNumber,
                 notes: `Faktur Penjualan ${invoiceNumber}`,
@@ -2844,7 +2894,7 @@ export class SalesService {
             salesOrderId: salesOrder.id,
             salesInvoiceId: salesInvoice.id,
             paymentMethodId: dto.paymentMethodId,
-            posSessionId: 'BACKOFFICE',
+            posSessionId: session.id,
             cashierUserId: actorUserId,
             paymentNumber,
             amount: paidAmount,
@@ -3606,35 +3656,50 @@ export class SalesService {
         });
       }
 
-      // 4. Reverse inventory stock movements for invoice lines
+      // 4. Reverse inventory stock movements for invoice lines (with UoM conversion to Base UoM)
       for (const line of invoice.lines) {
         const product = await tx.product.findUnique({ where: { id: line.productId } });
         if (product && product.type === 'STORABLE' && invoice.warehouseId) {
-          const qtyInBase = line.quantity;
-
-          await tx.stockMovement.create({
-            data: {
-              organizationId,
-              warehouseId: invoice.warehouseId,
-              productId: line.productId,
-              lotId: line.lotId || null,
-              movementType: 'IN',
-              quantity: Math.abs(qtyInBase),
-              unitCost: 0,
-              totalCost: 0,
-              referenceType: 'VOID_SALES_INVOICE',
-              referenceId: invoice.invoiceNumber,
-              notes: `Batal Faktur ${invoice.invoiceNumber} (Restock)`,
-              actorUserId,
-            },
-          });
+          let qtyInBase = line.quantity;
+          if (line.uomId && product.baseUomId && line.uomId !== product.baseUomId) {
+            const conversion = await tx.productUomConversion.findFirst({
+              where: {
+                productId: line.productId,
+                fromUomId: line.uomId,
+              },
+            });
+            if (conversion && Number(conversion.conversionRatio) > 0) {
+              qtyInBase = line.quantity * Number(conversion.conversionRatio);
+            }
+          }
 
           const balance = await tx.stockBalance.findFirst({
             where: {
               organizationId,
               warehouseId: invoice.warehouseId,
               productId: line.productId,
+              variantId: line.variantId || null,
               lotId: line.lotId || null,
+            },
+          });
+
+          const effUnitCost = Number(balance?.avgCost ?? product.basePurchasePrice ?? 0);
+
+          await tx.stockMovement.create({
+            data: {
+              organizationId,
+              warehouseId: invoice.warehouseId,
+              productId: line.productId,
+              variantId: line.variantId || null,
+              lotId: line.lotId || null,
+              movementType: 'IN',
+              quantity: Math.abs(qtyInBase),
+              unitCost: effUnitCost,
+              totalCost: Math.abs(qtyInBase) * effUnitCost,
+              referenceType: 'VOID_SALES_INVOICE',
+              referenceId: invoice.invoiceNumber,
+              notes: `Batal Faktur ${invoice.invoiceNumber} (Restock)`,
+              actorUserId,
             },
           });
 

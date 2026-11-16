@@ -336,12 +336,21 @@ function SalesOrdersContent() {
       ]);
       const outList = Array.isArray(outs) ? outs : (outs as any)?.data || [];
       const whList = Array.isArray(whs) ? whs : (whs as any)?.data || [];
+      const whMap = new Map<string, any>();
+      outList.forEach((o: any) => {
+        if (Array.isArray(o.warehouses)) {
+          o.warehouses.forEach((w: any) => whMap.set(w.id, { ...w, outletId: w.outletId || o.id }));
+        }
+      });
+      whList.forEach((w: any) => whMap.set(w.id, w));
+      const allWh = Array.from(whMap.values());
+
       const custList = Array.isArray(custs) ? custs : (custs as any)?.data || (custs as any)?.items || [];
       const prodList = (prods as any)?.items || (Array.isArray(prods) ? prods : (prods as any)?.data || []);
       const taxList = Array.isArray(taxesRes) ? taxesRes : (taxesRes as any)?.data || [];
 
       setOutlets(outList);
-      setWarehouses(whList);
+      setWarehouses(allWh);
       setCustomers(custList);
       setProducts(prodList);
       setTaxes(taxList);
@@ -349,8 +358,7 @@ function SalesOrdersContent() {
       const targetOutletId = activeOutlet?.id && activeOutlet.id !== 'ALL' ? activeOutlet.id : (outList[0]?.id || '');
       setFormOutletId(targetOutletId);
 
-      const filteredWh = whList.filter((w: any) => !targetOutletId || !w.outletId || w.outletId === targetOutletId);
-      const availableWh = filteredWh.length > 0 ? filteredWh : whList;
+      const availableWh = allWh.filter((w: any) => !targetOutletId || (w.outletId || w.outlet?.id) === targetOutletId);
       const targetWhId = (activeWarehouse?.id && availableWh.some((w: any) => w.id === activeWarehouse.id))
         ? activeWarehouse.id
         : (availableWh[0]?.id || '');
@@ -2057,9 +2065,8 @@ function SalesOrdersContent() {
                     required
                   >
                     {(() => {
-                      const outletWhs = warehouses.filter((w) => !formOutletId || !w.outletId || w.outletId === formOutletId);
-                      const displayWhs = outletWhs.length > 0 ? outletWhs : warehouses;
-                      return displayWhs.map((w) => (
+                      const outletWhs = warehouses.filter((w) => !formOutletId || (w.outletId || w.outlet?.id) === formOutletId);
+                      return outletWhs.map((w) => (
                         <option key={w.id} value={w.id}>
                           {w.name} {w.isDefault ? '(Gudang Utama)' : ''}
                         </option>

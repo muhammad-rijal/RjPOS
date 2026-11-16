@@ -432,7 +432,7 @@ export class PosSessionService {
       include: {
         lines: {
           include: {
-            product: { select: { id: true, name: true, sku: true, barcode: true } },
+            product: { select: { id: true, name: true, sku: true, barcode: true, baseUom: { select: { name: true, code: true } } } },
             uom: { select: { id: true, name: true, code: true } },
           },
         },
@@ -705,7 +705,7 @@ export class PosSessionService {
             discountAmount: Number(l.discountAmount) || 0,
             taxAmount: Number(l.taxAmount) || 0,
             subtotal: Number(l.subtotal) || 0,
-            uomName: l.uom?.name || l.uom?.code || 'Pcs',
+            uomName: l.uom?.name || l.uom?.code || l.product?.baseUom?.name || l.product?.baseUom?.code || 'Unit',
           })),
         };
       }),
@@ -719,7 +719,7 @@ export class PosSessionService {
         cashOut,
         expectedCashInDrawer: closingCashExpected,
         actualCashInDrawer: session.closingCashActual,
-        cashDifference: session.cashDifference ?? (session.closingCashActual ? session.closingCashActual - closingCashExpected : null),
+        cashDifference: session.cashDifference ?? (session.closingCashActual !== null && session.closingCashActual !== undefined ? session.closingCashActual - closingCashExpected : null),
       },
     };
   }

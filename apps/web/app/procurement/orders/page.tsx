@@ -229,7 +229,11 @@ export default function PurchaseOrdersPage() {
       return;
     }
     const defOutlet = (activeOutlet && outlets.find((o) => o.id === activeOutlet.id)) || outlets[0];
-    const defWh = activeWarehouse?.id || defOutlet?.warehouses?.[0]?.id || '';
+    const outletWhs = defOutlet?.warehouses || [];
+    const defWh =
+      (activeWarehouse?.id && outletWhs.some((w: any) => w.id === activeWarehouse.id))
+        ? activeWarehouse.id
+        : (outletWhs[0]?.id || '');
     setTargetOutletId(defOutlet?.id || '');
     setFormData({
       poNumber: `PO-${new Date().getFullYear()}${String(new Date().getMonth() + 1).padStart(2, '0')}-${Date.now().toString().slice(-4)}`,

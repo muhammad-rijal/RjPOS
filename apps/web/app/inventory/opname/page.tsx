@@ -2658,10 +2658,31 @@ export default function StockOpnamePage() {
             </div>
 
             {/* Warehouse selection & Notes */}
-            <div className="grid-2" style={{ gap: '14px' }}>
+            <div className="grid-3" style={{ gap: '14px', alignItems: 'center' }}>
+              <div>
+                <label className="form-label" style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
+                  1. Outlet Opname (Mengikuti Header)
+                </label>
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '8px 12px',
+                  background: 'var(--bg-canvas)',
+                  border: '1px solid var(--border-subtle)',
+                  borderRadius: 'var(--radius-md)',
+                  minHeight: '38px',
+                }}>
+                  <span style={{ fontWeight: 700, fontSize: '13px' }}>
+                    🏬 {outlets.find((o) => o.id === targetOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                  </span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                </div>
+              </div>
+
               <div>
                 <label className="form-label" style={{ fontSize: '12px' }}>
-                  Gudang Target *
+                  2. Gudang Target ({activeOutlet?.name || 'Outlet'}) *
                 </label>
                 <select
                   className="form-input"
@@ -2670,7 +2691,7 @@ export default function StockOpnamePage() {
                   disabled={isImporting}
                 >
                   <option value="">-- Pilih Gudang Target --</option>
-                  {warehouses.map((w) => (
+                  {modalTargetWarehouses.map((w) => (
                     <option key={w.id} value={w.id}>
                       {w.code} - {w.name}
                     </option>
@@ -2680,7 +2701,7 @@ export default function StockOpnamePage() {
 
               <div>
                 <label className="form-label" style={{ fontSize: '12px' }}>
-                  Catatan Sesi Opname
+                  3. Catatan Sesi Opname
                 </label>
                 <input
                   type="text"

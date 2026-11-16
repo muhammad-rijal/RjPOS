@@ -357,9 +357,13 @@ export class InventoryService {
     // Update aggregated StockBalance (Moving Average Cost calculation)
     let newAvgCost = currentBalance?.avgCost ?? unitCost;
     if (signedQuantity > 0) {
-      const currentValuation = currentQtyOnHand * (currentBalance?.avgCost ?? 0);
-      const addedValuation = signedQuantity * unitCost;
-      newAvgCost = newQtyOnHand > 0 ? (currentValuation + addedValuation) / newQtyOnHand : unitCost;
+      if (currentQtyOnHand <= 0) {
+        newAvgCost = unitCost;
+      } else {
+        const currentValuation = currentQtyOnHand * (currentBalance?.avgCost ?? 0);
+        const addedValuation = signedQuantity * unitCost;
+        newAvgCost = newQtyOnHand > 0 ? (currentValuation + addedValuation) / newQtyOnHand : unitCost;
+      }
     }
 
     const newQtyAvailable = newQtyOnHand - currentQtyReserved;

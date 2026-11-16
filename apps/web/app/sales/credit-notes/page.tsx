@@ -314,7 +314,9 @@ export default function SalesCreditNotesPage() {
     setApplyModalOpen(true);
 
     try {
-      const debts: any = await api.get(`/finance/ar/debts?customerId=${cn.customerId}`);
+      const targetOutId = cn.outletId || (activeOutlet?.id && activeOutlet.id !== 'ALL' ? activeOutlet.id : '');
+      const outletParam = targetOutId ? `&outletId=${targetOutId}` : '';
+      const debts: any = await api.get(`/finance/ar/debts?customerId=${cn.customerId}${outletParam}`);
       const debtList = Array.isArray(debts) ? debts : debts?.data || [];
       const openInvs = debtList.map((d: any) => ({
         value: d.salesInvoiceId,
@@ -389,6 +391,8 @@ export default function SalesCreditNotesPage() {
 
   // Filtered invoices for picker modal
   const filteredPickerInvoices = invoices.filter((inv) => {
+    const targetOutId = issueOutletId || (activeOutlet?.id && activeOutlet.id !== 'ALL' ? activeOutlet.id : '');
+    if (targetOutId && inv.outletId && inv.outletId !== targetOutId) return false;
     if (issueCustomerId && inv.customerId !== issueCustomerId) return false;
     if (!invoiceSearchQuery.trim()) return true;
     const q = invoiceSearchQuery.toLowerCase();
@@ -442,6 +446,11 @@ export default function SalesCreditNotesPage() {
             type="button"
             className="btn btn-primary"
             onClick={() => {
+              if (activeOutlet && activeOutlet.id === 'ALL') {
+                showToast('Silakan pilih cabang outlet aktif spesifik pada Header sebelum menerbitkan Nota Kredit.', 'error');
+                return;
+              }
+              setIssueOutletId(activeOutlet?.id || outlets[0]?.id || '');
               setIssueCustomerId('');
               setIssueSalesInvoiceId('');
               setIssueReason('Retur Barang / Koreksi Faktur');
@@ -887,19 +896,27 @@ export default function SalesCreditNotesPage() {
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
                     <div>
                       <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
-                        Outlet Penerbit <span style={{ color: 'var(--color-danger)' }}>*</span>
+                        Outlet Penerbit (Mengikuti Header Aktif) <span style={{ color: 'var(--color-danger)' }}>*</span>
                       </label>
-                      <select
-                        className="form-control"
-                        value={issueOutletId}
-                        onChange={(e) => setIssueOutletId(e.target.value)}
-                        required
-                        style={{ height: '38px', width: '100%' }}
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: '8px 12px',
+                          background: 'var(--bg-surface)',
+                          border: '1px solid var(--border-subtle)',
+                          borderRadius: 'var(--radius-md)',
+                          minHeight: '38px',
+                        }}
                       >
-                        {outlets.map((o) => (
-                          <option key={o.id} value={o.id}>{o.name}</option>
-                        ))}
-                      </select>
+                        <span style={{ fontWeight: 700, fontSize: '13px' }}>
+                          🏬 {outlets.find((o) => o.id === issueOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                        </span>
+                        <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                          🔒 Otomatis
+                        </span>
+                      </div>
                     </div>
 
                     <div>
@@ -985,7 +1002,11 @@ export default function SalesCreditNotesPage() {
                           options={[
                             { value: '', label: '-- Tanpa Rujukan Faktur Khusus (Manual CN) --' },
                             ...invoices
-                              .filter((inv) => !issueCustomerId || inv.customerId === issueCustomerId)
+                              .filter((inv) => {
+                                const targetOutId = issueOutletId || (activeOutlet?.id && activeOutlet.id !== 'ALL' ? activeOutlet.id : '');
+                                if (targetOutId && inv.outletId && inv.outletId !== targetOutId) return false;
+                                return !issueCustomerId || inv.customerId === issueCustomerId;
+                              })
                               .map((inv) => ({
                                 value: inv.id,
                                 label: `#${inv.invoiceNumber} — ${inv.customerName}`,

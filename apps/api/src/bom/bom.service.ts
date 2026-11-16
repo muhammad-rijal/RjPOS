@@ -81,6 +81,12 @@ export class BomService {
 
     const maxBatchesAvailable =
       items.length > 0 ? Math.min(...items.map((i: any) => i.maxBatchesFromItem)) : 0;
+    const bottleneckItem =
+      items.length > 0
+        ? items.reduce((minItem: any, cur: any) =>
+            cur.maxBatchesFromItem < minItem.maxBatchesFromItem ? cur : minItem,
+          items[0])
+        : null;
     const yieldQuantity = Number(bom.yieldQuantity || 1);
     const estimatedPortions = maxBatchesAvailable * yieldQuantity;
     const estimatedUnitHpp = yieldQuantity > 0 ? estimatedTotalBatchCost / yieldQuantity : estimatedTotalBatchCost;
@@ -104,6 +110,7 @@ export class BomService {
       estimatedTotalBatchCost,
       estimatedUnitHpp,
       maxBatchesAvailable,
+      bottleneckItem,
       estimatedPortions,
     };
   }
@@ -567,9 +574,17 @@ export class BomService {
   // MANUFACTURING ORDERS (PRODUKSI DAPUR / WIP & MULTI-OUTPUT)
   // =========================================================================
 
-  async listManufacturingOrders(organizationId: string, query?: ManufacturingOrderQueryDto) {
+  async listManufacturingOrders(
+    organizationId: string,
+    query?: ManufacturingOrderQueryDto,
+    allowedOutletIds?: string[],
+  ) {
     const where: any = { organizationId };
-    if (query?.outletId) where.outletId = query.outletId;
+    if (query?.outletId) {
+      where.outletId = query.outletId;
+    } else if (allowedOutletIds && allowedOutletIds.length > 0) {
+      where.outletId = { in: allowedOutletIds };
+    }
     if (query?.warehouseId) where.warehouseId = query.warehouseId;
     if (query?.status) where.status = query.status;
     if (query?.bomId) where.bomId = query.bomId;
@@ -657,6 +672,7 @@ export class BomService {
     organizationId: string,
     actorUserId: string,
     dto: CreateManufacturingOrderDto,
+    activeOutletId?: string,
   ) {
     const bom = await this.prisma.billOfMaterial.findFirst({
       where: { id: dto.bomId, organizationId },
@@ -685,6 +701,20 @@ export class BomService {
     });
     if (!destWh) throw new NotFoundException(`Gudang tujuan hasil produksi '${destinationWarehouseId}' tidak ditemukan.`);
 
+    const resolvedOutletId = dto.outletId || activeOutletId || sourceWh.outletId || warehouse.outletId || '';
+    if (resolvedOutletId) {
+      if (sourceWh.outletId && sourceWh.outletId !== resolvedOutletId) {
+        throw new BadRequestException(
+          `Gudang asal bahan baku (${sourceWh.name}) tidak berada pada cabang outlet aktif yang dipilih.`,
+        );
+      }
+      if (destWh.outletId && destWh.outletId !== resolvedOutletId) {
+        throw new BadRequestException(
+          `Gudang tujuan hasil produksi (${destWh.name}) tidak berada pada cabang outlet aktif yang dipilih.`,
+        );
+      }
+    }
+
     const batchMultiplier = Number(dto.batchCount || 1);
     const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const randPart = Math.floor(1000 + Math.random() * 9000);
@@ -693,7 +723,7 @@ export class BomService {
     const mo = await this.prisma.manufacturingOrder.create({
       data: {
         organizationId,
-        outletId: dto.outletId || warehouse.outletId || '',
+        outletId: resolvedOutletId,
         warehouseId: dto.warehouseId,
         sourceWarehouseId,
         destinationWarehouseId,
@@ -741,7 +771,15 @@ export class BomService {
     });
 
     if (dto.executeImmediately !== false) {
-      return this.completeManufacturingOrder(organizationId, actorUserId, mo.id);
+      try {
+        return await this.completeManufacturingOrder(organizationId, actorUserId, mo.id);
+      } catch (err) {
+        // Rollback orphan draft MO if immediate execution fails (e.g. insufficient raw material stock)
+        await this.prisma.manufacturingOrderLine.deleteMany({ where: { manufacturingOrderId: mo.id } }).catch(() => {});
+        await this.prisma.manufacturingOrderOutput.deleteMany({ where: { manufacturingOrderId: mo.id } }).catch(() => {});
+        await this.prisma.manufacturingOrder.delete({ where: { id: mo.id } }).catch(() => {});
+        throw err;
+      }
     }
 
     return this.getManufacturingOrder(organizationId, mo.id);
@@ -760,7 +798,13 @@ export class BomService {
     const sourceWhId = mo.sourceWarehouseId || mo.warehouseId;
     const destWhId = mo.destinationWarehouseId || mo.warehouseId;
 
-    // 1. Consume raw materials (MANUFACTURE_OUT) using FIFO/FEFO allocation from source warehouse
+    // 1a. Pre-allocate & validate ALL raw materials upfront so no partial stock deduction occurs if any ingredient is short
+    const plannedConsumptions: Array<{
+      line: any;
+      product: any;
+      allocations: Array<{ lotId: string | null; qtyAllocated: number; avgCost: number }>;
+    }> = [];
+
     for (const line of mo.lines) {
       const product = await this.prisma.product.findFirst({
         where: { id: line.productId, organizationId },
@@ -785,6 +829,11 @@ export class BomService {
         line.variantId,
       );
 
+      plannedConsumptions.push({ line, product, allocations });
+    }
+
+    // 1b. Consume raw materials (MANUFACTURE_OUT) using the validated FIFO/FEFO allocations
+    for (const { line, product, allocations } of plannedConsumptions) {
       let lineTotalCost = 0;
       for (const alloc of allocations) {
         if (alloc.qtyAllocated <= 0) continue;

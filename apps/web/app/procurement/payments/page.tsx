@@ -29,6 +29,7 @@ interface ApAllocationItem {
 
 interface PurchaseInvoiceOption {
   id: string;
+  outletId?: string | null;
   invoiceNumber: string;
   totalAmount: number;
   outstandingAmount: number;
@@ -45,7 +46,7 @@ interface PaymentMethodOption {
 
 function ProcurementPaymentsContent() {
   const { locale } = useI18n();
-  const { selectedOutletIds } = useAuth();
+  const { activeOutlet, selectedOutletIds } = useAuth();
   const { showToast } = useToast();
 
   const [allocations, setAllocations] = useState<ApAllocationItem[]>([]);
@@ -125,6 +126,7 @@ function ProcurementPaymentsContent() {
         if (inv.outstandingAmount > 0 && inv.status !== 'CANCELLED') {
           billOptions.push({
             id: inv.id,
+            outletId: inv.outletId || inv.outlet?.id || inv.purchaseReceipt?.warehouse?.outletId || null,
             invoiceNumber: inv.invoiceNumber,
             totalAmount: inv.totalAmount,
             outstandingAmount: inv.outstandingAmount,
@@ -164,7 +166,16 @@ function ProcurementPaymentsContent() {
 
   useEffect(() => {
     loadData();
-  }, [selectedOutletIds]);
+  }, [activeOutlet?.id, selectedOutletIds]);
+
+  useEffect(() => {
+    const handleOutletChanged = () => {
+      setPayModalOpen(false);
+      loadData();
+    };
+    window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
+    return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
+  }, []);
 
   useEffect(() => {
     setCurrentPage(1);
@@ -503,6 +514,11 @@ function ProcurementPaymentsContent() {
 
             <form onSubmit={handlePayBillSubmit}>
               <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
+                  <span>🏬 Cabang / Outlet Transaksi: <strong>{activeOutlet?.name || '-'}</strong></span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                </div>
+
                 <div>
                   <label className="form-label">{locale === 'id' ? 'Pilih Faktur Tagihan Vendor *' : 'Select Vendor Bill *'}</label>
                   <select
@@ -519,11 +535,13 @@ function ProcurementPaymentsContent() {
                     required
                   >
                     <option value="">{locale === 'id' ? '-- Pilih Tagihan Belum Lunas --' : '-- Select Unpaid Bill --'}</option>
-                    {unpaidBills.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.invoiceNumber} - {b.supplier?.name} (Sisa Hutang: {fmtCurrency(b.outstandingAmount)})
-                      </option>
-                    ))}
+                    {unpaidBills
+                      .filter((b) => !activeOutlet?.id || activeOutlet.id === 'ALL' || !b.outletId || b.outletId === activeOutlet.id)
+                      .map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.invoiceNumber} - {b.supplier?.name} (Sisa Hutang: {fmtCurrency(b.outstandingAmount)})
+                        </option>
+                      ))}
                   </select>
                 </div>
 

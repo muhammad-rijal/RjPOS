@@ -91,7 +91,7 @@ interface PurchaseReturnItem {
 function PurchaseReturnsContent() {
   const { locale } = useI18n();
   const { showToast } = useToast();
-  const { selectedOutletIds } = useAuth();
+  const { activeOutlet, selectedOutletIds } = useAuth();
   const searchParams = useSearchParams();
   const initialReceiptId = searchParams.get('receiptId') || '';
 
@@ -274,6 +274,10 @@ function PurchaseReturnsContent() {
         : `Retur ${res.returnNumber} berhasil dibuat dan stok gudang telah diperbarui.`;
 
       showToast(msg, 'success');
+      setModalOpen(false);
+      await loadData();
+    } catch (err: any) {
+      showToast(err.message || 'Gagal memproses retur pembelian', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -602,17 +606,29 @@ function PurchaseReturnsContent() {
             <form onSubmit={handleSubmitReturn} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {/* Step 1: Select GRN */}
               <div style={{ padding: '14px', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)' }}>
-                <label className="form-label" style={{ marginBottom: '6px' }}>
-                  1. Pilih Nomor Surat Penerimaan Barang (GRN) *
-                </label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
+                  <label className="form-label" style={{ margin: 0 }}>
+                    1. Pilih Nomor Surat Penerimaan Barang (GRN) *
+                  </label>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
+                    <span>🏬 Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                  </div>
+                </div>
                 <SearchableSelect
                   placeholder="-- Cari / Pilih Nomor GRN, Supplier, atau No. PO --"
                   value={selectedReceiptId}
                   onChange={(val) => setSelectedReceiptId(val)}
-                  options={receipts.map((r) => ({
-                    value: r.id,
-                    label: `${r.receiptNumber} - ${r.supplier?.name || 'Supplier'} (${r.warehouse?.name || 'Gudang'}) ${r.purchaseOrder ? `[PO: ${r.purchaseOrder.poNumber}]` : ''}`,
-                  }))}
+                  options={receipts
+                    .filter((r: any) => {
+                      if (!activeOutlet?.id || activeOutlet.id === 'ALL') return true;
+                      const grnOutId = r.warehouse?.outletId || r.purchaseOrder?.outletId;
+                      return !grnOutId || grnOutId === activeOutlet.id;
+                    })
+                    .map((r) => ({
+                      value: r.id,
+                      label: `${r.receiptNumber} - ${r.supplier?.name || 'Supplier'} (${r.warehouse?.name || 'Gudang'}) ${r.purchaseOrder ? `[PO: ${r.purchaseOrder.poNumber}]` : ''}`,
+                    }))}
                 />
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
                   Retur wajib merujuk pada bukti penerimaan fisik barang (GRN) untuk memastikan validitas kuantitas dan harga perolehan.

@@ -221,15 +221,24 @@ export default function StockTransfersPage() {
 
       const fetchedWarehouses = whsRes || [];
       let fetchedOutlets = outletsRes || [];
-      if (fetchedOutlets.length === 0 && fetchedWarehouses.length > 0) {
+      const whMap = new Map<string, any>();
+      fetchedOutlets.forEach((o: any) => {
+        if (Array.isArray(o.warehouses)) {
+          o.warehouses.forEach((w: any) => whMap.set(w.id, { ...w, outletId: w.outletId || o.id }));
+        }
+      });
+      fetchedWarehouses.forEach((w: any) => whMap.set(w.id, w));
+      const allWarehouses = Array.from(whMap.values());
+
+      if (fetchedOutlets.length === 0 && allWarehouses.length > 0) {
         const map = new Map<string, any>();
-        fetchedWarehouses.forEach((w: any) => {
+        allWarehouses.forEach((w: any) => {
           if (w.outlet) map.set(w.outlet.id, w.outlet);
         });
         fetchedOutlets = Array.from(map.values());
       }
 
-      setWarehouses(fetchedWarehouses);
+      setWarehouses(allWarehouses);
       setOutlets(fetchedOutlets);
       setProducts(prodsRes?.items || []);
       setActiveBatches(batchesRes?.items || []);
@@ -271,7 +280,18 @@ export default function StockTransfersPage() {
 
   useEffect(() => {
     fetchTransfers();
-  }, [fetchTransfers]);
+  }, [fetchTransfers, activeOutlet?.id, selectedOutletIds]);
+
+  useEffect(() => {
+    const handleOutletChanged = () => {
+      setIsManualModalOpen(false);
+      setIsReturnModalOpen(false);
+      loadMasterData();
+      fetchTransfers();
+    };
+    window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
+    return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
+  }, [loadMasterData, fetchTransfers]);
 
   // Open Detail
   const handleOpenDetail = async (transfer: StockTransfer) => {
@@ -533,18 +553,20 @@ export default function StockTransfersPage() {
 
   // Open Manual Transfer Modal
   const handleOpenManual = () => {
-    const defaultOutletId = (activeOutlet && checkedOutlets.some((o) => o.id === activeOutlet.id))
-      ? activeOutlet.id
-      : checkedOutlets[0]?.id || outlets[0]?.id || '';
+    if (activeOutlet && activeOutlet.id === 'ALL') {
+      showToast('Silakan pilih cabang outlet aktif spesifik pada Header sebelum membuat Transfer Manual.', 'error');
+      return;
+    }
+    const defaultOutletId = activeOutlet?.id || checkedOutlets[0]?.id || outlets[0]?.id || '';
 
     const fromOutlet = defaultOutletId;
     const toOutlet = defaultOutletId;
 
-    const fromWhs = warehouses.filter((w) => w.outletId === fromOutlet);
-    const toWhs = warehouses.filter((w) => w.outletId === toOutlet);
+    const fromWhs = warehouses.filter((w) => (w.outletId || w.outlet?.id) === fromOutlet);
+    const toWhs = warehouses.filter((w) => (w.outletId || w.outlet?.id) === toOutlet);
 
-    const initialFromWh = fromWhs[0]?.id || warehouses[0]?.id || '';
-    const initialToWh = toWhs.find((w) => w.id !== initialFromWh)?.id || toWhs[0]?.id || warehouses[0]?.id || '';
+    const initialFromWh = fromWhs[0]?.id || '';
+    const initialToWh = toWhs.find((w) => w.id !== initialFromWh)?.id || toWhs[0]?.id || '';
 
     setManualFromOutletId(fromOutlet);
     setManualFromWhId(initialFromWh);
@@ -617,19 +639,21 @@ export default function StockTransfersPage() {
 
   // Open Return Modal
   const handleOpenReturn = () => {
-    const storeOutlet = (activeOutlet && checkedOutlets.some((o) => o.id === activeOutlet.id))
-      ? activeOutlet.id
-      : checkedOutlets[0]?.id || outlets[0]?.id || '';
-    const storeWhs = warehouses.filter((w) => w.outletId === storeOutlet);
+    if (activeOutlet && activeOutlet.id === 'ALL') {
+      showToast('Silakan pilih cabang outlet aktif spesifik pada Header sebelum membuat Retur Cabang.', 'error');
+      return;
+    }
+    const storeOutlet = activeOutlet?.id || checkedOutlets[0]?.id || outlets[0]?.id || '';
+    const storeWhs = warehouses.filter((w) => (w.outletId || w.outlet?.id) === storeOutlet);
 
-    const dcWh = warehouses.find((w) => Boolean(w.isDistributionCenter)) || warehouses[0];
-    const dcOutlet = dcWh?.outletId || outlets[0]?.id || warehouses[0]?.outletId || '';
-    const dcWhs = warehouses.filter((w) => w.outletId === dcOutlet);
+    const dcWh = warehouses.find((w) => Boolean(w.isDistributionCenter)) || warehouses.find((w) => (w.outletId || w.outlet?.id) !== storeOutlet) || warehouses[0];
+    const dcOutlet = dcWh?.outletId || dcWh?.outlet?.id || outlets.find((o) => o.id !== storeOutlet)?.id || outlets[0]?.id || '';
+    const dcWhs = warehouses.filter((w) => (w.outletId || w.outlet?.id) === dcOutlet);
 
     setReturnFromOutletId(storeOutlet);
-    setReturnFromWhId(storeWhs[0]?.id || warehouses[0]?.id || '');
+    setReturnFromWhId(storeWhs[0]?.id || '');
     setReturnToOutletId(dcOutlet);
-    setReturnToWhId(dcWhs.find((w) => Boolean(w.isDistributionCenter))?.id || dcWhs[0]?.id || warehouses[0]?.id || '');
+    setReturnToWhId(dcWhs.find((w) => Boolean(w.isDistributionCenter))?.id || dcWhs[0]?.id || '');
     setReturnNotes('');
     setReturnLines([{ productId: '', variantId: '', lotId: '', qtySent: 1 }]);
     setIsReturnModalOpen(true);
@@ -2402,30 +2426,27 @@ export default function StockTransfersPage() {
 
                 <div>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
-                    Outlet Asal *
+                    Outlet Asal (Mengikuti Header Aktif) *
                   </label>
-                  <select
-                    value={manualFromOutletId}
-                    onChange={(e) => {
-                      const nextOutletId = e.target.value;
-                      setManualFromOutletId(nextOutletId);
-                      const filteredWhs = warehouses.filter((w) => w.outletId === nextOutletId);
-                      const newFromWh = filteredWhs[0]?.id || '';
-                      setManualFromWhId(newFromWh);
-                      if (manualToOutletId === nextOutletId && manualToWhId === newFromWh) {
-                        const altWh = filteredWhs.find((w) => w.id !== newFromWh)?.id || '';
-                        setManualToWhId(altWh);
-                      }
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: 'var(--radius-md)',
+                      minHeight: '38px',
                     }}
-                    className="form-select"
-                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
                   >
-                    {checkedOutlets.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name} ({o.code})
-                      </option>
-                    ))}
-                  </select>
+                    <span style={{ fontWeight: 700, fontSize: '13px' }}>
+                      🏬 {outlets.find((o) => o.id === manualFromOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                    </span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                      🔒 Otomatis
+                    </span>
+                  </div>
                 </div>
 
                 <div>
@@ -3059,25 +3080,27 @@ export default function StockTransfersPage() {
 
                 <div>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
-                    Outlet Toko Pengirim *
+                    Outlet Toko Pengirim (Mengikuti Header Aktif) *
                   </label>
-                  <select
-                    value={returnFromOutletId}
-                    onChange={(e) => {
-                      const nextOutletId = e.target.value;
-                      setReturnFromOutletId(nextOutletId);
-                      const filteredWhs = warehouses.filter((w) => w.outletId === nextOutletId);
-                      setReturnFromWhId(filteredWhs[0]?.id || '');
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: 'var(--radius-md)',
+                      minHeight: '38px',
                     }}
-                    className="form-select"
-                    style={{ width: '100%', fontSize: '13px' }}
                   >
-                    {outlets.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name} ({o.code})
-                      </option>
-                    ))}
-                  </select>
+                    <span style={{ fontWeight: 700, fontSize: '13px' }}>
+                      🏬 {outlets.find((o) => o.id === returnFromOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                    </span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                      🔒 Otomatis
+                    </span>
+                  </div>
                 </div>
 
                 <div>

@@ -239,7 +239,7 @@ export class ProcurementService {
               },
             },
             uom: { select: { id: true, name: true, code: true } },
-            receiptLines: { select: { id: true, qtyReceived: true, purchaseReceiptId: true } },
+            receiptLines: { select: { id: true, qtyReceived: true, uomId: true, purchaseReceiptId: true } },
           },
         },
         receipts: {
@@ -307,20 +307,52 @@ export class ProcurementService {
     }
     const returnsList = Array.from(returnsGroupMap.values());
 
-    // Calculate aggregated quantities per PO line
+    // Calculate aggregated quantities per PO line (normalized to PO line's UoM)
     const enrichedLines = po.lines.map((line) => {
       const qtyOrdered = line.qtyOrdered;
-      const qtyReceived = line.receiptLines?.reduce((sum, r) => sum + (r.qtyReceived || 0), 0) || 0;
-      
-      // Calculate returns for this product across all returns of this PO
-      const qtyReturned = returnMovements
-        .filter((rm) => rm.productId === line.productId)
+      const baseUomId = line.product?.baseUomId || line.product?.baseUom?.id;
+      let poRatio = 1;
+      if (line.uomId && baseUomId && line.uomId !== baseUomId) {
+        const conv = (line.product?.uomConversions || []).find((c: any) => c.fromUomId === line.uomId);
+        if (conv && Number(conv.conversionRatio) > 0) {
+          poRatio = Number(conv.conversionRatio);
+        }
+      }
+
+      // Normalize each receiptLine quantity into the PO line's UoM
+      const normalizedReceiptLines = (line.receiptLines || []).map((r: any) => {
+        let rQtyInPoUom = Number(r.qtyReceived || 0);
+        if (poRatio > 1 && (!r.uomId || r.uomId === baseUomId)) {
+          rQtyInPoUom = Number((rQtyInPoUom / poRatio).toFixed(4));
+        } else if (r.uomId && line.uomId && r.uomId !== line.uomId) {
+          const rConv = (line.product?.uomConversions || []).find((c: any) => c.fromUomId === r.uomId);
+          const rRatio = Number(rConv?.conversionRatio) || 1;
+          rQtyInPoUom = Number(((rQtyInPoUom * rRatio) / poRatio).toFixed(4));
+        }
+        return {
+          ...r,
+          qtyReceivedBase: r.qtyReceived,
+          qtyReceived: rQtyInPoUom,
+        };
+      });
+
+      const qtyReceived = normalizedReceiptLines.length > 0
+        ? Number(normalizedReceiptLines.reduce((sum, r) => sum + (r.qtyReceived || 0), 0).toFixed(4))
+        : Number(line.qtyReceived || 0);
+
+      // Calculate returns for this product across all returns of this PO (StockMovements are in Base UoM)
+      const rawReturnedBase = returnMovements
+        .filter((rm) => rm.productId === line.productId && (!line.variantId || rm.variantId === line.variantId))
         .reduce((sum, rm) => sum + Math.abs(rm.quantity), 0);
-      
-      const qtyNetReceived = Math.max(0, qtyReceived - qtyReturned);
+      const qtyReturned = poRatio > 1
+        ? Number((rawReturnedBase / poRatio).toFixed(4))
+        : rawReturnedBase;
+
+      const qtyNetReceived = Math.max(0, Number((qtyReceived - qtyReturned).toFixed(4)));
 
       return {
         ...line,
+        receiptLines: normalizedReceiptLines,
         qtyOrdered,
         qtyReceived,
         qtyReturned,
@@ -421,7 +453,10 @@ export class ProcurementService {
     const activeBills = await this.db.purchaseInvoice.findMany({
       where: {
         organizationId,
-        purchaseReceipt: { purchaseOrderId: po.id },
+        OR: [
+          { purchaseReceipt: { purchaseOrderId: po.id } },
+          { supplierDebts: { some: { notes: { contains: po.poNumber } } } },
+        ],
         status: { not: 'CANCELLED' as any },
       },
     });
@@ -1055,6 +1090,10 @@ export class ProcurementService {
       const lineCost = unitCost * returnQty;
       totalReturnAmount += lineCost;
 
+      const grnTag = `[GRN: ${receipt.receiptNumber}]${receipt.purchaseOrder?.poNumber ? ` [PO: ${receipt.purchaseOrder.poNumber}]` : ''}`;
+      const rawReason = line.reason || dto.notes || `Retur Pembelian ke ${supplier.name}`;
+      const returnMovementNotes = rawReason.includes(receipt.receiptNumber) ? rawReason : `${rawReason} ${grnTag}`;
+
       // Record OUT stock movement (decrement stock)
       const movement = await this.inventoryService.recordMovement(organizationId, actorUserId, {
         warehouseId,
@@ -1067,7 +1106,7 @@ export class ProcurementService {
         unitCost,
         referenceType: 'PURCHASE_RETURN',
         referenceId: returnNumber,
-        notes: line.reason || dto.notes || `Retur Pembelian ke ${supplier.name} [GRN: ${receipt.receiptNumber}]`,
+        notes: returnMovementNotes,
       });
       movements.push(movement);
 
@@ -1320,13 +1359,13 @@ export class ProcurementService {
       throw new BadRequestException(`Purchase Order (PO) tidak dapat ditagih karena berstatus ${po.status}.`);
     }
 
-    // Get existing invoices for this PO
+    // Get existing invoices strictly belonging to this PO (never cross-contaminate from other POs)
     const existingInvoices = await this.db.purchaseInvoice.findMany({
       where: {
         organizationId,
         OR: [
           { purchaseReceipt: { purchaseOrderId: po.id } },
-          { lines: { some: { productId: { in: po.lines.map((l) => l.productId) } } } },
+          { supplierDebts: { some: { notes: { contains: po.poNumber } } } },
         ],
         status: { not: 'CANCELLED' as any },
       },
@@ -1469,7 +1508,12 @@ export class ProcurementService {
       where: {
         organizationId,
         OR: [
-          ...(po ? [{ purchaseReceipt: { purchaseOrderId: po.id } }] : []),
+          ...(po
+            ? [
+                { purchaseReceipt: { purchaseOrderId: po.id } },
+                { supplierDebts: { some: { notes: { contains: po.poNumber } } } },
+              ]
+            : []),
           ...(receipt ? [{ purchaseReceiptId: receipt.id }] : []),
         ],
         status: { not: 'CANCELLED' as any },
@@ -1592,13 +1636,19 @@ export class ProcurementService {
     const taxAmount = Number(dto.taxAmount || 0);
     const totalAmount = subtotal + taxAmount;
 
+    const resolvedReceiptId = receipt?.id ?? po?.receipts?.[0]?.id ?? null;
+    const poNoteTag = po ? `[PO: ${po.poNumber}]` : '';
+    const resolvedDebtNotes = dto.notes
+      ? (poNoteTag && !dto.notes.includes(po.poNumber) ? `${dto.notes} ${poNoteTag}` : dto.notes)
+      : (po ? `Faktur pembelian atas PO: ${po.poNumber}` : null);
+
     const invoice = await this.db.purchaseInvoice.create({
       data: {
         organizationId,
         outletId: resolvedOutletId,
         invoiceNumber,
         supplierId,
-        purchaseReceiptId: receipt?.id ?? null,
+        purchaseReceiptId: resolvedReceiptId,
         invoiceDate: new Date(),
         dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
         status: 'UNPAID',
@@ -1629,7 +1679,7 @@ export class ProcurementService {
         remainingAmount: totalAmount,
         dueDate: dto.dueDate ? new Date(dto.dueDate) : null,
         status: 'OPEN',
-        notes: dto.notes ?? (po ? `Faktur pembelian atas PO: ${po.poNumber}` : null),
+        notes: resolvedDebtNotes,
       },
     });
 

@@ -895,13 +895,18 @@ export class InventoryController {
     @Query('limit') limit?: number,
     @Query('page') page?: number,
   ) {
-    return this.logisticsService.getDeliveryBatches(req.user.organizationId, {
-      status,
-      sourceWarehouseId,
-      search,
-      limit,
-      page,
-    });
+    const allowedOutletIds = this.outletAccess.resolveEffectiveOutletIds(req.user);
+    return this.logisticsService.getDeliveryBatches(
+      req.user.organizationId,
+      {
+        status,
+        sourceWarehouseId,
+        search,
+        limit,
+        page,
+      },
+      allowedOutletIds,
+    );
   }
 
   @Get('inventory/delivery-batches/:id')

@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import { useToast } from '@/lib/toast-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { ActionMenu } from '@/components/common/ActionMenu';
@@ -87,6 +88,7 @@ interface StockRequisition {
 export default function StockRequisitionsPage() {
   const { locale } = useI18n();
   const { showToast } = useToast();
+  const { activeOutlet, activeWarehouse, selectedOutletIds } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [requisitions, setRequisitions] = useState<StockRequisition[]>([]);
@@ -149,20 +151,31 @@ export default function StockRequisitionsPage() {
         api.get<any>('/catalog/products?limit=250&includeInactiveVariants=true').catch(() => ({ items: [] })),
       ]);
 
-      setOutlets(outletsRes || []);
-      setWarehouses(whsRes || []);
+      const loadedOutlets = outletsRes || [];
+      setOutlets(loadedOutlets);
+
+      // Merge warehouses embedded in outletsRes with whsRes so both active outlet and DC warehouses are always present
+      const whMap = new Map<string, any>();
+      loadedOutlets.forEach((o: any) => {
+        if (Array.isArray(o.warehouses)) {
+          o.warehouses.forEach((w: any) => whMap.set(w.id, { ...w, outletId: w.outletId || o.id }));
+        }
+      });
+      (whsRes || []).forEach((w: any) => whMap.set(w.id, w));
+      setWarehouses(Array.from(whMap.values()));
+
       setProducts(prodsRes?.items || []);
 
-      // Resolve active outlet from localStorage or default
-      const savedOutletId = typeof window !== 'undefined' ? localStorage.getItem('activeOutletId') : null;
-      const defaultOutlet = (outletsRes || []).find((o: any) => o.id === savedOutletId) || (outletsRes || [])[0];
+      const defaultOutlet =
+        (activeOutlet?.id && loadedOutlets.find((o: any) => o.id === activeOutlet.id)) ||
+        loadedOutlets[0];
       if (defaultOutlet) {
         setCurrentOutletId(defaultOutlet.id);
       }
     } catch (err: any) {
       showToast(err.message || 'Gagal memuat master data', 'error');
     }
-  }, [showToast]);
+  }, [showToast, activeOutlet?.id]);
 
   // 2. Load requisitions
   const fetchRequisitions = useCallback(async () => {
@@ -192,7 +205,17 @@ export default function StockRequisitionsPage() {
 
   useEffect(() => {
     fetchRequisitions();
-  }, [fetchRequisitions]);
+  }, [fetchRequisitions, activeOutlet?.id, selectedOutletIds]);
+
+  useEffect(() => {
+    const handleOutletChanged = () => {
+      setIsCreateOpen(false);
+      loadMasterData();
+      fetchRequisitions();
+    };
+    window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
+    return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
+  }, [loadMasterData, fetchRequisitions]);
 
   // Outlets that possess at least one Distribution Center warehouse OR is marked as Headquarters
   const dcOutlets = useMemo(() => {
@@ -210,24 +233,34 @@ export default function StockRequisitionsPage() {
     if (!formSourceOutletId) {
       return warehouses.filter((w) => Boolean(w.isDistributionCenter));
     }
-    const underOutlet = warehouses.filter((w) => w.outletId === formSourceOutletId);
+    const underOutlet = warehouses.filter((w) => (w.outletId || w.outlet?.id) === formSourceOutletId);
     const dcOnly = underOutlet.filter((w) => Boolean(w.isDistributionCenter));
     return dcOnly.length > 0 ? dcOnly : underOutlet;
   }, [warehouses, formSourceOutletId]);
 
-  // Target Warehouses filtered by the selected Target Outlet
+  // Target Warehouses strictly filtered by the active Target Outlet
   const targetStoreWarehouses = useMemo(() => {
-    const targetOutlet = formTargetOutletId || currentOutletId;
-    return warehouses.filter((w) => w.outletId === targetOutlet);
-  }, [warehouses, formTargetOutletId, currentOutletId]);
+    const targetOutlet = formTargetOutletId || activeOutlet?.id || currentOutletId;
+    if (!targetOutlet) return [];
+    return warehouses.filter((w) => (w.outletId || w.outlet?.id) === targetOutlet);
+  }, [warehouses, formTargetOutletId, activeOutlet?.id, currentOutletId]);
 
-  // Open Create Form with defaults
+  // Open Create Form with defaults locked to activeOutlet
   const handleOpenCreate = () => {
-    const initialTargetOutlet = currentOutletId || outlets[0]?.id || '';
+    if (activeOutlet && activeOutlet.id === 'ALL') {
+      showToast('Silakan pilih cabang outlet aktif spesifik pada Header sebelum membuat Permintaan Barang.', 'error');
+      return;
+    }
+    const initialTargetOutlet = activeOutlet?.id || currentOutletId || outlets[0]?.id || '';
     setFormTargetOutletId(initialTargetOutlet);
+    setCurrentOutletId(initialTargetOutlet);
 
-    const initialTargetWhs = warehouses.filter((w) => w.outletId === initialTargetOutlet);
-    setFormTargetWhId(initialTargetWhs[0]?.id || '');
+    const initialTargetWhs = warehouses.filter((w) => (w.outletId || w.outlet?.id) === initialTargetOutlet);
+    const preferredWhId =
+      activeWarehouse?.id && initialTargetWhs.some((w) => w.id === activeWarehouse.id)
+        ? activeWarehouse.id
+        : initialTargetWhs[0]?.id || '';
+    setFormTargetWhId(preferredWhId);
 
     // Source DC Outlet: pick a DC outlet (prefer different from target outlet if possible)
     const initialSourceOutlet = dcOutlets.find((o) => o.id !== initialTargetOutlet)?.id || dcOutlets[0]?.id || outlets[0]?.id || '';
@@ -912,25 +945,27 @@ export default function StockRequisitionsPage() {
 
                 <div>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
-                    Outlet Peminta (Toko Anda) *
+                    Outlet Peminta (Toko Aktif Header) *
                   </label>
-                  <select
-                    value={formTargetOutletId}
-                    onChange={(e) => {
-                      const nextOutletId = e.target.value;
-                      setFormTargetOutletId(nextOutletId);
-                      const whs = warehouses.filter((w) => w.outletId === nextOutletId);
-                      setFormTargetWhId(whs[0]?.id || '');
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: 'var(--radius-md)',
+                      minHeight: '38px',
                     }}
-                    className="form-select"
-                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
                   >
-                    {outlets.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name} ({o.code})
-                      </option>
-                    ))}
-                  </select>
+                    <span style={{ fontWeight: 700, fontSize: '13px' }}>
+                      🏬 {outlets.find((o) => o.id === formTargetOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                    </span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                      🔒 Otomatis
+                    </span>
+                  </div>
                 </div>
 
                 <div>

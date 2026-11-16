@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
+import { useAuth } from '@/lib/auth-context';
 import { useToast } from '@/lib/toast-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { ActionMenu } from '@/components/common/ActionMenu';
@@ -70,6 +71,7 @@ interface DeliveryBatch {
 export default function DeliveryBatchesPage() {
   const { locale } = useI18n();
   const { showToast } = useToast();
+  const { activeOutlet, activeWarehouse, selectedOutletIds } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [batches, setBatches] = useState<DeliveryBatch[]>([]);
@@ -131,25 +133,39 @@ export default function DeliveryBatchesPage() {
 
       const fetchedWhs = whsRes || [];
       let fetchedOutlets = outletsRes || [];
-      if (fetchedOutlets.length === 0 && fetchedWhs.length > 0) {
+      const whMap = new Map<string, any>();
+      fetchedOutlets.forEach((o: any) => {
+        if (Array.isArray(o.warehouses)) {
+          o.warehouses.forEach((w: any) => whMap.set(w.id, { ...w, outletId: w.outletId || o.id }));
+        }
+      });
+      fetchedWhs.forEach((w: any) => whMap.set(w.id, w));
+      const allWhs = Array.from(whMap.values());
+
+      if (fetchedOutlets.length === 0 && allWhs.length > 0) {
         const map = new Map<string, any>();
-        fetchedWhs.forEach((w: any) => {
+        allWhs.forEach((w: any) => {
           if (w.outlet) map.set(w.outlet.id, w.outlet);
         });
         fetchedOutlets = Array.from(map.values());
       }
 
-      setWarehouses(fetchedWhs);
+      setWarehouses(allWhs);
       setOutlets(fetchedOutlets);
-      if (fetchedWhs && fetchedWhs.length > 0 && !formSourceWhId) {
-        const dcWh = fetchedWhs.find((w: any) => Boolean(w.isDistributionCenter)) || fetchedWhs[0];
-        setFormSourceOutletId(dcWh.outletId || fetchedOutlets[0]?.id || '');
-        setFormSourceWhId(dcWh.id);
+      const targetOutletId = activeOutlet?.id || fetchedOutlets[0]?.id || '';
+      const outletWhs = allWhs.filter((w: any) => (w.outletId || w.outlet?.id) === targetOutletId);
+      const defaultWh =
+        (activeWarehouse?.id && outletWhs.find((w: any) => w.id === activeWarehouse.id)) ||
+        outletWhs.find((w: any) => Boolean(w.isDistributionCenter)) ||
+        outletWhs[0];
+      if (targetOutletId) {
+        setFormSourceOutletId(targetOutletId);
+        setFormSourceWhId(defaultWh?.id || '');
       }
     } catch (err: any) {
       showToast(err.message || 'Gagal memuat daftar gudang', 'error');
     }
-  }, [formSourceWhId, showToast]);
+  }, [activeOutlet?.id, activeWarehouse?.id, showToast]);
 
   // Load batches
   const fetchBatches = useCallback(async () => {
@@ -179,7 +195,17 @@ export default function DeliveryBatchesPage() {
 
   useEffect(() => {
     fetchBatches();
-  }, [fetchBatches]);
+  }, [fetchBatches, activeOutlet?.id, selectedOutletIds]);
+
+  useEffect(() => {
+    const handleOutletChanged = () => {
+      setIsCreateOpen(false);
+      loadWarehouses();
+      fetchBatches();
+    };
+    window.addEventListener('rjpos:outlet-changed', handleOutletChanged);
+    return () => window.removeEventListener('rjpos:outlet-changed', handleOutletChanged);
+  }, [loadWarehouses, fetchBatches]);
 
   // Load unassigned ready transfers
   const loadAvailableTransfers = async (whId: string) => {
@@ -197,10 +223,17 @@ export default function DeliveryBatchesPage() {
 
   // Open Create Modal
   const handleOpenCreate = () => {
-    const dcWh = warehouses.find((w) => Boolean(w.isDistributionCenter)) || warehouses[0];
-    const initialOutletId = dcWh?.outletId || outlets[0]?.id || '';
-    const outletWhs = warehouses.filter((w) => w.outletId === initialOutletId);
-    const initialWhId = dcWh && dcWh.outletId === initialOutletId ? dcWh.id : (outletWhs[0]?.id || warehouses[0]?.id || '');
+    if (activeOutlet && activeOutlet.id === 'ALL') {
+      showToast('Silakan pilih cabang outlet aktif spesifik pada Header sebelum membuat Batch Pengiriman.', 'error');
+      return;
+    }
+    const initialOutletId = activeOutlet?.id || outlets[0]?.id || '';
+    const outletWhs = warehouses.filter((w) => (w.outletId || w.outlet?.id) === initialOutletId);
+    const preferredWh =
+      (activeWarehouse?.id && outletWhs.find((w) => w.id === activeWarehouse.id)) ||
+      outletWhs.find((w) => Boolean(w.isDistributionCenter)) ||
+      outletWhs[0];
+    const initialWhId = preferredWh?.id || '';
 
     setFormSourceOutletId(initialOutletId);
     setFormSourceWhId(initialWhId);
@@ -860,38 +893,32 @@ export default function DeliveryBatchesPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
-                    Outlet Sumber (DC / Asal) *
+                    Outlet Sumber (Mengikuti Header Aktif) *
                   </label>
-                  <select
-                    value={formSourceOutletId}
-                    onChange={(e) => {
-                      const nextOutletId = e.target.value;
-                      setFormSourceOutletId(nextOutletId);
-                      const filteredWhs = warehouses.filter((w) => w.outletId === nextOutletId);
-                      const nextWhId = filteredWhs[0]?.id || '';
-                      setFormSourceWhId(nextWhId);
-                      setFormInitialTransferIds([]);
-                      if (nextWhId) {
-                        loadAvailableTransfers(nextWhId);
-                      } else {
-                        setAvailableTransfers([]);
-                      }
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-subtle)',
+                      borderRadius: 'var(--radius-md)',
+                      minHeight: '38px',
                     }}
-                    className="form-select"
-                    style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
                   >
-                    <option value="">-- Pilih Outlet Asal --</option>
-                    {outlets.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name} ({o.code})
-                      </option>
-                    ))}
-                  </select>
+                    <span style={{ fontWeight: 700, fontSize: '13px' }}>
+                      🏬 {outlets.find((o) => o.id === formSourceOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                    </span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
+                      🔒 Otomatis
+                    </span>
+                  </div>
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
-                    Gudang Sumber (DC) *
+                    Gudang Sumber (DC / Cabang Aktif) *
                   </label>
                   <select
                     value={formSourceWhId}
@@ -909,11 +936,11 @@ export default function DeliveryBatchesPage() {
                     style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
                     disabled={!formSourceOutletId}
                   >
-                    {warehouses.filter((w) => !formSourceOutletId || w.outletId === formSourceOutletId).length === 0 ? (
+                    {warehouses.filter((w) => (w.outletId || w.outlet?.id) === formSourceOutletId).length === 0 ? (
                       <option value="">-- Tidak ada gudang di outlet ini --</option>
                     ) : (
                       warehouses
-                        .filter((w) => !formSourceOutletId || w.outletId === formSourceOutletId)
+                        .filter((w) => (w.outletId || w.outlet?.id) === formSourceOutletId)
                         .map((wh) => (
                           <option key={wh.id} value={wh.id}>
                             {wh.name} ({wh.code})

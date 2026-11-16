@@ -43,11 +43,11 @@ export class BomController {
     @Req() request: AuthenticatedRequest,
     @Query() query: ManufacturingOrderQueryDto,
   ) {
-    return this.bomService.listManufacturingOrders(request.user.organizationId, {
-      ...query,
-      outletId: query.outletId || request.user.activeOutletId || undefined,
-      warehouseId: query.warehouseId || request.user.activeWarehouseId || undefined,
-    });
+    return this.bomService.listManufacturingOrders(
+      request.user.organizationId,
+      query,
+      request.user.effectiveOutletIds,
+    );
   }
 
   @Get('manufacturing-orders/:id')
@@ -71,6 +71,7 @@ export class BomController {
       request.user.organizationId,
       request.user.sub,
       dto,
+      request.user.activeOutletId,
     );
   }
 

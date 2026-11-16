@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useI18n } from '@/lib/i18n';
+import { useToast } from '@/lib/toast-context';
 import { api } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
@@ -76,6 +77,7 @@ interface PurchaseOrder {
 
 export default function PurchaseOrderDetailPage() {
   const { t, locale } = useI18n();
+  const { showToast } = useToast();
   const params = useParams();
   const poId = params?.id as string;
 
@@ -92,7 +94,6 @@ export default function PurchaseOrderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [activeTab, setActiveTab] = useState<'items' | 'receipts' | 'returns'>('items');
   const [linesPage, setLinesPage] = useState(1);
   const [linesPageSize, setLinesPageSize] = useState(10);
@@ -103,8 +104,7 @@ export default function PurchaseOrderDetailPage() {
   const [closingPo, setClosingPo] = useState(false);
 
   const showNotification = (type: 'success' | 'error', message: string) => {
-    setNotification({ type, message });
-    setTimeout(() => setNotification(null), 4000);
+    showToast(type, message);
   };
 
   const loadPO = async () => {
@@ -249,7 +249,7 @@ export default function PurchaseOrderDetailPage() {
 
   const totalOrdered = po.lines.reduce((s, l) => s + Number(l.qtyOrdered || 0), 0);
   const totalReceived = po.lines.reduce((s, l) => {
-    const rcv = l.receiptLines?.reduce((x, r) => x + r.qtyReceived, 0) ?? l.qtyReceived ?? 0;
+    const rcv = l.qtyReceived ?? l.receiptLines?.reduce((x, r) => x + r.qtyReceived, 0) ?? 0;
     return s + Number(rcv || 0);
   }, 0);
   const totalReturned = po.lines.reduce((s, l) => s + Number(l.qtyReturned || 0), 0);
@@ -257,23 +257,6 @@ export default function PurchaseOrderDetailPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* Toast Notification */}
-      {notification && (
-        <div
-          className={`alert ${notification.type === 'success' ? 'alert-success' : 'alert-danger'}`}
-          style={{
-            position: 'fixed',
-            top: '16px',
-            right: '16px',
-            zIndex: 1000001,
-            minWidth: '280px',
-            boxShadow: 'var(--shadow-lg)',
-          }}
-        >
-          {notification.message}
-        </div>
-      )}
-
       {/* Header */}
       <div
         className="card"
@@ -556,7 +539,7 @@ export default function PurchaseOrderDetailPage() {
               <tbody>
                 {po.lines.slice((linesPage - 1) * linesPageSize, linesPage * linesPageSize).map((line, idx) => {
                   const actualIdx = (linesPage - 1) * linesPageSize + idx;
-                  const rcv = line.receiptLines?.reduce((s, r) => s + r.qtyReceived, 0) ?? line.qtyReceived ?? 0;
+                  const rcv = line.qtyReceived ?? line.receiptLines?.reduce((s, r) => s + r.qtyReceived, 0) ?? 0;
                   const ret = line.qtyReturned ?? 0;
                   const net = line.qtyNetReceived ?? Math.max(0, rcv - ret);
                   const full = rcv >= line.qtyOrdered;

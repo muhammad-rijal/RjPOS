@@ -429,8 +429,16 @@ export default function StockMovementsPage() {
       return;
     }
     const defOut = (activeOutlet && outlets.find((o) => o.id === activeOutlet.id)) || outlets[0];
-    const defWh = activeWarehouse?.id || defOut?.warehouses?.[0]?.id || warehouses[0]?.id || '';
-    setModalOutletId(defOut?.id || '');
+    const targetOutId = defOut?.id || activeOutlet?.id || '';
+    const outletWhs =
+      defOut?.warehouses && defOut.warehouses.length > 0
+        ? defOut.warehouses
+        : warehouses.filter((w: any) => (w.outletId || w.outlet?.id) === targetOutId);
+    const defWh =
+      (activeWarehouse?.id && outletWhs.some((w: any) => w.id === activeWarehouse.id))
+        ? activeWarehouse.id
+        : (outletWhs[0]?.id || '');
+    setModalOutletId(targetOutId);
     setFormData({
       warehouseId: defWh,
       productId: '',
@@ -748,11 +756,19 @@ export default function StockMovementsPage() {
             <SearchableSelect
               options={[
                 { value: '', label: '-- Semua Gudang --' },
-                ...warehouses.map((w) => ({
-                  value: w.id,
-                  label: `📦 ${w.name}`,
-                  subLabel: w.code,
-                })),
+                ...warehouses
+                  .filter((w: any) => {
+                    const wOutId = w.outletId || w.outlet?.id;
+                    if (!wOutId) return true;
+                    if (selectedOutletIds && selectedOutletIds.length > 0) return selectedOutletIds.includes(wOutId);
+                    if (activeOutlet?.id && activeOutlet.id !== 'ALL') return wOutId === activeOutlet.id;
+                    return true;
+                  })
+                  .map((w) => ({
+                    value: w.id,
+                    label: `📦 ${w.name}`,
+                    subLabel: w.code,
+                  })),
               ]}
               value={selectedWarehouseId}
               onChange={(whId) => {
@@ -1034,7 +1050,9 @@ export default function StockMovementsPage() {
               <label className="form-label">{locale === 'id' ? '2. Pilih Gudang *' : '2. Select Warehouse *'}</label>
               <SearchableSelect
                 options={(modalOutletId
-                  ? (outlets.find((o) => o.id === modalOutletId)?.warehouses || [])
+                  ? (outlets.find((o) => o.id === modalOutletId)?.warehouses?.length
+                      ? outlets.find((o) => o.id === modalOutletId)!.warehouses!
+                      : warehouses.filter((w: any) => (w.outletId || w.outlet?.id) === modalOutletId))
                   : warehouses
                 ).map((w) => ({
                   value: w.id,
