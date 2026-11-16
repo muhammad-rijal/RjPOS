@@ -281,7 +281,6 @@ export type TaxOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   salesChannels?: Prisma.SalesChannelOrderByRelationAggregateInput
-  _relevance?: Prisma.TaxOrderByRelevanceInput
 }
 
 export type TaxWhereUniqueInput = Prisma.AtLeast<{
@@ -449,12 +448,6 @@ export type TaxListRelationFilter = {
 
 export type TaxOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type TaxOrderByRelevanceInput = {
-  fields: Prisma.TaxOrderByRelevanceFieldEnum | Prisma.TaxOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type TaxOrganizationIdCodeCompoundUniqueInput = {
@@ -828,7 +821,35 @@ export type TaxSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   _count?: boolean | Prisma.TaxCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tax"]>
 
+export type TaxSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  rate?: boolean
+  type?: boolean
+  scope?: boolean
+  isDefault?: boolean
+  isActive?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["tax"]>
 
+export type TaxSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  rate?: boolean
+  type?: boolean
+  scope?: boolean
+  isDefault?: boolean
+  isActive?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["tax"]>
 
 export type TaxSelectScalar = {
   id?: boolean
@@ -849,6 +870,12 @@ export type TaxInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   salesChannels?: boolean | Prisma.Tax$salesChannelsArgs<ExtArgs>
   _count?: boolean | Prisma.TaxCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type TaxIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type TaxIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $TaxPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -987,6 +1014,30 @@ export interface TaxDelegate<ExtArgs extends runtime.Types.Extensions.InternalAr
   createMany<T extends TaxCreateManyArgs>(args?: Prisma.SelectSubset<T, TaxCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Taxes and returns the data saved in the database.
+   * @param {TaxCreateManyAndReturnArgs} args - Arguments to create many Taxes.
+   * @example
+   * // Create many Taxes
+   * const tax = await prisma.tax.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Taxes and only return the `id`
+   * const taxWithIdOnly = await prisma.tax.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends TaxCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, TaxCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaxPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Tax.
    * @param {TaxDeleteArgs} args - Arguments to delete one Tax.
    * @example
@@ -1049,6 +1100,36 @@ export interface TaxDelegate<ExtArgs extends runtime.Types.Extensions.InternalAr
    * 
    */
   updateMany<T extends TaxUpdateManyArgs>(args: Prisma.SelectSubset<T, TaxUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Taxes and returns the data updated in the database.
+   * @param {TaxUpdateManyAndReturnArgs} args - Arguments to update many Taxes.
+   * @example
+   * // Update many Taxes
+   * const tax = await prisma.tax.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Taxes and only return the `id`
+   * const taxWithIdOnly = await prisma.tax.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends TaxUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, TaxUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaxPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Tax.
@@ -1484,6 +1565,29 @@ export type TaxCreateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 
 /**
+ * Tax createManyAndReturn
+ */
+export type TaxCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Tax
+   */
+  select?: Prisma.TaxSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Tax
+   */
+  omit?: Prisma.TaxOmit<ExtArgs> | null
+  /**
+   * The data used to create many Taxes.
+   */
+  data: Prisma.TaxCreateManyInput | Prisma.TaxCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaxIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Tax update
  */
 export type TaxUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1525,6 +1629,36 @@ export type TaxUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Limit how many Taxes to update.
    */
   limit?: number
+}
+
+/**
+ * Tax updateManyAndReturn
+ */
+export type TaxUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Tax
+   */
+  select?: Prisma.TaxSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Tax
+   */
+  omit?: Prisma.TaxOmit<ExtArgs> | null
+  /**
+   * The data used to update Taxes.
+   */
+  data: Prisma.XOR<Prisma.TaxUpdateManyMutationInput, Prisma.TaxUncheckedUpdateManyInput>
+  /**
+   * Filter which Taxes to update
+   */
+  where?: Prisma.TaxWhereInput
+  /**
+   * Limit how many Taxes to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TaxIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

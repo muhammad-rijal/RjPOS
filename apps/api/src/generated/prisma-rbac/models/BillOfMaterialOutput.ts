@@ -262,7 +262,6 @@ export type BillOfMaterialOutputOrderByWithRelationInput = {
   product?: Prisma.ProductOrderByWithRelationInput
   variant?: Prisma.ProductVariantOrderByWithRelationInput
   uom?: Prisma.UomOrderByWithRelationInput
-  _relevance?: Prisma.BillOfMaterialOutputOrderByRelevanceInput
 }
 
 export type BillOfMaterialOutputWhereUniqueInput = Prisma.AtLeast<{
@@ -394,12 +393,6 @@ export type BillOfMaterialOutputListRelationFilter = {
 
 export type BillOfMaterialOutputOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type BillOfMaterialOutputOrderByRelevanceInput = {
-  fields: Prisma.BillOfMaterialOutputOrderByRelevanceFieldEnum | Prisma.BillOfMaterialOutputOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type BillOfMaterialOutputCountOrderByAggregateInput = {
@@ -988,7 +981,35 @@ export type BillOfMaterialOutputSelect<ExtArgs extends runtime.Types.Extensions.
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["billOfMaterialOutput"]>
 
+export type BillOfMaterialOutputSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  bomId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  uomId?: boolean
+  targetQuantity?: boolean
+  costAllocationPercent?: boolean
+  isByProduct?: boolean
+  bom?: boolean | Prisma.BillOfMaterialDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.BillOfMaterialOutput$variantArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["billOfMaterialOutput"]>
 
+export type BillOfMaterialOutputSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  bomId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  uomId?: boolean
+  targetQuantity?: boolean
+  costAllocationPercent?: boolean
+  isByProduct?: boolean
+  bom?: boolean | Prisma.BillOfMaterialDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.BillOfMaterialOutput$variantArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["billOfMaterialOutput"]>
 
 export type BillOfMaterialOutputSelectScalar = {
   id?: boolean
@@ -1003,6 +1024,18 @@ export type BillOfMaterialOutputSelectScalar = {
 
 export type BillOfMaterialOutputOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "bomId" | "productId" | "variantId" | "uomId" | "targetQuantity" | "costAllocationPercent" | "isByProduct", ExtArgs["result"]["billOfMaterialOutput"]>
 export type BillOfMaterialOutputInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bom?: boolean | Prisma.BillOfMaterialDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.BillOfMaterialOutput$variantArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}
+export type BillOfMaterialOutputIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  bom?: boolean | Prisma.BillOfMaterialDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.BillOfMaterialOutput$variantArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}
+export type BillOfMaterialOutputIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   bom?: boolean | Prisma.BillOfMaterialDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.BillOfMaterialOutput$variantArgs<ExtArgs>
@@ -1144,6 +1177,30 @@ export interface BillOfMaterialOutputDelegate<ExtArgs extends runtime.Types.Exte
   createMany<T extends BillOfMaterialOutputCreateManyArgs>(args?: Prisma.SelectSubset<T, BillOfMaterialOutputCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many BillOfMaterialOutputs and returns the data saved in the database.
+   * @param {BillOfMaterialOutputCreateManyAndReturnArgs} args - Arguments to create many BillOfMaterialOutputs.
+   * @example
+   * // Create many BillOfMaterialOutputs
+   * const billOfMaterialOutput = await prisma.billOfMaterialOutput.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many BillOfMaterialOutputs and only return the `id`
+   * const billOfMaterialOutputWithIdOnly = await prisma.billOfMaterialOutput.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends BillOfMaterialOutputCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, BillOfMaterialOutputCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillOfMaterialOutputPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a BillOfMaterialOutput.
    * @param {BillOfMaterialOutputDeleteArgs} args - Arguments to delete one BillOfMaterialOutput.
    * @example
@@ -1206,6 +1263,36 @@ export interface BillOfMaterialOutputDelegate<ExtArgs extends runtime.Types.Exte
    * 
    */
   updateMany<T extends BillOfMaterialOutputUpdateManyArgs>(args: Prisma.SelectSubset<T, BillOfMaterialOutputUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more BillOfMaterialOutputs and returns the data updated in the database.
+   * @param {BillOfMaterialOutputUpdateManyAndReturnArgs} args - Arguments to update many BillOfMaterialOutputs.
+   * @example
+   * // Update many BillOfMaterialOutputs
+   * const billOfMaterialOutput = await prisma.billOfMaterialOutput.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more BillOfMaterialOutputs and only return the `id`
+   * const billOfMaterialOutputWithIdOnly = await prisma.billOfMaterialOutput.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends BillOfMaterialOutputUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, BillOfMaterialOutputUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BillOfMaterialOutputPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one BillOfMaterialOutput.
@@ -1640,6 +1727,29 @@ export type BillOfMaterialOutputCreateManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * BillOfMaterialOutput createManyAndReturn
+ */
+export type BillOfMaterialOutputCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillOfMaterialOutput
+   */
+  select?: Prisma.BillOfMaterialOutputSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillOfMaterialOutput
+   */
+  omit?: Prisma.BillOfMaterialOutputOmit<ExtArgs> | null
+  /**
+   * The data used to create many BillOfMaterialOutputs.
+   */
+  data: Prisma.BillOfMaterialOutputCreateManyInput | Prisma.BillOfMaterialOutputCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillOfMaterialOutputIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * BillOfMaterialOutput update
  */
 export type BillOfMaterialOutputUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1681,6 +1791,36 @@ export type BillOfMaterialOutputUpdateManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many BillOfMaterialOutputs to update.
    */
   limit?: number
+}
+
+/**
+ * BillOfMaterialOutput updateManyAndReturn
+ */
+export type BillOfMaterialOutputUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BillOfMaterialOutput
+   */
+  select?: Prisma.BillOfMaterialOutputSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the BillOfMaterialOutput
+   */
+  omit?: Prisma.BillOfMaterialOutputOmit<ExtArgs> | null
+  /**
+   * The data used to update BillOfMaterialOutputs.
+   */
+  data: Prisma.XOR<Prisma.BillOfMaterialOutputUpdateManyMutationInput, Prisma.BillOfMaterialOutputUncheckedUpdateManyInput>
+  /**
+   * Filter which BillOfMaterialOutputs to update
+   */
+  where?: Prisma.BillOfMaterialOutputWhereInput
+  /**
+   * Limit how many BillOfMaterialOutputs to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BillOfMaterialOutputIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

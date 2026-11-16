@@ -299,7 +299,6 @@ export type StockTransferLineOrderByWithRelationInput = {
   variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   uom?: Prisma.UomOrderByWithRelationInput
-  _relevance?: Prisma.StockTransferLineOrderByRelevanceInput
 }
 
 export type StockTransferLineWhereUniqueInput = Prisma.AtLeast<{
@@ -461,12 +460,6 @@ export type StockTransferLineListRelationFilter = {
 
 export type StockTransferLineOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type StockTransferLineOrderByRelevanceInput = {
-  fields: Prisma.StockTransferLineOrderByRelevanceFieldEnum | Prisma.StockTransferLineOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type StockTransferLineCountOrderByAggregateInput = {
@@ -1293,7 +1286,43 @@ export type StockTransferLineSelect<ExtArgs extends runtime.Types.Extensions.Int
   uom?: boolean | Prisma.StockTransferLine$uomArgs<ExtArgs>
 }, ExtArgs["result"]["stockTransferLine"]>
 
+export type StockTransferLineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  transferId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  uomId?: boolean
+  qtySent?: boolean
+  qtyReceived?: boolean
+  qtyFailed?: boolean
+  failureReason?: boolean
+  unitCost?: boolean
+  stockTransfer?: boolean | Prisma.StockTransferDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockTransferLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockTransferLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.StockTransferLine$uomArgs<ExtArgs>
+}, ExtArgs["result"]["stockTransferLine"]>
 
+export type StockTransferLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  transferId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  uomId?: boolean
+  qtySent?: boolean
+  qtyReceived?: boolean
+  qtyFailed?: boolean
+  failureReason?: boolean
+  unitCost?: boolean
+  stockTransfer?: boolean | Prisma.StockTransferDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockTransferLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockTransferLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.StockTransferLine$uomArgs<ExtArgs>
+}, ExtArgs["result"]["stockTransferLine"]>
 
 export type StockTransferLineSelectScalar = {
   id?: boolean
@@ -1311,6 +1340,20 @@ export type StockTransferLineSelectScalar = {
 
 export type StockTransferLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "transferId" | "productId" | "variantId" | "lotId" | "uomId" | "qtySent" | "qtyReceived" | "qtyFailed" | "failureReason" | "unitCost", ExtArgs["result"]["stockTransferLine"]>
 export type StockTransferLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  stockTransfer?: boolean | Prisma.StockTransferDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockTransferLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockTransferLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.StockTransferLine$uomArgs<ExtArgs>
+}
+export type StockTransferLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  stockTransfer?: boolean | Prisma.StockTransferDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockTransferLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockTransferLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.StockTransferLine$uomArgs<ExtArgs>
+}
+export type StockTransferLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   stockTransfer?: boolean | Prisma.StockTransferDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.StockTransferLine$variantArgs<ExtArgs>
@@ -1457,6 +1500,30 @@ export interface StockTransferLineDelegate<ExtArgs extends runtime.Types.Extensi
   createMany<T extends StockTransferLineCreateManyArgs>(args?: Prisma.SelectSubset<T, StockTransferLineCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many StockTransferLines and returns the data saved in the database.
+   * @param {StockTransferLineCreateManyAndReturnArgs} args - Arguments to create many StockTransferLines.
+   * @example
+   * // Create many StockTransferLines
+   * const stockTransferLine = await prisma.stockTransferLine.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many StockTransferLines and only return the `id`
+   * const stockTransferLineWithIdOnly = await prisma.stockTransferLine.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends StockTransferLineCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, StockTransferLineCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockTransferLinePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a StockTransferLine.
    * @param {StockTransferLineDeleteArgs} args - Arguments to delete one StockTransferLine.
    * @example
@@ -1519,6 +1586,36 @@ export interface StockTransferLineDelegate<ExtArgs extends runtime.Types.Extensi
    * 
    */
   updateMany<T extends StockTransferLineUpdateManyArgs>(args: Prisma.SelectSubset<T, StockTransferLineUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more StockTransferLines and returns the data updated in the database.
+   * @param {StockTransferLineUpdateManyAndReturnArgs} args - Arguments to update many StockTransferLines.
+   * @example
+   * // Update many StockTransferLines
+   * const stockTransferLine = await prisma.stockTransferLine.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more StockTransferLines and only return the `id`
+   * const stockTransferLineWithIdOnly = await prisma.stockTransferLine.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends StockTransferLineUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, StockTransferLineUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockTransferLinePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one StockTransferLine.
@@ -1957,6 +2054,29 @@ export type StockTransferLineCreateManyArgs<ExtArgs extends runtime.Types.Extens
 }
 
 /**
+ * StockTransferLine createManyAndReturn
+ */
+export type StockTransferLineCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockTransferLine
+   */
+  select?: Prisma.StockTransferLineSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockTransferLine
+   */
+  omit?: Prisma.StockTransferLineOmit<ExtArgs> | null
+  /**
+   * The data used to create many StockTransferLines.
+   */
+  data: Prisma.StockTransferLineCreateManyInput | Prisma.StockTransferLineCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockTransferLineIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * StockTransferLine update
  */
 export type StockTransferLineUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1998,6 +2118,36 @@ export type StockTransferLineUpdateManyArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many StockTransferLines to update.
    */
   limit?: number
+}
+
+/**
+ * StockTransferLine updateManyAndReturn
+ */
+export type StockTransferLineUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockTransferLine
+   */
+  select?: Prisma.StockTransferLineSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockTransferLine
+   */
+  omit?: Prisma.StockTransferLineOmit<ExtArgs> | null
+  /**
+   * The data used to update StockTransferLines.
+   */
+  data: Prisma.XOR<Prisma.StockTransferLineUpdateManyMutationInput, Prisma.StockTransferLineUncheckedUpdateManyInput>
+  /**
+   * Filter which StockTransferLines to update
+   */
+  where?: Prisma.StockTransferLineWhereInput
+  /**
+   * Limit how many StockTransferLines to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockTransferLineIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

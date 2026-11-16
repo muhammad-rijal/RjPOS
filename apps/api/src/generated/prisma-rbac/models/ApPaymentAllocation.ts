@@ -276,7 +276,6 @@ export type ApPaymentAllocationOrderByWithRelationInput = {
   supplierDebt?: Prisma.SupplierDebtOrderByWithRelationInput
   purchaseInvoice?: Prisma.PurchaseInvoiceOrderByWithRelationInput
   paymentMethod?: Prisma.PaymentMethodOrderByWithRelationInput
-  _relevance?: Prisma.ApPaymentAllocationOrderByRelevanceInput
 }
 
 export type ApPaymentAllocationWhereUniqueInput = Prisma.AtLeast<{
@@ -428,12 +427,6 @@ export type ApPaymentAllocationListRelationFilter = {
 
 export type ApPaymentAllocationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ApPaymentAllocationOrderByRelevanceInput = {
-  fields: Prisma.ApPaymentAllocationOrderByRelevanceFieldEnum | Prisma.ApPaymentAllocationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ApPaymentAllocationCountOrderByAggregateInput = {
@@ -1078,7 +1071,39 @@ export type ApPaymentAllocationSelect<ExtArgs extends runtime.Types.Extensions.I
   paymentMethod?: boolean | Prisma.ApPaymentAllocation$paymentMethodArgs<ExtArgs>
 }, ExtArgs["result"]["apPaymentAllocation"]>
 
+export type ApPaymentAllocationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  supplierDebtId?: boolean
+  purchaseInvoiceId?: boolean
+  paymentMethodId?: boolean
+  referenceNumber?: boolean
+  allocationType?: boolean
+  amount?: boolean
+  allocatedAt?: boolean
+  notes?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supplierDebt?: boolean | Prisma.SupplierDebtDefaultArgs<ExtArgs>
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.ApPaymentAllocation$paymentMethodArgs<ExtArgs>
+}, ExtArgs["result"]["apPaymentAllocation"]>
 
+export type ApPaymentAllocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  supplierDebtId?: boolean
+  purchaseInvoiceId?: boolean
+  paymentMethodId?: boolean
+  referenceNumber?: boolean
+  allocationType?: boolean
+  amount?: boolean
+  allocatedAt?: boolean
+  notes?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supplierDebt?: boolean | Prisma.SupplierDebtDefaultArgs<ExtArgs>
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.ApPaymentAllocation$paymentMethodArgs<ExtArgs>
+}, ExtArgs["result"]["apPaymentAllocation"]>
 
 export type ApPaymentAllocationSelectScalar = {
   id?: boolean
@@ -1095,6 +1120,18 @@ export type ApPaymentAllocationSelectScalar = {
 
 export type ApPaymentAllocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "supplierDebtId" | "purchaseInvoiceId" | "paymentMethodId" | "referenceNumber" | "allocationType" | "amount" | "allocatedAt" | "notes", ExtArgs["result"]["apPaymentAllocation"]>
 export type ApPaymentAllocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supplierDebt?: boolean | Prisma.SupplierDebtDefaultArgs<ExtArgs>
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.ApPaymentAllocation$paymentMethodArgs<ExtArgs>
+}
+export type ApPaymentAllocationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supplierDebt?: boolean | Prisma.SupplierDebtDefaultArgs<ExtArgs>
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.ApPaymentAllocation$paymentMethodArgs<ExtArgs>
+}
+export type ApPaymentAllocationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   supplierDebt?: boolean | Prisma.SupplierDebtDefaultArgs<ExtArgs>
   purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
@@ -1238,6 +1275,30 @@ export interface ApPaymentAllocationDelegate<ExtArgs extends runtime.Types.Exten
   createMany<T extends ApPaymentAllocationCreateManyArgs>(args?: Prisma.SelectSubset<T, ApPaymentAllocationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ApPaymentAllocations and returns the data saved in the database.
+   * @param {ApPaymentAllocationCreateManyAndReturnArgs} args - Arguments to create many ApPaymentAllocations.
+   * @example
+   * // Create many ApPaymentAllocations
+   * const apPaymentAllocation = await prisma.apPaymentAllocation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ApPaymentAllocations and only return the `id`
+   * const apPaymentAllocationWithIdOnly = await prisma.apPaymentAllocation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ApPaymentAllocationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ApPaymentAllocationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApPaymentAllocationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ApPaymentAllocation.
    * @param {ApPaymentAllocationDeleteArgs} args - Arguments to delete one ApPaymentAllocation.
    * @example
@@ -1300,6 +1361,36 @@ export interface ApPaymentAllocationDelegate<ExtArgs extends runtime.Types.Exten
    * 
    */
   updateMany<T extends ApPaymentAllocationUpdateManyArgs>(args: Prisma.SelectSubset<T, ApPaymentAllocationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ApPaymentAllocations and returns the data updated in the database.
+   * @param {ApPaymentAllocationUpdateManyAndReturnArgs} args - Arguments to update many ApPaymentAllocations.
+   * @example
+   * // Update many ApPaymentAllocations
+   * const apPaymentAllocation = await prisma.apPaymentAllocation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ApPaymentAllocations and only return the `id`
+   * const apPaymentAllocationWithIdOnly = await prisma.apPaymentAllocation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ApPaymentAllocationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ApPaymentAllocationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApPaymentAllocationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ApPaymentAllocation.
@@ -1736,6 +1827,29 @@ export type ApPaymentAllocationCreateManyArgs<ExtArgs extends runtime.Types.Exte
 }
 
 /**
+ * ApPaymentAllocation createManyAndReturn
+ */
+export type ApPaymentAllocationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApPaymentAllocation
+   */
+  select?: Prisma.ApPaymentAllocationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApPaymentAllocation
+   */
+  omit?: Prisma.ApPaymentAllocationOmit<ExtArgs> | null
+  /**
+   * The data used to create many ApPaymentAllocations.
+   */
+  data: Prisma.ApPaymentAllocationCreateManyInput | Prisma.ApPaymentAllocationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApPaymentAllocationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ApPaymentAllocation update
  */
 export type ApPaymentAllocationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1777,6 +1891,36 @@ export type ApPaymentAllocationUpdateManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many ApPaymentAllocations to update.
    */
   limit?: number
+}
+
+/**
+ * ApPaymentAllocation updateManyAndReturn
+ */
+export type ApPaymentAllocationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApPaymentAllocation
+   */
+  select?: Prisma.ApPaymentAllocationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApPaymentAllocation
+   */
+  omit?: Prisma.ApPaymentAllocationOmit<ExtArgs> | null
+  /**
+   * The data used to update ApPaymentAllocations.
+   */
+  data: Prisma.XOR<Prisma.ApPaymentAllocationUpdateManyMutationInput, Prisma.ApPaymentAllocationUncheckedUpdateManyInput>
+  /**
+   * Filter which ApPaymentAllocations to update
+   */
+  where?: Prisma.ApPaymentAllocationWhereInput
+  /**
+   * Limit how many ApPaymentAllocations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApPaymentAllocationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

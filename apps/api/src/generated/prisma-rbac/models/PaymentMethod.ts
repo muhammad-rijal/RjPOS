@@ -269,7 +269,6 @@ export type PaymentMethodOrderByWithRelationInput = {
   salesPayments?: Prisma.SalesPaymentOrderByRelationAggregateInput
   refundPayments?: Prisma.SalesReturnOrderByRelationAggregateInput
   apPaymentAllocations?: Prisma.ApPaymentAllocationOrderByRelationAggregateInput
-  _relevance?: Prisma.PaymentMethodOrderByRelevanceInput
 }
 
 export type PaymentMethodWhereUniqueInput = Prisma.AtLeast<{
@@ -432,12 +431,6 @@ export type PaymentMethodListRelationFilter = {
 
 export type PaymentMethodOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PaymentMethodOrderByRelevanceInput = {
-  fields: Prisma.PaymentMethodOrderByRelevanceFieldEnum | Prisma.PaymentMethodOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PaymentMethodOrganizationIdCodeCompoundUniqueInput = {
@@ -1108,7 +1101,31 @@ export type PaymentMethodSelect<ExtArgs extends runtime.Types.Extensions.Interna
   _count?: boolean | Prisma.PaymentMethodCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["paymentMethod"]>
 
+export type PaymentMethodSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  type?: boolean
+  isActive?: boolean
+  sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["paymentMethod"]>
 
+export type PaymentMethodSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  type?: boolean
+  isActive?: boolean
+  sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["paymentMethod"]>
 
 export type PaymentMethodSelectScalar = {
   id?: boolean
@@ -1130,6 +1147,12 @@ export type PaymentMethodInclude<ExtArgs extends runtime.Types.Extensions.Intern
   refundPayments?: boolean | Prisma.PaymentMethod$refundPaymentsArgs<ExtArgs>
   apPaymentAllocations?: boolean | Prisma.PaymentMethod$apPaymentAllocationsArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentMethodCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type PaymentMethodIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type PaymentMethodIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $PaymentMethodPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1269,6 +1292,30 @@ export interface PaymentMethodDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends PaymentMethodCreateManyArgs>(args?: Prisma.SelectSubset<T, PaymentMethodCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PaymentMethods and returns the data saved in the database.
+   * @param {PaymentMethodCreateManyAndReturnArgs} args - Arguments to create many PaymentMethods.
+   * @example
+   * // Create many PaymentMethods
+   * const paymentMethod = await prisma.paymentMethod.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PaymentMethods and only return the `id`
+   * const paymentMethodWithIdOnly = await prisma.paymentMethod.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PaymentMethodCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PaymentMethodCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentMethodPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PaymentMethod.
    * @param {PaymentMethodDeleteArgs} args - Arguments to delete one PaymentMethod.
    * @example
@@ -1331,6 +1378,36 @@ export interface PaymentMethodDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends PaymentMethodUpdateManyArgs>(args: Prisma.SelectSubset<T, PaymentMethodUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PaymentMethods and returns the data updated in the database.
+   * @param {PaymentMethodUpdateManyAndReturnArgs} args - Arguments to update many PaymentMethods.
+   * @example
+   * // Update many PaymentMethods
+   * const paymentMethod = await prisma.paymentMethod.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PaymentMethods and only return the `id`
+   * const paymentMethodWithIdOnly = await prisma.paymentMethod.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PaymentMethodUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PaymentMethodUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentMethodPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PaymentMethod.
@@ -1767,6 +1844,29 @@ export type PaymentMethodCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * PaymentMethod createManyAndReturn
+ */
+export type PaymentMethodCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentMethod
+   */
+  select?: Prisma.PaymentMethodSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentMethod
+   */
+  omit?: Prisma.PaymentMethodOmit<ExtArgs> | null
+  /**
+   * The data used to create many PaymentMethods.
+   */
+  data: Prisma.PaymentMethodCreateManyInput | Prisma.PaymentMethodCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentMethodIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PaymentMethod update
  */
 export type PaymentMethodUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1808,6 +1908,36 @@ export type PaymentMethodUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many PaymentMethods to update.
    */
   limit?: number
+}
+
+/**
+ * PaymentMethod updateManyAndReturn
+ */
+export type PaymentMethodUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentMethod
+   */
+  select?: Prisma.PaymentMethodSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentMethod
+   */
+  omit?: Prisma.PaymentMethodOmit<ExtArgs> | null
+  /**
+   * The data used to update PaymentMethods.
+   */
+  data: Prisma.XOR<Prisma.PaymentMethodUpdateManyMutationInput, Prisma.PaymentMethodUncheckedUpdateManyInput>
+  /**
+   * Filter which PaymentMethods to update
+   */
+  where?: Prisma.PaymentMethodWhereInput
+  /**
+   * Limit how many PaymentMethods to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentMethodIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

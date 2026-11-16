@@ -333,7 +333,6 @@ export type StockMovementOrderByWithRelationInput = {
   variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   actor?: Prisma.UserOrderByWithRelationInput
-  _relevance?: Prisma.StockMovementOrderByRelevanceInput
 }
 
 export type StockMovementWhereUniqueInput = Prisma.AtLeast<{
@@ -535,12 +534,6 @@ export type StockMovementListRelationFilter = {
 
 export type StockMovementOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type StockMovementOrderByRelevanceInput = {
-  fields: Prisma.StockMovementOrderByRelevanceFieldEnum | Prisma.StockMovementOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type StockMovementCountOrderByAggregateInput = {
@@ -1680,7 +1673,53 @@ export type StockMovementSelect<ExtArgs extends runtime.Types.Extensions.Interna
   actor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["stockMovement"]>
 
+export type StockMovementSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  warehouseId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  movementType?: boolean
+  quantity?: boolean
+  unitCost?: boolean
+  totalCost?: boolean
+  referenceType?: boolean
+  referenceId?: boolean
+  notes?: boolean
+  actorUserId?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockMovement$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockMovement$lotArgs<ExtArgs>
+  actor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["stockMovement"]>
 
+export type StockMovementSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  warehouseId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  movementType?: boolean
+  quantity?: boolean
+  unitCost?: boolean
+  totalCost?: boolean
+  referenceType?: boolean
+  referenceId?: boolean
+  notes?: boolean
+  actorUserId?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockMovement$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockMovement$lotArgs<ExtArgs>
+  actor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["stockMovement"]>
 
 export type StockMovementSelectScalar = {
   id?: boolean
@@ -1702,6 +1741,22 @@ export type StockMovementSelectScalar = {
 
 export type StockMovementOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "warehouseId" | "productId" | "variantId" | "lotId" | "movementType" | "quantity" | "unitCost" | "totalCost" | "referenceType" | "referenceId" | "notes" | "actorUserId" | "createdAt", ExtArgs["result"]["stockMovement"]>
 export type StockMovementInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockMovement$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockMovement$lotArgs<ExtArgs>
+  actor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type StockMovementIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockMovement$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockMovement$lotArgs<ExtArgs>
+  actor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type StockMovementIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1854,6 +1909,30 @@ export interface StockMovementDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends StockMovementCreateManyArgs>(args?: Prisma.SelectSubset<T, StockMovementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many StockMovements and returns the data saved in the database.
+   * @param {StockMovementCreateManyAndReturnArgs} args - Arguments to create many StockMovements.
+   * @example
+   * // Create many StockMovements
+   * const stockMovement = await prisma.stockMovement.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many StockMovements and only return the `id`
+   * const stockMovementWithIdOnly = await prisma.stockMovement.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends StockMovementCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, StockMovementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockMovementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a StockMovement.
    * @param {StockMovementDeleteArgs} args - Arguments to delete one StockMovement.
    * @example
@@ -1916,6 +1995,36 @@ export interface StockMovementDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends StockMovementUpdateManyArgs>(args: Prisma.SelectSubset<T, StockMovementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more StockMovements and returns the data updated in the database.
+   * @param {StockMovementUpdateManyAndReturnArgs} args - Arguments to update many StockMovements.
+   * @example
+   * // Update many StockMovements
+   * const stockMovement = await prisma.stockMovement.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more StockMovements and only return the `id`
+   * const stockMovementWithIdOnly = await prisma.stockMovement.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends StockMovementUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, StockMovementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockMovementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one StockMovement.
@@ -2359,6 +2468,29 @@ export type StockMovementCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * StockMovement createManyAndReturn
+ */
+export type StockMovementCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockMovement
+   */
+  select?: Prisma.StockMovementSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockMovement
+   */
+  omit?: Prisma.StockMovementOmit<ExtArgs> | null
+  /**
+   * The data used to create many StockMovements.
+   */
+  data: Prisma.StockMovementCreateManyInput | Prisma.StockMovementCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockMovementIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * StockMovement update
  */
 export type StockMovementUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2400,6 +2532,36 @@ export type StockMovementUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many StockMovements to update.
    */
   limit?: number
+}
+
+/**
+ * StockMovement updateManyAndReturn
+ */
+export type StockMovementUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockMovement
+   */
+  select?: Prisma.StockMovementSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockMovement
+   */
+  omit?: Prisma.StockMovementOmit<ExtArgs> | null
+  /**
+   * The data used to update StockMovements.
+   */
+  data: Prisma.XOR<Prisma.StockMovementUpdateManyMutationInput, Prisma.StockMovementUncheckedUpdateManyInput>
+  /**
+   * Filter which StockMovements to update
+   */
+  where?: Prisma.StockMovementWhereInput
+  /**
+   * Limit how many StockMovements to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockMovementIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

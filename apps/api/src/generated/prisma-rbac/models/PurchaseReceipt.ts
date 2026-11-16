@@ -266,7 +266,6 @@ export type PurchaseReceiptOrderByWithRelationInput = {
   receivedBy?: Prisma.UserOrderByWithRelationInput
   lines?: Prisma.PurchaseReceiptLineOrderByRelationAggregateInput
   invoices?: Prisma.PurchaseInvoiceOrderByRelationAggregateInput
-  _relevance?: Prisma.PurchaseReceiptOrderByRelevanceInput
 }
 
 export type PurchaseReceiptWhereUniqueInput = Prisma.AtLeast<{
@@ -447,12 +446,6 @@ export type PurchaseReceiptListRelationFilter = {
 
 export type PurchaseReceiptOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PurchaseReceiptOrderByRelevanceInput = {
-  fields: Prisma.PurchaseReceiptOrderByRelevanceFieldEnum | Prisma.PurchaseReceiptOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PurchaseReceiptOrganizationIdReceiptNumberCompoundUniqueInput = {
@@ -1590,7 +1583,45 @@ export type PurchaseReceiptSelect<ExtArgs extends runtime.Types.Extensions.Inter
   _count?: boolean | Prisma.PurchaseReceiptCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["purchaseReceipt"]>
 
+export type PurchaseReceiptSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  receiptNumber?: boolean
+  purchaseOrderId?: boolean
+  supplierId?: boolean
+  warehouseId?: boolean
+  receivedDate?: boolean
+  status?: boolean
+  notes?: boolean
+  receivedById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  purchaseOrder?: boolean | Prisma.PurchaseReceipt$purchaseOrderArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  receivedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["purchaseReceipt"]>
 
+export type PurchaseReceiptSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  receiptNumber?: boolean
+  purchaseOrderId?: boolean
+  supplierId?: boolean
+  warehouseId?: boolean
+  receivedDate?: boolean
+  status?: boolean
+  notes?: boolean
+  receivedById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  purchaseOrder?: boolean | Prisma.PurchaseReceipt$purchaseOrderArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  receivedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["purchaseReceipt"]>
 
 export type PurchaseReceiptSelectScalar = {
   id?: boolean
@@ -1617,6 +1648,20 @@ export type PurchaseReceiptInclude<ExtArgs extends runtime.Types.Extensions.Inte
   lines?: boolean | Prisma.PurchaseReceipt$linesArgs<ExtArgs>
   invoices?: boolean | Prisma.PurchaseReceipt$invoicesArgs<ExtArgs>
   _count?: boolean | Prisma.PurchaseReceiptCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type PurchaseReceiptIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  purchaseOrder?: boolean | Prisma.PurchaseReceipt$purchaseOrderArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  receivedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type PurchaseReceiptIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  purchaseOrder?: boolean | Prisma.PurchaseReceipt$purchaseOrderArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  receivedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $PurchaseReceiptPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1761,6 +1806,30 @@ export interface PurchaseReceiptDelegate<ExtArgs extends runtime.Types.Extension
   createMany<T extends PurchaseReceiptCreateManyArgs>(args?: Prisma.SelectSubset<T, PurchaseReceiptCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PurchaseReceipts and returns the data saved in the database.
+   * @param {PurchaseReceiptCreateManyAndReturnArgs} args - Arguments to create many PurchaseReceipts.
+   * @example
+   * // Create many PurchaseReceipts
+   * const purchaseReceipt = await prisma.purchaseReceipt.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PurchaseReceipts and only return the `id`
+   * const purchaseReceiptWithIdOnly = await prisma.purchaseReceipt.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PurchaseReceiptCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PurchaseReceiptCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseReceiptPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PurchaseReceipt.
    * @param {PurchaseReceiptDeleteArgs} args - Arguments to delete one PurchaseReceipt.
    * @example
@@ -1823,6 +1892,36 @@ export interface PurchaseReceiptDelegate<ExtArgs extends runtime.Types.Extension
    * 
    */
   updateMany<T extends PurchaseReceiptUpdateManyArgs>(args: Prisma.SelectSubset<T, PurchaseReceiptUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PurchaseReceipts and returns the data updated in the database.
+   * @param {PurchaseReceiptUpdateManyAndReturnArgs} args - Arguments to update many PurchaseReceipts.
+   * @example
+   * // Update many PurchaseReceipts
+   * const purchaseReceipt = await prisma.purchaseReceipt.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PurchaseReceipts and only return the `id`
+   * const purchaseReceiptWithIdOnly = await prisma.purchaseReceipt.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PurchaseReceiptUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PurchaseReceiptUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseReceiptPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PurchaseReceipt.
@@ -2264,6 +2363,29 @@ export type PurchaseReceiptCreateManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * PurchaseReceipt createManyAndReturn
+ */
+export type PurchaseReceiptCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseReceipt
+   */
+  select?: Prisma.PurchaseReceiptSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseReceipt
+   */
+  omit?: Prisma.PurchaseReceiptOmit<ExtArgs> | null
+  /**
+   * The data used to create many PurchaseReceipts.
+   */
+  data: Prisma.PurchaseReceiptCreateManyInput | Prisma.PurchaseReceiptCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseReceiptIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PurchaseReceipt update
  */
 export type PurchaseReceiptUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2305,6 +2427,36 @@ export type PurchaseReceiptUpdateManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many PurchaseReceipts to update.
    */
   limit?: number
+}
+
+/**
+ * PurchaseReceipt updateManyAndReturn
+ */
+export type PurchaseReceiptUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseReceipt
+   */
+  select?: Prisma.PurchaseReceiptSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseReceipt
+   */
+  omit?: Prisma.PurchaseReceiptOmit<ExtArgs> | null
+  /**
+   * The data used to update PurchaseReceipts.
+   */
+  data: Prisma.XOR<Prisma.PurchaseReceiptUpdateManyMutationInput, Prisma.PurchaseReceiptUncheckedUpdateManyInput>
+  /**
+   * Filter which PurchaseReceipts to update
+   */
+  where?: Prisma.PurchaseReceiptWhereInput
+  /**
+   * Limit how many PurchaseReceipts to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseReceiptIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

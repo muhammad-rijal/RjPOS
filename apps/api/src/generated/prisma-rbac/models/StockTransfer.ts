@@ -353,7 +353,6 @@ export type StockTransferOrderByWithRelationInput = {
   linkedTransfer?: Prisma.StockTransferOrderByWithRelationInput
   pairedTransfers?: Prisma.StockTransferOrderByRelationAggregateInput
   lines?: Prisma.StockTransferLineOrderByRelationAggregateInput
-  _relevance?: Prisma.StockTransferOrderByRelevanceInput
 }
 
 export type StockTransferWhereUniqueInput = Prisma.AtLeast<{
@@ -629,12 +628,6 @@ export type StockTransferOrderByRelationAggregateInput = {
 export type StockTransferNullableScalarRelationFilter = {
   is?: Prisma.StockTransferWhereInput | null
   isNot?: Prisma.StockTransferWhereInput | null
-}
-
-export type StockTransferOrderByRelevanceInput = {
-  fields: Prisma.StockTransferOrderByRelevanceFieldEnum | Prisma.StockTransferOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type StockTransferOrganizationIdTransferNumberCompoundUniqueInput = {
@@ -2803,7 +2796,69 @@ export type StockTransferSelect<ExtArgs extends runtime.Types.Extensions.Interna
   _count?: boolean | Prisma.StockTransferCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["stockTransfer"]>
 
+export type StockTransferSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  transferNumber?: boolean
+  fromWarehouseId?: boolean
+  toWarehouseId?: boolean
+  direction?: boolean
+  status?: boolean
+  requisitionId?: boolean
+  deliveryBatchId?: boolean
+  linkedTransferId?: boolean
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: boolean
+  failedAt?: boolean
+  failedById?: boolean
+  dispatchDate?: boolean
+  receiveDate?: boolean
+  notes?: boolean
+  createdById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  fromWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  toWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  failedBy?: boolean | Prisma.StockTransfer$failedByArgs<ExtArgs>
+  requisition?: boolean | Prisma.StockTransfer$requisitionArgs<ExtArgs>
+  deliveryBatch?: boolean | Prisma.StockTransfer$deliveryBatchArgs<ExtArgs>
+  linkedTransfer?: boolean | Prisma.StockTransfer$linkedTransferArgs<ExtArgs>
+}, ExtArgs["result"]["stockTransfer"]>
 
+export type StockTransferSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  transferNumber?: boolean
+  fromWarehouseId?: boolean
+  toWarehouseId?: boolean
+  direction?: boolean
+  status?: boolean
+  requisitionId?: boolean
+  deliveryBatchId?: boolean
+  linkedTransferId?: boolean
+  isReturnTransfer?: boolean
+  deliveryFailed?: boolean
+  failureReason?: boolean
+  failedAt?: boolean
+  failedById?: boolean
+  dispatchDate?: boolean
+  receiveDate?: boolean
+  notes?: boolean
+  createdById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  fromWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  toWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  failedBy?: boolean | Prisma.StockTransfer$failedByArgs<ExtArgs>
+  requisition?: boolean | Prisma.StockTransfer$requisitionArgs<ExtArgs>
+  deliveryBatch?: boolean | Prisma.StockTransfer$deliveryBatchArgs<ExtArgs>
+  linkedTransfer?: boolean | Prisma.StockTransfer$linkedTransferArgs<ExtArgs>
+}, ExtArgs["result"]["stockTransfer"]>
 
 export type StockTransferSelectScalar = {
   id?: boolean
@@ -2842,6 +2897,26 @@ export type StockTransferInclude<ExtArgs extends runtime.Types.Extensions.Intern
   pairedTransfers?: boolean | Prisma.StockTransfer$pairedTransfersArgs<ExtArgs>
   lines?: boolean | Prisma.StockTransfer$linesArgs<ExtArgs>
   _count?: boolean | Prisma.StockTransferCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type StockTransferIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  fromWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  toWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  failedBy?: boolean | Prisma.StockTransfer$failedByArgs<ExtArgs>
+  requisition?: boolean | Prisma.StockTransfer$requisitionArgs<ExtArgs>
+  deliveryBatch?: boolean | Prisma.StockTransfer$deliveryBatchArgs<ExtArgs>
+  linkedTransfer?: boolean | Prisma.StockTransfer$linkedTransferArgs<ExtArgs>
+}
+export type StockTransferIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  fromWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  toWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  failedBy?: boolean | Prisma.StockTransfer$failedByArgs<ExtArgs>
+  requisition?: boolean | Prisma.StockTransfer$requisitionArgs<ExtArgs>
+  deliveryBatch?: boolean | Prisma.StockTransfer$deliveryBatchArgs<ExtArgs>
+  linkedTransfer?: boolean | Prisma.StockTransfer$linkedTransferArgs<ExtArgs>
 }
 
 export type $StockTransferPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2998,6 +3073,30 @@ export interface StockTransferDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends StockTransferCreateManyArgs>(args?: Prisma.SelectSubset<T, StockTransferCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many StockTransfers and returns the data saved in the database.
+   * @param {StockTransferCreateManyAndReturnArgs} args - Arguments to create many StockTransfers.
+   * @example
+   * // Create many StockTransfers
+   * const stockTransfer = await prisma.stockTransfer.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many StockTransfers and only return the `id`
+   * const stockTransferWithIdOnly = await prisma.stockTransfer.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends StockTransferCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, StockTransferCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a StockTransfer.
    * @param {StockTransferDeleteArgs} args - Arguments to delete one StockTransfer.
    * @example
@@ -3060,6 +3159,36 @@ export interface StockTransferDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends StockTransferUpdateManyArgs>(args: Prisma.SelectSubset<T, StockTransferUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more StockTransfers and returns the data updated in the database.
+   * @param {StockTransferUpdateManyAndReturnArgs} args - Arguments to update many StockTransfers.
+   * @example
+   * // Update many StockTransfers
+   * const stockTransfer = await prisma.stockTransfer.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more StockTransfers and only return the `id`
+   * const stockTransferWithIdOnly = await prisma.stockTransfer.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends StockTransferUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, StockTransferUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockTransferPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one StockTransfer.
@@ -3513,6 +3642,29 @@ export type StockTransferCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * StockTransfer createManyAndReturn
+ */
+export type StockTransferCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockTransfer
+   */
+  select?: Prisma.StockTransferSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockTransfer
+   */
+  omit?: Prisma.StockTransferOmit<ExtArgs> | null
+  /**
+   * The data used to create many StockTransfers.
+   */
+  data: Prisma.StockTransferCreateManyInput | Prisma.StockTransferCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockTransferIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * StockTransfer update
  */
 export type StockTransferUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3554,6 +3706,36 @@ export type StockTransferUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many StockTransfers to update.
    */
   limit?: number
+}
+
+/**
+ * StockTransfer updateManyAndReturn
+ */
+export type StockTransferUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockTransfer
+   */
+  select?: Prisma.StockTransferSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockTransfer
+   */
+  omit?: Prisma.StockTransferOmit<ExtArgs> | null
+  /**
+   * The data used to update StockTransfers.
+   */
+  data: Prisma.XOR<Prisma.StockTransferUpdateManyMutationInput, Prisma.StockTransferUncheckedUpdateManyInput>
+  /**
+   * Filter which StockTransfers to update
+   */
+  where?: Prisma.StockTransferWhereInput
+  /**
+   * Limit how many StockTransfers to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockTransferIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

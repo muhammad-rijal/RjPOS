@@ -242,7 +242,6 @@ export type PromotionTierOrderByWithRelationInput = {
   discountValue?: Prisma.SortOrder
   tierType?: Prisma.SortOrder
   promotion?: Prisma.PromotionOrderByWithRelationInput
-  _relevance?: Prisma.PromotionTierOrderByRelevanceInput
 }
 
 export type PromotionTierWhereUniqueInput = Prisma.AtLeast<{
@@ -354,12 +353,6 @@ export type PromotionTierListRelationFilter = {
 
 export type PromotionTierOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PromotionTierOrderByRelevanceInput = {
-  fields: Prisma.PromotionTierOrderByRelevanceFieldEnum | Prisma.PromotionTierOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PromotionTierCountOrderByAggregateInput = {
@@ -545,7 +538,25 @@ export type PromotionTierSelect<ExtArgs extends runtime.Types.Extensions.Interna
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["promotionTier"]>
 
+export type PromotionTierSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  promotionId?: boolean
+  tierNumber?: boolean
+  minThreshold?: boolean
+  discountValue?: boolean
+  tierType?: boolean
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["promotionTier"]>
 
+export type PromotionTierSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  promotionId?: boolean
+  tierNumber?: boolean
+  minThreshold?: boolean
+  discountValue?: boolean
+  tierType?: boolean
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["promotionTier"]>
 
 export type PromotionTierSelectScalar = {
   id?: boolean
@@ -558,6 +569,12 @@ export type PromotionTierSelectScalar = {
 
 export type PromotionTierOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "promotionId" | "tierNumber" | "minThreshold" | "discountValue" | "tierType", ExtArgs["result"]["promotionTier"]>
 export type PromotionTierInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+}
+export type PromotionTierIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+}
+export type PromotionTierIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
 }
 
@@ -691,6 +708,30 @@ export interface PromotionTierDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends PromotionTierCreateManyArgs>(args?: Prisma.SelectSubset<T, PromotionTierCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PromotionTiers and returns the data saved in the database.
+   * @param {PromotionTierCreateManyAndReturnArgs} args - Arguments to create many PromotionTiers.
+   * @example
+   * // Create many PromotionTiers
+   * const promotionTier = await prisma.promotionTier.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PromotionTiers and only return the `id`
+   * const promotionTierWithIdOnly = await prisma.promotionTier.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PromotionTierCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PromotionTierCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionTierPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PromotionTier.
    * @param {PromotionTierDeleteArgs} args - Arguments to delete one PromotionTier.
    * @example
@@ -753,6 +794,36 @@ export interface PromotionTierDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends PromotionTierUpdateManyArgs>(args: Prisma.SelectSubset<T, PromotionTierUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PromotionTiers and returns the data updated in the database.
+   * @param {PromotionTierUpdateManyAndReturnArgs} args - Arguments to update many PromotionTiers.
+   * @example
+   * // Update many PromotionTiers
+   * const promotionTier = await prisma.promotionTier.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PromotionTiers and only return the `id`
+   * const promotionTierWithIdOnly = await prisma.promotionTier.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PromotionTierUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PromotionTierUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionTierPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PromotionTier.
@@ -1182,6 +1253,29 @@ export type PromotionTierCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * PromotionTier createManyAndReturn
+ */
+export type PromotionTierCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionTier
+   */
+  select?: Prisma.PromotionTierSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionTier
+   */
+  omit?: Prisma.PromotionTierOmit<ExtArgs> | null
+  /**
+   * The data used to create many PromotionTiers.
+   */
+  data: Prisma.PromotionTierCreateManyInput | Prisma.PromotionTierCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionTierIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PromotionTier update
  */
 export type PromotionTierUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1223,6 +1317,36 @@ export type PromotionTierUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many PromotionTiers to update.
    */
   limit?: number
+}
+
+/**
+ * PromotionTier updateManyAndReturn
+ */
+export type PromotionTierUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionTier
+   */
+  select?: Prisma.PromotionTierSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionTier
+   */
+  omit?: Prisma.PromotionTierOmit<ExtArgs> | null
+  /**
+   * The data used to update PromotionTiers.
+   */
+  data: Prisma.XOR<Prisma.PromotionTierUpdateManyMutationInput, Prisma.PromotionTierUncheckedUpdateManyInput>
+  /**
+   * Filter which PromotionTiers to update
+   */
+  where?: Prisma.PromotionTierWhereInput
+  /**
+   * Limit how many PromotionTiers to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionTierIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

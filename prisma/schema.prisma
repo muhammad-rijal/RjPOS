@@ -5,7 +5,7 @@ generator client {
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -611,8 +611,8 @@ model Outlet {
   name              String             @db.VarChar(150)
   status            OutletStatus       @default(ACTIVE)
   timezone          String             @default("Asia/Makassar") @db.VarChar(64)
-  logoUrl           String?            @db.LongText
-  promoMediaUrl     String?            @db.LongText
+  logoUrl           String?            @db.Text
+  promoMediaUrl     String?            @db.Text
   promoMediaType    String?            @default("IMAGE") @db.VarChar(20)
   promoBannerText   String?            @db.Text
   address           String?            @db.Text
@@ -683,7 +683,7 @@ model Warehouse {
   outletId        String?
   code            String             @db.VarChar(50)
   name            String             @db.VarChar(150)
-  logoUrl         String?            @db.LongText
+  logoUrl         String?            @db.Text
   address         String?            @db.Text
   phone           String?            @db.VarChar(50)
   email           String?            @db.VarChar(100)
@@ -833,7 +833,7 @@ model Product {
   name              String                 @db.VarChar(150)
   sku               String                 @db.VarChar(100)
   barcode           String?                @db.VarChar(100)
-  imageUrl          String?                @db.LongText
+  imageUrl          String?                @db.Text
   description       String?                @db.Text
   type              ProductType            @default(STORABLE)
   categoryId        String?
@@ -1062,7 +1062,7 @@ model ProductVariant {
   sku               String                      @db.VarChar(100)
   barcode           String?                     @db.VarChar(100)
   variantName       String                      @db.VarChar(200)
-  imageUrl          String?                     @db.LongText
+  imageUrl          String?                     @db.Text
   priceExtraTotal   Float                       @default(0)
   finalPrice        Float                       @default(0)
   costPrice         Float                       @default(0)
@@ -1445,7 +1445,7 @@ model StockBalance {
   variant        ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
   lot            ProductLot?     @relation(fields: [lotId], references: [id], onDelete: Restrict)
 
-  @@unique([organizationId(length: 36), warehouseId(length: 36), productId(length: 36), variantId(length: 36), lotId(length: 36)])
+  @@unique([organizationId, warehouseId, productId, variantId, lotId])
   @@map("stock_balances")
 }
 

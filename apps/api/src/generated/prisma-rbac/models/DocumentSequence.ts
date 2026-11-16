@@ -294,7 +294,6 @@ export type DocumentSequenceOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   outlet?: Prisma.OutletOrderByWithRelationInput
-  _relevance?: Prisma.DocumentSequenceOrderByRelevanceInput
 }
 
 export type DocumentSequenceWhereUniqueInput = Prisma.AtLeast<{
@@ -467,12 +466,6 @@ export type DocumentSequenceListRelationFilter = {
 
 export type DocumentSequenceOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type DocumentSequenceOrderByRelevanceInput = {
-  fields: Prisma.DocumentSequenceOrderByRelevanceFieldEnum | Prisma.DocumentSequenceOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type DocumentSequenceOrganizationIdOutletIdDocTypeCompoundUniqueInput = {
@@ -881,7 +874,39 @@ export type DocumentSequenceSelect<ExtArgs extends runtime.Types.Extensions.Inte
   outlet?: boolean | Prisma.DocumentSequence$outletArgs<ExtArgs>
 }, ExtArgs["result"]["documentSequence"]>
 
+export type DocumentSequenceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  docType?: boolean
+  prefix?: boolean
+  suffix?: boolean
+  currentSeq?: boolean
+  seqLength?: boolean
+  resetCycle?: boolean
+  lastResetAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.DocumentSequence$outletArgs<ExtArgs>
+}, ExtArgs["result"]["documentSequence"]>
 
+export type DocumentSequenceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  docType?: boolean
+  prefix?: boolean
+  suffix?: boolean
+  currentSeq?: boolean
+  seqLength?: boolean
+  resetCycle?: boolean
+  lastResetAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.DocumentSequence$outletArgs<ExtArgs>
+}, ExtArgs["result"]["documentSequence"]>
 
 export type DocumentSequenceSelectScalar = {
   id?: boolean
@@ -900,6 +925,14 @@ export type DocumentSequenceSelectScalar = {
 
 export type DocumentSequenceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "docType" | "prefix" | "suffix" | "currentSeq" | "seqLength" | "resetCycle" | "lastResetAt" | "createdAt" | "updatedAt", ExtArgs["result"]["documentSequence"]>
 export type DocumentSequenceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.DocumentSequence$outletArgs<ExtArgs>
+}
+export type DocumentSequenceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.DocumentSequence$outletArgs<ExtArgs>
+}
+export type DocumentSequenceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.DocumentSequence$outletArgs<ExtArgs>
 }
@@ -1041,6 +1074,30 @@ export interface DocumentSequenceDelegate<ExtArgs extends runtime.Types.Extensio
   createMany<T extends DocumentSequenceCreateManyArgs>(args?: Prisma.SelectSubset<T, DocumentSequenceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many DocumentSequences and returns the data saved in the database.
+   * @param {DocumentSequenceCreateManyAndReturnArgs} args - Arguments to create many DocumentSequences.
+   * @example
+   * // Create many DocumentSequences
+   * const documentSequence = await prisma.documentSequence.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many DocumentSequences and only return the `id`
+   * const documentSequenceWithIdOnly = await prisma.documentSequence.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends DocumentSequenceCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, DocumentSequenceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentSequencePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a DocumentSequence.
    * @param {DocumentSequenceDeleteArgs} args - Arguments to delete one DocumentSequence.
    * @example
@@ -1103,6 +1160,36 @@ export interface DocumentSequenceDelegate<ExtArgs extends runtime.Types.Extensio
    * 
    */
   updateMany<T extends DocumentSequenceUpdateManyArgs>(args: Prisma.SelectSubset<T, DocumentSequenceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more DocumentSequences and returns the data updated in the database.
+   * @param {DocumentSequenceUpdateManyAndReturnArgs} args - Arguments to update many DocumentSequences.
+   * @example
+   * // Update many DocumentSequences
+   * const documentSequence = await prisma.documentSequence.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more DocumentSequences and only return the `id`
+   * const documentSequenceWithIdOnly = await prisma.documentSequence.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends DocumentSequenceUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, DocumentSequenceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentSequencePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one DocumentSequence.
@@ -1539,6 +1626,29 @@ export type DocumentSequenceCreateManyArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
+ * DocumentSequence createManyAndReturn
+ */
+export type DocumentSequenceCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocumentSequence
+   */
+  select?: Prisma.DocumentSequenceSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the DocumentSequence
+   */
+  omit?: Prisma.DocumentSequenceOmit<ExtArgs> | null
+  /**
+   * The data used to create many DocumentSequences.
+   */
+  data: Prisma.DocumentSequenceCreateManyInput | Prisma.DocumentSequenceCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentSequenceIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * DocumentSequence update
  */
 export type DocumentSequenceUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1580,6 +1690,36 @@ export type DocumentSequenceUpdateManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many DocumentSequences to update.
    */
   limit?: number
+}
+
+/**
+ * DocumentSequence updateManyAndReturn
+ */
+export type DocumentSequenceUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DocumentSequence
+   */
+  select?: Prisma.DocumentSequenceSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the DocumentSequence
+   */
+  omit?: Prisma.DocumentSequenceOmit<ExtArgs> | null
+  /**
+   * The data used to update DocumentSequences.
+   */
+  data: Prisma.XOR<Prisma.DocumentSequenceUpdateManyMutationInput, Prisma.DocumentSequenceUncheckedUpdateManyInput>
+  /**
+   * Filter which DocumentSequences to update
+   */
+  where?: Prisma.DocumentSequenceWhereInput
+  /**
+   * Limit how many DocumentSequences to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentSequenceIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

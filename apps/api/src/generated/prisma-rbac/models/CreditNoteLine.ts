@@ -277,7 +277,6 @@ export type CreditNoteLineOrderByWithRelationInput = {
   taxAmount?: Prisma.SortOrder
   subtotal?: Prisma.SortOrder
   creditNote?: Prisma.CreditNoteOrderByWithRelationInput
-  _relevance?: Prisma.CreditNoteLineOrderByRelevanceInput
 }
 
 export type CreditNoteLineWhereUniqueInput = Prisma.AtLeast<{
@@ -419,12 +418,6 @@ export type CreditNoteLineListRelationFilter = {
 
 export type CreditNoteLineOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type CreditNoteLineOrderByRelevanceInput = {
-  fields: Prisma.CreditNoteLineOrderByRelevanceFieldEnum | Prisma.CreditNoteLineOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type CreditNoteLineCountOrderByAggregateInput = {
@@ -643,7 +636,31 @@ export type CreditNoteLineSelect<ExtArgs extends runtime.Types.Extensions.Intern
   creditNote?: boolean | Prisma.CreditNoteDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["creditNoteLine"]>
 
+export type CreditNoteLineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  creditNoteId?: boolean
+  productId?: boolean
+  description?: boolean
+  quantity?: boolean
+  unitPrice?: boolean
+  taxRate?: boolean
+  taxAmount?: boolean
+  subtotal?: boolean
+  creditNote?: boolean | Prisma.CreditNoteDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["creditNoteLine"]>
 
+export type CreditNoteLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  creditNoteId?: boolean
+  productId?: boolean
+  description?: boolean
+  quantity?: boolean
+  unitPrice?: boolean
+  taxRate?: boolean
+  taxAmount?: boolean
+  subtotal?: boolean
+  creditNote?: boolean | Prisma.CreditNoteDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["creditNoteLine"]>
 
 export type CreditNoteLineSelectScalar = {
   id?: boolean
@@ -659,6 +676,12 @@ export type CreditNoteLineSelectScalar = {
 
 export type CreditNoteLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "creditNoteId" | "productId" | "description" | "quantity" | "unitPrice" | "taxRate" | "taxAmount" | "subtotal", ExtArgs["result"]["creditNoteLine"]>
 export type CreditNoteLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  creditNote?: boolean | Prisma.CreditNoteDefaultArgs<ExtArgs>
+}
+export type CreditNoteLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  creditNote?: boolean | Prisma.CreditNoteDefaultArgs<ExtArgs>
+}
+export type CreditNoteLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   creditNote?: boolean | Prisma.CreditNoteDefaultArgs<ExtArgs>
 }
 
@@ -795,6 +818,30 @@ export interface CreditNoteLineDelegate<ExtArgs extends runtime.Types.Extensions
   createMany<T extends CreditNoteLineCreateManyArgs>(args?: Prisma.SelectSubset<T, CreditNoteLineCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many CreditNoteLines and returns the data saved in the database.
+   * @param {CreditNoteLineCreateManyAndReturnArgs} args - Arguments to create many CreditNoteLines.
+   * @example
+   * // Create many CreditNoteLines
+   * const creditNoteLine = await prisma.creditNoteLine.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many CreditNoteLines and only return the `id`
+   * const creditNoteLineWithIdOnly = await prisma.creditNoteLine.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends CreditNoteLineCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, CreditNoteLineCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CreditNoteLinePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a CreditNoteLine.
    * @param {CreditNoteLineDeleteArgs} args - Arguments to delete one CreditNoteLine.
    * @example
@@ -857,6 +904,36 @@ export interface CreditNoteLineDelegate<ExtArgs extends runtime.Types.Extensions
    * 
    */
   updateMany<T extends CreditNoteLineUpdateManyArgs>(args: Prisma.SelectSubset<T, CreditNoteLineUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more CreditNoteLines and returns the data updated in the database.
+   * @param {CreditNoteLineUpdateManyAndReturnArgs} args - Arguments to update many CreditNoteLines.
+   * @example
+   * // Update many CreditNoteLines
+   * const creditNoteLine = await prisma.creditNoteLine.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more CreditNoteLines and only return the `id`
+   * const creditNoteLineWithIdOnly = await prisma.creditNoteLine.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends CreditNoteLineUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, CreditNoteLineUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CreditNoteLinePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one CreditNoteLine.
@@ -1289,6 +1366,29 @@ export type CreditNoteLineCreateManyArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
+ * CreditNoteLine createManyAndReturn
+ */
+export type CreditNoteLineCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CreditNoteLine
+   */
+  select?: Prisma.CreditNoteLineSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the CreditNoteLine
+   */
+  omit?: Prisma.CreditNoteLineOmit<ExtArgs> | null
+  /**
+   * The data used to create many CreditNoteLines.
+   */
+  data: Prisma.CreditNoteLineCreateManyInput | Prisma.CreditNoteLineCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CreditNoteLineIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * CreditNoteLine update
  */
 export type CreditNoteLineUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1330,6 +1430,36 @@ export type CreditNoteLineUpdateManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many CreditNoteLines to update.
    */
   limit?: number
+}
+
+/**
+ * CreditNoteLine updateManyAndReturn
+ */
+export type CreditNoteLineUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CreditNoteLine
+   */
+  select?: Prisma.CreditNoteLineSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the CreditNoteLine
+   */
+  omit?: Prisma.CreditNoteLineOmit<ExtArgs> | null
+  /**
+   * The data used to update CreditNoteLines.
+   */
+  data: Prisma.XOR<Prisma.CreditNoteLineUpdateManyMutationInput, Prisma.CreditNoteLineUncheckedUpdateManyInput>
+  /**
+   * Filter which CreditNoteLines to update
+   */
+  where?: Prisma.CreditNoteLineWhereInput
+  /**
+   * Limit how many CreditNoteLines to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CreditNoteLineIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

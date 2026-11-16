@@ -402,7 +402,6 @@ export type SalesOrderLineOrderByWithRelationInput = {
   lot?: Prisma.ProductLotOrderByWithRelationInput
   uom?: Prisma.UomOrderByWithRelationInput
   ticketItems?: Prisma.KitchenTicketItemOrderByRelationAggregateInput
-  _relevance?: Prisma.SalesOrderLineOrderByRelevanceInput
 }
 
 export type SalesOrderLineWhereUniqueInput = Prisma.AtLeast<{
@@ -659,12 +658,6 @@ export type SalesOrderLineListRelationFilter = {
 
 export type SalesOrderLineOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type SalesOrderLineOrderByRelevanceInput = {
-  fields: Prisma.SalesOrderLineOrderByRelevanceFieldEnum | Prisma.SalesOrderLineOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type SalesOrderLineCountOrderByAggregateInput = {
@@ -1994,7 +1987,61 @@ export type SalesOrderLineSelect<ExtArgs extends runtime.Types.Extensions.Intern
   _count?: boolean | Prisma.SalesOrderLineCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["salesOrderLine"]>
 
+export type SalesOrderLineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  salesOrderId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  uomId?: boolean
+  parentLineId?: boolean
+  quantity?: boolean
+  unitPrice?: boolean
+  packagingFee?: boolean
+  isTakeAway?: boolean
+  unitCost?: boolean
+  discountAmount?: boolean
+  taxRate?: boolean
+  taxAmount?: boolean
+  subtotal?: boolean
+  kitchenStatus?: boolean
+  kitchenNotes?: boolean
+  batchRound?: boolean
+  notes?: boolean
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.SalesOrderLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.SalesOrderLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["salesOrderLine"]>
 
+export type SalesOrderLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  salesOrderId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  uomId?: boolean
+  parentLineId?: boolean
+  quantity?: boolean
+  unitPrice?: boolean
+  packagingFee?: boolean
+  isTakeAway?: boolean
+  unitCost?: boolean
+  discountAmount?: boolean
+  taxRate?: boolean
+  taxAmount?: boolean
+  subtotal?: boolean
+  kitchenStatus?: boolean
+  kitchenNotes?: boolean
+  batchRound?: boolean
+  notes?: boolean
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.SalesOrderLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.SalesOrderLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["salesOrderLine"]>
 
 export type SalesOrderLineSelectScalar = {
   id?: boolean
@@ -2028,6 +2075,20 @@ export type SalesOrderLineInclude<ExtArgs extends runtime.Types.Extensions.Inter
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
   ticketItems?: boolean | Prisma.SalesOrderLine$ticketItemsArgs<ExtArgs>
   _count?: boolean | Prisma.SalesOrderLineCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type SalesOrderLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.SalesOrderLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.SalesOrderLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}
+export type SalesOrderLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.SalesOrderLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.SalesOrderLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }
 
 export type $SalesOrderLinePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2179,6 +2240,30 @@ export interface SalesOrderLineDelegate<ExtArgs extends runtime.Types.Extensions
   createMany<T extends SalesOrderLineCreateManyArgs>(args?: Prisma.SelectSubset<T, SalesOrderLineCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many SalesOrderLines and returns the data saved in the database.
+   * @param {SalesOrderLineCreateManyAndReturnArgs} args - Arguments to create many SalesOrderLines.
+   * @example
+   * // Create many SalesOrderLines
+   * const salesOrderLine = await prisma.salesOrderLine.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many SalesOrderLines and only return the `id`
+   * const salesOrderLineWithIdOnly = await prisma.salesOrderLine.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends SalesOrderLineCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, SalesOrderLineCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesOrderLinePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a SalesOrderLine.
    * @param {SalesOrderLineDeleteArgs} args - Arguments to delete one SalesOrderLine.
    * @example
@@ -2241,6 +2326,36 @@ export interface SalesOrderLineDelegate<ExtArgs extends runtime.Types.Extensions
    * 
    */
   updateMany<T extends SalesOrderLineUpdateManyArgs>(args: Prisma.SelectSubset<T, SalesOrderLineUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more SalesOrderLines and returns the data updated in the database.
+   * @param {SalesOrderLineUpdateManyAndReturnArgs} args - Arguments to update many SalesOrderLines.
+   * @example
+   * // Update many SalesOrderLines
+   * const salesOrderLine = await prisma.salesOrderLine.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more SalesOrderLines and only return the `id`
+   * const salesOrderLineWithIdOnly = await prisma.salesOrderLine.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends SalesOrderLineUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, SalesOrderLineUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesOrderLinePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one SalesOrderLine.
@@ -2689,6 +2804,29 @@ export type SalesOrderLineCreateManyArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
+ * SalesOrderLine createManyAndReturn
+ */
+export type SalesOrderLineCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesOrderLine
+   */
+  select?: Prisma.SalesOrderLineSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesOrderLine
+   */
+  omit?: Prisma.SalesOrderLineOmit<ExtArgs> | null
+  /**
+   * The data used to create many SalesOrderLines.
+   */
+  data: Prisma.SalesOrderLineCreateManyInput | Prisma.SalesOrderLineCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesOrderLineIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * SalesOrderLine update
  */
 export type SalesOrderLineUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2730,6 +2868,36 @@ export type SalesOrderLineUpdateManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many SalesOrderLines to update.
    */
   limit?: number
+}
+
+/**
+ * SalesOrderLine updateManyAndReturn
+ */
+export type SalesOrderLineUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesOrderLine
+   */
+  select?: Prisma.SalesOrderLineSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesOrderLine
+   */
+  omit?: Prisma.SalesOrderLineOmit<ExtArgs> | null
+  /**
+   * The data used to update SalesOrderLines.
+   */
+  data: Prisma.XOR<Prisma.SalesOrderLineUpdateManyMutationInput, Prisma.SalesOrderLineUncheckedUpdateManyInput>
+  /**
+   * Filter which SalesOrderLines to update
+   */
+  where?: Prisma.SalesOrderLineWhereInput
+  /**
+   * Limit how many SalesOrderLines to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesOrderLineIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

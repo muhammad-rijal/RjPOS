@@ -247,7 +247,6 @@ export type ProductUomConversionOrderByWithRelationInput = {
   product?: Prisma.ProductOrderByWithRelationInput
   fromUom?: Prisma.UomOrderByWithRelationInput
   toUom?: Prisma.UomOrderByWithRelationInput
-  _relevance?: Prisma.ProductUomConversionOrderByRelevanceInput
 }
 
 export type ProductUomConversionWhereUniqueInput = Prisma.AtLeast<{
@@ -370,12 +369,6 @@ export type ProductUomConversionListRelationFilter = {
 
 export type ProductUomConversionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ProductUomConversionOrderByRelevanceInput = {
-  fields: Prisma.ProductUomConversionOrderByRelevanceFieldEnum | Prisma.ProductUomConversionOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ProductUomConversionProductIdFromUomIdToUomIdCompoundUniqueInput = {
@@ -816,7 +809,31 @@ export type ProductUomConversionSelect<ExtArgs extends runtime.Types.Extensions.
   toUom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productUomConversion"]>
 
+export type ProductUomConversionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  productId?: boolean
+  fromUomId?: boolean
+  toUomId?: boolean
+  conversionRatio?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  fromUom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+  toUom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productUomConversion"]>
 
+export type ProductUomConversionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  productId?: boolean
+  fromUomId?: boolean
+  toUomId?: boolean
+  conversionRatio?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  fromUom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+  toUom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productUomConversion"]>
 
 export type ProductUomConversionSelectScalar = {
   id?: boolean
@@ -830,6 +847,16 @@ export type ProductUomConversionSelectScalar = {
 
 export type ProductUomConversionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "fromUomId" | "toUomId" | "conversionRatio" | "createdAt" | "updatedAt", ExtArgs["result"]["productUomConversion"]>
 export type ProductUomConversionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  fromUom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+  toUom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}
+export type ProductUomConversionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  fromUom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+  toUom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}
+export type ProductUomConversionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   fromUom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
   toUom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
@@ -968,6 +995,30 @@ export interface ProductUomConversionDelegate<ExtArgs extends runtime.Types.Exte
   createMany<T extends ProductUomConversionCreateManyArgs>(args?: Prisma.SelectSubset<T, ProductUomConversionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ProductUomConversions and returns the data saved in the database.
+   * @param {ProductUomConversionCreateManyAndReturnArgs} args - Arguments to create many ProductUomConversions.
+   * @example
+   * // Create many ProductUomConversions
+   * const productUomConversion = await prisma.productUomConversion.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ProductUomConversions and only return the `id`
+   * const productUomConversionWithIdOnly = await prisma.productUomConversion.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ProductUomConversionCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ProductUomConversionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductUomConversionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ProductUomConversion.
    * @param {ProductUomConversionDeleteArgs} args - Arguments to delete one ProductUomConversion.
    * @example
@@ -1030,6 +1081,36 @@ export interface ProductUomConversionDelegate<ExtArgs extends runtime.Types.Exte
    * 
    */
   updateMany<T extends ProductUomConversionUpdateManyArgs>(args: Prisma.SelectSubset<T, ProductUomConversionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ProductUomConversions and returns the data updated in the database.
+   * @param {ProductUomConversionUpdateManyAndReturnArgs} args - Arguments to update many ProductUomConversions.
+   * @example
+   * // Update many ProductUomConversions
+   * const productUomConversion = await prisma.productUomConversion.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ProductUomConversions and only return the `id`
+   * const productUomConversionWithIdOnly = await prisma.productUomConversion.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ProductUomConversionUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ProductUomConversionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductUomConversionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ProductUomConversion.
@@ -1462,6 +1543,29 @@ export type ProductUomConversionCreateManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * ProductUomConversion createManyAndReturn
+ */
+export type ProductUomConversionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductUomConversion
+   */
+  select?: Prisma.ProductUomConversionSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductUomConversion
+   */
+  omit?: Prisma.ProductUomConversionOmit<ExtArgs> | null
+  /**
+   * The data used to create many ProductUomConversions.
+   */
+  data: Prisma.ProductUomConversionCreateManyInput | Prisma.ProductUomConversionCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductUomConversionIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ProductUomConversion update
  */
 export type ProductUomConversionUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1503,6 +1607,36 @@ export type ProductUomConversionUpdateManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many ProductUomConversions to update.
    */
   limit?: number
+}
+
+/**
+ * ProductUomConversion updateManyAndReturn
+ */
+export type ProductUomConversionUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductUomConversion
+   */
+  select?: Prisma.ProductUomConversionSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductUomConversion
+   */
+  omit?: Prisma.ProductUomConversionOmit<ExtArgs> | null
+  /**
+   * The data used to update ProductUomConversions.
+   */
+  data: Prisma.XOR<Prisma.ProductUomConversionUpdateManyMutationInput, Prisma.ProductUomConversionUncheckedUpdateManyInput>
+  /**
+   * Filter which ProductUomConversions to update
+   */
+  where?: Prisma.ProductUomConversionWhereInput
+  /**
+   * Limit how many ProductUomConversions to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductUomConversionIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

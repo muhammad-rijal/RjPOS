@@ -338,7 +338,6 @@ export type SalesPaymentOrderByWithRelationInput = {
   posSession?: Prisma.PosSessionOrderByWithRelationInput
   cashier?: Prisma.UserOrderByWithRelationInput
   arAllocations?: Prisma.ArPaymentAllocationOrderByRelationAggregateInput
-  _relevance?: Prisma.SalesPaymentOrderByRelevanceInput
 }
 
 export type SalesPaymentWhereUniqueInput = Prisma.AtLeast<{
@@ -556,12 +555,6 @@ export type SalesPaymentListRelationFilter = {
 
 export type SalesPaymentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type SalesPaymentOrderByRelevanceInput = {
-  fields: Prisma.SalesPaymentOrderByRelevanceFieldEnum | Prisma.SalesPaymentOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type SalesPaymentOrganizationIdPaymentNumberCompoundUniqueInput = {
@@ -2092,7 +2085,57 @@ export type SalesPaymentSelect<ExtArgs extends runtime.Types.Extensions.Internal
   _count?: boolean | Prisma.SalesPaymentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["salesPayment"]>
 
+export type SalesPaymentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  salesInvoiceId?: boolean
+  salesOrderId?: boolean
+  paymentMethodId?: boolean
+  posSessionId?: boolean
+  cashierUserId?: boolean
+  paymentNumber?: boolean
+  amount?: boolean
+  paymentDate?: boolean
+  referenceNumber?: boolean
+  status?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesPayment$salesInvoiceArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.SalesPayment$salesOrderArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.PaymentMethodDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["salesPayment"]>
 
+export type SalesPaymentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  salesInvoiceId?: boolean
+  salesOrderId?: boolean
+  paymentMethodId?: boolean
+  posSessionId?: boolean
+  cashierUserId?: boolean
+  paymentNumber?: boolean
+  amount?: boolean
+  paymentDate?: boolean
+  referenceNumber?: boolean
+  status?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesPayment$salesInvoiceArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.SalesPayment$salesOrderArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.PaymentMethodDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["salesPayment"]>
 
 export type SalesPaymentSelectScalar = {
   id?: boolean
@@ -2124,6 +2167,24 @@ export type SalesPaymentInclude<ExtArgs extends runtime.Types.Extensions.Interna
   cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   arAllocations?: boolean | Prisma.SalesPayment$arAllocationsArgs<ExtArgs>
   _count?: boolean | Prisma.SalesPaymentCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type SalesPaymentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesPayment$salesInvoiceArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.SalesPayment$salesOrderArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.PaymentMethodDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type SalesPaymentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesPayment$salesInvoiceArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.SalesPayment$salesOrderArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.PaymentMethodDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $SalesPaymentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2273,6 +2334,30 @@ export interface SalesPaymentDelegate<ExtArgs extends runtime.Types.Extensions.I
   createMany<T extends SalesPaymentCreateManyArgs>(args?: Prisma.SelectSubset<T, SalesPaymentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many SalesPayments and returns the data saved in the database.
+   * @param {SalesPaymentCreateManyAndReturnArgs} args - Arguments to create many SalesPayments.
+   * @example
+   * // Create many SalesPayments
+   * const salesPayment = await prisma.salesPayment.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many SalesPayments and only return the `id`
+   * const salesPaymentWithIdOnly = await prisma.salesPayment.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends SalesPaymentCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, SalesPaymentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesPaymentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a SalesPayment.
    * @param {SalesPaymentDeleteArgs} args - Arguments to delete one SalesPayment.
    * @example
@@ -2335,6 +2420,36 @@ export interface SalesPaymentDelegate<ExtArgs extends runtime.Types.Extensions.I
    * 
    */
   updateMany<T extends SalesPaymentUpdateManyArgs>(args: Prisma.SelectSubset<T, SalesPaymentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more SalesPayments and returns the data updated in the database.
+   * @param {SalesPaymentUpdateManyAndReturnArgs} args - Arguments to update many SalesPayments.
+   * @example
+   * // Update many SalesPayments
+   * const salesPayment = await prisma.salesPayment.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more SalesPayments and only return the `id`
+   * const salesPaymentWithIdOnly = await prisma.salesPayment.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends SalesPaymentUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, SalesPaymentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesPaymentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one SalesPayment.
@@ -2781,6 +2896,29 @@ export type SalesPaymentCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * SalesPayment createManyAndReturn
+ */
+export type SalesPaymentCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesPayment
+   */
+  select?: Prisma.SalesPaymentSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesPayment
+   */
+  omit?: Prisma.SalesPaymentOmit<ExtArgs> | null
+  /**
+   * The data used to create many SalesPayments.
+   */
+  data: Prisma.SalesPaymentCreateManyInput | Prisma.SalesPaymentCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesPaymentIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * SalesPayment update
  */
 export type SalesPaymentUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2822,6 +2960,36 @@ export type SalesPaymentUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many SalesPayments to update.
    */
   limit?: number
+}
+
+/**
+ * SalesPayment updateManyAndReturn
+ */
+export type SalesPaymentUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesPayment
+   */
+  select?: Prisma.SalesPaymentSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesPayment
+   */
+  omit?: Prisma.SalesPaymentOmit<ExtArgs> | null
+  /**
+   * The data used to update SalesPayments.
+   */
+  data: Prisma.XOR<Prisma.SalesPaymentUpdateManyMutationInput, Prisma.SalesPaymentUncheckedUpdateManyInput>
+  /**
+   * Filter which SalesPayments to update
+   */
+  where?: Prisma.SalesPaymentWhereInput
+  /**
+   * Limit how many SalesPayments to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesPaymentIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

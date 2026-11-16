@@ -218,7 +218,6 @@ export type TrustedDeviceOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
-  _relevance?: Prisma.TrustedDeviceOrderByRelevanceInput
 }
 
 export type TrustedDeviceWhereUniqueInput = Prisma.AtLeast<{
@@ -348,12 +347,6 @@ export type TrustedDeviceListRelationFilter = {
 
 export type TrustedDeviceOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type TrustedDeviceOrderByRelevanceInput = {
-  fields: Prisma.TrustedDeviceOrderByRelevanceFieldEnum | Prisma.TrustedDeviceOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type TrustedDeviceCountOrderByAggregateInput = {
@@ -545,7 +538,29 @@ export type TrustedDeviceSelect<ExtArgs extends runtime.Types.Extensions.Interna
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["trustedDevice"]>
 
+export type TrustedDeviceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  userId?: boolean
+  deviceToken?: boolean
+  deviceName?: boolean
+  ipAddress?: boolean
+  userAgent?: boolean
+  expiresAt?: boolean
+  createdAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["trustedDevice"]>
 
+export type TrustedDeviceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  userId?: boolean
+  deviceToken?: boolean
+  deviceName?: boolean
+  ipAddress?: boolean
+  userAgent?: boolean
+  expiresAt?: boolean
+  createdAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["trustedDevice"]>
 
 export type TrustedDeviceSelectScalar = {
   id?: boolean
@@ -560,6 +575,12 @@ export type TrustedDeviceSelectScalar = {
 
 export type TrustedDeviceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "deviceToken" | "deviceName" | "ipAddress" | "userAgent" | "expiresAt" | "createdAt", ExtArgs["result"]["trustedDevice"]>
 export type TrustedDeviceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type TrustedDeviceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type TrustedDeviceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
@@ -695,6 +716,30 @@ export interface TrustedDeviceDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends TrustedDeviceCreateManyArgs>(args?: Prisma.SelectSubset<T, TrustedDeviceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many TrustedDevices and returns the data saved in the database.
+   * @param {TrustedDeviceCreateManyAndReturnArgs} args - Arguments to create many TrustedDevices.
+   * @example
+   * // Create many TrustedDevices
+   * const trustedDevice = await prisma.trustedDevice.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many TrustedDevices and only return the `id`
+   * const trustedDeviceWithIdOnly = await prisma.trustedDevice.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends TrustedDeviceCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, TrustedDeviceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrustedDevicePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a TrustedDevice.
    * @param {TrustedDeviceDeleteArgs} args - Arguments to delete one TrustedDevice.
    * @example
@@ -757,6 +802,36 @@ export interface TrustedDeviceDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends TrustedDeviceUpdateManyArgs>(args: Prisma.SelectSubset<T, TrustedDeviceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more TrustedDevices and returns the data updated in the database.
+   * @param {TrustedDeviceUpdateManyAndReturnArgs} args - Arguments to update many TrustedDevices.
+   * @example
+   * // Update many TrustedDevices
+   * const trustedDevice = await prisma.trustedDevice.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more TrustedDevices and only return the `id`
+   * const trustedDeviceWithIdOnly = await prisma.trustedDevice.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends TrustedDeviceUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, TrustedDeviceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TrustedDevicePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one TrustedDevice.
@@ -1188,6 +1263,29 @@ export type TrustedDeviceCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * TrustedDevice createManyAndReturn
+ */
+export type TrustedDeviceCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TrustedDevice
+   */
+  select?: Prisma.TrustedDeviceSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the TrustedDevice
+   */
+  omit?: Prisma.TrustedDeviceOmit<ExtArgs> | null
+  /**
+   * The data used to create many TrustedDevices.
+   */
+  data: Prisma.TrustedDeviceCreateManyInput | Prisma.TrustedDeviceCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrustedDeviceIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * TrustedDevice update
  */
 export type TrustedDeviceUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1229,6 +1327,36 @@ export type TrustedDeviceUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many TrustedDevices to update.
    */
   limit?: number
+}
+
+/**
+ * TrustedDevice updateManyAndReturn
+ */
+export type TrustedDeviceUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the TrustedDevice
+   */
+  select?: Prisma.TrustedDeviceSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the TrustedDevice
+   */
+  omit?: Prisma.TrustedDeviceOmit<ExtArgs> | null
+  /**
+   * The data used to update TrustedDevices.
+   */
+  data: Prisma.XOR<Prisma.TrustedDeviceUpdateManyMutationInput, Prisma.TrustedDeviceUncheckedUpdateManyInput>
+  /**
+   * Filter which TrustedDevices to update
+   */
+  where?: Prisma.TrustedDeviceWhereInput
+  /**
+   * Limit how many TrustedDevices to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.TrustedDeviceIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

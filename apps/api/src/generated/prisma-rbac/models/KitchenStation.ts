@@ -403,7 +403,6 @@ export type KitchenStationOrderByWithRelationInput = {
   outlet?: Prisma.OutletOrderByWithRelationInput
   warehouse?: Prisma.WarehouseOrderByWithRelationInput
   tickets?: Prisma.KitchenTicketOrderByRelationAggregateInput
-  _relevance?: Prisma.KitchenStationOrderByRelevanceInput
 }
 
 export type KitchenStationWhereUniqueInput = Prisma.AtLeast<{
@@ -711,12 +710,6 @@ export type KitchenStationListRelationFilter = {
 
 export type KitchenStationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type KitchenStationOrderByRelevanceInput = {
-  fields: Prisma.KitchenStationOrderByRelevanceFieldEnum | Prisma.KitchenStationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type KitchenStationOutletIdCodeCompoundUniqueInput = {
@@ -1760,7 +1753,67 @@ export type KitchenStationSelect<ExtArgs extends runtime.Types.Extensions.Intern
   _count?: boolean | Prisma.KitchenStationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["kitchenStation"]>
 
+export type KitchenStationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  code?: boolean
+  name?: boolean
+  stationType?: boolean
+  deductTrigger?: boolean
+  isChecker?: boolean
+  printerInterface?: boolean
+  printerDeviceName?: boolean
+  printerIp?: boolean
+  printerPort?: boolean
+  printerPaperWidth?: boolean
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: boolean
+  printKitchenNotes?: boolean
+  includedCategoryIds?: boolean
+  excludedCategoryIds?: boolean
+  includedProductIds?: boolean
+  excludedProductIds?: boolean
+  isActive?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.KitchenStation$warehouseArgs<ExtArgs>
+}, ExtArgs["result"]["kitchenStation"]>
 
+export type KitchenStationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  code?: boolean
+  name?: boolean
+  stationType?: boolean
+  deductTrigger?: boolean
+  isChecker?: boolean
+  printerInterface?: boolean
+  printerDeviceName?: boolean
+  printerIp?: boolean
+  printerPort?: boolean
+  printerPaperWidth?: boolean
+  printerAutoCut?: boolean
+  printerBeep?: boolean
+  printerFeedLines?: boolean
+  printKitchenNotes?: boolean
+  includedCategoryIds?: boolean
+  excludedCategoryIds?: boolean
+  includedProductIds?: boolean
+  excludedProductIds?: boolean
+  isActive?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.KitchenStation$warehouseArgs<ExtArgs>
+}, ExtArgs["result"]["kitchenStation"]>
 
 export type KitchenStationSelectScalar = {
   id?: boolean
@@ -1797,6 +1850,16 @@ export type KitchenStationInclude<ExtArgs extends runtime.Types.Extensions.Inter
   warehouse?: boolean | Prisma.KitchenStation$warehouseArgs<ExtArgs>
   tickets?: boolean | Prisma.KitchenStation$ticketsArgs<ExtArgs>
   _count?: boolean | Prisma.KitchenStationCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type KitchenStationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.KitchenStation$warehouseArgs<ExtArgs>
+}
+export type KitchenStationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.KitchenStation$warehouseArgs<ExtArgs>
 }
 
 export type $KitchenStationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1951,6 +2014,30 @@ export interface KitchenStationDelegate<ExtArgs extends runtime.Types.Extensions
   createMany<T extends KitchenStationCreateManyArgs>(args?: Prisma.SelectSubset<T, KitchenStationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many KitchenStations and returns the data saved in the database.
+   * @param {KitchenStationCreateManyAndReturnArgs} args - Arguments to create many KitchenStations.
+   * @example
+   * // Create many KitchenStations
+   * const kitchenStation = await prisma.kitchenStation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many KitchenStations and only return the `id`
+   * const kitchenStationWithIdOnly = await prisma.kitchenStation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends KitchenStationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, KitchenStationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KitchenStationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a KitchenStation.
    * @param {KitchenStationDeleteArgs} args - Arguments to delete one KitchenStation.
    * @example
@@ -2013,6 +2100,36 @@ export interface KitchenStationDelegate<ExtArgs extends runtime.Types.Extensions
    * 
    */
   updateMany<T extends KitchenStationUpdateManyArgs>(args: Prisma.SelectSubset<T, KitchenStationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more KitchenStations and returns the data updated in the database.
+   * @param {KitchenStationUpdateManyAndReturnArgs} args - Arguments to update many KitchenStations.
+   * @example
+   * // Update many KitchenStations
+   * const kitchenStation = await prisma.kitchenStation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more KitchenStations and only return the `id`
+   * const kitchenStationWithIdOnly = await prisma.kitchenStation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends KitchenStationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, KitchenStationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KitchenStationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one KitchenStation.
@@ -2464,6 +2581,29 @@ export type KitchenStationCreateManyArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
+ * KitchenStation createManyAndReturn
+ */
+export type KitchenStationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KitchenStation
+   */
+  select?: Prisma.KitchenStationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the KitchenStation
+   */
+  omit?: Prisma.KitchenStationOmit<ExtArgs> | null
+  /**
+   * The data used to create many KitchenStations.
+   */
+  data: Prisma.KitchenStationCreateManyInput | Prisma.KitchenStationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KitchenStationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * KitchenStation update
  */
 export type KitchenStationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2505,6 +2645,36 @@ export type KitchenStationUpdateManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many KitchenStations to update.
    */
   limit?: number
+}
+
+/**
+ * KitchenStation updateManyAndReturn
+ */
+export type KitchenStationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KitchenStation
+   */
+  select?: Prisma.KitchenStationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the KitchenStation
+   */
+  omit?: Prisma.KitchenStationOmit<ExtArgs> | null
+  /**
+   * The data used to update KitchenStations.
+   */
+  data: Prisma.XOR<Prisma.KitchenStationUpdateManyMutationInput, Prisma.KitchenStationUncheckedUpdateManyInput>
+  /**
+   * Filter which KitchenStations to update
+   */
+  where?: Prisma.KitchenStationWhereInput
+  /**
+   * Limit how many KitchenStations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KitchenStationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

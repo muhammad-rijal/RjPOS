@@ -11,3 +11,6 @@ coverage/
 docs_private/
 ~$*.xlsx
 backups/
+*.tsbuildinfo
+*.tmp
+*.tmp*

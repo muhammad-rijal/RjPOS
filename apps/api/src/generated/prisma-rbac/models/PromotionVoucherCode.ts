@@ -271,7 +271,6 @@ export type PromotionVoucherCodeOrderByWithRelationInput = {
   customer?: Prisma.CustomerOrderByWithRelationInput
   salesOrder?: Prisma.SalesOrderOrderByWithRelationInput
   salesInvoice?: Prisma.SalesInvoiceOrderByWithRelationInput
-  _relevance?: Prisma.PromotionVoucherCodeOrderByRelevanceInput
 }
 
 export type PromotionVoucherCodeWhereUniqueInput = Prisma.AtLeast<{
@@ -452,12 +451,6 @@ export type PromotionVoucherCodeListRelationFilter = {
 
 export type PromotionVoucherCodeOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PromotionVoucherCodeOrderByRelevanceInput = {
-  fields: Prisma.PromotionVoucherCodeOrderByRelevanceFieldEnum | Prisma.PromotionVoucherCodeOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PromotionVoucherCodeOrganizationIdCodeCompoundUniqueInput = {
@@ -1349,7 +1342,47 @@ export type PromotionVoucherCodeSelect<ExtArgs extends runtime.Types.Extensions.
   salesInvoice?: boolean | Prisma.PromotionVoucherCode$salesInvoiceArgs<ExtArgs>
 }, ExtArgs["result"]["promotionVoucherCode"]>
 
+export type PromotionVoucherCodeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  promotionId?: boolean
+  code?: boolean
+  status?: boolean
+  redeemedAt?: boolean
+  redeemedByCustomerId?: boolean
+  salesOrderId?: boolean
+  salesInvoiceId?: boolean
+  posCartId?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.PromotionVoucherCode$customerArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.PromotionVoucherCode$salesOrderArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.PromotionVoucherCode$salesInvoiceArgs<ExtArgs>
+}, ExtArgs["result"]["promotionVoucherCode"]>
 
+export type PromotionVoucherCodeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  promotionId?: boolean
+  code?: boolean
+  status?: boolean
+  redeemedAt?: boolean
+  redeemedByCustomerId?: boolean
+  salesOrderId?: boolean
+  salesInvoiceId?: boolean
+  posCartId?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.PromotionVoucherCode$customerArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.PromotionVoucherCode$salesOrderArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.PromotionVoucherCode$salesInvoiceArgs<ExtArgs>
+}, ExtArgs["result"]["promotionVoucherCode"]>
 
 export type PromotionVoucherCodeSelectScalar = {
   id?: boolean
@@ -1369,6 +1402,20 @@ export type PromotionVoucherCodeSelectScalar = {
 
 export type PromotionVoucherCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "promotionId" | "code" | "status" | "redeemedAt" | "redeemedByCustomerId" | "salesOrderId" | "salesInvoiceId" | "posCartId" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["promotionVoucherCode"]>
 export type PromotionVoucherCodeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.PromotionVoucherCode$customerArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.PromotionVoucherCode$salesOrderArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.PromotionVoucherCode$salesInvoiceArgs<ExtArgs>
+}
+export type PromotionVoucherCodeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.PromotionVoucherCode$customerArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.PromotionVoucherCode$salesOrderArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.PromotionVoucherCode$salesInvoiceArgs<ExtArgs>
+}
+export type PromotionVoucherCodeIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.PromotionVoucherCode$customerArgs<ExtArgs>
@@ -1517,6 +1564,30 @@ export interface PromotionVoucherCodeDelegate<ExtArgs extends runtime.Types.Exte
   createMany<T extends PromotionVoucherCodeCreateManyArgs>(args?: Prisma.SelectSubset<T, PromotionVoucherCodeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PromotionVoucherCodes and returns the data saved in the database.
+   * @param {PromotionVoucherCodeCreateManyAndReturnArgs} args - Arguments to create many PromotionVoucherCodes.
+   * @example
+   * // Create many PromotionVoucherCodes
+   * const promotionVoucherCode = await prisma.promotionVoucherCode.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PromotionVoucherCodes and only return the `id`
+   * const promotionVoucherCodeWithIdOnly = await prisma.promotionVoucherCode.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PromotionVoucherCodeCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PromotionVoucherCodeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionVoucherCodePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PromotionVoucherCode.
    * @param {PromotionVoucherCodeDeleteArgs} args - Arguments to delete one PromotionVoucherCode.
    * @example
@@ -1579,6 +1650,36 @@ export interface PromotionVoucherCodeDelegate<ExtArgs extends runtime.Types.Exte
    * 
    */
   updateMany<T extends PromotionVoucherCodeUpdateManyArgs>(args: Prisma.SelectSubset<T, PromotionVoucherCodeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PromotionVoucherCodes and returns the data updated in the database.
+   * @param {PromotionVoucherCodeUpdateManyAndReturnArgs} args - Arguments to update many PromotionVoucherCodes.
+   * @example
+   * // Update many PromotionVoucherCodes
+   * const promotionVoucherCode = await prisma.promotionVoucherCode.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PromotionVoucherCodes and only return the `id`
+   * const promotionVoucherCodeWithIdOnly = await prisma.promotionVoucherCode.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PromotionVoucherCodeUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PromotionVoucherCodeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionVoucherCodePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PromotionVoucherCode.
@@ -2019,6 +2120,29 @@ export type PromotionVoucherCodeCreateManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * PromotionVoucherCode createManyAndReturn
+ */
+export type PromotionVoucherCodeCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionVoucherCode
+   */
+  select?: Prisma.PromotionVoucherCodeSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionVoucherCode
+   */
+  omit?: Prisma.PromotionVoucherCodeOmit<ExtArgs> | null
+  /**
+   * The data used to create many PromotionVoucherCodes.
+   */
+  data: Prisma.PromotionVoucherCodeCreateManyInput | Prisma.PromotionVoucherCodeCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionVoucherCodeIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PromotionVoucherCode update
  */
 export type PromotionVoucherCodeUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2060,6 +2184,36 @@ export type PromotionVoucherCodeUpdateManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many PromotionVoucherCodes to update.
    */
   limit?: number
+}
+
+/**
+ * PromotionVoucherCode updateManyAndReturn
+ */
+export type PromotionVoucherCodeUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionVoucherCode
+   */
+  select?: Prisma.PromotionVoucherCodeSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionVoucherCode
+   */
+  omit?: Prisma.PromotionVoucherCodeOmit<ExtArgs> | null
+  /**
+   * The data used to update PromotionVoucherCodes.
+   */
+  data: Prisma.XOR<Prisma.PromotionVoucherCodeUpdateManyMutationInput, Prisma.PromotionVoucherCodeUncheckedUpdateManyInput>
+  /**
+   * Filter which PromotionVoucherCodes to update
+   */
+  where?: Prisma.PromotionVoucherCodeWhereInput
+  /**
+   * Limit how many PromotionVoucherCodes to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionVoucherCodeIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

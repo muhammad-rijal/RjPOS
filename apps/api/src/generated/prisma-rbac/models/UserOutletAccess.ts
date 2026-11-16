@@ -166,7 +166,6 @@ export type UserOutletAccessOrderByWithRelationInput = {
   outletId?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   outlet?: Prisma.OutletOrderByWithRelationInput
-  _relevance?: Prisma.UserOutletAccessOrderByRelevanceInput
 }
 
 export type UserOutletAccessWhereUniqueInput = Prisma.AtLeast<{
@@ -238,12 +237,6 @@ export type UserOutletAccessListRelationFilter = {
 
 export type UserOutletAccessOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type UserOutletAccessOrderByRelevanceInput = {
-  fields: Prisma.UserOutletAccessOrderByRelevanceFieldEnum | Prisma.UserOutletAccessOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type UserOutletAccessUserIdOutletIdCompoundUniqueInput = {
@@ -467,7 +460,19 @@ export type UserOutletAccessSelect<ExtArgs extends runtime.Types.Extensions.Inte
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userOutletAccess"]>
 
+export type UserOutletAccessSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  userId?: boolean
+  outletId?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["userOutletAccess"]>
 
+export type UserOutletAccessSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  userId?: boolean
+  outletId?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["userOutletAccess"]>
 
 export type UserOutletAccessSelectScalar = {
   userId?: boolean
@@ -476,6 +481,14 @@ export type UserOutletAccessSelectScalar = {
 
 export type UserOutletAccessOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"userId" | "outletId", ExtArgs["result"]["userOutletAccess"]>
 export type UserOutletAccessInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}
+export type UserOutletAccessIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}
+export type UserOutletAccessIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
 }
@@ -607,6 +620,30 @@ export interface UserOutletAccessDelegate<ExtArgs extends runtime.Types.Extensio
   createMany<T extends UserOutletAccessCreateManyArgs>(args?: Prisma.SelectSubset<T, UserOutletAccessCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many UserOutletAccesses and returns the data saved in the database.
+   * @param {UserOutletAccessCreateManyAndReturnArgs} args - Arguments to create many UserOutletAccesses.
+   * @example
+   * // Create many UserOutletAccesses
+   * const userOutletAccess = await prisma.userOutletAccess.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many UserOutletAccesses and only return the `userId`
+   * const userOutletAccessWithUserIdOnly = await prisma.userOutletAccess.createManyAndReturn({
+   *   select: { userId: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends UserOutletAccessCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, UserOutletAccessCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserOutletAccessPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a UserOutletAccess.
    * @param {UserOutletAccessDeleteArgs} args - Arguments to delete one UserOutletAccess.
    * @example
@@ -669,6 +706,36 @@ export interface UserOutletAccessDelegate<ExtArgs extends runtime.Types.Extensio
    * 
    */
   updateMany<T extends UserOutletAccessUpdateManyArgs>(args: Prisma.SelectSubset<T, UserOutletAccessUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more UserOutletAccesses and returns the data updated in the database.
+   * @param {UserOutletAccessUpdateManyAndReturnArgs} args - Arguments to update many UserOutletAccesses.
+   * @example
+   * // Update many UserOutletAccesses
+   * const userOutletAccess = await prisma.userOutletAccess.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more UserOutletAccesses and only return the `userId`
+   * const userOutletAccessWithUserIdOnly = await prisma.userOutletAccess.updateManyAndReturn({
+   *   select: { userId: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends UserOutletAccessUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, UserOutletAccessUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserOutletAccessPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one UserOutletAccess.
@@ -1095,6 +1162,29 @@ export type UserOutletAccessCreateManyArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
+ * UserOutletAccess createManyAndReturn
+ */
+export type UserOutletAccessCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserOutletAccess
+   */
+  select?: Prisma.UserOutletAccessSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserOutletAccess
+   */
+  omit?: Prisma.UserOutletAccessOmit<ExtArgs> | null
+  /**
+   * The data used to create many UserOutletAccesses.
+   */
+  data: Prisma.UserOutletAccessCreateManyInput | Prisma.UserOutletAccessCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserOutletAccessIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * UserOutletAccess update
  */
 export type UserOutletAccessUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1136,6 +1226,36 @@ export type UserOutletAccessUpdateManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many UserOutletAccesses to update.
    */
   limit?: number
+}
+
+/**
+ * UserOutletAccess updateManyAndReturn
+ */
+export type UserOutletAccessUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserOutletAccess
+   */
+  select?: Prisma.UserOutletAccessSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserOutletAccess
+   */
+  omit?: Prisma.UserOutletAccessOmit<ExtArgs> | null
+  /**
+   * The data used to update UserOutletAccesses.
+   */
+  data: Prisma.XOR<Prisma.UserOutletAccessUpdateManyMutationInput, Prisma.UserOutletAccessUncheckedUpdateManyInput>
+  /**
+   * Filter which UserOutletAccesses to update
+   */
+  where?: Prisma.UserOutletAccessWhereInput
+  /**
+   * Limit how many UserOutletAccesses to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserOutletAccessIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

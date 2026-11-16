@@ -311,7 +311,6 @@ export type CustomerDebtOrderByWithRelationInput = {
   customer?: Prisma.CustomerOrderByWithRelationInput
   salesInvoice?: Prisma.SalesInvoiceOrderByWithRelationInput
   allocations?: Prisma.ArPaymentAllocationOrderByRelationAggregateInput
-  _relevance?: Prisma.CustomerDebtOrderByRelevanceInput
 }
 
 export type CustomerDebtWhereUniqueInput = Prisma.AtLeast<{
@@ -499,12 +498,6 @@ export type CustomerDebtListRelationFilter = {
 
 export type CustomerDebtOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type CustomerDebtOrderByRelevanceInput = {
-  fields: Prisma.CustomerDebtOrderByRelevanceFieldEnum | Prisma.CustomerDebtOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type CustomerDebtOrganizationIdSalesInvoiceIdCompoundUniqueInput = {
@@ -1232,7 +1225,43 @@ export type CustomerDebtSelect<ExtArgs extends runtime.Types.Extensions.Internal
   _count?: boolean | Prisma.CustomerDebtCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["customerDebt"]>
 
+export type CustomerDebtSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  customerId?: boolean
+  salesInvoiceId?: boolean
+  invoiceNumber?: boolean
+  totalAmount?: boolean
+  paidAmount?: boolean
+  remainingAmount?: boolean
+  dueDate?: boolean
+  status?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["customerDebt"]>
 
+export type CustomerDebtSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  customerId?: boolean
+  salesInvoiceId?: boolean
+  invoiceNumber?: boolean
+  totalAmount?: boolean
+  paidAmount?: boolean
+  remainingAmount?: boolean
+  dueDate?: boolean
+  status?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["customerDebt"]>
 
 export type CustomerDebtSelectScalar = {
   id?: boolean
@@ -1257,6 +1286,16 @@ export type CustomerDebtInclude<ExtArgs extends runtime.Types.Extensions.Interna
   salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
   allocations?: boolean | Prisma.CustomerDebt$allocationsArgs<ExtArgs>
   _count?: boolean | Prisma.CustomerDebtCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type CustomerDebtIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
+}
+export type CustomerDebtIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
 }
 
 export type $CustomerDebtPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1399,6 +1438,30 @@ export interface CustomerDebtDelegate<ExtArgs extends runtime.Types.Extensions.I
   createMany<T extends CustomerDebtCreateManyArgs>(args?: Prisma.SelectSubset<T, CustomerDebtCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many CustomerDebts and returns the data saved in the database.
+   * @param {CustomerDebtCreateManyAndReturnArgs} args - Arguments to create many CustomerDebts.
+   * @example
+   * // Create many CustomerDebts
+   * const customerDebt = await prisma.customerDebt.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many CustomerDebts and only return the `id`
+   * const customerDebtWithIdOnly = await prisma.customerDebt.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends CustomerDebtCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, CustomerDebtCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerDebtPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a CustomerDebt.
    * @param {CustomerDebtDeleteArgs} args - Arguments to delete one CustomerDebt.
    * @example
@@ -1461,6 +1524,36 @@ export interface CustomerDebtDelegate<ExtArgs extends runtime.Types.Extensions.I
    * 
    */
   updateMany<T extends CustomerDebtUpdateManyArgs>(args: Prisma.SelectSubset<T, CustomerDebtUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more CustomerDebts and returns the data updated in the database.
+   * @param {CustomerDebtUpdateManyAndReturnArgs} args - Arguments to update many CustomerDebts.
+   * @example
+   * // Update many CustomerDebts
+   * const customerDebt = await prisma.customerDebt.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more CustomerDebts and only return the `id`
+   * const customerDebtWithIdOnly = await prisma.customerDebt.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends CustomerDebtUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, CustomerDebtUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerDebtPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one CustomerDebt.
@@ -1900,6 +1993,29 @@ export type CustomerDebtCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * CustomerDebt createManyAndReturn
+ */
+export type CustomerDebtCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerDebt
+   */
+  select?: Prisma.CustomerDebtSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerDebt
+   */
+  omit?: Prisma.CustomerDebtOmit<ExtArgs> | null
+  /**
+   * The data used to create many CustomerDebts.
+   */
+  data: Prisma.CustomerDebtCreateManyInput | Prisma.CustomerDebtCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerDebtIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * CustomerDebt update
  */
 export type CustomerDebtUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1941,6 +2057,36 @@ export type CustomerDebtUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many CustomerDebts to update.
    */
   limit?: number
+}
+
+/**
+ * CustomerDebt updateManyAndReturn
+ */
+export type CustomerDebtUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CustomerDebt
+   */
+  select?: Prisma.CustomerDebtSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the CustomerDebt
+   */
+  omit?: Prisma.CustomerDebtOmit<ExtArgs> | null
+  /**
+   * The data used to update CustomerDebts.
+   */
+  data: Prisma.XOR<Prisma.CustomerDebtUpdateManyMutationInput, Prisma.CustomerDebtUncheckedUpdateManyInput>
+  /**
+   * Filter which CustomerDebts to update
+   */
+  where?: Prisma.CustomerDebtWhereInput
+  /**
+   * Limit how many CustomerDebts to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerDebtIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

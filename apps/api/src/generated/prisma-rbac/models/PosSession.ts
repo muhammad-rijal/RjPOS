@@ -385,7 +385,6 @@ export type PosSessionOrderByWithRelationInput = {
   salesOrders?: Prisma.SalesOrderOrderByRelationAggregateInput
   salesPayments?: Prisma.SalesPaymentOrderByRelationAggregateInput
   salesReturns?: Prisma.SalesReturnOrderByRelationAggregateInput
-  _relevance?: Prisma.PosSessionOrderByRelevanceInput
 }
 
 export type PosSessionWhereUniqueInput = Prisma.AtLeast<{
@@ -653,12 +652,6 @@ export type PosSessionListRelationFilter = {
 
 export type PosSessionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PosSessionOrderByRelevanceInput = {
-  fields: Prisma.PosSessionOrderByRelevanceFieldEnum | Prisma.PosSessionOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PosSessionOrganizationIdSessionNumberCompoundUniqueInput = {
@@ -3050,7 +3043,63 @@ export type PosSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   _count?: boolean | Prisma.PosSessionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["posSession"]>
 
+export type PosSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  registerId?: boolean
+  cashierUserId?: boolean
+  sessionNumber?: boolean
+  status?: boolean
+  openingCashFloat?: boolean
+  openedAt?: boolean
+  closedAt?: boolean
+  closingCashExpected?: boolean
+  closingCashActual?: boolean
+  cashDifference?: boolean
+  closingNotes?: boolean
+  supervisorApprovedById?: boolean
+  reconciledById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  register?: boolean | Prisma.RegisterDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  supervisorApprovedBy?: boolean | Prisma.PosSession$supervisorApprovedByArgs<ExtArgs>
+  reconciledBy?: boolean | Prisma.PosSession$reconciledByArgs<ExtArgs>
+}, ExtArgs["result"]["posSession"]>
 
+export type PosSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  registerId?: boolean
+  cashierUserId?: boolean
+  sessionNumber?: boolean
+  status?: boolean
+  openingCashFloat?: boolean
+  openedAt?: boolean
+  closedAt?: boolean
+  closingCashExpected?: boolean
+  closingCashActual?: boolean
+  cashDifference?: boolean
+  closingNotes?: boolean
+  supervisorApprovedById?: boolean
+  reconciledById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  register?: boolean | Prisma.RegisterDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  supervisorApprovedBy?: boolean | Prisma.PosSession$supervisorApprovedByArgs<ExtArgs>
+  reconciledBy?: boolean | Prisma.PosSession$reconciledByArgs<ExtArgs>
+}, ExtArgs["result"]["posSession"]>
 
 export type PosSessionSelectScalar = {
   id?: boolean
@@ -3089,6 +3138,24 @@ export type PosSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   salesPayments?: boolean | Prisma.PosSession$salesPaymentsArgs<ExtArgs>
   salesReturns?: boolean | Prisma.PosSession$salesReturnsArgs<ExtArgs>
   _count?: boolean | Prisma.PosSessionCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type PosSessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  register?: boolean | Prisma.RegisterDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  supervisorApprovedBy?: boolean | Prisma.PosSession$supervisorApprovedByArgs<ExtArgs>
+  reconciledBy?: boolean | Prisma.PosSession$reconciledByArgs<ExtArgs>
+}
+export type PosSessionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  register?: boolean | Prisma.RegisterDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  supervisorApprovedBy?: boolean | Prisma.PosSession$supervisorApprovedByArgs<ExtArgs>
+  reconciledBy?: boolean | Prisma.PosSession$reconciledByArgs<ExtArgs>
 }
 
 export type $PosSessionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3245,6 +3312,30 @@ export interface PosSessionDelegate<ExtArgs extends runtime.Types.Extensions.Int
   createMany<T extends PosSessionCreateManyArgs>(args?: Prisma.SelectSubset<T, PosSessionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PosSessions and returns the data saved in the database.
+   * @param {PosSessionCreateManyAndReturnArgs} args - Arguments to create many PosSessions.
+   * @example
+   * // Create many PosSessions
+   * const posSession = await prisma.posSession.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PosSessions and only return the `id`
+   * const posSessionWithIdOnly = await prisma.posSession.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PosSessionCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PosSessionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosSessionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PosSession.
    * @param {PosSessionDeleteArgs} args - Arguments to delete one PosSession.
    * @example
@@ -3307,6 +3398,36 @@ export interface PosSessionDelegate<ExtArgs extends runtime.Types.Extensions.Int
    * 
    */
   updateMany<T extends PosSessionUpdateManyArgs>(args: Prisma.SelectSubset<T, PosSessionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PosSessions and returns the data updated in the database.
+   * @param {PosSessionUpdateManyAndReturnArgs} args - Arguments to update many PosSessions.
+   * @example
+   * // Update many PosSessions
+   * const posSession = await prisma.posSession.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PosSessions and only return the `id`
+   * const posSessionWithIdOnly = await prisma.posSession.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PosSessionUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PosSessionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosSessionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PosSession.
@@ -3760,6 +3881,29 @@ export type PosSessionCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * PosSession createManyAndReturn
+ */
+export type PosSessionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PosSession
+   */
+  select?: Prisma.PosSessionSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PosSession
+   */
+  omit?: Prisma.PosSessionOmit<ExtArgs> | null
+  /**
+   * The data used to create many PosSessions.
+   */
+  data: Prisma.PosSessionCreateManyInput | Prisma.PosSessionCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PosSessionIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PosSession update
  */
 export type PosSessionUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3801,6 +3945,36 @@ export type PosSessionUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many PosSessions to update.
    */
   limit?: number
+}
+
+/**
+ * PosSession updateManyAndReturn
+ */
+export type PosSessionUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PosSession
+   */
+  select?: Prisma.PosSessionSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PosSession
+   */
+  omit?: Prisma.PosSessionOmit<ExtArgs> | null
+  /**
+   * The data used to update PosSessions.
+   */
+  data: Prisma.XOR<Prisma.PosSessionUpdateManyMutationInput, Prisma.PosSessionUncheckedUpdateManyInput>
+  /**
+   * Filter which PosSessions to update
+   */
+  where?: Prisma.PosSessionWhereInput
+  /**
+   * Limit how many PosSessions to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PosSessionIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

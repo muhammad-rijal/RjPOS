@@ -288,7 +288,6 @@ export type StockOpnameLineOrderByWithRelationInput = {
   product?: Prisma.ProductOrderByWithRelationInput
   variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
-  _relevance?: Prisma.StockOpnameLineOrderByRelevanceInput
 }
 
 export type StockOpnameLineWhereUniqueInput = Prisma.AtLeast<{
@@ -440,12 +439,6 @@ export type StockOpnameLineListRelationFilter = {
 
 export type StockOpnameLineOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type StockOpnameLineOrderByRelevanceInput = {
-  fields: Prisma.StockOpnameLineOrderByRelevanceFieldEnum | Prisma.StockOpnameLineOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type StockOpnameLineCountOrderByAggregateInput = {
@@ -1096,7 +1089,39 @@ export type StockOpnameLineSelect<ExtArgs extends runtime.Types.Extensions.Inter
   lot?: boolean | Prisma.StockOpnameLine$lotArgs<ExtArgs>
 }, ExtArgs["result"]["stockOpnameLine"]>
 
+export type StockOpnameLineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  opnameId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  expectedQty?: boolean
+  actualQty?: boolean
+  varianceQty?: boolean
+  unitCost?: boolean
+  notes?: boolean
+  stockOpname?: boolean | Prisma.StockOpnameDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockOpnameLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockOpnameLine$lotArgs<ExtArgs>
+}, ExtArgs["result"]["stockOpnameLine"]>
 
+export type StockOpnameLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  opnameId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  expectedQty?: boolean
+  actualQty?: boolean
+  varianceQty?: boolean
+  unitCost?: boolean
+  notes?: boolean
+  stockOpname?: boolean | Prisma.StockOpnameDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockOpnameLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockOpnameLine$lotArgs<ExtArgs>
+}, ExtArgs["result"]["stockOpnameLine"]>
 
 export type StockOpnameLineSelectScalar = {
   id?: boolean
@@ -1113,6 +1138,18 @@ export type StockOpnameLineSelectScalar = {
 
 export type StockOpnameLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "opnameId" | "productId" | "variantId" | "lotId" | "expectedQty" | "actualQty" | "varianceQty" | "unitCost" | "notes", ExtArgs["result"]["stockOpnameLine"]>
 export type StockOpnameLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  stockOpname?: boolean | Prisma.StockOpnameDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockOpnameLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockOpnameLine$lotArgs<ExtArgs>
+}
+export type StockOpnameLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  stockOpname?: boolean | Prisma.StockOpnameDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockOpnameLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockOpnameLine$lotArgs<ExtArgs>
+}
+export type StockOpnameLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   stockOpname?: boolean | Prisma.StockOpnameDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.StockOpnameLine$variantArgs<ExtArgs>
@@ -1256,6 +1293,30 @@ export interface StockOpnameLineDelegate<ExtArgs extends runtime.Types.Extension
   createMany<T extends StockOpnameLineCreateManyArgs>(args?: Prisma.SelectSubset<T, StockOpnameLineCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many StockOpnameLines and returns the data saved in the database.
+   * @param {StockOpnameLineCreateManyAndReturnArgs} args - Arguments to create many StockOpnameLines.
+   * @example
+   * // Create many StockOpnameLines
+   * const stockOpnameLine = await prisma.stockOpnameLine.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many StockOpnameLines and only return the `id`
+   * const stockOpnameLineWithIdOnly = await prisma.stockOpnameLine.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends StockOpnameLineCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, StockOpnameLineCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockOpnameLinePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a StockOpnameLine.
    * @param {StockOpnameLineDeleteArgs} args - Arguments to delete one StockOpnameLine.
    * @example
@@ -1318,6 +1379,36 @@ export interface StockOpnameLineDelegate<ExtArgs extends runtime.Types.Extension
    * 
    */
   updateMany<T extends StockOpnameLineUpdateManyArgs>(args: Prisma.SelectSubset<T, StockOpnameLineUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more StockOpnameLines and returns the data updated in the database.
+   * @param {StockOpnameLineUpdateManyAndReturnArgs} args - Arguments to update many StockOpnameLines.
+   * @example
+   * // Update many StockOpnameLines
+   * const stockOpnameLine = await prisma.stockOpnameLine.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more StockOpnameLines and only return the `id`
+   * const stockOpnameLineWithIdOnly = await prisma.stockOpnameLine.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends StockOpnameLineUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, StockOpnameLineUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockOpnameLinePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one StockOpnameLine.
@@ -1754,6 +1845,29 @@ export type StockOpnameLineCreateManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * StockOpnameLine createManyAndReturn
+ */
+export type StockOpnameLineCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockOpnameLine
+   */
+  select?: Prisma.StockOpnameLineSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockOpnameLine
+   */
+  omit?: Prisma.StockOpnameLineOmit<ExtArgs> | null
+  /**
+   * The data used to create many StockOpnameLines.
+   */
+  data: Prisma.StockOpnameLineCreateManyInput | Prisma.StockOpnameLineCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockOpnameLineIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * StockOpnameLine update
  */
 export type StockOpnameLineUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1795,6 +1909,36 @@ export type StockOpnameLineUpdateManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many StockOpnameLines to update.
    */
   limit?: number
+}
+
+/**
+ * StockOpnameLine updateManyAndReturn
+ */
+export type StockOpnameLineUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockOpnameLine
+   */
+  select?: Prisma.StockOpnameLineSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockOpnameLine
+   */
+  omit?: Prisma.StockOpnameLineOmit<ExtArgs> | null
+  /**
+   * The data used to update StockOpnameLines.
+   */
+  data: Prisma.XOR<Prisma.StockOpnameLineUpdateManyMutationInput, Prisma.StockOpnameLineUncheckedUpdateManyInput>
+  /**
+   * Filter which StockOpnameLines to update
+   */
+  where?: Prisma.StockOpnameLineWhereInput
+  /**
+   * Limit how many StockOpnameLines to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockOpnameLineIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

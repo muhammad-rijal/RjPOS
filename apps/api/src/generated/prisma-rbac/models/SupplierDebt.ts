@@ -311,7 +311,6 @@ export type SupplierDebtOrderByWithRelationInput = {
   supplier?: Prisma.SupplierOrderByWithRelationInput
   purchaseInvoice?: Prisma.PurchaseInvoiceOrderByWithRelationInput
   allocations?: Prisma.ApPaymentAllocationOrderByRelationAggregateInput
-  _relevance?: Prisma.SupplierDebtOrderByRelevanceInput
 }
 
 export type SupplierDebtWhereUniqueInput = Prisma.AtLeast<{
@@ -499,12 +498,6 @@ export type SupplierDebtListRelationFilter = {
 
 export type SupplierDebtOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type SupplierDebtOrderByRelevanceInput = {
-  fields: Prisma.SupplierDebtOrderByRelevanceFieldEnum | Prisma.SupplierDebtOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type SupplierDebtOrganizationIdPurchaseInvoiceIdCompoundUniqueInput = {
@@ -1232,7 +1225,43 @@ export type SupplierDebtSelect<ExtArgs extends runtime.Types.Extensions.Internal
   _count?: boolean | Prisma.SupplierDebtCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["supplierDebt"]>
 
+export type SupplierDebtSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  supplierId?: boolean
+  purchaseInvoiceId?: boolean
+  invoiceNumber?: boolean
+  totalAmount?: boolean
+  paidAmount?: boolean
+  remainingAmount?: boolean
+  dueDate?: boolean
+  status?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["supplierDebt"]>
 
+export type SupplierDebtSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  supplierId?: boolean
+  purchaseInvoiceId?: boolean
+  invoiceNumber?: boolean
+  totalAmount?: boolean
+  paidAmount?: boolean
+  remainingAmount?: boolean
+  dueDate?: boolean
+  status?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["supplierDebt"]>
 
 export type SupplierDebtSelectScalar = {
   id?: boolean
@@ -1257,6 +1286,16 @@ export type SupplierDebtInclude<ExtArgs extends runtime.Types.Extensions.Interna
   purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
   allocations?: boolean | Prisma.SupplierDebt$allocationsArgs<ExtArgs>
   _count?: boolean | Prisma.SupplierDebtCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type SupplierDebtIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+}
+export type SupplierDebtIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
 }
 
 export type $SupplierDebtPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1399,6 +1438,30 @@ export interface SupplierDebtDelegate<ExtArgs extends runtime.Types.Extensions.I
   createMany<T extends SupplierDebtCreateManyArgs>(args?: Prisma.SelectSubset<T, SupplierDebtCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many SupplierDebts and returns the data saved in the database.
+   * @param {SupplierDebtCreateManyAndReturnArgs} args - Arguments to create many SupplierDebts.
+   * @example
+   * // Create many SupplierDebts
+   * const supplierDebt = await prisma.supplierDebt.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many SupplierDebts and only return the `id`
+   * const supplierDebtWithIdOnly = await prisma.supplierDebt.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends SupplierDebtCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, SupplierDebtCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupplierDebtPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a SupplierDebt.
    * @param {SupplierDebtDeleteArgs} args - Arguments to delete one SupplierDebt.
    * @example
@@ -1461,6 +1524,36 @@ export interface SupplierDebtDelegate<ExtArgs extends runtime.Types.Extensions.I
    * 
    */
   updateMany<T extends SupplierDebtUpdateManyArgs>(args: Prisma.SelectSubset<T, SupplierDebtUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more SupplierDebts and returns the data updated in the database.
+   * @param {SupplierDebtUpdateManyAndReturnArgs} args - Arguments to update many SupplierDebts.
+   * @example
+   * // Update many SupplierDebts
+   * const supplierDebt = await prisma.supplierDebt.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more SupplierDebts and only return the `id`
+   * const supplierDebtWithIdOnly = await prisma.supplierDebt.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends SupplierDebtUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, SupplierDebtUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SupplierDebtPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one SupplierDebt.
@@ -1900,6 +1993,29 @@ export type SupplierDebtCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * SupplierDebt createManyAndReturn
+ */
+export type SupplierDebtCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupplierDebt
+   */
+  select?: Prisma.SupplierDebtSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupplierDebt
+   */
+  omit?: Prisma.SupplierDebtOmit<ExtArgs> | null
+  /**
+   * The data used to create many SupplierDebts.
+   */
+  data: Prisma.SupplierDebtCreateManyInput | Prisma.SupplierDebtCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupplierDebtIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * SupplierDebt update
  */
 export type SupplierDebtUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1941,6 +2057,36 @@ export type SupplierDebtUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many SupplierDebts to update.
    */
   limit?: number
+}
+
+/**
+ * SupplierDebt updateManyAndReturn
+ */
+export type SupplierDebtUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SupplierDebt
+   */
+  select?: Prisma.SupplierDebtSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SupplierDebt
+   */
+  omit?: Prisma.SupplierDebtOmit<ExtArgs> | null
+  /**
+   * The data used to update SupplierDebts.
+   */
+  data: Prisma.XOR<Prisma.SupplierDebtUpdateManyMutationInput, Prisma.SupplierDebtUncheckedUpdateManyInput>
+  /**
+   * Filter which SupplierDebts to update
+   */
+  where?: Prisma.SupplierDebtWhereInput
+  /**
+   * Limit how many SupplierDebts to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SupplierDebtIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

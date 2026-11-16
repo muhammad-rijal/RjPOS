@@ -316,7 +316,6 @@ export type DeliveryBatchOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   dispatchedBy?: Prisma.UserOrderByWithRelationInput
   transfers?: Prisma.StockTransferOrderByRelationAggregateInput
-  _relevance?: Prisma.DeliveryBatchOrderByRelevanceInput
 }
 
 export type DeliveryBatchWhereUniqueInput = Prisma.AtLeast<{
@@ -557,12 +556,6 @@ export type DeliveryBatchOrderByRelationAggregateInput = {
 export type DeliveryBatchNullableScalarRelationFilter = {
   is?: Prisma.DeliveryBatchWhereInput | null
   isNot?: Prisma.DeliveryBatchWhereInput | null
-}
-
-export type DeliveryBatchOrderByRelevanceInput = {
-  fields: Prisma.DeliveryBatchOrderByRelevanceFieldEnum | Prisma.DeliveryBatchOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type DeliveryBatchOrganizationIdBatchNumberCompoundUniqueInput = {
@@ -1603,7 +1596,55 @@ export type DeliveryBatchSelect<ExtArgs extends runtime.Types.Extensions.Interna
   _count?: boolean | Prisma.DeliveryBatchCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["deliveryBatch"]>
 
+export type DeliveryBatchSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  sourceWarehouseId?: boolean
+  batchNumber?: boolean
+  vehicleType?: boolean
+  vehicleNumber?: boolean
+  driverName?: boolean
+  driverPhone?: boolean
+  helperName?: boolean
+  status?: boolean
+  departureTime?: boolean
+  estimatedArrival?: boolean
+  completedTime?: boolean
+  notes?: boolean
+  createdById?: boolean
+  dispatchedById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  sourceWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  dispatchedBy?: boolean | Prisma.DeliveryBatch$dispatchedByArgs<ExtArgs>
+}, ExtArgs["result"]["deliveryBatch"]>
 
+export type DeliveryBatchSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  sourceWarehouseId?: boolean
+  batchNumber?: boolean
+  vehicleType?: boolean
+  vehicleNumber?: boolean
+  driverName?: boolean
+  driverPhone?: boolean
+  helperName?: boolean
+  status?: boolean
+  departureTime?: boolean
+  estimatedArrival?: boolean
+  completedTime?: boolean
+  notes?: boolean
+  createdById?: boolean
+  dispatchedById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  sourceWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  dispatchedBy?: boolean | Prisma.DeliveryBatch$dispatchedByArgs<ExtArgs>
+}, ExtArgs["result"]["deliveryBatch"]>
 
 export type DeliveryBatchSelectScalar = {
   id?: boolean
@@ -1634,6 +1675,18 @@ export type DeliveryBatchInclude<ExtArgs extends runtime.Types.Extensions.Intern
   dispatchedBy?: boolean | Prisma.DeliveryBatch$dispatchedByArgs<ExtArgs>
   transfers?: boolean | Prisma.DeliveryBatch$transfersArgs<ExtArgs>
   _count?: boolean | Prisma.DeliveryBatchCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type DeliveryBatchIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  sourceWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  dispatchedBy?: boolean | Prisma.DeliveryBatch$dispatchedByArgs<ExtArgs>
+}
+export type DeliveryBatchIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  sourceWarehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  dispatchedBy?: boolean | Prisma.DeliveryBatch$dispatchedByArgs<ExtArgs>
 }
 
 export type $DeliveryBatchPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1782,6 +1835,30 @@ export interface DeliveryBatchDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends DeliveryBatchCreateManyArgs>(args?: Prisma.SelectSubset<T, DeliveryBatchCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many DeliveryBatches and returns the data saved in the database.
+   * @param {DeliveryBatchCreateManyAndReturnArgs} args - Arguments to create many DeliveryBatches.
+   * @example
+   * // Create many DeliveryBatches
+   * const deliveryBatch = await prisma.deliveryBatch.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many DeliveryBatches and only return the `id`
+   * const deliveryBatchWithIdOnly = await prisma.deliveryBatch.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends DeliveryBatchCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, DeliveryBatchCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryBatchPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a DeliveryBatch.
    * @param {DeliveryBatchDeleteArgs} args - Arguments to delete one DeliveryBatch.
    * @example
@@ -1844,6 +1921,36 @@ export interface DeliveryBatchDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends DeliveryBatchUpdateManyArgs>(args: Prisma.SelectSubset<T, DeliveryBatchUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more DeliveryBatches and returns the data updated in the database.
+   * @param {DeliveryBatchUpdateManyAndReturnArgs} args - Arguments to update many DeliveryBatches.
+   * @example
+   * // Update many DeliveryBatches
+   * const deliveryBatch = await prisma.deliveryBatch.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more DeliveryBatches and only return the `id`
+   * const deliveryBatchWithIdOnly = await prisma.deliveryBatch.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends DeliveryBatchUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, DeliveryBatchUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DeliveryBatchPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one DeliveryBatch.
@@ -2289,6 +2396,29 @@ export type DeliveryBatchCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * DeliveryBatch createManyAndReturn
+ */
+export type DeliveryBatchCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeliveryBatch
+   */
+  select?: Prisma.DeliveryBatchSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeliveryBatch
+   */
+  omit?: Prisma.DeliveryBatchOmit<ExtArgs> | null
+  /**
+   * The data used to create many DeliveryBatches.
+   */
+  data: Prisma.DeliveryBatchCreateManyInput | Prisma.DeliveryBatchCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeliveryBatchIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * DeliveryBatch update
  */
 export type DeliveryBatchUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2330,6 +2460,36 @@ export type DeliveryBatchUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many DeliveryBatches to update.
    */
   limit?: number
+}
+
+/**
+ * DeliveryBatch updateManyAndReturn
+ */
+export type DeliveryBatchUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DeliveryBatch
+   */
+  select?: Prisma.DeliveryBatchSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the DeliveryBatch
+   */
+  omit?: Prisma.DeliveryBatchOmit<ExtArgs> | null
+  /**
+   * The data used to update DeliveryBatches.
+   */
+  data: Prisma.XOR<Prisma.DeliveryBatchUpdateManyMutationInput, Prisma.DeliveryBatchUncheckedUpdateManyInput>
+  /**
+   * Filter which DeliveryBatches to update
+   */
+  where?: Prisma.DeliveryBatchWhereInput
+  /**
+   * Limit how many DeliveryBatches to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DeliveryBatchIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

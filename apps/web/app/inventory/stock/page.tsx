@@ -139,6 +139,7 @@ interface WarehouseItem {
   id: string;
   name: string;
   code: string;
+  outletId?: string;
   outlet?: { id: string; name: string };
 }
 
@@ -792,7 +793,9 @@ export default function StockOverviewPage() {
             <SearchableSelect
               options={[
                 { value: '', label: '-- Semua Gudang --' },
-                ...warehouses.map((w: any) => ({
+                ...warehouses
+                  .filter((w) => !activeOutlet?.id || activeOutlet.id === 'ALL' || (!w.outletId && !w.outlet?.id) || (w.outletId || w.outlet?.id) === activeOutlet.id)
+                  .map((w: any) => ({
                   value: w.id,
                   label: `📦 ${w.name}`,
                   subLabel: w.code,

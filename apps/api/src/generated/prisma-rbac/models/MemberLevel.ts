@@ -337,7 +337,6 @@ export type MemberLevelOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
   customers?: Prisma.CustomerOrderByRelationAggregateInput
-  _relevance?: Prisma.MemberLevelOrderByRelevanceInput
 }
 
 export type MemberLevelWhereUniqueInput = Prisma.AtLeast<{
@@ -545,12 +544,6 @@ export type MemberLevelListRelationFilter = {
 
 export type MemberLevelOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type MemberLevelOrderByRelevanceInput = {
-  fields: Prisma.MemberLevelOrderByRelevanceFieldEnum | Prisma.MemberLevelOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type MemberLevelOrganizationIdCodeCompoundUniqueInput = {
@@ -986,7 +979,43 @@ export type MemberLevelSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   _count?: boolean | Prisma.MemberLevelCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["memberLevel"]>
 
+export type MemberLevelSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  minPoint?: boolean
+  discountPercent?: boolean
+  isDefault?: boolean
+  tierOrder?: boolean
+  upgradeMinPoints?: boolean
+  maintainMinPoints?: boolean
+  downgradeLevelId?: boolean
+  pointMultiplier?: boolean
+  rewardDescription?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["memberLevel"]>
 
+export type MemberLevelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  minPoint?: boolean
+  discountPercent?: boolean
+  isDefault?: boolean
+  tierOrder?: boolean
+  upgradeMinPoints?: boolean
+  maintainMinPoints?: boolean
+  downgradeLevelId?: boolean
+  pointMultiplier?: boolean
+  rewardDescription?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["memberLevel"]>
 
 export type MemberLevelSelectScalar = {
   id?: boolean
@@ -1011,6 +1040,12 @@ export type MemberLevelInclude<ExtArgs extends runtime.Types.Extensions.Internal
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   customers?: boolean | Prisma.MemberLevel$customersArgs<ExtArgs>
   _count?: boolean | Prisma.MemberLevelCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type MemberLevelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type MemberLevelIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $MemberLevelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1153,6 +1188,30 @@ export interface MemberLevelDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends MemberLevelCreateManyArgs>(args?: Prisma.SelectSubset<T, MemberLevelCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many MemberLevels and returns the data saved in the database.
+   * @param {MemberLevelCreateManyAndReturnArgs} args - Arguments to create many MemberLevels.
+   * @example
+   * // Create many MemberLevels
+   * const memberLevel = await prisma.memberLevel.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many MemberLevels and only return the `id`
+   * const memberLevelWithIdOnly = await prisma.memberLevel.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends MemberLevelCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, MemberLevelCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberLevelPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a MemberLevel.
    * @param {MemberLevelDeleteArgs} args - Arguments to delete one MemberLevel.
    * @example
@@ -1215,6 +1274,36 @@ export interface MemberLevelDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends MemberLevelUpdateManyArgs>(args: Prisma.SelectSubset<T, MemberLevelUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more MemberLevels and returns the data updated in the database.
+   * @param {MemberLevelUpdateManyAndReturnArgs} args - Arguments to update many MemberLevels.
+   * @example
+   * // Update many MemberLevels
+   * const memberLevel = await prisma.memberLevel.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more MemberLevels and only return the `id`
+   * const memberLevelWithIdOnly = await prisma.memberLevel.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends MemberLevelUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, MemberLevelUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MemberLevelPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one MemberLevel.
@@ -1654,6 +1743,29 @@ export type MemberLevelCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * MemberLevel createManyAndReturn
+ */
+export type MemberLevelCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MemberLevel
+   */
+  select?: Prisma.MemberLevelSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the MemberLevel
+   */
+  omit?: Prisma.MemberLevelOmit<ExtArgs> | null
+  /**
+   * The data used to create many MemberLevels.
+   */
+  data: Prisma.MemberLevelCreateManyInput | Prisma.MemberLevelCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MemberLevelIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * MemberLevel update
  */
 export type MemberLevelUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1695,6 +1807,36 @@ export type MemberLevelUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many MemberLevels to update.
    */
   limit?: number
+}
+
+/**
+ * MemberLevel updateManyAndReturn
+ */
+export type MemberLevelUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MemberLevel
+   */
+  select?: Prisma.MemberLevelSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the MemberLevel
+   */
+  omit?: Prisma.MemberLevelOmit<ExtArgs> | null
+  /**
+   * The data used to update MemberLevels.
+   */
+  data: Prisma.XOR<Prisma.MemberLevelUpdateManyMutationInput, Prisma.MemberLevelUncheckedUpdateManyInput>
+  /**
+   * Filter which MemberLevels to update
+   */
+  where?: Prisma.MemberLevelWhereInput
+  /**
+   * Limit how many MemberLevels to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MemberLevelIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

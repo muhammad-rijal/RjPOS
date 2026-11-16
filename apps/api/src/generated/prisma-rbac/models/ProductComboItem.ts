@@ -236,7 +236,6 @@ export type ProductComboItemOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   comboProduct?: Prisma.ProductOrderByWithRelationInput
   componentProduct?: Prisma.ProductOrderByWithRelationInput
-  _relevance?: Prisma.ProductComboItemOrderByRelevanceInput
 }
 
 export type ProductComboItemWhereUniqueInput = Prisma.AtLeast<{
@@ -349,12 +348,6 @@ export type ProductComboItemListRelationFilter = {
 
 export type ProductComboItemOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ProductComboItemOrderByRelevanceInput = {
-  fields: Prisma.ProductComboItemOrderByRelevanceFieldEnum | Prisma.ProductComboItemOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ProductComboItemComboProductIdComponentProductIdCompoundUniqueInput = {
@@ -654,7 +647,27 @@ export type ProductComboItemSelect<ExtArgs extends runtime.Types.Extensions.Inte
   componentProduct?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productComboItem"]>
 
+export type ProductComboItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  comboProductId?: boolean
+  componentProductId?: boolean
+  quantity?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  comboProduct?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  componentProduct?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productComboItem"]>
 
+export type ProductComboItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  comboProductId?: boolean
+  componentProductId?: boolean
+  quantity?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  comboProduct?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  componentProduct?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productComboItem"]>
 
 export type ProductComboItemSelectScalar = {
   id?: boolean
@@ -667,6 +680,14 @@ export type ProductComboItemSelectScalar = {
 
 export type ProductComboItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "comboProductId" | "componentProductId" | "quantity" | "createdAt" | "updatedAt", ExtArgs["result"]["productComboItem"]>
 export type ProductComboItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  comboProduct?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  componentProduct?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+}
+export type ProductComboItemIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  comboProduct?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  componentProduct?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+}
+export type ProductComboItemIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   comboProduct?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   componentProduct?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
 }
@@ -802,6 +823,30 @@ export interface ProductComboItemDelegate<ExtArgs extends runtime.Types.Extensio
   createMany<T extends ProductComboItemCreateManyArgs>(args?: Prisma.SelectSubset<T, ProductComboItemCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ProductComboItems and returns the data saved in the database.
+   * @param {ProductComboItemCreateManyAndReturnArgs} args - Arguments to create many ProductComboItems.
+   * @example
+   * // Create many ProductComboItems
+   * const productComboItem = await prisma.productComboItem.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ProductComboItems and only return the `id`
+   * const productComboItemWithIdOnly = await prisma.productComboItem.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ProductComboItemCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ProductComboItemCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductComboItemPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ProductComboItem.
    * @param {ProductComboItemDeleteArgs} args - Arguments to delete one ProductComboItem.
    * @example
@@ -864,6 +909,36 @@ export interface ProductComboItemDelegate<ExtArgs extends runtime.Types.Extensio
    * 
    */
   updateMany<T extends ProductComboItemUpdateManyArgs>(args: Prisma.SelectSubset<T, ProductComboItemUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ProductComboItems and returns the data updated in the database.
+   * @param {ProductComboItemUpdateManyAndReturnArgs} args - Arguments to update many ProductComboItems.
+   * @example
+   * // Update many ProductComboItems
+   * const productComboItem = await prisma.productComboItem.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ProductComboItems and only return the `id`
+   * const productComboItemWithIdOnly = await prisma.productComboItem.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ProductComboItemUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ProductComboItemUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductComboItemPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ProductComboItem.
@@ -1294,6 +1369,29 @@ export type ProductComboItemCreateManyArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
+ * ProductComboItem createManyAndReturn
+ */
+export type ProductComboItemCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductComboItem
+   */
+  select?: Prisma.ProductComboItemSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductComboItem
+   */
+  omit?: Prisma.ProductComboItemOmit<ExtArgs> | null
+  /**
+   * The data used to create many ProductComboItems.
+   */
+  data: Prisma.ProductComboItemCreateManyInput | Prisma.ProductComboItemCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductComboItemIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ProductComboItem update
  */
 export type ProductComboItemUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1335,6 +1433,36 @@ export type ProductComboItemUpdateManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many ProductComboItems to update.
    */
   limit?: number
+}
+
+/**
+ * ProductComboItem updateManyAndReturn
+ */
+export type ProductComboItemUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductComboItem
+   */
+  select?: Prisma.ProductComboItemSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductComboItem
+   */
+  omit?: Prisma.ProductComboItemOmit<ExtArgs> | null
+  /**
+   * The data used to update ProductComboItems.
+   */
+  data: Prisma.XOR<Prisma.ProductComboItemUpdateManyMutationInput, Prisma.ProductComboItemUncheckedUpdateManyInput>
+  /**
+   * Filter which ProductComboItems to update
+   */
+  where?: Prisma.ProductComboItemWhereInput
+  /**
+   * Limit how many ProductComboItems to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductComboItemIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -353,7 +353,6 @@ export type ManufacturingOrderOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   lines?: Prisma.ManufacturingOrderLineOrderByRelationAggregateInput
   outputs?: Prisma.ManufacturingOrderOutputOrderByRelationAggregateInput
-  _relevance?: Prisma.ManufacturingOrderOrderByRelevanceInput
 }
 
 export type ManufacturingOrderWhereUniqueInput = Prisma.AtLeast<{
@@ -586,12 +585,6 @@ export type ManufacturingOrderListRelationFilter = {
 
 export type ManufacturingOrderOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ManufacturingOrderOrderByRelevanceInput = {
-  fields: Prisma.ManufacturingOrderOrderByRelevanceFieldEnum | Prisma.ManufacturingOrderOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ManufacturingOrderOrganizationIdMoNumberCompoundUniqueInput = {
@@ -2329,7 +2322,59 @@ export type ManufacturingOrderSelect<ExtArgs extends runtime.Types.Extensions.In
   _count?: boolean | Prisma.ManufacturingOrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["manufacturingOrder"]>
 
+export type ManufacturingOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  sourceWarehouseId?: boolean
+  destinationWarehouseId?: boolean
+  moNumber?: boolean
+  bomId?: boolean
+  status?: boolean
+  batchMultiplier?: boolean
+  totalMaterialCost?: boolean
+  expenseOnCompletion?: boolean
+  notes?: boolean
+  createdById?: boolean
+  completedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  sourceWarehouse?: boolean | Prisma.ManufacturingOrder$sourceWarehouseArgs<ExtArgs>
+  destinationWarehouse?: boolean | Prisma.ManufacturingOrder$destinationWarehouseArgs<ExtArgs>
+  bom?: boolean | Prisma.BillOfMaterialDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["manufacturingOrder"]>
 
+export type ManufacturingOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  sourceWarehouseId?: boolean
+  destinationWarehouseId?: boolean
+  moNumber?: boolean
+  bomId?: boolean
+  status?: boolean
+  batchMultiplier?: boolean
+  totalMaterialCost?: boolean
+  expenseOnCompletion?: boolean
+  notes?: boolean
+  createdById?: boolean
+  completedAt?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  sourceWarehouse?: boolean | Prisma.ManufacturingOrder$sourceWarehouseArgs<ExtArgs>
+  destinationWarehouse?: boolean | Prisma.ManufacturingOrder$destinationWarehouseArgs<ExtArgs>
+  bom?: boolean | Prisma.BillOfMaterialDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["manufacturingOrder"]>
 
 export type ManufacturingOrderSelectScalar = {
   id?: boolean
@@ -2363,6 +2408,24 @@ export type ManufacturingOrderInclude<ExtArgs extends runtime.Types.Extensions.I
   lines?: boolean | Prisma.ManufacturingOrder$linesArgs<ExtArgs>
   outputs?: boolean | Prisma.ManufacturingOrder$outputsArgs<ExtArgs>
   _count?: boolean | Prisma.ManufacturingOrderCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type ManufacturingOrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  sourceWarehouse?: boolean | Prisma.ManufacturingOrder$sourceWarehouseArgs<ExtArgs>
+  destinationWarehouse?: boolean | Prisma.ManufacturingOrder$destinationWarehouseArgs<ExtArgs>
+  bom?: boolean | Prisma.BillOfMaterialDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type ManufacturingOrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  sourceWarehouse?: boolean | Prisma.ManufacturingOrder$sourceWarehouseArgs<ExtArgs>
+  destinationWarehouse?: boolean | Prisma.ManufacturingOrder$destinationWarehouseArgs<ExtArgs>
+  bom?: boolean | Prisma.BillOfMaterialDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $ManufacturingOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2514,6 +2577,30 @@ export interface ManufacturingOrderDelegate<ExtArgs extends runtime.Types.Extens
   createMany<T extends ManufacturingOrderCreateManyArgs>(args?: Prisma.SelectSubset<T, ManufacturingOrderCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ManufacturingOrders and returns the data saved in the database.
+   * @param {ManufacturingOrderCreateManyAndReturnArgs} args - Arguments to create many ManufacturingOrders.
+   * @example
+   * // Create many ManufacturingOrders
+   * const manufacturingOrder = await prisma.manufacturingOrder.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ManufacturingOrders and only return the `id`
+   * const manufacturingOrderWithIdOnly = await prisma.manufacturingOrder.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ManufacturingOrderCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ManufacturingOrderCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManufacturingOrderPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ManufacturingOrder.
    * @param {ManufacturingOrderDeleteArgs} args - Arguments to delete one ManufacturingOrder.
    * @example
@@ -2576,6 +2663,36 @@ export interface ManufacturingOrderDelegate<ExtArgs extends runtime.Types.Extens
    * 
    */
   updateMany<T extends ManufacturingOrderUpdateManyArgs>(args: Prisma.SelectSubset<T, ManufacturingOrderUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ManufacturingOrders and returns the data updated in the database.
+   * @param {ManufacturingOrderUpdateManyAndReturnArgs} args - Arguments to update many ManufacturingOrders.
+   * @example
+   * // Update many ManufacturingOrders
+   * const manufacturingOrder = await prisma.manufacturingOrder.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ManufacturingOrders and only return the `id`
+   * const manufacturingOrderWithIdOnly = await prisma.manufacturingOrder.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ManufacturingOrderUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ManufacturingOrderUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManufacturingOrderPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ManufacturingOrder.
@@ -3024,6 +3141,29 @@ export type ManufacturingOrderCreateManyArgs<ExtArgs extends runtime.Types.Exten
 }
 
 /**
+ * ManufacturingOrder createManyAndReturn
+ */
+export type ManufacturingOrderCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ManufacturingOrder
+   */
+  select?: Prisma.ManufacturingOrderSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ManufacturingOrder
+   */
+  omit?: Prisma.ManufacturingOrderOmit<ExtArgs> | null
+  /**
+   * The data used to create many ManufacturingOrders.
+   */
+  data: Prisma.ManufacturingOrderCreateManyInput | Prisma.ManufacturingOrderCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ManufacturingOrderIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ManufacturingOrder update
  */
 export type ManufacturingOrderUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3065,6 +3205,36 @@ export type ManufacturingOrderUpdateManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many ManufacturingOrders to update.
    */
   limit?: number
+}
+
+/**
+ * ManufacturingOrder updateManyAndReturn
+ */
+export type ManufacturingOrderUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ManufacturingOrder
+   */
+  select?: Prisma.ManufacturingOrderSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ManufacturingOrder
+   */
+  omit?: Prisma.ManufacturingOrderOmit<ExtArgs> | null
+  /**
+   * The data used to update ManufacturingOrders.
+   */
+  data: Prisma.XOR<Prisma.ManufacturingOrderUpdateManyMutationInput, Prisma.ManufacturingOrderUncheckedUpdateManyInput>
+  /**
+   * Filter which ManufacturingOrders to update
+   */
+  where?: Prisma.ManufacturingOrderWhereInput
+  /**
+   * Limit how many ManufacturingOrders to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ManufacturingOrderIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

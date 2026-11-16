@@ -313,7 +313,6 @@ export type SalesChannelOrderByWithRelationInput = {
   posCarts?: Prisma.PosCartOrderByRelationAggregateInput
   salesOrders?: Prisma.SalesOrderOrderByRelationAggregateInput
   promotionScopes?: Prisma.PromotionChannelScopeOrderByRelationAggregateInput
-  _relevance?: Prisma.SalesChannelOrderByRelevanceInput
 }
 
 export type SalesChannelWhereUniqueInput = Prisma.AtLeast<{
@@ -511,12 +510,6 @@ export type SalesChannelListRelationFilter = {
 
 export type SalesChannelOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type SalesChannelOrderByRelevanceInput = {
-  fields: Prisma.SalesChannelOrderByRelevanceFieldEnum | Prisma.SalesChannelOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type SalesChannelOrganizationIdCodeCompoundUniqueInput = {
@@ -1342,7 +1335,41 @@ export type SalesChannelSelect<ExtArgs extends runtime.Types.Extensions.Internal
   _count?: boolean | Prisma.SalesChannelCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["salesChannel"]>
 
+export type SalesChannelSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  channelType?: boolean
+  basePriceMode?: boolean
+  markupPercent?: boolean
+  markupAmount?: boolean
+  taxId?: boolean
+  isActive?: boolean
+  sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  tax?: boolean | Prisma.SalesChannel$taxArgs<ExtArgs>
+}, ExtArgs["result"]["salesChannel"]>
 
+export type SalesChannelSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  channelType?: boolean
+  basePriceMode?: boolean
+  markupPercent?: boolean
+  markupAmount?: boolean
+  taxId?: boolean
+  isActive?: boolean
+  sortOrder?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  tax?: boolean | Prisma.SalesChannel$taxArgs<ExtArgs>
+}, ExtArgs["result"]["salesChannel"]>
 
 export type SalesChannelSelectScalar = {
   id?: boolean
@@ -1368,6 +1395,14 @@ export type SalesChannelInclude<ExtArgs extends runtime.Types.Extensions.Interna
   salesOrders?: boolean | Prisma.SalesChannel$salesOrdersArgs<ExtArgs>
   promotionScopes?: boolean | Prisma.SalesChannel$promotionScopesArgs<ExtArgs>
   _count?: boolean | Prisma.SalesChannelCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type SalesChannelIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  tax?: boolean | Prisma.SalesChannel$taxArgs<ExtArgs>
+}
+export type SalesChannelIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  tax?: boolean | Prisma.SalesChannel$taxArgs<ExtArgs>
 }
 
 export type $SalesChannelPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1511,6 +1546,30 @@ export interface SalesChannelDelegate<ExtArgs extends runtime.Types.Extensions.I
   createMany<T extends SalesChannelCreateManyArgs>(args?: Prisma.SelectSubset<T, SalesChannelCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many SalesChannels and returns the data saved in the database.
+   * @param {SalesChannelCreateManyAndReturnArgs} args - Arguments to create many SalesChannels.
+   * @example
+   * // Create many SalesChannels
+   * const salesChannel = await prisma.salesChannel.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many SalesChannels and only return the `id`
+   * const salesChannelWithIdOnly = await prisma.salesChannel.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends SalesChannelCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, SalesChannelCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesChannelPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a SalesChannel.
    * @param {SalesChannelDeleteArgs} args - Arguments to delete one SalesChannel.
    * @example
@@ -1573,6 +1632,36 @@ export interface SalesChannelDelegate<ExtArgs extends runtime.Types.Extensions.I
    * 
    */
   updateMany<T extends SalesChannelUpdateManyArgs>(args: Prisma.SelectSubset<T, SalesChannelUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more SalesChannels and returns the data updated in the database.
+   * @param {SalesChannelUpdateManyAndReturnArgs} args - Arguments to update many SalesChannels.
+   * @example
+   * // Update many SalesChannels
+   * const salesChannel = await prisma.salesChannel.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more SalesChannels and only return the `id`
+   * const salesChannelWithIdOnly = await prisma.salesChannel.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends SalesChannelUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, SalesChannelUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesChannelPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one SalesChannel.
@@ -2013,6 +2102,29 @@ export type SalesChannelCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * SalesChannel createManyAndReturn
+ */
+export type SalesChannelCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesChannel
+   */
+  select?: Prisma.SalesChannelSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesChannel
+   */
+  omit?: Prisma.SalesChannelOmit<ExtArgs> | null
+  /**
+   * The data used to create many SalesChannels.
+   */
+  data: Prisma.SalesChannelCreateManyInput | Prisma.SalesChannelCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesChannelIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * SalesChannel update
  */
 export type SalesChannelUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2054,6 +2166,36 @@ export type SalesChannelUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many SalesChannels to update.
    */
   limit?: number
+}
+
+/**
+ * SalesChannel updateManyAndReturn
+ */
+export type SalesChannelUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesChannel
+   */
+  select?: Prisma.SalesChannelSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesChannel
+   */
+  omit?: Prisma.SalesChannelOmit<ExtArgs> | null
+  /**
+   * The data used to update SalesChannels.
+   */
+  data: Prisma.XOR<Prisma.SalesChannelUpdateManyMutationInput, Prisma.SalesChannelUncheckedUpdateManyInput>
+  /**
+   * Filter which SalesChannels to update
+   */
+  where?: Prisma.SalesChannelWhereInput
+  /**
+   * Limit how many SalesChannels to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesChannelIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

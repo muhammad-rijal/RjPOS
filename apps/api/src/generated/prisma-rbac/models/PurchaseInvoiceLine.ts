@@ -255,7 +255,6 @@ export type PurchaseInvoiceLineOrderByWithRelationInput = {
   purchaseInvoice?: Prisma.PurchaseInvoiceOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
   uom?: Prisma.UomOrderByWithRelationInput
-  _relevance?: Prisma.PurchaseInvoiceLineOrderByRelevanceInput
 }
 
 export type PurchaseInvoiceLineWhereUniqueInput = Prisma.AtLeast<{
@@ -377,12 +376,6 @@ export type PurchaseInvoiceLineListRelationFilter = {
 
 export type PurchaseInvoiceLineOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PurchaseInvoiceLineOrderByRelevanceInput = {
-  fields: Prisma.PurchaseInvoiceLineOrderByRelevanceFieldEnum | Prisma.PurchaseInvoiceLineOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PurchaseInvoiceLineCountOrderByAggregateInput = {
@@ -821,7 +814,31 @@ export type PurchaseInvoiceLineSelect<ExtArgs extends runtime.Types.Extensions.I
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["purchaseInvoiceLine"]>
 
+export type PurchaseInvoiceLineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  purchaseInvoiceId?: boolean
+  productId?: boolean
+  uomId?: boolean
+  qty?: boolean
+  unitPrice?: boolean
+  subtotal?: boolean
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["purchaseInvoiceLine"]>
 
+export type PurchaseInvoiceLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  purchaseInvoiceId?: boolean
+  productId?: boolean
+  uomId?: boolean
+  qty?: boolean
+  unitPrice?: boolean
+  subtotal?: boolean
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["purchaseInvoiceLine"]>
 
 export type PurchaseInvoiceLineSelectScalar = {
   id?: boolean
@@ -835,6 +852,16 @@ export type PurchaseInvoiceLineSelectScalar = {
 
 export type PurchaseInvoiceLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "purchaseInvoiceId" | "productId" | "uomId" | "qty" | "unitPrice" | "subtotal", ExtArgs["result"]["purchaseInvoiceLine"]>
 export type PurchaseInvoiceLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}
+export type PurchaseInvoiceLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}
+export type PurchaseInvoiceLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   purchaseInvoice?: boolean | Prisma.PurchaseInvoiceDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
@@ -973,6 +1000,30 @@ export interface PurchaseInvoiceLineDelegate<ExtArgs extends runtime.Types.Exten
   createMany<T extends PurchaseInvoiceLineCreateManyArgs>(args?: Prisma.SelectSubset<T, PurchaseInvoiceLineCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PurchaseInvoiceLines and returns the data saved in the database.
+   * @param {PurchaseInvoiceLineCreateManyAndReturnArgs} args - Arguments to create many PurchaseInvoiceLines.
+   * @example
+   * // Create many PurchaseInvoiceLines
+   * const purchaseInvoiceLine = await prisma.purchaseInvoiceLine.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PurchaseInvoiceLines and only return the `id`
+   * const purchaseInvoiceLineWithIdOnly = await prisma.purchaseInvoiceLine.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PurchaseInvoiceLineCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PurchaseInvoiceLineCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseInvoiceLinePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PurchaseInvoiceLine.
    * @param {PurchaseInvoiceLineDeleteArgs} args - Arguments to delete one PurchaseInvoiceLine.
    * @example
@@ -1035,6 +1086,36 @@ export interface PurchaseInvoiceLineDelegate<ExtArgs extends runtime.Types.Exten
    * 
    */
   updateMany<T extends PurchaseInvoiceLineUpdateManyArgs>(args: Prisma.SelectSubset<T, PurchaseInvoiceLineUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PurchaseInvoiceLines and returns the data updated in the database.
+   * @param {PurchaseInvoiceLineUpdateManyAndReturnArgs} args - Arguments to update many PurchaseInvoiceLines.
+   * @example
+   * // Update many PurchaseInvoiceLines
+   * const purchaseInvoiceLine = await prisma.purchaseInvoiceLine.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PurchaseInvoiceLines and only return the `id`
+   * const purchaseInvoiceLineWithIdOnly = await prisma.purchaseInvoiceLine.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PurchaseInvoiceLineUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PurchaseInvoiceLineUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseInvoiceLinePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PurchaseInvoiceLine.
@@ -1467,6 +1548,29 @@ export type PurchaseInvoiceLineCreateManyArgs<ExtArgs extends runtime.Types.Exte
 }
 
 /**
+ * PurchaseInvoiceLine createManyAndReturn
+ */
+export type PurchaseInvoiceLineCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseInvoiceLine
+   */
+  select?: Prisma.PurchaseInvoiceLineSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseInvoiceLine
+   */
+  omit?: Prisma.PurchaseInvoiceLineOmit<ExtArgs> | null
+  /**
+   * The data used to create many PurchaseInvoiceLines.
+   */
+  data: Prisma.PurchaseInvoiceLineCreateManyInput | Prisma.PurchaseInvoiceLineCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseInvoiceLineIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PurchaseInvoiceLine update
  */
 export type PurchaseInvoiceLineUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1508,6 +1612,36 @@ export type PurchaseInvoiceLineUpdateManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many PurchaseInvoiceLines to update.
    */
   limit?: number
+}
+
+/**
+ * PurchaseInvoiceLine updateManyAndReturn
+ */
+export type PurchaseInvoiceLineUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseInvoiceLine
+   */
+  select?: Prisma.PurchaseInvoiceLineSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseInvoiceLine
+   */
+  omit?: Prisma.PurchaseInvoiceLineOmit<ExtArgs> | null
+  /**
+   * The data used to update PurchaseInvoiceLines.
+   */
+  data: Prisma.XOR<Prisma.PurchaseInvoiceLineUpdateManyMutationInput, Prisma.PurchaseInvoiceLineUncheckedUpdateManyInput>
+  /**
+   * Filter which PurchaseInvoiceLines to update
+   */
+  where?: Prisma.PurchaseInvoiceLineWhereInput
+  /**
+   * Limit how many PurchaseInvoiceLines to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseInvoiceLineIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

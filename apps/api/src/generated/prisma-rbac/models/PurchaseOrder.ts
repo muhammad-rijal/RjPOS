@@ -329,7 +329,6 @@ export type PurchaseOrderOrderByWithRelationInput = {
   approvedBy?: Prisma.UserOrderByWithRelationInput
   lines?: Prisma.PurchaseOrderLineOrderByRelationAggregateInput
   receipts?: Prisma.PurchaseReceiptOrderByRelationAggregateInput
-  _relevance?: Prisma.PurchaseOrderOrderByRelevanceInput
 }
 
 export type PurchaseOrderWhereUniqueInput = Prisma.AtLeast<{
@@ -542,12 +541,6 @@ export type PurchaseOrderListRelationFilter = {
 
 export type PurchaseOrderOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PurchaseOrderOrderByRelevanceInput = {
-  fields: Prisma.PurchaseOrderOrderByRelevanceFieldEnum | Prisma.PurchaseOrderOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PurchaseOrderOrganizationIdPoNumberCompoundUniqueInput = {
@@ -2001,7 +1994,53 @@ export type PurchaseOrderSelect<ExtArgs extends runtime.Types.Extensions.Interna
   _count?: boolean | Prisma.PurchaseOrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["purchaseOrder"]>
 
+export type PurchaseOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  poNumber?: boolean
+  supplierId?: boolean
+  orderDate?: boolean
+  expectedDeliveryDate?: boolean
+  status?: boolean
+  notes?: boolean
+  totalAmount?: boolean
+  createdById?: boolean
+  approvedById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.PurchaseOrder$outletArgs<ExtArgs>
+  warehouse?: boolean | Prisma.PurchaseOrder$warehouseArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedBy?: boolean | Prisma.PurchaseOrder$approvedByArgs<ExtArgs>
+}, ExtArgs["result"]["purchaseOrder"]>
 
+export type PurchaseOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  poNumber?: boolean
+  supplierId?: boolean
+  orderDate?: boolean
+  expectedDeliveryDate?: boolean
+  status?: boolean
+  notes?: boolean
+  totalAmount?: boolean
+  createdById?: boolean
+  approvedById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.PurchaseOrder$outletArgs<ExtArgs>
+  warehouse?: boolean | Prisma.PurchaseOrder$warehouseArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedBy?: boolean | Prisma.PurchaseOrder$approvedByArgs<ExtArgs>
+}, ExtArgs["result"]["purchaseOrder"]>
 
 export type PurchaseOrderSelectScalar = {
   id?: boolean
@@ -2032,6 +2071,22 @@ export type PurchaseOrderInclude<ExtArgs extends runtime.Types.Extensions.Intern
   lines?: boolean | Prisma.PurchaseOrder$linesArgs<ExtArgs>
   receipts?: boolean | Prisma.PurchaseOrder$receiptsArgs<ExtArgs>
   _count?: boolean | Prisma.PurchaseOrderCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type PurchaseOrderIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.PurchaseOrder$outletArgs<ExtArgs>
+  warehouse?: boolean | Prisma.PurchaseOrder$warehouseArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedBy?: boolean | Prisma.PurchaseOrder$approvedByArgs<ExtArgs>
+}
+export type PurchaseOrderIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.PurchaseOrder$outletArgs<ExtArgs>
+  warehouse?: boolean | Prisma.PurchaseOrder$warehouseArgs<ExtArgs>
+  supplier?: boolean | Prisma.SupplierDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedBy?: boolean | Prisma.PurchaseOrder$approvedByArgs<ExtArgs>
 }
 
 export type $PurchaseOrderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2180,6 +2235,30 @@ export interface PurchaseOrderDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends PurchaseOrderCreateManyArgs>(args?: Prisma.SelectSubset<T, PurchaseOrderCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PurchaseOrders and returns the data saved in the database.
+   * @param {PurchaseOrderCreateManyAndReturnArgs} args - Arguments to create many PurchaseOrders.
+   * @example
+   * // Create many PurchaseOrders
+   * const purchaseOrder = await prisma.purchaseOrder.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PurchaseOrders and only return the `id`
+   * const purchaseOrderWithIdOnly = await prisma.purchaseOrder.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PurchaseOrderCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PurchaseOrderCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseOrderPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PurchaseOrder.
    * @param {PurchaseOrderDeleteArgs} args - Arguments to delete one PurchaseOrder.
    * @example
@@ -2242,6 +2321,36 @@ export interface PurchaseOrderDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends PurchaseOrderUpdateManyArgs>(args: Prisma.SelectSubset<T, PurchaseOrderUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PurchaseOrders and returns the data updated in the database.
+   * @param {PurchaseOrderUpdateManyAndReturnArgs} args - Arguments to update many PurchaseOrders.
+   * @example
+   * // Update many PurchaseOrders
+   * const purchaseOrder = await prisma.purchaseOrder.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PurchaseOrders and only return the `id`
+   * const purchaseOrderWithIdOnly = await prisma.purchaseOrder.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PurchaseOrderUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PurchaseOrderUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchaseOrderPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PurchaseOrder.
@@ -2687,6 +2796,29 @@ export type PurchaseOrderCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * PurchaseOrder createManyAndReturn
+ */
+export type PurchaseOrderCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseOrder
+   */
+  select?: Prisma.PurchaseOrderSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseOrder
+   */
+  omit?: Prisma.PurchaseOrderOmit<ExtArgs> | null
+  /**
+   * The data used to create many PurchaseOrders.
+   */
+  data: Prisma.PurchaseOrderCreateManyInput | Prisma.PurchaseOrderCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseOrderIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PurchaseOrder update
  */
 export type PurchaseOrderUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2728,6 +2860,36 @@ export type PurchaseOrderUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many PurchaseOrders to update.
    */
   limit?: number
+}
+
+/**
+ * PurchaseOrder updateManyAndReturn
+ */
+export type PurchaseOrderUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PurchaseOrder
+   */
+  select?: Prisma.PurchaseOrderSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PurchaseOrder
+   */
+  omit?: Prisma.PurchaseOrderOmit<ExtArgs> | null
+  /**
+   * The data used to update PurchaseOrders.
+   */
+  data: Prisma.XOR<Prisma.PurchaseOrderUpdateManyMutationInput, Prisma.PurchaseOrderUncheckedUpdateManyInput>
+  /**
+   * Filter which PurchaseOrders to update
+   */
+  where?: Prisma.PurchaseOrderWhereInput
+  /**
+   * Limit how many PurchaseOrders to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PurchaseOrderIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

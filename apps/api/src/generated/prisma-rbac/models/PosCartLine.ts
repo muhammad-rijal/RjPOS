@@ -405,7 +405,6 @@ export type PosCartLineOrderByWithRelationInput = {
   variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   uom?: Prisma.UomOrderByWithRelationInput
-  _relevance?: Prisma.PosCartLineOrderByRelevanceInput
 }
 
 export type PosCartLineWhereUniqueInput = Prisma.AtLeast<{
@@ -667,12 +666,6 @@ export type PosCartLineListRelationFilter = {
 
 export type PosCartLineOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PosCartLineOrderByRelevanceInput = {
-  fields: Prisma.PosCartLineOrderByRelevanceFieldEnum | Prisma.PosCartLineOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PosCartLineCountOrderByAggregateInput = {
@@ -1861,7 +1854,63 @@ export type PosCartLineSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["posCartLine"]>
 
+export type PosCartLineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  cartId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  uomId?: boolean
+  parentLineId?: boolean
+  quantity?: boolean
+  unitPrice?: boolean
+  packagingFee?: boolean
+  isTakeAway?: boolean
+  discountAmount?: boolean
+  taxRate?: boolean
+  taxAmount?: boolean
+  subtotal?: boolean
+  kitchenStatus?: boolean
+  kitchenNotes?: boolean
+  batchRound?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  cart?: boolean | Prisma.PosCartDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.PosCartLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.PosCartLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["posCartLine"]>
 
+export type PosCartLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  cartId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  uomId?: boolean
+  parentLineId?: boolean
+  quantity?: boolean
+  unitPrice?: boolean
+  packagingFee?: boolean
+  isTakeAway?: boolean
+  discountAmount?: boolean
+  taxRate?: boolean
+  taxAmount?: boolean
+  subtotal?: boolean
+  kitchenStatus?: boolean
+  kitchenNotes?: boolean
+  batchRound?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  cart?: boolean | Prisma.PosCartDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.PosCartLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.PosCartLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["posCartLine"]>
 
 export type PosCartLineSelectScalar = {
   id?: boolean
@@ -1889,6 +1938,20 @@ export type PosCartLineSelectScalar = {
 
 export type PosCartLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "cartId" | "productId" | "variantId" | "lotId" | "uomId" | "parentLineId" | "quantity" | "unitPrice" | "packagingFee" | "isTakeAway" | "discountAmount" | "taxRate" | "taxAmount" | "subtotal" | "kitchenStatus" | "kitchenNotes" | "batchRound" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["posCartLine"]>
 export type PosCartLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  cart?: boolean | Prisma.PosCartDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.PosCartLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.PosCartLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}
+export type PosCartLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  cart?: boolean | Prisma.PosCartDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.PosCartLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.PosCartLine$lotArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}
+export type PosCartLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   cart?: boolean | Prisma.PosCartDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.PosCartLine$variantArgs<ExtArgs>
@@ -2045,6 +2108,30 @@ export interface PosCartLineDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends PosCartLineCreateManyArgs>(args?: Prisma.SelectSubset<T, PosCartLineCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PosCartLines and returns the data saved in the database.
+   * @param {PosCartLineCreateManyAndReturnArgs} args - Arguments to create many PosCartLines.
+   * @example
+   * // Create many PosCartLines
+   * const posCartLine = await prisma.posCartLine.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PosCartLines and only return the `id`
+   * const posCartLineWithIdOnly = await prisma.posCartLine.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PosCartLineCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PosCartLineCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosCartLinePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PosCartLine.
    * @param {PosCartLineDeleteArgs} args - Arguments to delete one PosCartLine.
    * @example
@@ -2107,6 +2194,36 @@ export interface PosCartLineDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends PosCartLineUpdateManyArgs>(args: Prisma.SelectSubset<T, PosCartLineUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PosCartLines and returns the data updated in the database.
+   * @param {PosCartLineUpdateManyAndReturnArgs} args - Arguments to update many PosCartLines.
+   * @example
+   * // Update many PosCartLines
+   * const posCartLine = await prisma.posCartLine.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PosCartLines and only return the `id`
+   * const posCartLineWithIdOnly = await prisma.posCartLine.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PosCartLineUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PosCartLineUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosCartLinePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PosCartLine.
@@ -2555,6 +2672,29 @@ export type PosCartLineCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * PosCartLine createManyAndReturn
+ */
+export type PosCartLineCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PosCartLine
+   */
+  select?: Prisma.PosCartLineSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PosCartLine
+   */
+  omit?: Prisma.PosCartLineOmit<ExtArgs> | null
+  /**
+   * The data used to create many PosCartLines.
+   */
+  data: Prisma.PosCartLineCreateManyInput | Prisma.PosCartLineCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PosCartLineIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PosCartLine update
  */
 export type PosCartLineUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2596,6 +2736,36 @@ export type PosCartLineUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many PosCartLines to update.
    */
   limit?: number
+}
+
+/**
+ * PosCartLine updateManyAndReturn
+ */
+export type PosCartLineUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PosCartLine
+   */
+  select?: Prisma.PosCartLineSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PosCartLine
+   */
+  omit?: Prisma.PosCartLineOmit<ExtArgs> | null
+  /**
+   * The data used to update PosCartLines.
+   */
+  data: Prisma.XOR<Prisma.PosCartLineUpdateManyMutationInput, Prisma.PosCartLineUncheckedUpdateManyInput>
+  /**
+   * Filter which PosCartLines to update
+   */
+  where?: Prisma.PosCartLineWhereInput
+  /**
+   * Limit how many PosCartLines to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PosCartLineIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

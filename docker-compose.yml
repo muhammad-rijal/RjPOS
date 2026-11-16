@@ -1,28 +1,21 @@
 services:
   # ==========================================
-  # 1. Database Server (MySQL 8.0)
+  # 1. Database Server (PostgreSQL 16)
   # ==========================================
   rjpos-db:
-    image: mysql:8.0
+    image: postgres:16-alpine
     container_name: rjpos-db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootsecret}
-      MYSQL_DATABASE: ${DB_NAME:-rjpos}
-      MYSQL_USER: ${DB_USER:-rjpos}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-rjpospassword}
-    command:
-      - --character-set-server=utf8mb4
-      - --collation-server=utf8mb4_unicode_ci
-      - --default-authentication-plugin=mysql_native_password
-      - --max_connections=300
+      POSTGRES_DB: ${DB_NAME:-rjpos}
+      POSTGRES_USER: ${DB_USER:-rjpos}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-rjpospassword}
     volumes:
-      - rjpos_db_data:/var/lib/mysql
-      - ./scripts/docker/init-prod-db.sql:/docker-entrypoint-initdb.d/init-auth.sql:ro
+      - rjpos_pg_data:/var/lib/postgresql/data
     networks:
       - rjpos-internal-net
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-rootsecret}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-rjpos} -d ${DB_NAME:-rjpos}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -37,14 +30,15 @@ services:
     restart: unless-stopped
     command: >
       sh -c "
-      apk add --no-cache mariadb-client gzip tzdata &&
+      apk add --no-cache postgresql-client gzip tzdata &&
       mkdir -p /db_backups &&
-      echo '0 2 * * * mysqldump -h rjpos-db -u root -p$${DB_PASS} --single-transaction --quick ${DB_NAME:-rjpos} | gzip > /db_backups/rjpos_$$(date +\%Y\%m\%d_\%H\%M\%S).sql.gz && find /db_backups -type f -name \"*.sql.gz\" -mtime +30 -delete' > /etc/crontabs/root &&
-      echo '🚀 MySQL Daily Backup Cron Active (Daily @ 02:00, 30-day retention)' &&
+      echo '0 2 * * * PGPASSWORD=$${DB_PASS} pg_dump -h rjpos-db -U $${DB_USER:-rjpos} -d ${DB_NAME:-rjpos} | gzip > /db_backups/rjpos_$$(date +\%Y\%m\%d_\%H\%M\%S).sql.gz && find /db_backups -type f -name \"*.sql.gz\" -mtime +30 -delete' > /etc/crontabs/root &&
+      echo '🚀 PostgreSQL Daily Backup Cron Active (Daily @ 02:00, 30-day retention)' &&
       crond -f -l 2
       "
     environment:
-      DB_PASS: ${DB_ROOT_PASSWORD:-rootsecret}
+      DB_USER: ${DB_USER:-rjpos}
+      DB_PASS: ${DB_PASSWORD:-rjpospassword}
     volumes:
       - ./backups/db:/db_backups
     networks:
@@ -65,7 +59,7 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3001
-      DATABASE_URL: mysql://${DB_USER:-rjpos}:${DB_PASSWORD:-rjpospassword}@rjpos-db:3306/${DB_NAME:-rjpos}
+      DATABASE_URL: postgresql://${DB_USER:-rjpos}:${DB_PASSWORD:-rjpospassword}@rjpos-db:5432/${DB_NAME:-rjpos}?schema=public
       JWT_SECRET: ${JWT_SECRET:-super-secret-jwt-key-change-in-production-min32chars}
       JWT_ACCESS_EXPIRES: ${JWT_ACCESS_EXPIRES:-15m}
       JWT_REFRESH_EXPIRES: ${JWT_REFRESH_EXPIRES:-7d}
@@ -120,8 +114,8 @@ services:
 # Volumes & Networks
 # ==========================================
 volumes:
-  rjpos_db_data:
-    name: rjpos_db_data
+  rjpos_pg_data:
+    name: rjpos_pg_data
 
 networks:
   rjpos-internal-net:

@@ -1106,7 +1106,7 @@ export default function PosSessionsPage() {
                           <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
                             <span>{isId ? 'Selisih Kas:' : 'Cash Discrepancy:'}</span>
                             <span>
-                              {(cashDiff || 0) === 0 ? (isId ? 'Rp 0 (SESUAI)' : '$0 (EXACT)') : `${(cashDiff || 0) > 0 ? '+' : ''}${formatCurrency(cashDiff)} (${(cashDiff || 0) > 0 ? (isId ? 'LEBIH' : 'OVER') : (isId ? 'KURANG' : 'SHORT')})`}
+                              {(cashDiff || 0) === 0 ? (isId ? 'Rp 0 (SESUAI)' : 'Rp 0 (EXACT)') : `${(cashDiff || 0) > 0 ? '+' : ''}${formatCurrency(cashDiff)} (${(cashDiff || 0) > 0 ? (isId ? 'LEBIH' : 'OVER') : (isId ? 'KURANG' : 'SHORT')})`}
                             </span>
                           </div>
                         </>
@@ -1377,7 +1377,7 @@ export default function PosSessionsPage() {
                                 <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
                                   <span>{isId ? 'Selisih Kas:' : 'Cash Discrepancy:'}</span>
                                   <span style={{ fontFamily: 'var(--font-mono)', color: (cashDiff || 0) === 0 ? '#16a34a' : '#dc2626' }}>
-                                    {(cashDiff || 0) === 0 ? (isId ? 'Rp 0 (Sesuai)' : '$0 (Exact)') : `${(cashDiff || 0) > 0 ? '+' : ''}${formatCurrency(cashDiff)} (${(cashDiff || 0) > 0 ? (isId ? 'Lebih' : 'Over') : (isId ? 'Kurang' : 'Short')})`}
+                                    {(cashDiff || 0) === 0 ? (isId ? 'Rp 0 (Sesuai)' : 'Rp 0 (Exact)') : `${(cashDiff || 0) > 0 ? '+' : ''}${formatCurrency(cashDiff)} (${(cashDiff || 0) > 0 ? (isId ? 'Lebih' : 'Over') : (isId ? 'Kurang' : 'Short')})`}
                                   </span>
                                 </div>
                               </>

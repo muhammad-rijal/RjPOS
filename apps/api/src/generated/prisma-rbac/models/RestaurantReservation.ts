@@ -376,7 +376,6 @@ export type RestaurantReservationOrderByWithRelationInput = {
   table?: Prisma.RestaurantTableOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
-  _relevance?: Prisma.RestaurantReservationOrderByRelevanceInput
 }
 
 export type RestaurantReservationWhereUniqueInput = Prisma.AtLeast<{
@@ -629,12 +628,6 @@ export type RestaurantReservationListRelationFilter = {
 
 export type RestaurantReservationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type RestaurantReservationOrderByRelevanceInput = {
-  fields: Prisma.RestaurantReservationOrderByRelevanceFieldEnum | Prisma.RestaurantReservationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type RestaurantReservationOrganizationIdReservationNoCompoundUniqueInput = {
@@ -1783,7 +1776,61 @@ export type RestaurantReservationSelect<ExtArgs extends runtime.Types.Extensions
   createdBy?: boolean | Prisma.RestaurantReservation$createdByArgs<ExtArgs>
 }, ExtArgs["result"]["restaurantReservation"]>
 
+export type RestaurantReservationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  tableId?: boolean
+  customerId?: boolean
+  reservationNo?: boolean
+  customerName?: boolean
+  customerPhone?: boolean
+  customerEmail?: boolean
+  reservationTime?: boolean
+  durationMinutes?: boolean
+  guestCount?: boolean
+  status?: boolean
+  depositAmount?: boolean
+  depositPaid?: boolean
+  notes?: boolean
+  specialRequests?: boolean
+  createdById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  table?: boolean | Prisma.RestaurantReservation$tableArgs<ExtArgs>
+  customer?: boolean | Prisma.RestaurantReservation$customerArgs<ExtArgs>
+  createdBy?: boolean | Prisma.RestaurantReservation$createdByArgs<ExtArgs>
+}, ExtArgs["result"]["restaurantReservation"]>
 
+export type RestaurantReservationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  tableId?: boolean
+  customerId?: boolean
+  reservationNo?: boolean
+  customerName?: boolean
+  customerPhone?: boolean
+  customerEmail?: boolean
+  reservationTime?: boolean
+  durationMinutes?: boolean
+  guestCount?: boolean
+  status?: boolean
+  depositAmount?: boolean
+  depositPaid?: boolean
+  notes?: boolean
+  specialRequests?: boolean
+  createdById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  table?: boolean | Prisma.RestaurantReservation$tableArgs<ExtArgs>
+  customer?: boolean | Prisma.RestaurantReservation$customerArgs<ExtArgs>
+  createdBy?: boolean | Prisma.RestaurantReservation$createdByArgs<ExtArgs>
+}, ExtArgs["result"]["restaurantReservation"]>
 
 export type RestaurantReservationSelectScalar = {
   id?: boolean
@@ -1810,6 +1857,20 @@ export type RestaurantReservationSelectScalar = {
 
 export type RestaurantReservationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "tableId" | "customerId" | "reservationNo" | "customerName" | "customerPhone" | "customerEmail" | "reservationTime" | "durationMinutes" | "guestCount" | "status" | "depositAmount" | "depositPaid" | "notes" | "specialRequests" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["restaurantReservation"]>
 export type RestaurantReservationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  table?: boolean | Prisma.RestaurantReservation$tableArgs<ExtArgs>
+  customer?: boolean | Prisma.RestaurantReservation$customerArgs<ExtArgs>
+  createdBy?: boolean | Prisma.RestaurantReservation$createdByArgs<ExtArgs>
+}
+export type RestaurantReservationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  table?: boolean | Prisma.RestaurantReservation$tableArgs<ExtArgs>
+  customer?: boolean | Prisma.RestaurantReservation$customerArgs<ExtArgs>
+  createdBy?: boolean | Prisma.RestaurantReservation$createdByArgs<ExtArgs>
+}
+export type RestaurantReservationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   table?: boolean | Prisma.RestaurantReservation$tableArgs<ExtArgs>
@@ -1965,6 +2026,30 @@ export interface RestaurantReservationDelegate<ExtArgs extends runtime.Types.Ext
   createMany<T extends RestaurantReservationCreateManyArgs>(args?: Prisma.SelectSubset<T, RestaurantReservationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many RestaurantReservations and returns the data saved in the database.
+   * @param {RestaurantReservationCreateManyAndReturnArgs} args - Arguments to create many RestaurantReservations.
+   * @example
+   * // Create many RestaurantReservations
+   * const restaurantReservation = await prisma.restaurantReservation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many RestaurantReservations and only return the `id`
+   * const restaurantReservationWithIdOnly = await prisma.restaurantReservation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends RestaurantReservationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, RestaurantReservationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RestaurantReservationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a RestaurantReservation.
    * @param {RestaurantReservationDeleteArgs} args - Arguments to delete one RestaurantReservation.
    * @example
@@ -2027,6 +2112,36 @@ export interface RestaurantReservationDelegate<ExtArgs extends runtime.Types.Ext
    * 
    */
   updateMany<T extends RestaurantReservationUpdateManyArgs>(args: Prisma.SelectSubset<T, RestaurantReservationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more RestaurantReservations and returns the data updated in the database.
+   * @param {RestaurantReservationUpdateManyAndReturnArgs} args - Arguments to update many RestaurantReservations.
+   * @example
+   * // Update many RestaurantReservations
+   * const restaurantReservation = await prisma.restaurantReservation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more RestaurantReservations and only return the `id`
+   * const restaurantReservationWithIdOnly = await prisma.restaurantReservation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends RestaurantReservationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, RestaurantReservationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RestaurantReservationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one RestaurantReservation.
@@ -2474,6 +2589,29 @@ export type RestaurantReservationCreateManyArgs<ExtArgs extends runtime.Types.Ex
 }
 
 /**
+ * RestaurantReservation createManyAndReturn
+ */
+export type RestaurantReservationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantReservation
+   */
+  select?: Prisma.RestaurantReservationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantReservation
+   */
+  omit?: Prisma.RestaurantReservationOmit<ExtArgs> | null
+  /**
+   * The data used to create many RestaurantReservations.
+   */
+  data: Prisma.RestaurantReservationCreateManyInput | Prisma.RestaurantReservationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantReservationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * RestaurantReservation update
  */
 export type RestaurantReservationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2515,6 +2653,36 @@ export type RestaurantReservationUpdateManyArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many RestaurantReservations to update.
    */
   limit?: number
+}
+
+/**
+ * RestaurantReservation updateManyAndReturn
+ */
+export type RestaurantReservationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RestaurantReservation
+   */
+  select?: Prisma.RestaurantReservationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the RestaurantReservation
+   */
+  omit?: Prisma.RestaurantReservationOmit<ExtArgs> | null
+  /**
+   * The data used to update RestaurantReservations.
+   */
+  data: Prisma.XOR<Prisma.RestaurantReservationUpdateManyMutationInput, Prisma.RestaurantReservationUncheckedUpdateManyInput>
+  /**
+   * Filter which RestaurantReservations to update
+   */
+  where?: Prisma.RestaurantReservationWhereInput
+  /**
+   * Limit how many RestaurantReservations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RestaurantReservationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

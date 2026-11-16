@@ -273,7 +273,6 @@ export type PaymentTermOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   suppliers?: Prisma.SupplierOrderByRelationAggregateInput
   customers?: Prisma.CustomerOrderByRelationAggregateInput
-  _relevance?: Prisma.PaymentTermOrderByRelevanceInput
 }
 
 export type PaymentTermWhereUniqueInput = Prisma.AtLeast<{
@@ -431,12 +430,6 @@ export type PaymentTermOrderByRelationAggregateInput = {
 export type PaymentTermNullableScalarRelationFilter = {
   is?: Prisma.PaymentTermWhereInput | null
   isNot?: Prisma.PaymentTermWhereInput | null
-}
-
-export type PaymentTermOrderByRelevanceInput = {
-  fields: Prisma.PaymentTermOrderByRelevanceFieldEnum | Prisma.PaymentTermOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PaymentTermOrganizationIdCodeCompoundUniqueInput = {
@@ -873,7 +866,31 @@ export type PaymentTermSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   _count?: boolean | Prisma.PaymentTermCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["paymentTerm"]>
 
+export type PaymentTermSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  dueDays?: boolean
+  discountPercent?: boolean
+  discountDays?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["paymentTerm"]>
 
+export type PaymentTermSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  dueDays?: boolean
+  discountPercent?: boolean
+  discountDays?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["paymentTerm"]>
 
 export type PaymentTermSelectScalar = {
   id?: boolean
@@ -893,6 +910,12 @@ export type PaymentTermInclude<ExtArgs extends runtime.Types.Extensions.Internal
   suppliers?: boolean | Prisma.PaymentTerm$suppliersArgs<ExtArgs>
   customers?: boolean | Prisma.PaymentTerm$customersArgs<ExtArgs>
   _count?: boolean | Prisma.PaymentTermCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type PaymentTermIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type PaymentTermIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $PaymentTermPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1030,6 +1053,30 @@ export interface PaymentTermDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends PaymentTermCreateManyArgs>(args?: Prisma.SelectSubset<T, PaymentTermCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PaymentTerms and returns the data saved in the database.
+   * @param {PaymentTermCreateManyAndReturnArgs} args - Arguments to create many PaymentTerms.
+   * @example
+   * // Create many PaymentTerms
+   * const paymentTerm = await prisma.paymentTerm.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PaymentTerms and only return the `id`
+   * const paymentTermWithIdOnly = await prisma.paymentTerm.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PaymentTermCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PaymentTermCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentTermPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PaymentTerm.
    * @param {PaymentTermDeleteArgs} args - Arguments to delete one PaymentTerm.
    * @example
@@ -1092,6 +1139,36 @@ export interface PaymentTermDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends PaymentTermUpdateManyArgs>(args: Prisma.SelectSubset<T, PaymentTermUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PaymentTerms and returns the data updated in the database.
+   * @param {PaymentTermUpdateManyAndReturnArgs} args - Arguments to update many PaymentTerms.
+   * @example
+   * // Update many PaymentTerms
+   * const paymentTerm = await prisma.paymentTerm.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PaymentTerms and only return the `id`
+   * const paymentTermWithIdOnly = await prisma.paymentTerm.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PaymentTermUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PaymentTermUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentTermPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PaymentTerm.
@@ -1526,6 +1603,29 @@ export type PaymentTermCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * PaymentTerm createManyAndReturn
+ */
+export type PaymentTermCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentTerm
+   */
+  select?: Prisma.PaymentTermSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentTerm
+   */
+  omit?: Prisma.PaymentTermOmit<ExtArgs> | null
+  /**
+   * The data used to create many PaymentTerms.
+   */
+  data: Prisma.PaymentTermCreateManyInput | Prisma.PaymentTermCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentTermIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PaymentTerm update
  */
 export type PaymentTermUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1567,6 +1667,36 @@ export type PaymentTermUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many PaymentTerms to update.
    */
   limit?: number
+}
+
+/**
+ * PaymentTerm updateManyAndReturn
+ */
+export type PaymentTermUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentTerm
+   */
+  select?: Prisma.PaymentTermSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentTerm
+   */
+  omit?: Prisma.PaymentTermOmit<ExtArgs> | null
+  /**
+   * The data used to update PaymentTerms.
+   */
+  data: Prisma.XOR<Prisma.PaymentTermUpdateManyMutationInput, Prisma.PaymentTermUncheckedUpdateManyInput>
+  /**
+   * Filter which PaymentTerms to update
+   */
+  where?: Prisma.PaymentTermWhereInput
+  /**
+   * Limit how many PaymentTerms to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentTermIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

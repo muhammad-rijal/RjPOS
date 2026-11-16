@@ -419,7 +419,6 @@ export type PosCartOrderByWithRelationInput = {
   table?: Prisma.RestaurantTableOrderByWithRelationInput
   waiter?: Prisma.UserOrderByWithRelationInput
   lines?: Prisma.PosCartLineOrderByRelationAggregateInput
-  _relevance?: Prisma.PosCartOrderByRelevanceInput
 }
 
 export type PosCartWhereUniqueInput = Prisma.AtLeast<{
@@ -707,12 +706,6 @@ export type PosCartListRelationFilter = {
 
 export type PosCartOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PosCartOrderByRelevanceInput = {
-  fields: Prisma.PosCartOrderByRelevanceFieldEnum | Prisma.PosCartOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PosCartOrganizationIdCartNumberCompoundUniqueInput = {
@@ -3277,7 +3270,77 @@ export type PosCartSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   _count?: boolean | Prisma.PosCartCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["posCart"]>
 
+export type PosCartSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  registerId?: boolean
+  cashierUserId?: boolean
+  posSessionId?: boolean
+  customerId?: boolean
+  salesChannelId?: boolean
+  cartNumber?: boolean
+  status?: boolean
+  voucherCode?: boolean
+  loyaltyPointsRedeemed?: boolean
+  loyaltyDiscountAmount?: boolean
+  diningType?: boolean
+  tableId?: boolean
+  queueNumber?: boolean
+  waiterUserId?: boolean
+  guestCount?: boolean
+  customerName?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  register?: boolean | Prisma.RegisterDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.PosCart$customerArgs<ExtArgs>
+  salesChannel?: boolean | Prisma.PosCart$salesChannelArgs<ExtArgs>
+  table?: boolean | Prisma.PosCart$tableArgs<ExtArgs>
+  waiter?: boolean | Prisma.PosCart$waiterArgs<ExtArgs>
+}, ExtArgs["result"]["posCart"]>
 
+export type PosCartSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  registerId?: boolean
+  cashierUserId?: boolean
+  posSessionId?: boolean
+  customerId?: boolean
+  salesChannelId?: boolean
+  cartNumber?: boolean
+  status?: boolean
+  voucherCode?: boolean
+  loyaltyPointsRedeemed?: boolean
+  loyaltyDiscountAmount?: boolean
+  diningType?: boolean
+  tableId?: boolean
+  queueNumber?: boolean
+  waiterUserId?: boolean
+  guestCount?: boolean
+  customerName?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  register?: boolean | Prisma.RegisterDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.PosCart$customerArgs<ExtArgs>
+  salesChannel?: boolean | Prisma.PosCart$salesChannelArgs<ExtArgs>
+  table?: boolean | Prisma.PosCart$tableArgs<ExtArgs>
+  waiter?: boolean | Prisma.PosCart$waiterArgs<ExtArgs>
+}, ExtArgs["result"]["posCart"]>
 
 export type PosCartSelectScalar = {
   id?: boolean
@@ -3319,6 +3382,30 @@ export type PosCartInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   waiter?: boolean | Prisma.PosCart$waiterArgs<ExtArgs>
   lines?: boolean | Prisma.PosCart$linesArgs<ExtArgs>
   _count?: boolean | Prisma.PosCartCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type PosCartIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  register?: boolean | Prisma.RegisterDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.PosCart$customerArgs<ExtArgs>
+  salesChannel?: boolean | Prisma.PosCart$salesChannelArgs<ExtArgs>
+  table?: boolean | Prisma.PosCart$tableArgs<ExtArgs>
+  waiter?: boolean | Prisma.PosCart$waiterArgs<ExtArgs>
+}
+export type PosCartIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  register?: boolean | Prisma.RegisterDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.PosCart$customerArgs<ExtArgs>
+  salesChannel?: boolean | Prisma.PosCart$salesChannelArgs<ExtArgs>
+  table?: boolean | Prisma.PosCart$tableArgs<ExtArgs>
+  waiter?: boolean | Prisma.PosCart$waiterArgs<ExtArgs>
 }
 
 export type $PosCartPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3478,6 +3565,30 @@ export interface PosCartDelegate<ExtArgs extends runtime.Types.Extensions.Intern
   createMany<T extends PosCartCreateManyArgs>(args?: Prisma.SelectSubset<T, PosCartCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PosCarts and returns the data saved in the database.
+   * @param {PosCartCreateManyAndReturnArgs} args - Arguments to create many PosCarts.
+   * @example
+   * // Create many PosCarts
+   * const posCart = await prisma.posCart.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PosCarts and only return the `id`
+   * const posCartWithIdOnly = await prisma.posCart.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PosCartCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PosCartCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosCartPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PosCart.
    * @param {PosCartDeleteArgs} args - Arguments to delete one PosCart.
    * @example
@@ -3540,6 +3651,36 @@ export interface PosCartDelegate<ExtArgs extends runtime.Types.Extensions.Intern
    * 
    */
   updateMany<T extends PosCartUpdateManyArgs>(args: Prisma.SelectSubset<T, PosCartUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PosCarts and returns the data updated in the database.
+   * @param {PosCartUpdateManyAndReturnArgs} args - Arguments to update many PosCarts.
+   * @example
+   * // Update many PosCarts
+   * const posCart = await prisma.posCart.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PosCarts and only return the `id`
+   * const posCartWithIdOnly = await prisma.posCart.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PosCartUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PosCartUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosCartPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PosCart.
@@ -3996,6 +4137,29 @@ export type PosCartCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
+ * PosCart createManyAndReturn
+ */
+export type PosCartCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PosCart
+   */
+  select?: Prisma.PosCartSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PosCart
+   */
+  omit?: Prisma.PosCartOmit<ExtArgs> | null
+  /**
+   * The data used to create many PosCarts.
+   */
+  data: Prisma.PosCartCreateManyInput | Prisma.PosCartCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PosCartIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PosCart update
  */
 export type PosCartUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4037,6 +4201,36 @@ export type PosCartUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many PosCarts to update.
    */
   limit?: number
+}
+
+/**
+ * PosCart updateManyAndReturn
+ */
+export type PosCartUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PosCart
+   */
+  select?: Prisma.PosCartSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PosCart
+   */
+  omit?: Prisma.PosCartOmit<ExtArgs> | null
+  /**
+   * The data used to update PosCarts.
+   */
+  data: Prisma.XOR<Prisma.PosCartUpdateManyMutationInput, Prisma.PosCartUncheckedUpdateManyInput>
+  /**
+   * Filter which PosCarts to update
+   */
+  where?: Prisma.PosCartWhereInput
+  /**
+   * Limit how many PosCarts to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PosCartIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

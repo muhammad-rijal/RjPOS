@@ -260,7 +260,6 @@ export type PromotionUsageOrderByWithRelationInput = {
   salesOrder?: Prisma.SalesOrderOrderByWithRelationInput
   salesInvoice?: Prisma.SalesInvoiceOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
-  _relevance?: Prisma.PromotionUsageOrderByRelevanceInput
 }
 
 export type PromotionUsageWhereUniqueInput = Prisma.AtLeast<{
@@ -392,12 +391,6 @@ export type PromotionUsageListRelationFilter = {
 
 export type PromotionUsageOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PromotionUsageOrderByRelevanceInput = {
-  fields: Prisma.PromotionUsageOrderByRelevanceFieldEnum | Prisma.PromotionUsageOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PromotionUsageCountOrderByAggregateInput = {
@@ -1113,7 +1106,37 @@ export type PromotionUsageSelect<ExtArgs extends runtime.Types.Extensions.Intern
   customer?: boolean | Prisma.PromotionUsage$customerArgs<ExtArgs>
 }, ExtArgs["result"]["promotionUsage"]>
 
+export type PromotionUsageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  promotionId?: boolean
+  salesOrderId?: boolean
+  salesInvoiceId?: boolean
+  customerId?: boolean
+  discountAmount?: boolean
+  usedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.PromotionUsage$salesOrderArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.PromotionUsage$salesInvoiceArgs<ExtArgs>
+  customer?: boolean | Prisma.PromotionUsage$customerArgs<ExtArgs>
+}, ExtArgs["result"]["promotionUsage"]>
 
+export type PromotionUsageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  promotionId?: boolean
+  salesOrderId?: boolean
+  salesInvoiceId?: boolean
+  customerId?: boolean
+  discountAmount?: boolean
+  usedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.PromotionUsage$salesOrderArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.PromotionUsage$salesInvoiceArgs<ExtArgs>
+  customer?: boolean | Prisma.PromotionUsage$customerArgs<ExtArgs>
+}, ExtArgs["result"]["promotionUsage"]>
 
 export type PromotionUsageSelectScalar = {
   id?: boolean
@@ -1128,6 +1151,20 @@ export type PromotionUsageSelectScalar = {
 
 export type PromotionUsageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "promotionId" | "salesOrderId" | "salesInvoiceId" | "customerId" | "discountAmount" | "usedAt", ExtArgs["result"]["promotionUsage"]>
 export type PromotionUsageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.PromotionUsage$salesOrderArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.PromotionUsage$salesInvoiceArgs<ExtArgs>
+  customer?: boolean | Prisma.PromotionUsage$customerArgs<ExtArgs>
+}
+export type PromotionUsageIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.PromotionUsage$salesOrderArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.PromotionUsage$salesInvoiceArgs<ExtArgs>
+  customer?: boolean | Prisma.PromotionUsage$customerArgs<ExtArgs>
+}
+export type PromotionUsageIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
   salesOrder?: boolean | Prisma.PromotionUsage$salesOrderArgs<ExtArgs>
@@ -1271,6 +1308,30 @@ export interface PromotionUsageDelegate<ExtArgs extends runtime.Types.Extensions
   createMany<T extends PromotionUsageCreateManyArgs>(args?: Prisma.SelectSubset<T, PromotionUsageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PromotionUsages and returns the data saved in the database.
+   * @param {PromotionUsageCreateManyAndReturnArgs} args - Arguments to create many PromotionUsages.
+   * @example
+   * // Create many PromotionUsages
+   * const promotionUsage = await prisma.promotionUsage.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PromotionUsages and only return the `id`
+   * const promotionUsageWithIdOnly = await prisma.promotionUsage.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PromotionUsageCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PromotionUsageCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionUsagePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PromotionUsage.
    * @param {PromotionUsageDeleteArgs} args - Arguments to delete one PromotionUsage.
    * @example
@@ -1333,6 +1394,36 @@ export interface PromotionUsageDelegate<ExtArgs extends runtime.Types.Extensions
    * 
    */
   updateMany<T extends PromotionUsageUpdateManyArgs>(args: Prisma.SelectSubset<T, PromotionUsageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PromotionUsages and returns the data updated in the database.
+   * @param {PromotionUsageUpdateManyAndReturnArgs} args - Arguments to update many PromotionUsages.
+   * @example
+   * // Update many PromotionUsages
+   * const promotionUsage = await prisma.promotionUsage.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PromotionUsages and only return the `id`
+   * const promotionUsageWithIdOnly = await prisma.promotionUsage.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PromotionUsageUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PromotionUsageUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionUsagePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PromotionUsage.
@@ -1768,6 +1859,29 @@ export type PromotionUsageCreateManyArgs<ExtArgs extends runtime.Types.Extension
 }
 
 /**
+ * PromotionUsage createManyAndReturn
+ */
+export type PromotionUsageCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionUsage
+   */
+  select?: Prisma.PromotionUsageSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionUsage
+   */
+  omit?: Prisma.PromotionUsageOmit<ExtArgs> | null
+  /**
+   * The data used to create many PromotionUsages.
+   */
+  data: Prisma.PromotionUsageCreateManyInput | Prisma.PromotionUsageCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionUsageIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PromotionUsage update
  */
 export type PromotionUsageUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1809,6 +1923,36 @@ export type PromotionUsageUpdateManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many PromotionUsages to update.
    */
   limit?: number
+}
+
+/**
+ * PromotionUsage updateManyAndReturn
+ */
+export type PromotionUsageUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionUsage
+   */
+  select?: Prisma.PromotionUsageSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionUsage
+   */
+  omit?: Prisma.PromotionUsageOmit<ExtArgs> | null
+  /**
+   * The data used to update PromotionUsages.
+   */
+  data: Prisma.XOR<Prisma.PromotionUsageUpdateManyMutationInput, Prisma.PromotionUsageUncheckedUpdateManyInput>
+  /**
+   * Filter which PromotionUsages to update
+   */
+  where?: Prisma.PromotionUsageWhereInput
+  /**
+   * Limit how many PromotionUsages to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionUsageIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

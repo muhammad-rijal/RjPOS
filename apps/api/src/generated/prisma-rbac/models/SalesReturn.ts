@@ -349,7 +349,6 @@ export type SalesReturnOrderByWithRelationInput = {
   refundPaymentMethod?: Prisma.PaymentMethodOrderByWithRelationInput
   authorizedBySupervisor?: Prisma.UserOrderByWithRelationInput
   lines?: Prisma.SalesReturnLineOrderByRelationAggregateInput
-  _relevance?: Prisma.SalesReturnOrderByRelevanceInput
 }
 
 export type SalesReturnWhereUniqueInput = Prisma.AtLeast<{
@@ -577,12 +576,6 @@ export type SalesReturnListRelationFilter = {
 
 export type SalesReturnOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type SalesReturnOrderByRelevanceInput = {
-  fields: Prisma.SalesReturnOrderByRelevanceFieldEnum | Prisma.SalesReturnOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type SalesReturnOrganizationIdReturnNumberCompoundUniqueInput = {
@@ -2349,7 +2342,61 @@ export type SalesReturnSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   _count?: boolean | Prisma.SalesReturnCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["salesReturn"]>
 
+export type SalesReturnSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  salesOrderId?: boolean
+  posSessionId?: boolean
+  cashierUserId?: boolean
+  returnNumber?: boolean
+  returnDate?: boolean
+  reason?: boolean
+  refundAmount?: boolean
+  refundPaymentMethodId?: boolean
+  authorizedBySupervisorId?: boolean
+  status?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  refundPaymentMethod?: boolean | Prisma.SalesReturn$refundPaymentMethodArgs<ExtArgs>
+  authorizedBySupervisor?: boolean | Prisma.SalesReturn$authorizedBySupervisorArgs<ExtArgs>
+}, ExtArgs["result"]["salesReturn"]>
 
+export type SalesReturnSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  salesOrderId?: boolean
+  posSessionId?: boolean
+  cashierUserId?: boolean
+  returnNumber?: boolean
+  returnDate?: boolean
+  reason?: boolean
+  refundAmount?: boolean
+  refundPaymentMethodId?: boolean
+  authorizedBySupervisorId?: boolean
+  status?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  refundPaymentMethod?: boolean | Prisma.SalesReturn$refundPaymentMethodArgs<ExtArgs>
+  authorizedBySupervisor?: boolean | Prisma.SalesReturn$authorizedBySupervisorArgs<ExtArgs>
+}, ExtArgs["result"]["salesReturn"]>
 
 export type SalesReturnSelectScalar = {
   id?: boolean
@@ -2383,6 +2430,26 @@ export type SalesReturnInclude<ExtArgs extends runtime.Types.Extensions.Internal
   authorizedBySupervisor?: boolean | Prisma.SalesReturn$authorizedBySupervisorArgs<ExtArgs>
   lines?: boolean | Prisma.SalesReturn$linesArgs<ExtArgs>
   _count?: boolean | Prisma.SalesReturnCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type SalesReturnIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  refundPaymentMethod?: boolean | Prisma.SalesReturn$refundPaymentMethodArgs<ExtArgs>
+  authorizedBySupervisor?: boolean | Prisma.SalesReturn$authorizedBySupervisorArgs<ExtArgs>
+}
+export type SalesReturnIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  refundPaymentMethod?: boolean | Prisma.SalesReturn$refundPaymentMethodArgs<ExtArgs>
+  authorizedBySupervisor?: boolean | Prisma.SalesReturn$authorizedBySupervisorArgs<ExtArgs>
 }
 
 export type $SalesReturnPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2534,6 +2601,30 @@ export interface SalesReturnDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends SalesReturnCreateManyArgs>(args?: Prisma.SelectSubset<T, SalesReturnCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many SalesReturns and returns the data saved in the database.
+   * @param {SalesReturnCreateManyAndReturnArgs} args - Arguments to create many SalesReturns.
+   * @example
+   * // Create many SalesReturns
+   * const salesReturn = await prisma.salesReturn.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many SalesReturns and only return the `id`
+   * const salesReturnWithIdOnly = await prisma.salesReturn.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends SalesReturnCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, SalesReturnCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesReturnPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a SalesReturn.
    * @param {SalesReturnDeleteArgs} args - Arguments to delete one SalesReturn.
    * @example
@@ -2596,6 +2687,36 @@ export interface SalesReturnDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends SalesReturnUpdateManyArgs>(args: Prisma.SelectSubset<T, SalesReturnUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more SalesReturns and returns the data updated in the database.
+   * @param {SalesReturnUpdateManyAndReturnArgs} args - Arguments to update many SalesReturns.
+   * @example
+   * // Update many SalesReturns
+   * const salesReturn = await prisma.salesReturn.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more SalesReturns and only return the `id`
+   * const salesReturnWithIdOnly = await prisma.salesReturn.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends SalesReturnUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, SalesReturnUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesReturnPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one SalesReturn.
@@ -3044,6 +3165,29 @@ export type SalesReturnCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * SalesReturn createManyAndReturn
+ */
+export type SalesReturnCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesReturn
+   */
+  select?: Prisma.SalesReturnSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesReturn
+   */
+  omit?: Prisma.SalesReturnOmit<ExtArgs> | null
+  /**
+   * The data used to create many SalesReturns.
+   */
+  data: Prisma.SalesReturnCreateManyInput | Prisma.SalesReturnCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesReturnIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * SalesReturn update
  */
 export type SalesReturnUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3085,6 +3229,36 @@ export type SalesReturnUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many SalesReturns to update.
    */
   limit?: number
+}
+
+/**
+ * SalesReturn updateManyAndReturn
+ */
+export type SalesReturnUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SalesReturn
+   */
+  select?: Prisma.SalesReturnSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SalesReturn
+   */
+  omit?: Prisma.SalesReturnOmit<ExtArgs> | null
+  /**
+   * The data used to update SalesReturns.
+   */
+  data: Prisma.XOR<Prisma.SalesReturnUpdateManyMutationInput, Prisma.SalesReturnUncheckedUpdateManyInput>
+  /**
+   * Filter which SalesReturns to update
+   */
+  where?: Prisma.SalesReturnWhereInput
+  /**
+   * Limit how many SalesReturns to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SalesReturnIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

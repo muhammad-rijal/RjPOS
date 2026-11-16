@@ -264,7 +264,6 @@ export type ProductLotOrderByWithRelationInput = {
   salesOrderLines?: Prisma.SalesOrderLineOrderByRelationAggregateInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineOrderByRelationAggregateInput
   salesReturnLines?: Prisma.SalesReturnLineOrderByRelationAggregateInput
-  _relevance?: Prisma.ProductLotOrderByRelevanceInput
 }
 
 export type ProductLotWhereUniqueInput = Prisma.AtLeast<{
@@ -470,12 +469,6 @@ export type ProductLotListRelationFilter = {
 
 export type ProductLotOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ProductLotOrderByRelevanceInput = {
-  fields: Prisma.ProductLotOrderByRelevanceFieldEnum | Prisma.ProductLotOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ProductLotOrganizationIdProductIdLotNumberCompoundUniqueInput = {
@@ -2794,7 +2787,39 @@ export type ProductLotSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   _count?: boolean | Prisma.ProductLotCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productLot"]>
 
+export type ProductLotSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotNumber?: boolean
+  manufactureDate?: boolean
+  expiryDate?: boolean
+  supplierId?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.ProductLot$variantArgs<ExtArgs>
+  supplier?: boolean | Prisma.ProductLot$supplierArgs<ExtArgs>
+}, ExtArgs["result"]["productLot"]>
 
+export type ProductLotSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotNumber?: boolean
+  manufactureDate?: boolean
+  expiryDate?: boolean
+  supplierId?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.ProductLot$variantArgs<ExtArgs>
+  supplier?: boolean | Prisma.ProductLot$supplierArgs<ExtArgs>
+}, ExtArgs["result"]["productLot"]>
 
 export type ProductLotSelectScalar = {
   id?: boolean
@@ -2827,6 +2852,18 @@ export type ProductLotInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   salesInvoiceLines?: boolean | Prisma.ProductLot$salesInvoiceLinesArgs<ExtArgs>
   salesReturnLines?: boolean | Prisma.ProductLot$salesReturnLinesArgs<ExtArgs>
   _count?: boolean | Prisma.ProductLotCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type ProductLotIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.ProductLot$variantArgs<ExtArgs>
+  supplier?: boolean | Prisma.ProductLot$supplierArgs<ExtArgs>
+}
+export type ProductLotIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.ProductLot$variantArgs<ExtArgs>
+  supplier?: boolean | Prisma.ProductLot$supplierArgs<ExtArgs>
 }
 
 export type $ProductLotPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2977,6 +3014,30 @@ export interface ProductLotDelegate<ExtArgs extends runtime.Types.Extensions.Int
   createMany<T extends ProductLotCreateManyArgs>(args?: Prisma.SelectSubset<T, ProductLotCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ProductLots and returns the data saved in the database.
+   * @param {ProductLotCreateManyAndReturnArgs} args - Arguments to create many ProductLots.
+   * @example
+   * // Create many ProductLots
+   * const productLot = await prisma.productLot.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ProductLots and only return the `id`
+   * const productLotWithIdOnly = await prisma.productLot.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ProductLotCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ProductLotCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ProductLot.
    * @param {ProductLotDeleteArgs} args - Arguments to delete one ProductLot.
    * @example
@@ -3039,6 +3100,36 @@ export interface ProductLotDelegate<ExtArgs extends runtime.Types.Extensions.Int
    * 
    */
   updateMany<T extends ProductLotUpdateManyArgs>(args: Prisma.SelectSubset<T, ProductLotUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ProductLots and returns the data updated in the database.
+   * @param {ProductLotUpdateManyAndReturnArgs} args - Arguments to update many ProductLots.
+   * @example
+   * // Update many ProductLots
+   * const productLot = await prisma.productLot.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ProductLots and only return the `id`
+   * const productLotWithIdOnly = await prisma.productLot.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ProductLotUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ProductLotUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ProductLot.
@@ -3486,6 +3577,29 @@ export type ProductLotCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * ProductLot createManyAndReturn
+ */
+export type ProductLotCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductLot
+   */
+  select?: Prisma.ProductLotSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductLot
+   */
+  omit?: Prisma.ProductLotOmit<ExtArgs> | null
+  /**
+   * The data used to create many ProductLots.
+   */
+  data: Prisma.ProductLotCreateManyInput | Prisma.ProductLotCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductLotIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ProductLot update
  */
 export type ProductLotUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3527,6 +3641,36 @@ export type ProductLotUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many ProductLots to update.
    */
   limit?: number
+}
+
+/**
+ * ProductLot updateManyAndReturn
+ */
+export type ProductLotUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductLot
+   */
+  select?: Prisma.ProductLotSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductLot
+   */
+  omit?: Prisma.ProductLotOmit<ExtArgs> | null
+  /**
+   * The data used to update ProductLots.
+   */
+  data: Prisma.XOR<Prisma.ProductLotUpdateManyMutationInput, Prisma.ProductLotUncheckedUpdateManyInput>
+  /**
+   * Filter which ProductLots to update
+   */
+  where?: Prisma.ProductLotWhereInput
+  /**
+   * Limit how many ProductLots to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductLotIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

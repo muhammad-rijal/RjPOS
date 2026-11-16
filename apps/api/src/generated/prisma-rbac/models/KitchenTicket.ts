@@ -256,7 +256,6 @@ export type KitchenTicketOrderByWithRelationInput = {
   salesOrder?: Prisma.SalesOrderOrderByWithRelationInput
   station?: Prisma.KitchenStationOrderByWithRelationInput
   items?: Prisma.KitchenTicketItemOrderByRelationAggregateInput
-  _relevance?: Prisma.KitchenTicketOrderByRelevanceInput
 }
 
 export type KitchenTicketWhereUniqueInput = Prisma.AtLeast<{
@@ -393,12 +392,6 @@ export type KitchenTicketListRelationFilter = {
 
 export type KitchenTicketOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type KitchenTicketOrderByRelevanceInput = {
-  fields: Prisma.KitchenTicketOrderByRelevanceFieldEnum | Prisma.KitchenTicketOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type KitchenTicketCountOrderByAggregateInput = {
@@ -845,7 +838,31 @@ export type KitchenTicketSelect<ExtArgs extends runtime.Types.Extensions.Interna
   _count?: boolean | Prisma.KitchenTicketCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["kitchenTicket"]>
 
+export type KitchenTicketSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  salesOrderId?: boolean
+  stationId?: boolean
+  ticketNumber?: boolean
+  roundNumber?: boolean
+  isAdditional?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  station?: boolean | Prisma.KitchenStationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["kitchenTicket"]>
 
+export type KitchenTicketSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  salesOrderId?: boolean
+  stationId?: boolean
+  ticketNumber?: boolean
+  roundNumber?: boolean
+  isAdditional?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  station?: boolean | Prisma.KitchenStationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["kitchenTicket"]>
 
 export type KitchenTicketSelectScalar = {
   id?: boolean
@@ -864,6 +881,14 @@ export type KitchenTicketInclude<ExtArgs extends runtime.Types.Extensions.Intern
   station?: boolean | Prisma.KitchenStationDefaultArgs<ExtArgs>
   items?: boolean | Prisma.KitchenTicket$itemsArgs<ExtArgs>
   _count?: boolean | Prisma.KitchenTicketCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type KitchenTicketIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  station?: boolean | Prisma.KitchenStationDefaultArgs<ExtArgs>
+}
+export type KitchenTicketIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  salesOrder?: boolean | Prisma.SalesOrderDefaultArgs<ExtArgs>
+  station?: boolean | Prisma.KitchenStationDefaultArgs<ExtArgs>
 }
 
 export type $KitchenTicketPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1000,6 +1025,30 @@ export interface KitchenTicketDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends KitchenTicketCreateManyArgs>(args?: Prisma.SelectSubset<T, KitchenTicketCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many KitchenTickets and returns the data saved in the database.
+   * @param {KitchenTicketCreateManyAndReturnArgs} args - Arguments to create many KitchenTickets.
+   * @example
+   * // Create many KitchenTickets
+   * const kitchenTicket = await prisma.kitchenTicket.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many KitchenTickets and only return the `id`
+   * const kitchenTicketWithIdOnly = await prisma.kitchenTicket.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends KitchenTicketCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, KitchenTicketCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KitchenTicketPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a KitchenTicket.
    * @param {KitchenTicketDeleteArgs} args - Arguments to delete one KitchenTicket.
    * @example
@@ -1062,6 +1111,36 @@ export interface KitchenTicketDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends KitchenTicketUpdateManyArgs>(args: Prisma.SelectSubset<T, KitchenTicketUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more KitchenTickets and returns the data updated in the database.
+   * @param {KitchenTicketUpdateManyAndReturnArgs} args - Arguments to update many KitchenTickets.
+   * @example
+   * // Update many KitchenTickets
+   * const kitchenTicket = await prisma.kitchenTicket.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more KitchenTickets and only return the `id`
+   * const kitchenTicketWithIdOnly = await prisma.kitchenTicket.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends KitchenTicketUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, KitchenTicketUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KitchenTicketPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one KitchenTicket.
@@ -1495,6 +1574,29 @@ export type KitchenTicketCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * KitchenTicket createManyAndReturn
+ */
+export type KitchenTicketCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KitchenTicket
+   */
+  select?: Prisma.KitchenTicketSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the KitchenTicket
+   */
+  omit?: Prisma.KitchenTicketOmit<ExtArgs> | null
+  /**
+   * The data used to create many KitchenTickets.
+   */
+  data: Prisma.KitchenTicketCreateManyInput | Prisma.KitchenTicketCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KitchenTicketIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * KitchenTicket update
  */
 export type KitchenTicketUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1536,6 +1638,36 @@ export type KitchenTicketUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many KitchenTickets to update.
    */
   limit?: number
+}
+
+/**
+ * KitchenTicket updateManyAndReturn
+ */
+export type KitchenTicketUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KitchenTicket
+   */
+  select?: Prisma.KitchenTicketSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the KitchenTicket
+   */
+  omit?: Prisma.KitchenTicketOmit<ExtArgs> | null
+  /**
+   * The data used to update KitchenTickets.
+   */
+  data: Prisma.XOR<Prisma.KitchenTicketUpdateManyMutationInput, Prisma.KitchenTicketUncheckedUpdateManyInput>
+  /**
+   * Filter which KitchenTickets to update
+   */
+  where?: Prisma.KitchenTicketWhereInput
+  /**
+   * Limit how many KitchenTickets to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KitchenTicketIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

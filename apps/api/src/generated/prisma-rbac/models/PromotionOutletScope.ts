@@ -175,7 +175,6 @@ export type PromotionOutletScopeOrderByWithRelationInput = {
   outletId?: Prisma.SortOrder
   promotion?: Prisma.PromotionOrderByWithRelationInput
   outlet?: Prisma.OutletOrderByWithRelationInput
-  _relevance?: Prisma.PromotionOutletScopeOrderByRelevanceInput
 }
 
 export type PromotionOutletScopeWhereUniqueInput = Prisma.AtLeast<{
@@ -256,12 +255,6 @@ export type PromotionOutletScopeListRelationFilter = {
 
 export type PromotionOutletScopeOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PromotionOutletScopeOrderByRelevanceInput = {
-  fields: Prisma.PromotionOutletScopeOrderByRelevanceFieldEnum | Prisma.PromotionOutletScopeOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PromotionOutletScopePromotionIdOutletIdCompoundUniqueInput = {
@@ -502,7 +495,21 @@ export type PromotionOutletScopeSelect<ExtArgs extends runtime.Types.Extensions.
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["promotionOutletScope"]>
 
+export type PromotionOutletScopeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  promotionId?: boolean
+  outletId?: boolean
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["promotionOutletScope"]>
 
+export type PromotionOutletScopeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  promotionId?: boolean
+  outletId?: boolean
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["promotionOutletScope"]>
 
 export type PromotionOutletScopeSelectScalar = {
   id?: boolean
@@ -512,6 +519,14 @@ export type PromotionOutletScopeSelectScalar = {
 
 export type PromotionOutletScopeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "promotionId" | "outletId", ExtArgs["result"]["promotionOutletScope"]>
 export type PromotionOutletScopeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}
+export type PromotionOutletScopeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}
+export type PromotionOutletScopeIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
 }
@@ -644,6 +659,30 @@ export interface PromotionOutletScopeDelegate<ExtArgs extends runtime.Types.Exte
   createMany<T extends PromotionOutletScopeCreateManyArgs>(args?: Prisma.SelectSubset<T, PromotionOutletScopeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PromotionOutletScopes and returns the data saved in the database.
+   * @param {PromotionOutletScopeCreateManyAndReturnArgs} args - Arguments to create many PromotionOutletScopes.
+   * @example
+   * // Create many PromotionOutletScopes
+   * const promotionOutletScope = await prisma.promotionOutletScope.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PromotionOutletScopes and only return the `id`
+   * const promotionOutletScopeWithIdOnly = await prisma.promotionOutletScope.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PromotionOutletScopeCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PromotionOutletScopeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionOutletScopePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PromotionOutletScope.
    * @param {PromotionOutletScopeDeleteArgs} args - Arguments to delete one PromotionOutletScope.
    * @example
@@ -706,6 +745,36 @@ export interface PromotionOutletScopeDelegate<ExtArgs extends runtime.Types.Exte
    * 
    */
   updateMany<T extends PromotionOutletScopeUpdateManyArgs>(args: Prisma.SelectSubset<T, PromotionOutletScopeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PromotionOutletScopes and returns the data updated in the database.
+   * @param {PromotionOutletScopeUpdateManyAndReturnArgs} args - Arguments to update many PromotionOutletScopes.
+   * @example
+   * // Update many PromotionOutletScopes
+   * const promotionOutletScope = await prisma.promotionOutletScope.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PromotionOutletScopes and only return the `id`
+   * const promotionOutletScopeWithIdOnly = await prisma.promotionOutletScope.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PromotionOutletScopeUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PromotionOutletScopeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionOutletScopePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PromotionOutletScope.
@@ -1133,6 +1202,29 @@ export type PromotionOutletScopeCreateManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * PromotionOutletScope createManyAndReturn
+ */
+export type PromotionOutletScopeCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionOutletScope
+   */
+  select?: Prisma.PromotionOutletScopeSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionOutletScope
+   */
+  omit?: Prisma.PromotionOutletScopeOmit<ExtArgs> | null
+  /**
+   * The data used to create many PromotionOutletScopes.
+   */
+  data: Prisma.PromotionOutletScopeCreateManyInput | Prisma.PromotionOutletScopeCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionOutletScopeIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PromotionOutletScope update
  */
 export type PromotionOutletScopeUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1174,6 +1266,36 @@ export type PromotionOutletScopeUpdateManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many PromotionOutletScopes to update.
    */
   limit?: number
+}
+
+/**
+ * PromotionOutletScope updateManyAndReturn
+ */
+export type PromotionOutletScopeUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionOutletScope
+   */
+  select?: Prisma.PromotionOutletScopeSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionOutletScope
+   */
+  omit?: Prisma.PromotionOutletScopeOmit<ExtArgs> | null
+  /**
+   * The data used to update PromotionOutletScopes.
+   */
+  data: Prisma.XOR<Prisma.PromotionOutletScopeUpdateManyMutationInput, Prisma.PromotionOutletScopeUncheckedUpdateManyInput>
+  /**
+   * Filter which PromotionOutletScopes to update
+   */
+  where?: Prisma.PromotionOutletScopeWhereInput
+  /**
+   * Limit how many PromotionOutletScopes to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionOutletScopeIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

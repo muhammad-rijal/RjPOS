@@ -1,6 +1,6 @@
 /**
  * RjPOS Automated Database Backup Engine (M8.4.4-001)
- * Dual-Engine: mysqldump CLI + Prisma Native Comprehensive Snapshot
+ * Dual-Engine: pg_dump CLI + Prisma Native Comprehensive Snapshot
  */
 
 import * as fs from 'fs';
@@ -28,7 +28,7 @@ function parseDatabaseUrl(url: string) {
       user: decodeURIComponent(u.username),
       password: decodeURIComponent(u.password),
       host: u.hostname || 'localhost',
-      port: u.port || '3306',
+      port: u.port || '5432',
       database: u.pathname.replace(/^\//, '').split('?')[0] || 'rjpos',
     };
   } catch {
@@ -78,6 +78,10 @@ export async function runBackup(): Promise<{ backupFile: string; checksum: strin
       'creditNote', 'creditNoteLine', 'consolidatedBilling', 'consolidatedBillingLine',
       'promotion', 'promotionChannelScope', 'promotionOutletScope', 'promotionTier',
       'promotionUsage', 'loyaltyProgramConfig', 'loyaltyPointLedger', 'auditLog',
+      'restaurantSection', 'restaurantTable', 'kitchenStation', 'kitchenTicket', 'kitchenTicketItem',
+      'billOfMaterial', 'billOfMaterialItem', 'billOfMaterialOutput',
+      'manufacturingOrder', 'manufacturingOrderLine', 'manufacturingOrderOutput',
+      'foodWasteLog', 'restaurantReservation',
     ];
 
     for (const model of models) {

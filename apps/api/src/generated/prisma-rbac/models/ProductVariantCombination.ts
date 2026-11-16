@@ -175,7 +175,6 @@ export type ProductVariantCombinationOrderByWithRelationInput = {
   attributeValueId?: Prisma.SortOrder
   variant?: Prisma.ProductVariantOrderByWithRelationInput
   attributeValue?: Prisma.ProductAttributeValueOrderByWithRelationInput
-  _relevance?: Prisma.ProductVariantCombinationOrderByRelevanceInput
 }
 
 export type ProductVariantCombinationWhereUniqueInput = Prisma.AtLeast<{
@@ -256,12 +255,6 @@ export type ProductVariantCombinationListRelationFilter = {
 
 export type ProductVariantCombinationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ProductVariantCombinationOrderByRelevanceInput = {
-  fields: Prisma.ProductVariantCombinationOrderByRelevanceFieldEnum | Prisma.ProductVariantCombinationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ProductVariantCombinationVariantIdAttributeValueIdCompoundUniqueInput = {
@@ -502,7 +495,21 @@ export type ProductVariantCombinationSelect<ExtArgs extends runtime.Types.Extens
   attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productVariantCombination"]>
 
+export type ProductVariantCombinationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  variantId?: boolean
+  attributeValueId?: boolean
+  variant?: boolean | Prisma.ProductVariantDefaultArgs<ExtArgs>
+  attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productVariantCombination"]>
 
+export type ProductVariantCombinationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  variantId?: boolean
+  attributeValueId?: boolean
+  variant?: boolean | Prisma.ProductVariantDefaultArgs<ExtArgs>
+  attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productVariantCombination"]>
 
 export type ProductVariantCombinationSelectScalar = {
   id?: boolean
@@ -512,6 +519,14 @@ export type ProductVariantCombinationSelectScalar = {
 
 export type ProductVariantCombinationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "variantId" | "attributeValueId", ExtArgs["result"]["productVariantCombination"]>
 export type ProductVariantCombinationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  variant?: boolean | Prisma.ProductVariantDefaultArgs<ExtArgs>
+  attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
+}
+export type ProductVariantCombinationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  variant?: boolean | Prisma.ProductVariantDefaultArgs<ExtArgs>
+  attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
+}
+export type ProductVariantCombinationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   variant?: boolean | Prisma.ProductVariantDefaultArgs<ExtArgs>
   attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
 }
@@ -644,6 +659,30 @@ export interface ProductVariantCombinationDelegate<ExtArgs extends runtime.Types
   createMany<T extends ProductVariantCombinationCreateManyArgs>(args?: Prisma.SelectSubset<T, ProductVariantCombinationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ProductVariantCombinations and returns the data saved in the database.
+   * @param {ProductVariantCombinationCreateManyAndReturnArgs} args - Arguments to create many ProductVariantCombinations.
+   * @example
+   * // Create many ProductVariantCombinations
+   * const productVariantCombination = await prisma.productVariantCombination.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ProductVariantCombinations and only return the `id`
+   * const productVariantCombinationWithIdOnly = await prisma.productVariantCombination.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ProductVariantCombinationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ProductVariantCombinationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductVariantCombinationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ProductVariantCombination.
    * @param {ProductVariantCombinationDeleteArgs} args - Arguments to delete one ProductVariantCombination.
    * @example
@@ -706,6 +745,36 @@ export interface ProductVariantCombinationDelegate<ExtArgs extends runtime.Types
    * 
    */
   updateMany<T extends ProductVariantCombinationUpdateManyArgs>(args: Prisma.SelectSubset<T, ProductVariantCombinationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ProductVariantCombinations and returns the data updated in the database.
+   * @param {ProductVariantCombinationUpdateManyAndReturnArgs} args - Arguments to update many ProductVariantCombinations.
+   * @example
+   * // Update many ProductVariantCombinations
+   * const productVariantCombination = await prisma.productVariantCombination.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ProductVariantCombinations and only return the `id`
+   * const productVariantCombinationWithIdOnly = await prisma.productVariantCombination.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ProductVariantCombinationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ProductVariantCombinationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductVariantCombinationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ProductVariantCombination.
@@ -1133,6 +1202,29 @@ export type ProductVariantCombinationCreateManyArgs<ExtArgs extends runtime.Type
 }
 
 /**
+ * ProductVariantCombination createManyAndReturn
+ */
+export type ProductVariantCombinationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariantCombination
+   */
+  select?: Prisma.ProductVariantCombinationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductVariantCombination
+   */
+  omit?: Prisma.ProductVariantCombinationOmit<ExtArgs> | null
+  /**
+   * The data used to create many ProductVariantCombinations.
+   */
+  data: Prisma.ProductVariantCombinationCreateManyInput | Prisma.ProductVariantCombinationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductVariantCombinationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ProductVariantCombination update
  */
 export type ProductVariantCombinationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1174,6 +1266,36 @@ export type ProductVariantCombinationUpdateManyArgs<ExtArgs extends runtime.Type
    * Limit how many ProductVariantCombinations to update.
    */
   limit?: number
+}
+
+/**
+ * ProductVariantCombination updateManyAndReturn
+ */
+export type ProductVariantCombinationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariantCombination
+   */
+  select?: Prisma.ProductVariantCombinationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductVariantCombination
+   */
+  omit?: Prisma.ProductVariantCombinationOmit<ExtArgs> | null
+  /**
+   * The data used to update ProductVariantCombinations.
+   */
+  data: Prisma.XOR<Prisma.ProductVariantCombinationUpdateManyMutationInput, Prisma.ProductVariantCombinationUncheckedUpdateManyInput>
+  /**
+   * Filter which ProductVariantCombinations to update
+   */
+  where?: Prisma.ProductVariantCombinationWhereInput
+  /**
+   * Limit how many ProductVariantCombinations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductVariantCombinationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

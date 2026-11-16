@@ -10,10 +10,9 @@
   "scripts": {
     "dev:web": "npm --workspace apps/web run dev --",
     "dev:api": "npm --workspace apps/api run dev",
-    "build": "npm run typecheck --workspaces",
+    "build": "npm run typecheck",
     "lint": "npm run lint --workspaces",
-    "test": "npm run test --workspaces",
-    "typecheck": "npm run typecheck --workspaces",
+    "typecheck": "npm --workspace apps/api run typecheck && npm --workspace apps/web run typecheck",
     "db:generate": "npm --workspace apps/api run db:generate",
     "db:seed": "npm --workspace apps/api run db:seed",
     "db:seed:settings": "npm --workspace apps/api run db:seed:settings",
@@ -26,8 +25,5 @@
     "node": ">=22.0.0",
     "npm": ">=10.0.0"
   },
-  "devDependencies": {
-    "exceljs": "^4.4.0",
-    "puppeteer": "^25.12.0"
-  }
+  "devDependencies": {}
 }

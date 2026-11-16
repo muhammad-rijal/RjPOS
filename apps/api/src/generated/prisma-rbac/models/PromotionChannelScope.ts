@@ -175,7 +175,6 @@ export type PromotionChannelScopeOrderByWithRelationInput = {
   salesChannelId?: Prisma.SortOrder
   promotion?: Prisma.PromotionOrderByWithRelationInput
   salesChannel?: Prisma.SalesChannelOrderByWithRelationInput
-  _relevance?: Prisma.PromotionChannelScopeOrderByRelevanceInput
 }
 
 export type PromotionChannelScopeWhereUniqueInput = Prisma.AtLeast<{
@@ -256,12 +255,6 @@ export type PromotionChannelScopeListRelationFilter = {
 
 export type PromotionChannelScopeOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PromotionChannelScopeOrderByRelevanceInput = {
-  fields: Prisma.PromotionChannelScopeOrderByRelevanceFieldEnum | Prisma.PromotionChannelScopeOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PromotionChannelScopePromotionIdSalesChannelIdCompoundUniqueInput = {
@@ -502,7 +495,21 @@ export type PromotionChannelScopeSelect<ExtArgs extends runtime.Types.Extensions
   salesChannel?: boolean | Prisma.SalesChannelDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["promotionChannelScope"]>
 
+export type PromotionChannelScopeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  promotionId?: boolean
+  salesChannelId?: boolean
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  salesChannel?: boolean | Prisma.SalesChannelDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["promotionChannelScope"]>
 
+export type PromotionChannelScopeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  promotionId?: boolean
+  salesChannelId?: boolean
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  salesChannel?: boolean | Prisma.SalesChannelDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["promotionChannelScope"]>
 
 export type PromotionChannelScopeSelectScalar = {
   id?: boolean
@@ -512,6 +519,14 @@ export type PromotionChannelScopeSelectScalar = {
 
 export type PromotionChannelScopeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "promotionId" | "salesChannelId", ExtArgs["result"]["promotionChannelScope"]>
 export type PromotionChannelScopeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  salesChannel?: boolean | Prisma.SalesChannelDefaultArgs<ExtArgs>
+}
+export type PromotionChannelScopeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
+  salesChannel?: boolean | Prisma.SalesChannelDefaultArgs<ExtArgs>
+}
+export type PromotionChannelScopeIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   promotion?: boolean | Prisma.PromotionDefaultArgs<ExtArgs>
   salesChannel?: boolean | Prisma.SalesChannelDefaultArgs<ExtArgs>
 }
@@ -644,6 +659,30 @@ export interface PromotionChannelScopeDelegate<ExtArgs extends runtime.Types.Ext
   createMany<T extends PromotionChannelScopeCreateManyArgs>(args?: Prisma.SelectSubset<T, PromotionChannelScopeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PromotionChannelScopes and returns the data saved in the database.
+   * @param {PromotionChannelScopeCreateManyAndReturnArgs} args - Arguments to create many PromotionChannelScopes.
+   * @example
+   * // Create many PromotionChannelScopes
+   * const promotionChannelScope = await prisma.promotionChannelScope.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PromotionChannelScopes and only return the `id`
+   * const promotionChannelScopeWithIdOnly = await prisma.promotionChannelScope.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PromotionChannelScopeCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PromotionChannelScopeCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionChannelScopePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PromotionChannelScope.
    * @param {PromotionChannelScopeDeleteArgs} args - Arguments to delete one PromotionChannelScope.
    * @example
@@ -706,6 +745,36 @@ export interface PromotionChannelScopeDelegate<ExtArgs extends runtime.Types.Ext
    * 
    */
   updateMany<T extends PromotionChannelScopeUpdateManyArgs>(args: Prisma.SelectSubset<T, PromotionChannelScopeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PromotionChannelScopes and returns the data updated in the database.
+   * @param {PromotionChannelScopeUpdateManyAndReturnArgs} args - Arguments to update many PromotionChannelScopes.
+   * @example
+   * // Update many PromotionChannelScopes
+   * const promotionChannelScope = await prisma.promotionChannelScope.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PromotionChannelScopes and only return the `id`
+   * const promotionChannelScopeWithIdOnly = await prisma.promotionChannelScope.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PromotionChannelScopeUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PromotionChannelScopeUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionChannelScopePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PromotionChannelScope.
@@ -1133,6 +1202,29 @@ export type PromotionChannelScopeCreateManyArgs<ExtArgs extends runtime.Types.Ex
 }
 
 /**
+ * PromotionChannelScope createManyAndReturn
+ */
+export type PromotionChannelScopeCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionChannelScope
+   */
+  select?: Prisma.PromotionChannelScopeSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionChannelScope
+   */
+  omit?: Prisma.PromotionChannelScopeOmit<ExtArgs> | null
+  /**
+   * The data used to create many PromotionChannelScopes.
+   */
+  data: Prisma.PromotionChannelScopeCreateManyInput | Prisma.PromotionChannelScopeCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionChannelScopeIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PromotionChannelScope update
  */
 export type PromotionChannelScopeUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1174,6 +1266,36 @@ export type PromotionChannelScopeUpdateManyArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many PromotionChannelScopes to update.
    */
   limit?: number
+}
+
+/**
+ * PromotionChannelScope updateManyAndReturn
+ */
+export type PromotionChannelScopeUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PromotionChannelScope
+   */
+  select?: Prisma.PromotionChannelScopeSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PromotionChannelScope
+   */
+  omit?: Prisma.PromotionChannelScopeOmit<ExtArgs> | null
+  /**
+   * The data used to update PromotionChannelScopes.
+   */
+  data: Prisma.XOR<Prisma.PromotionChannelScopeUpdateManyMutationInput, Prisma.PromotionChannelScopeUncheckedUpdateManyInput>
+  /**
+   * Filter which PromotionChannelScopes to update
+   */
+  where?: Prisma.PromotionChannelScopeWhereInput
+  /**
+   * Limit how many PromotionChannelScopes to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionChannelScopeIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

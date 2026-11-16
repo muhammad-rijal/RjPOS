@@ -116,7 +116,9 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds;
+    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
+      ? undefined
+      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
     return this.sessionService.listSessions(req.user.organizationId, {
       status,
       warehouseId,
@@ -137,7 +139,9 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds;
+    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
+      ? undefined
+      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
     return this.sessionService.getActiveSessions(
       req.user.organizationId,
       warehouseId,
@@ -576,7 +580,9 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds;
+    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
+      ? undefined
+      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
     return this.salesService.listOrders(req.user.organizationId, {
       warehouseId,
       posSessionId,
@@ -659,7 +665,9 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds;
+    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
+      ? undefined
+      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
     return this.salesService.listInvoices(req.user.organizationId, {
       customerId,
       status,
@@ -748,7 +756,9 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds;
+    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
+      ? undefined
+      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
     return this.salesService.listReturns(req.user.organizationId, {
       salesOrderId,
       status,
@@ -769,7 +779,9 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds;
+    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
+      ? undefined
+      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
     return this.salesService.listPayments(req.user.organizationId, {
       salesOrderId,
       salesInvoiceId,

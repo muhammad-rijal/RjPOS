@@ -215,7 +215,6 @@ export type RegisterOrderByWithRelationInput = {
   posSessions?: Prisma.PosSessionOrderByRelationAggregateInput
   posCarts?: Prisma.PosCartOrderByRelationAggregateInput
   salesOrders?: Prisma.SalesOrderOrderByRelationAggregateInput
-  _relevance?: Prisma.RegisterOrderByRelevanceInput
 }
 
 export type RegisterWhereUniqueInput = Prisma.AtLeast<{
@@ -351,12 +350,6 @@ export type RegisterListRelationFilter = {
 
 export type RegisterOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type RegisterOrderByRelevanceInput = {
-  fields: Prisma.RegisterOrderByRelevanceFieldEnum | Prisma.RegisterOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type RegisterOutletIdCodeCompoundUniqueInput = {
@@ -848,7 +841,27 @@ export type RegisterSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   _count?: boolean | Prisma.RegisterCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["register"]>
 
+export type RegisterSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  outletId?: boolean
+  code?: boolean
+  name?: boolean
+  status?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["register"]>
 
+export type RegisterSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  outletId?: boolean
+  code?: boolean
+  name?: boolean
+  status?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["register"]>
 
 export type RegisterSelectScalar = {
   id?: boolean
@@ -867,6 +880,12 @@ export type RegisterInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   posCarts?: boolean | Prisma.Register$posCartsArgs<ExtArgs>
   salesOrders?: boolean | Prisma.Register$salesOrdersArgs<ExtArgs>
   _count?: boolean | Prisma.RegisterCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type RegisterIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}
+export type RegisterIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
 }
 
 export type $RegisterPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1003,6 +1022,30 @@ export interface RegisterDelegate<ExtArgs extends runtime.Types.Extensions.Inter
   createMany<T extends RegisterCreateManyArgs>(args?: Prisma.SelectSubset<T, RegisterCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Registers and returns the data saved in the database.
+   * @param {RegisterCreateManyAndReturnArgs} args - Arguments to create many Registers.
+   * @example
+   * // Create many Registers
+   * const register = await prisma.register.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Registers and only return the `id`
+   * const registerWithIdOnly = await prisma.register.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends RegisterCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, RegisterCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegisterPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Register.
    * @param {RegisterDeleteArgs} args - Arguments to delete one Register.
    * @example
@@ -1065,6 +1108,36 @@ export interface RegisterDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * 
    */
   updateMany<T extends RegisterUpdateManyArgs>(args: Prisma.SelectSubset<T, RegisterUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Registers and returns the data updated in the database.
+   * @param {RegisterUpdateManyAndReturnArgs} args - Arguments to update many Registers.
+   * @example
+   * // Update many Registers
+   * const register = await prisma.register.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Registers and only return the `id`
+   * const registerWithIdOnly = await prisma.register.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends RegisterUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, RegisterUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegisterPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Register.
@@ -1498,6 +1571,29 @@ export type RegisterCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * Register createManyAndReturn
+ */
+export type RegisterCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Register
+   */
+  select?: Prisma.RegisterSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Register
+   */
+  omit?: Prisma.RegisterOmit<ExtArgs> | null
+  /**
+   * The data used to create many Registers.
+   */
+  data: Prisma.RegisterCreateManyInput | Prisma.RegisterCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegisterIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Register update
  */
 export type RegisterUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1539,6 +1635,36 @@ export type RegisterUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Registers to update.
    */
   limit?: number
+}
+
+/**
+ * Register updateManyAndReturn
+ */
+export type RegisterUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Register
+   */
+  select?: Prisma.RegisterSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Register
+   */
+  omit?: Prisma.RegisterOmit<ExtArgs> | null
+  /**
+   * The data used to update Registers.
+   */
+  data: Prisma.XOR<Prisma.RegisterUpdateManyMutationInput, Prisma.RegisterUncheckedUpdateManyInput>
+  /**
+   * Filter which Registers to update
+   */
+  where?: Prisma.RegisterWhereInput
+  /**
+   * Limit how many Registers to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegisterIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

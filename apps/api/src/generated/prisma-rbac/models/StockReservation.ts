@@ -307,7 +307,6 @@ export type StockReservationOrderByWithRelationInput = {
   variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
   cashier?: Prisma.UserOrderByWithRelationInput
-  _relevance?: Prisma.StockReservationOrderByRelevanceInput
 }
 
 export type StockReservationWhereUniqueInput = Prisma.AtLeast<{
@@ -489,12 +488,6 @@ export type StockReservationListRelationFilter = {
 
 export type StockReservationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type StockReservationOrderByRelevanceInput = {
-  fields: Prisma.StockReservationOrderByRelevanceFieldEnum | Prisma.StockReservationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type StockReservationCountOrderByAggregateInput = {
@@ -1548,7 +1541,49 @@ export type StockReservationSelect<ExtArgs extends runtime.Types.Extensions.Inte
   cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["stockReservation"]>
 
+export type StockReservationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  warehouseId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  cartId?: boolean
+  cashierUserId?: boolean
+  qtyReserved?: boolean
+  expiresAt?: boolean
+  status?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockReservation$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockReservation$lotArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["stockReservation"]>
 
+export type StockReservationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  warehouseId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  cartId?: boolean
+  cashierUserId?: boolean
+  qtyReserved?: boolean
+  expiresAt?: boolean
+  status?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockReservation$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockReservation$lotArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["stockReservation"]>
 
 export type StockReservationSelectScalar = {
   id?: boolean
@@ -1568,6 +1603,22 @@ export type StockReservationSelectScalar = {
 
 export type StockReservationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "warehouseId" | "productId" | "variantId" | "lotId" | "cartId" | "cashierUserId" | "qtyReserved" | "expiresAt" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["stockReservation"]>
 export type StockReservationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockReservation$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockReservation$lotArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type StockReservationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockReservation$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockReservation$lotArgs<ExtArgs>
+  cashier?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type StockReservationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1718,6 +1769,30 @@ export interface StockReservationDelegate<ExtArgs extends runtime.Types.Extensio
   createMany<T extends StockReservationCreateManyArgs>(args?: Prisma.SelectSubset<T, StockReservationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many StockReservations and returns the data saved in the database.
+   * @param {StockReservationCreateManyAndReturnArgs} args - Arguments to create many StockReservations.
+   * @example
+   * // Create many StockReservations
+   * const stockReservation = await prisma.stockReservation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many StockReservations and only return the `id`
+   * const stockReservationWithIdOnly = await prisma.stockReservation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends StockReservationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, StockReservationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockReservationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a StockReservation.
    * @param {StockReservationDeleteArgs} args - Arguments to delete one StockReservation.
    * @example
@@ -1780,6 +1855,36 @@ export interface StockReservationDelegate<ExtArgs extends runtime.Types.Extensio
    * 
    */
   updateMany<T extends StockReservationUpdateManyArgs>(args: Prisma.SelectSubset<T, StockReservationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more StockReservations and returns the data updated in the database.
+   * @param {StockReservationUpdateManyAndReturnArgs} args - Arguments to update many StockReservations.
+   * @example
+   * // Update many StockReservations
+   * const stockReservation = await prisma.stockReservation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more StockReservations and only return the `id`
+   * const stockReservationWithIdOnly = await prisma.stockReservation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends StockReservationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, StockReservationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockReservationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one StockReservation.
@@ -2221,6 +2326,29 @@ export type StockReservationCreateManyArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
+ * StockReservation createManyAndReturn
+ */
+export type StockReservationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockReservation
+   */
+  select?: Prisma.StockReservationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockReservation
+   */
+  omit?: Prisma.StockReservationOmit<ExtArgs> | null
+  /**
+   * The data used to create many StockReservations.
+   */
+  data: Prisma.StockReservationCreateManyInput | Prisma.StockReservationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockReservationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * StockReservation update
  */
 export type StockReservationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2262,6 +2390,36 @@ export type StockReservationUpdateManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many StockReservations to update.
    */
   limit?: number
+}
+
+/**
+ * StockReservation updateManyAndReturn
+ */
+export type StockReservationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockReservation
+   */
+  select?: Prisma.StockReservationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockReservation
+   */
+  omit?: Prisma.StockReservationOmit<ExtArgs> | null
+  /**
+   * The data used to update StockReservations.
+   */
+  data: Prisma.XOR<Prisma.StockReservationUpdateManyMutationInput, Prisma.StockReservationUncheckedUpdateManyInput>
+  /**
+   * Filter which StockReservations to update
+   */
+  where?: Prisma.StockReservationWhereInput
+  /**
+   * Limit how many StockReservations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockReservationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

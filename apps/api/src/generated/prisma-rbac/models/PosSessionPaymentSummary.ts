@@ -271,7 +271,6 @@ export type PosSessionPaymentSummaryOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   posSession?: Prisma.PosSessionOrderByWithRelationInput
   paymentMethod?: Prisma.PaymentMethodOrderByWithRelationInput
-  _relevance?: Prisma.PosSessionPaymentSummaryOrderByRelevanceInput
 }
 
 export type PosSessionPaymentSummaryWhereUniqueInput = Prisma.AtLeast<{
@@ -414,12 +413,6 @@ export type PosSessionPaymentSummaryListRelationFilter = {
 
 export type PosSessionPaymentSummaryOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PosSessionPaymentSummaryOrderByRelevanceInput = {
-  fields: Prisma.PosSessionPaymentSummaryOrderByRelevanceFieldEnum | Prisma.PosSessionPaymentSummaryOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PosSessionPaymentSummaryPosSessionIdPaymentMethodIdCompoundUniqueInput = {
@@ -774,7 +767,33 @@ export type PosSessionPaymentSummarySelect<ExtArgs extends runtime.Types.Extensi
   paymentMethod?: boolean | Prisma.PaymentMethodDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["posSessionPaymentSummary"]>
 
+export type PosSessionPaymentSummarySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  posSessionId?: boolean
+  paymentMethodId?: boolean
+  expectedAmount?: boolean
+  actualAmount?: boolean
+  differenceAmount?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.PaymentMethodDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["posSessionPaymentSummary"]>
 
+export type PosSessionPaymentSummarySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  posSessionId?: boolean
+  paymentMethodId?: boolean
+  expectedAmount?: boolean
+  actualAmount?: boolean
+  differenceAmount?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.PaymentMethodDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["posSessionPaymentSummary"]>
 
 export type PosSessionPaymentSummarySelectScalar = {
   id?: boolean
@@ -790,6 +809,14 @@ export type PosSessionPaymentSummarySelectScalar = {
 
 export type PosSessionPaymentSummaryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "posSessionId" | "paymentMethodId" | "expectedAmount" | "actualAmount" | "differenceAmount" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["posSessionPaymentSummary"]>
 export type PosSessionPaymentSummaryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.PaymentMethodDefaultArgs<ExtArgs>
+}
+export type PosSessionPaymentSummaryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
+  paymentMethod?: boolean | Prisma.PaymentMethodDefaultArgs<ExtArgs>
+}
+export type PosSessionPaymentSummaryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   posSession?: boolean | Prisma.PosSessionDefaultArgs<ExtArgs>
   paymentMethod?: boolean | Prisma.PaymentMethodDefaultArgs<ExtArgs>
 }
@@ -928,6 +955,30 @@ export interface PosSessionPaymentSummaryDelegate<ExtArgs extends runtime.Types.
   createMany<T extends PosSessionPaymentSummaryCreateManyArgs>(args?: Prisma.SelectSubset<T, PosSessionPaymentSummaryCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many PosSessionPaymentSummaries and returns the data saved in the database.
+   * @param {PosSessionPaymentSummaryCreateManyAndReturnArgs} args - Arguments to create many PosSessionPaymentSummaries.
+   * @example
+   * // Create many PosSessionPaymentSummaries
+   * const posSessionPaymentSummary = await prisma.posSessionPaymentSummary.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many PosSessionPaymentSummaries and only return the `id`
+   * const posSessionPaymentSummaryWithIdOnly = await prisma.posSessionPaymentSummary.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PosSessionPaymentSummaryCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PosSessionPaymentSummaryCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosSessionPaymentSummaryPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a PosSessionPaymentSummary.
    * @param {PosSessionPaymentSummaryDeleteArgs} args - Arguments to delete one PosSessionPaymentSummary.
    * @example
@@ -990,6 +1041,36 @@ export interface PosSessionPaymentSummaryDelegate<ExtArgs extends runtime.Types.
    * 
    */
   updateMany<T extends PosSessionPaymentSummaryUpdateManyArgs>(args: Prisma.SelectSubset<T, PosSessionPaymentSummaryUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more PosSessionPaymentSummaries and returns the data updated in the database.
+   * @param {PosSessionPaymentSummaryUpdateManyAndReturnArgs} args - Arguments to update many PosSessionPaymentSummaries.
+   * @example
+   * // Update many PosSessionPaymentSummaries
+   * const posSessionPaymentSummary = await prisma.posSessionPaymentSummary.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more PosSessionPaymentSummaries and only return the `id`
+   * const posSessionPaymentSummaryWithIdOnly = await prisma.posSessionPaymentSummary.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PosSessionPaymentSummaryUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PosSessionPaymentSummaryUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PosSessionPaymentSummaryPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one PosSessionPaymentSummary.
@@ -1423,6 +1504,29 @@ export type PosSessionPaymentSummaryCreateManyArgs<ExtArgs extends runtime.Types
 }
 
 /**
+ * PosSessionPaymentSummary createManyAndReturn
+ */
+export type PosSessionPaymentSummaryCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PosSessionPaymentSummary
+   */
+  select?: Prisma.PosSessionPaymentSummarySelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PosSessionPaymentSummary
+   */
+  omit?: Prisma.PosSessionPaymentSummaryOmit<ExtArgs> | null
+  /**
+   * The data used to create many PosSessionPaymentSummaries.
+   */
+  data: Prisma.PosSessionPaymentSummaryCreateManyInput | Prisma.PosSessionPaymentSummaryCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PosSessionPaymentSummaryIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * PosSessionPaymentSummary update
  */
 export type PosSessionPaymentSummaryUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1464,6 +1568,36 @@ export type PosSessionPaymentSummaryUpdateManyArgs<ExtArgs extends runtime.Types
    * Limit how many PosSessionPaymentSummaries to update.
    */
   limit?: number
+}
+
+/**
+ * PosSessionPaymentSummary updateManyAndReturn
+ */
+export type PosSessionPaymentSummaryUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PosSessionPaymentSummary
+   */
+  select?: Prisma.PosSessionPaymentSummarySelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the PosSessionPaymentSummary
+   */
+  omit?: Prisma.PosSessionPaymentSummaryOmit<ExtArgs> | null
+  /**
+   * The data used to update PosSessionPaymentSummaries.
+   */
+  data: Prisma.XOR<Prisma.PosSessionPaymentSummaryUpdateManyMutationInput, Prisma.PosSessionPaymentSummaryUncheckedUpdateManyInput>
+  /**
+   * Filter which PosSessionPaymentSummaries to update
+   */
+  where?: Prisma.PosSessionPaymentSummaryWhereInput
+  /**
+   * Limit how many PosSessionPaymentSummaries to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PosSessionPaymentSummaryIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

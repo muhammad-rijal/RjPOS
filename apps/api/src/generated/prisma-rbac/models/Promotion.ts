@@ -712,7 +712,6 @@ export type PromotionOrderByWithRelationInput = {
   tiers?: Prisma.PromotionTierOrderByRelationAggregateInput
   usages?: Prisma.PromotionUsageOrderByRelationAggregateInput
   voucherCodes?: Prisma.PromotionVoucherCodeOrderByRelationAggregateInput
-  _relevance?: Prisma.PromotionOrderByRelevanceInput
 }
 
 export type PromotionWhereUniqueInput = Prisma.AtLeast<{
@@ -1330,12 +1329,6 @@ export type PromotionListRelationFilter = {
 
 export type PromotionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type PromotionOrderByRelevanceInput = {
-  fields: Prisma.PromotionOrderByRelevanceFieldEnum | Prisma.PromotionOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type PromotionOrganizationIdCodeCompoundUniqueInput = {
@@ -3546,7 +3539,121 @@ export type PromotionSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   _count?: boolean | Prisma.PromotionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["promotion"]>
 
+export type PromotionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  description?: boolean
+  voucherCode?: boolean
+  isVoucher?: boolean
+  voucherMode?: boolean
+  voucherImageUrl?: boolean
+  type?: boolean
+  status?: boolean
+  priority?: boolean
+  stackingMode?: boolean
+  stackGroup?: boolean
+  ignoreOtherPromo?: boolean
+  isMultiple?: boolean
+  startDate?: boolean
+  endDate?: boolean
+  applyTarget?: boolean
+  discountValue?: boolean
+  maxDiscountAmount?: boolean
+  minSpendAmount?: boolean
+  minQuantity?: boolean
+  buyQty?: boolean
+  getQty?: boolean
+  getDiscountPercent?: boolean
+  rewardType?: boolean
+  rewardProductId?: boolean
+  domainConditions?: boolean
+  targetCategoryIds?: boolean
+  minCategorySpend?: boolean
+  minCategoryQty?: boolean
+  usageLimitGlobal?: boolean
+  usageLimitPerCustomer?: boolean
+  usageLimitPerDay?: boolean
+  usageLimitPerWeek?: boolean
+  usageLimitPerMonth?: boolean
+  usageLimitPerYear?: boolean
+  usageLimitPerCustomerPerDay?: boolean
+  currentUsageCount?: boolean
+  isChannelExclusive?: boolean
+  isOutletExclusive?: boolean
+  restaurantOrderType?: boolean
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: boolean
+  isCustomerTierExclusive?: boolean
+  allowedCustomerTierIds?: boolean
+  includedProductIds?: boolean
+  excludedProductIds?: boolean
+  includedCategoryIds?: boolean
+  excludedCategoryIds?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["promotion"]>
 
+export type PromotionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  description?: boolean
+  voucherCode?: boolean
+  isVoucher?: boolean
+  voucherMode?: boolean
+  voucherImageUrl?: boolean
+  type?: boolean
+  status?: boolean
+  priority?: boolean
+  stackingMode?: boolean
+  stackGroup?: boolean
+  ignoreOtherPromo?: boolean
+  isMultiple?: boolean
+  startDate?: boolean
+  endDate?: boolean
+  applyTarget?: boolean
+  discountValue?: boolean
+  maxDiscountAmount?: boolean
+  minSpendAmount?: boolean
+  minQuantity?: boolean
+  buyQty?: boolean
+  getQty?: boolean
+  getDiscountPercent?: boolean
+  rewardType?: boolean
+  rewardProductId?: boolean
+  domainConditions?: boolean
+  targetCategoryIds?: boolean
+  minCategorySpend?: boolean
+  minCategoryQty?: boolean
+  usageLimitGlobal?: boolean
+  usageLimitPerCustomer?: boolean
+  usageLimitPerDay?: boolean
+  usageLimitPerWeek?: boolean
+  usageLimitPerMonth?: boolean
+  usageLimitPerYear?: boolean
+  usageLimitPerCustomerPerDay?: boolean
+  currentUsageCount?: boolean
+  isChannelExclusive?: boolean
+  isOutletExclusive?: boolean
+  restaurantOrderType?: boolean
+  applicableForDelivery?: boolean
+  isDeliveryOnly?: boolean
+  deliveryChannelIds?: boolean
+  isCustomerTierExclusive?: boolean
+  allowedCustomerTierIds?: boolean
+  includedProductIds?: boolean
+  excludedProductIds?: boolean
+  includedCategoryIds?: boolean
+  excludedCategoryIds?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["promotion"]>
 
 export type PromotionSelectScalar = {
   id?: boolean
@@ -3614,6 +3721,12 @@ export type PromotionInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   usages?: boolean | Prisma.Promotion$usagesArgs<ExtArgs>
   voucherCodes?: boolean | Prisma.Promotion$voucherCodesArgs<ExtArgs>
   _count?: boolean | Prisma.PromotionCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type PromotionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type PromotionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $PromotionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3799,6 +3912,30 @@ export interface PromotionDelegate<ExtArgs extends runtime.Types.Extensions.Inte
   createMany<T extends PromotionCreateManyArgs>(args?: Prisma.SelectSubset<T, PromotionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Promotions and returns the data saved in the database.
+   * @param {PromotionCreateManyAndReturnArgs} args - Arguments to create many Promotions.
+   * @example
+   * // Create many Promotions
+   * const promotion = await prisma.promotion.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Promotions and only return the `id`
+   * const promotionWithIdOnly = await prisma.promotion.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends PromotionCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, PromotionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Promotion.
    * @param {PromotionDeleteArgs} args - Arguments to delete one Promotion.
    * @example
@@ -3861,6 +3998,36 @@ export interface PromotionDelegate<ExtArgs extends runtime.Types.Extensions.Inte
    * 
    */
   updateMany<T extends PromotionUpdateManyArgs>(args: Prisma.SelectSubset<T, PromotionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Promotions and returns the data updated in the database.
+   * @param {PromotionUpdateManyAndReturnArgs} args - Arguments to update many Promotions.
+   * @example
+   * // Update many Promotions
+   * const promotion = await prisma.promotion.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Promotions and only return the `id`
+   * const promotionWithIdOnly = await prisma.promotion.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends PromotionUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, PromotionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PromotionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Promotion.
@@ -4343,6 +4510,29 @@ export type PromotionCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Int
 }
 
 /**
+ * Promotion createManyAndReturn
+ */
+export type PromotionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Promotion
+   */
+  select?: Prisma.PromotionSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Promotion
+   */
+  omit?: Prisma.PromotionOmit<ExtArgs> | null
+  /**
+   * The data used to create many Promotions.
+   */
+  data: Prisma.PromotionCreateManyInput | Prisma.PromotionCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Promotion update
  */
 export type PromotionUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4384,6 +4574,36 @@ export type PromotionUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many Promotions to update.
    */
   limit?: number
+}
+
+/**
+ * Promotion updateManyAndReturn
+ */
+export type PromotionUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Promotion
+   */
+  select?: Prisma.PromotionSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Promotion
+   */
+  omit?: Prisma.PromotionOmit<ExtArgs> | null
+  /**
+   * The data used to update Promotions.
+   */
+  data: Prisma.XOR<Prisma.PromotionUpdateManyMutationInput, Prisma.PromotionUncheckedUpdateManyInput>
+  /**
+   * Filter which Promotions to update
+   */
+  where?: Prisma.PromotionWhereInput
+  /**
+   * Limit how many Promotions to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PromotionIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

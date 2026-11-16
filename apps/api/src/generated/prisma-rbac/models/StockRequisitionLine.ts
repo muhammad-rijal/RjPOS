@@ -262,7 +262,6 @@ export type StockRequisitionLineOrderByWithRelationInput = {
   product?: Prisma.ProductOrderByWithRelationInput
   variant?: Prisma.ProductVariantOrderByWithRelationInput
   uom?: Prisma.UomOrderByWithRelationInput
-  _relevance?: Prisma.StockRequisitionLineOrderByRelevanceInput
 }
 
 export type StockRequisitionLineWhereUniqueInput = Prisma.AtLeast<{
@@ -394,12 +393,6 @@ export type StockRequisitionLineListRelationFilter = {
 
 export type StockRequisitionLineOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type StockRequisitionLineOrderByRelevanceInput = {
-  fields: Prisma.StockRequisitionLineOrderByRelevanceFieldEnum | Prisma.StockRequisitionLineOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type StockRequisitionLineCountOrderByAggregateInput = {
@@ -988,7 +981,35 @@ export type StockRequisitionLineSelect<ExtArgs extends runtime.Types.Extensions.
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["stockRequisitionLine"]>
 
+export type StockRequisitionLineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  requisitionId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  uomId?: boolean
+  qtyRequested?: boolean
+  qtyApproved?: boolean
+  notes?: boolean
+  requisition?: boolean | Prisma.StockRequisitionDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockRequisitionLine$variantArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["stockRequisitionLine"]>
 
+export type StockRequisitionLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  requisitionId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  uomId?: boolean
+  qtyRequested?: boolean
+  qtyApproved?: boolean
+  notes?: boolean
+  requisition?: boolean | Prisma.StockRequisitionDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockRequisitionLine$variantArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["stockRequisitionLine"]>
 
 export type StockRequisitionLineSelectScalar = {
   id?: boolean
@@ -1003,6 +1024,18 @@ export type StockRequisitionLineSelectScalar = {
 
 export type StockRequisitionLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requisitionId" | "productId" | "variantId" | "uomId" | "qtyRequested" | "qtyApproved" | "notes", ExtArgs["result"]["stockRequisitionLine"]>
 export type StockRequisitionLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  requisition?: boolean | Prisma.StockRequisitionDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockRequisitionLine$variantArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}
+export type StockRequisitionLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  requisition?: boolean | Prisma.StockRequisitionDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockRequisitionLine$variantArgs<ExtArgs>
+  uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
+}
+export type StockRequisitionLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   requisition?: boolean | Prisma.StockRequisitionDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.StockRequisitionLine$variantArgs<ExtArgs>
@@ -1144,6 +1177,30 @@ export interface StockRequisitionLineDelegate<ExtArgs extends runtime.Types.Exte
   createMany<T extends StockRequisitionLineCreateManyArgs>(args?: Prisma.SelectSubset<T, StockRequisitionLineCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many StockRequisitionLines and returns the data saved in the database.
+   * @param {StockRequisitionLineCreateManyAndReturnArgs} args - Arguments to create many StockRequisitionLines.
+   * @example
+   * // Create many StockRequisitionLines
+   * const stockRequisitionLine = await prisma.stockRequisitionLine.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many StockRequisitionLines and only return the `id`
+   * const stockRequisitionLineWithIdOnly = await prisma.stockRequisitionLine.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends StockRequisitionLineCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, StockRequisitionLineCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockRequisitionLinePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a StockRequisitionLine.
    * @param {StockRequisitionLineDeleteArgs} args - Arguments to delete one StockRequisitionLine.
    * @example
@@ -1206,6 +1263,36 @@ export interface StockRequisitionLineDelegate<ExtArgs extends runtime.Types.Exte
    * 
    */
   updateMany<T extends StockRequisitionLineUpdateManyArgs>(args: Prisma.SelectSubset<T, StockRequisitionLineUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more StockRequisitionLines and returns the data updated in the database.
+   * @param {StockRequisitionLineUpdateManyAndReturnArgs} args - Arguments to update many StockRequisitionLines.
+   * @example
+   * // Update many StockRequisitionLines
+   * const stockRequisitionLine = await prisma.stockRequisitionLine.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more StockRequisitionLines and only return the `id`
+   * const stockRequisitionLineWithIdOnly = await prisma.stockRequisitionLine.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends StockRequisitionLineUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, StockRequisitionLineUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockRequisitionLinePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one StockRequisitionLine.
@@ -1640,6 +1727,29 @@ export type StockRequisitionLineCreateManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * StockRequisitionLine createManyAndReturn
+ */
+export type StockRequisitionLineCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockRequisitionLine
+   */
+  select?: Prisma.StockRequisitionLineSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockRequisitionLine
+   */
+  omit?: Prisma.StockRequisitionLineOmit<ExtArgs> | null
+  /**
+   * The data used to create many StockRequisitionLines.
+   */
+  data: Prisma.StockRequisitionLineCreateManyInput | Prisma.StockRequisitionLineCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockRequisitionLineIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * StockRequisitionLine update
  */
 export type StockRequisitionLineUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1681,6 +1791,36 @@ export type StockRequisitionLineUpdateManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many StockRequisitionLines to update.
    */
   limit?: number
+}
+
+/**
+ * StockRequisitionLine updateManyAndReturn
+ */
+export type StockRequisitionLineUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockRequisitionLine
+   */
+  select?: Prisma.StockRequisitionLineSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockRequisitionLine
+   */
+  omit?: Prisma.StockRequisitionLineOmit<ExtArgs> | null
+  /**
+   * The data used to update StockRequisitionLines.
+   */
+  data: Prisma.XOR<Prisma.StockRequisitionLineUpdateManyMutationInput, Prisma.StockRequisitionLineUncheckedUpdateManyInput>
+  /**
+   * Filter which StockRequisitionLines to update
+   */
+  where?: Prisma.StockRequisitionLineWhereInput
+  /**
+   * Limit how many StockRequisitionLines to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockRequisitionLineIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

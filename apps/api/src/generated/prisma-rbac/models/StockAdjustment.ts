@@ -244,7 +244,6 @@ export type StockAdjustmentOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   approvedBy?: Prisma.UserOrderByWithRelationInput
   lines?: Prisma.StockAdjustmentLineOrderByRelationAggregateInput
-  _relevance?: Prisma.StockAdjustmentOrderByRelevanceInput
 }
 
 export type StockAdjustmentWhereUniqueInput = Prisma.AtLeast<{
@@ -400,12 +399,6 @@ export type StockAdjustmentListRelationFilter = {
 
 export type StockAdjustmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type StockAdjustmentOrderByRelevanceInput = {
-  fields: Prisma.StockAdjustmentOrderByRelevanceFieldEnum | Prisma.StockAdjustmentOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type StockAdjustmentOrganizationIdAdjNumberCompoundUniqueInput = {
@@ -1185,7 +1178,39 @@ export type StockAdjustmentSelect<ExtArgs extends runtime.Types.Extensions.Inter
   _count?: boolean | Prisma.StockAdjustmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["stockAdjustment"]>
 
+export type StockAdjustmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  adjNumber?: boolean
+  warehouseId?: boolean
+  reason?: boolean
+  status?: boolean
+  createdById?: boolean
+  approvedById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedBy?: boolean | Prisma.StockAdjustment$approvedByArgs<ExtArgs>
+}, ExtArgs["result"]["stockAdjustment"]>
 
+export type StockAdjustmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  adjNumber?: boolean
+  warehouseId?: boolean
+  reason?: boolean
+  status?: boolean
+  createdById?: boolean
+  approvedById?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedBy?: boolean | Prisma.StockAdjustment$approvedByArgs<ExtArgs>
+}, ExtArgs["result"]["stockAdjustment"]>
 
 export type StockAdjustmentSelectScalar = {
   id?: boolean
@@ -1208,6 +1233,18 @@ export type StockAdjustmentInclude<ExtArgs extends runtime.Types.Extensions.Inte
   approvedBy?: boolean | Prisma.StockAdjustment$approvedByArgs<ExtArgs>
   lines?: boolean | Prisma.StockAdjustment$linesArgs<ExtArgs>
   _count?: boolean | Prisma.StockAdjustmentCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type StockAdjustmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedBy?: boolean | Prisma.StockAdjustment$approvedByArgs<ExtArgs>
+}
+export type StockAdjustmentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  approvedBy?: boolean | Prisma.StockAdjustment$approvedByArgs<ExtArgs>
 }
 
 export type $StockAdjustmentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1348,6 +1385,30 @@ export interface StockAdjustmentDelegate<ExtArgs extends runtime.Types.Extension
   createMany<T extends StockAdjustmentCreateManyArgs>(args?: Prisma.SelectSubset<T, StockAdjustmentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many StockAdjustments and returns the data saved in the database.
+   * @param {StockAdjustmentCreateManyAndReturnArgs} args - Arguments to create many StockAdjustments.
+   * @example
+   * // Create many StockAdjustments
+   * const stockAdjustment = await prisma.stockAdjustment.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many StockAdjustments and only return the `id`
+   * const stockAdjustmentWithIdOnly = await prisma.stockAdjustment.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends StockAdjustmentCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, StockAdjustmentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockAdjustmentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a StockAdjustment.
    * @param {StockAdjustmentDeleteArgs} args - Arguments to delete one StockAdjustment.
    * @example
@@ -1410,6 +1471,36 @@ export interface StockAdjustmentDelegate<ExtArgs extends runtime.Types.Extension
    * 
    */
   updateMany<T extends StockAdjustmentUpdateManyArgs>(args: Prisma.SelectSubset<T, StockAdjustmentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more StockAdjustments and returns the data updated in the database.
+   * @param {StockAdjustmentUpdateManyAndReturnArgs} args - Arguments to update many StockAdjustments.
+   * @example
+   * // Update many StockAdjustments
+   * const stockAdjustment = await prisma.stockAdjustment.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more StockAdjustments and only return the `id`
+   * const stockAdjustmentWithIdOnly = await prisma.stockAdjustment.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends StockAdjustmentUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, StockAdjustmentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockAdjustmentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one StockAdjustment.
@@ -1847,6 +1938,29 @@ export type StockAdjustmentCreateManyArgs<ExtArgs extends runtime.Types.Extensio
 }
 
 /**
+ * StockAdjustment createManyAndReturn
+ */
+export type StockAdjustmentCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockAdjustment
+   */
+  select?: Prisma.StockAdjustmentSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockAdjustment
+   */
+  omit?: Prisma.StockAdjustmentOmit<ExtArgs> | null
+  /**
+   * The data used to create many StockAdjustments.
+   */
+  data: Prisma.StockAdjustmentCreateManyInput | Prisma.StockAdjustmentCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockAdjustmentIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * StockAdjustment update
  */
 export type StockAdjustmentUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1888,6 +2002,36 @@ export type StockAdjustmentUpdateManyArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many StockAdjustments to update.
    */
   limit?: number
+}
+
+/**
+ * StockAdjustment updateManyAndReturn
+ */
+export type StockAdjustmentUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockAdjustment
+   */
+  select?: Prisma.StockAdjustmentSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockAdjustment
+   */
+  omit?: Prisma.StockAdjustmentOmit<ExtArgs> | null
+  /**
+   * The data used to update StockAdjustments.
+   */
+  data: Prisma.XOR<Prisma.StockAdjustmentUpdateManyMutationInput, Prisma.StockAdjustmentUncheckedUpdateManyInput>
+  /**
+   * Filter which StockAdjustments to update
+   */
+  where?: Prisma.StockAdjustmentWhereInput
+  /**
+   * Limit how many StockAdjustments to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockAdjustmentIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -291,7 +291,6 @@ export type LoyaltyPointLedgerOrderByWithRelationInput = {
   organization?: Prisma.OrganizationOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
   salesOrder?: Prisma.SalesOrderOrderByWithRelationInput
-  _relevance?: Prisma.LoyaltyPointLedgerOrderByRelevanceInput
 }
 
 export type LoyaltyPointLedgerWhereUniqueInput = Prisma.AtLeast<{
@@ -453,12 +452,6 @@ export type LoyaltyPointLedgerListRelationFilter = {
 
 export type LoyaltyPointLedgerOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type LoyaltyPointLedgerOrderByRelevanceInput = {
-  fields: Prisma.LoyaltyPointLedgerOrderByRelevanceFieldEnum | Prisma.LoyaltyPointLedgerOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type LoyaltyPointLedgerCountOrderByAggregateInput = {
@@ -993,7 +986,39 @@ export type LoyaltyPointLedgerSelect<ExtArgs extends runtime.Types.Extensions.In
   salesOrder?: boolean | Prisma.LoyaltyPointLedger$salesOrderArgs<ExtArgs>
 }, ExtArgs["result"]["loyaltyPointLedger"]>
 
+export type LoyaltyPointLedgerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  customerId?: boolean
+  salesOrderId?: boolean
+  type?: boolean
+  points?: boolean
+  pointBalanceAfter?: boolean
+  tierPeriodBalanceAfter?: boolean
+  referenceDocNumber?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.LoyaltyPointLedger$salesOrderArgs<ExtArgs>
+}, ExtArgs["result"]["loyaltyPointLedger"]>
 
+export type LoyaltyPointLedgerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  customerId?: boolean
+  salesOrderId?: boolean
+  type?: boolean
+  points?: boolean
+  pointBalanceAfter?: boolean
+  tierPeriodBalanceAfter?: boolean
+  referenceDocNumber?: boolean
+  notes?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.LoyaltyPointLedger$salesOrderArgs<ExtArgs>
+}, ExtArgs["result"]["loyaltyPointLedger"]>
 
 export type LoyaltyPointLedgerSelectScalar = {
   id?: boolean
@@ -1011,6 +1036,16 @@ export type LoyaltyPointLedgerSelectScalar = {
 
 export type LoyaltyPointLedgerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "customerId" | "salesOrderId" | "type" | "points" | "pointBalanceAfter" | "tierPeriodBalanceAfter" | "referenceDocNumber" | "notes" | "createdAt", ExtArgs["result"]["loyaltyPointLedger"]>
 export type LoyaltyPointLedgerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.LoyaltyPointLedger$salesOrderArgs<ExtArgs>
+}
+export type LoyaltyPointLedgerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
+  salesOrder?: boolean | Prisma.LoyaltyPointLedger$salesOrderArgs<ExtArgs>
+}
+export type LoyaltyPointLedgerIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   salesOrder?: boolean | Prisma.LoyaltyPointLedger$salesOrderArgs<ExtArgs>
@@ -1153,6 +1188,30 @@ export interface LoyaltyPointLedgerDelegate<ExtArgs extends runtime.Types.Extens
   createMany<T extends LoyaltyPointLedgerCreateManyArgs>(args?: Prisma.SelectSubset<T, LoyaltyPointLedgerCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many LoyaltyPointLedgers and returns the data saved in the database.
+   * @param {LoyaltyPointLedgerCreateManyAndReturnArgs} args - Arguments to create many LoyaltyPointLedgers.
+   * @example
+   * // Create many LoyaltyPointLedgers
+   * const loyaltyPointLedger = await prisma.loyaltyPointLedger.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many LoyaltyPointLedgers and only return the `id`
+   * const loyaltyPointLedgerWithIdOnly = await prisma.loyaltyPointLedger.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends LoyaltyPointLedgerCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, LoyaltyPointLedgerCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoyaltyPointLedgerPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a LoyaltyPointLedger.
    * @param {LoyaltyPointLedgerDeleteArgs} args - Arguments to delete one LoyaltyPointLedger.
    * @example
@@ -1215,6 +1274,36 @@ export interface LoyaltyPointLedgerDelegate<ExtArgs extends runtime.Types.Extens
    * 
    */
   updateMany<T extends LoyaltyPointLedgerUpdateManyArgs>(args: Prisma.SelectSubset<T, LoyaltyPointLedgerUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more LoyaltyPointLedgers and returns the data updated in the database.
+   * @param {LoyaltyPointLedgerUpdateManyAndReturnArgs} args - Arguments to update many LoyaltyPointLedgers.
+   * @example
+   * // Update many LoyaltyPointLedgers
+   * const loyaltyPointLedger = await prisma.loyaltyPointLedger.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more LoyaltyPointLedgers and only return the `id`
+   * const loyaltyPointLedgerWithIdOnly = await prisma.loyaltyPointLedger.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends LoyaltyPointLedgerUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, LoyaltyPointLedgerUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoyaltyPointLedgerPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one LoyaltyPointLedger.
@@ -1651,6 +1740,29 @@ export type LoyaltyPointLedgerCreateManyArgs<ExtArgs extends runtime.Types.Exten
 }
 
 /**
+ * LoyaltyPointLedger createManyAndReturn
+ */
+export type LoyaltyPointLedgerCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LoyaltyPointLedger
+   */
+  select?: Prisma.LoyaltyPointLedgerSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the LoyaltyPointLedger
+   */
+  omit?: Prisma.LoyaltyPointLedgerOmit<ExtArgs> | null
+  /**
+   * The data used to create many LoyaltyPointLedgers.
+   */
+  data: Prisma.LoyaltyPointLedgerCreateManyInput | Prisma.LoyaltyPointLedgerCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LoyaltyPointLedgerIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * LoyaltyPointLedger update
  */
 export type LoyaltyPointLedgerUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1692,6 +1804,36 @@ export type LoyaltyPointLedgerUpdateManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many LoyaltyPointLedgers to update.
    */
   limit?: number
+}
+
+/**
+ * LoyaltyPointLedger updateManyAndReturn
+ */
+export type LoyaltyPointLedgerUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LoyaltyPointLedger
+   */
+  select?: Prisma.LoyaltyPointLedgerSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the LoyaltyPointLedger
+   */
+  omit?: Prisma.LoyaltyPointLedgerOmit<ExtArgs> | null
+  /**
+   * The data used to update LoyaltyPointLedgers.
+   */
+  data: Prisma.XOR<Prisma.LoyaltyPointLedgerUpdateManyMutationInput, Prisma.LoyaltyPointLedgerUncheckedUpdateManyInput>
+  /**
+   * Filter which LoyaltyPointLedgers to update
+   */
+  where?: Prisma.LoyaltyPointLedgerWhereInput
+  /**
+   * Limit how many LoyaltyPointLedgers to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LoyaltyPointLedgerIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

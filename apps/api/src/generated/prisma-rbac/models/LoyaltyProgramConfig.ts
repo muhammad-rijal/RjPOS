@@ -321,7 +321,6 @@ export type LoyaltyProgramConfigOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.LoyaltyProgramConfigOrderByRelevanceInput
 }
 
 export type LoyaltyProgramConfigWhereUniqueInput = Prisma.AtLeast<{
@@ -498,12 +497,6 @@ export type LoyaltyProgramConfigUncheckedUpdateManyInput = {
 export type LoyaltyProgramConfigNullableScalarRelationFilter = {
   is?: Prisma.LoyaltyProgramConfigWhereInput | null
   isNot?: Prisma.LoyaltyProgramConfigWhereInput | null
-}
-
-export type LoyaltyProgramConfigOrderByRelevanceInput = {
-  fields: Prisma.LoyaltyProgramConfigOrderByRelevanceFieldEnum | Prisma.LoyaltyProgramConfigOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type LoyaltyProgramConfigCountOrderByAggregateInput = {
@@ -705,7 +698,39 @@ export type LoyaltyProgramConfigSelect<ExtArgs extends runtime.Types.Extensions.
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["loyaltyProgramConfig"]>
 
+export type LoyaltyProgramConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  isActive?: boolean
+  earnRateAmount?: boolean
+  earnPoints?: boolean
+  redeemRateValue?: boolean
+  minRedeemPoints?: boolean
+  maxRedeemPercent?: boolean
+  evaluationPeriodType?: boolean
+  periodEndMonth?: boolean
+  periodEndDay?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["loyaltyProgramConfig"]>
 
+export type LoyaltyProgramConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  isActive?: boolean
+  earnRateAmount?: boolean
+  earnPoints?: boolean
+  redeemRateValue?: boolean
+  minRedeemPoints?: boolean
+  maxRedeemPercent?: boolean
+  evaluationPeriodType?: boolean
+  periodEndMonth?: boolean
+  periodEndDay?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["loyaltyProgramConfig"]>
 
 export type LoyaltyProgramConfigSelectScalar = {
   id?: boolean
@@ -725,6 +750,12 @@ export type LoyaltyProgramConfigSelectScalar = {
 
 export type LoyaltyProgramConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "isActive" | "earnRateAmount" | "earnPoints" | "redeemRateValue" | "minRedeemPoints" | "maxRedeemPercent" | "evaluationPeriodType" | "periodEndMonth" | "periodEndDay" | "createdAt" | "updatedAt", ExtArgs["result"]["loyaltyProgramConfig"]>
 export type LoyaltyProgramConfigInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type LoyaltyProgramConfigIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type LoyaltyProgramConfigIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -865,6 +896,30 @@ export interface LoyaltyProgramConfigDelegate<ExtArgs extends runtime.Types.Exte
   createMany<T extends LoyaltyProgramConfigCreateManyArgs>(args?: Prisma.SelectSubset<T, LoyaltyProgramConfigCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many LoyaltyProgramConfigs and returns the data saved in the database.
+   * @param {LoyaltyProgramConfigCreateManyAndReturnArgs} args - Arguments to create many LoyaltyProgramConfigs.
+   * @example
+   * // Create many LoyaltyProgramConfigs
+   * const loyaltyProgramConfig = await prisma.loyaltyProgramConfig.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many LoyaltyProgramConfigs and only return the `id`
+   * const loyaltyProgramConfigWithIdOnly = await prisma.loyaltyProgramConfig.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends LoyaltyProgramConfigCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, LoyaltyProgramConfigCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoyaltyProgramConfigPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a LoyaltyProgramConfig.
    * @param {LoyaltyProgramConfigDeleteArgs} args - Arguments to delete one LoyaltyProgramConfig.
    * @example
@@ -927,6 +982,36 @@ export interface LoyaltyProgramConfigDelegate<ExtArgs extends runtime.Types.Exte
    * 
    */
   updateMany<T extends LoyaltyProgramConfigUpdateManyArgs>(args: Prisma.SelectSubset<T, LoyaltyProgramConfigUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more LoyaltyProgramConfigs and returns the data updated in the database.
+   * @param {LoyaltyProgramConfigUpdateManyAndReturnArgs} args - Arguments to update many LoyaltyProgramConfigs.
+   * @example
+   * // Update many LoyaltyProgramConfigs
+   * const loyaltyProgramConfig = await prisma.loyaltyProgramConfig.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more LoyaltyProgramConfigs and only return the `id`
+   * const loyaltyProgramConfigWithIdOnly = await prisma.loyaltyProgramConfig.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends LoyaltyProgramConfigUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, LoyaltyProgramConfigUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoyaltyProgramConfigPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one LoyaltyProgramConfig.
@@ -1363,6 +1448,29 @@ export type LoyaltyProgramConfigCreateManyArgs<ExtArgs extends runtime.Types.Ext
 }
 
 /**
+ * LoyaltyProgramConfig createManyAndReturn
+ */
+export type LoyaltyProgramConfigCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LoyaltyProgramConfig
+   */
+  select?: Prisma.LoyaltyProgramConfigSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the LoyaltyProgramConfig
+   */
+  omit?: Prisma.LoyaltyProgramConfigOmit<ExtArgs> | null
+  /**
+   * The data used to create many LoyaltyProgramConfigs.
+   */
+  data: Prisma.LoyaltyProgramConfigCreateManyInput | Prisma.LoyaltyProgramConfigCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LoyaltyProgramConfigIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * LoyaltyProgramConfig update
  */
 export type LoyaltyProgramConfigUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1404,6 +1512,36 @@ export type LoyaltyProgramConfigUpdateManyArgs<ExtArgs extends runtime.Types.Ext
    * Limit how many LoyaltyProgramConfigs to update.
    */
   limit?: number
+}
+
+/**
+ * LoyaltyProgramConfig updateManyAndReturn
+ */
+export type LoyaltyProgramConfigUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LoyaltyProgramConfig
+   */
+  select?: Prisma.LoyaltyProgramConfigSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the LoyaltyProgramConfig
+   */
+  omit?: Prisma.LoyaltyProgramConfigOmit<ExtArgs> | null
+  /**
+   * The data used to update LoyaltyProgramConfigs.
+   */
+  data: Prisma.XOR<Prisma.LoyaltyProgramConfigUpdateManyMutationInput, Prisma.LoyaltyProgramConfigUncheckedUpdateManyInput>
+  /**
+   * Filter which LoyaltyProgramConfigs to update
+   */
+  where?: Prisma.LoyaltyProgramConfigWhereInput
+  /**
+   * Limit how many LoyaltyProgramConfigs to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LoyaltyProgramConfigIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

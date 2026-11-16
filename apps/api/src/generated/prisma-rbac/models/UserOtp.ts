@@ -218,7 +218,6 @@ export type UserOtpOrderByWithRelationInput = {
   usedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
-  _relevance?: Prisma.UserOtpOrderByRelevanceInput
 }
 
 export type UserOtpWhereUniqueInput = Prisma.AtLeast<{
@@ -348,12 +347,6 @@ export type UserOtpListRelationFilter = {
 
 export type UserOtpOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type UserOtpOrderByRelevanceInput = {
-  fields: Prisma.UserOtpOrderByRelevanceFieldEnum | Prisma.UserOtpOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type UserOtpCountOrderByAggregateInput = {
@@ -553,7 +546,29 @@ export type UserOtpSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userOtp"]>
 
+export type UserOtpSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  userId?: boolean
+  code?: boolean
+  purpose?: boolean
+  referenceId?: boolean
+  expiresAt?: boolean
+  usedAt?: boolean
+  createdAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["userOtp"]>
 
+export type UserOtpSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  userId?: boolean
+  code?: boolean
+  purpose?: boolean
+  referenceId?: boolean
+  expiresAt?: boolean
+  usedAt?: boolean
+  createdAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["userOtp"]>
 
 export type UserOtpSelectScalar = {
   id?: boolean
@@ -568,6 +583,12 @@ export type UserOtpSelectScalar = {
 
 export type UserOtpOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "code" | "purpose" | "referenceId" | "expiresAt" | "usedAt" | "createdAt", ExtArgs["result"]["userOtp"]>
 export type UserOtpInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type UserOtpIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type UserOtpIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
@@ -703,6 +724,30 @@ export interface UserOtpDelegate<ExtArgs extends runtime.Types.Extensions.Intern
   createMany<T extends UserOtpCreateManyArgs>(args?: Prisma.SelectSubset<T, UserOtpCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many UserOtps and returns the data saved in the database.
+   * @param {UserOtpCreateManyAndReturnArgs} args - Arguments to create many UserOtps.
+   * @example
+   * // Create many UserOtps
+   * const userOtp = await prisma.userOtp.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many UserOtps and only return the `id`
+   * const userOtpWithIdOnly = await prisma.userOtp.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends UserOtpCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, UserOtpCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserOtpPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a UserOtp.
    * @param {UserOtpDeleteArgs} args - Arguments to delete one UserOtp.
    * @example
@@ -765,6 +810,36 @@ export interface UserOtpDelegate<ExtArgs extends runtime.Types.Extensions.Intern
    * 
    */
   updateMany<T extends UserOtpUpdateManyArgs>(args: Prisma.SelectSubset<T, UserOtpUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more UserOtps and returns the data updated in the database.
+   * @param {UserOtpUpdateManyAndReturnArgs} args - Arguments to update many UserOtps.
+   * @example
+   * // Update many UserOtps
+   * const userOtp = await prisma.userOtp.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more UserOtps and only return the `id`
+   * const userOtpWithIdOnly = await prisma.userOtp.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends UserOtpUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, UserOtpUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserOtpPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one UserOtp.
@@ -1196,6 +1271,29 @@ export type UserOtpCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
+ * UserOtp createManyAndReturn
+ */
+export type UserOtpCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserOtp
+   */
+  select?: Prisma.UserOtpSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserOtp
+   */
+  omit?: Prisma.UserOtpOmit<ExtArgs> | null
+  /**
+   * The data used to create many UserOtps.
+   */
+  data: Prisma.UserOtpCreateManyInput | Prisma.UserOtpCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserOtpIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * UserOtp update
  */
 export type UserOtpUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1237,6 +1335,36 @@ export type UserOtpUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many UserOtps to update.
    */
   limit?: number
+}
+
+/**
+ * UserOtp updateManyAndReturn
+ */
+export type UserOtpUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserOtp
+   */
+  select?: Prisma.UserOtpSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserOtp
+   */
+  omit?: Prisma.UserOtpOmit<ExtArgs> | null
+  /**
+   * The data used to update UserOtps.
+   */
+  data: Prisma.XOR<Prisma.UserOtpUpdateManyMutationInput, Prisma.UserOtpUncheckedUpdateManyInput>
+  /**
+   * Filter which UserOtps to update
+   */
+  where?: Prisma.UserOtpWhereInput
+  /**
+   * Limit how many UserOtps to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserOtpIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -241,7 +241,6 @@ export type UomOrderByWithRelationInput = {
   bomOutputs?: Prisma.BillOfMaterialOutputOrderByRelationAggregateInput
   moLines?: Prisma.ManufacturingOrderLineOrderByRelationAggregateInput
   moOutputs?: Prisma.ManufacturingOrderOutputOrderByRelationAggregateInput
-  _relevance?: Prisma.UomOrderByRelevanceInput
 }
 
 export type UomWhereUniqueInput = Prisma.AtLeast<{
@@ -442,12 +441,6 @@ export type UomListRelationFilter = {
 
 export type UomOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type UomOrderByRelevanceInput = {
-  fields: Prisma.UomOrderByRelevanceFieldEnum | Prisma.UomOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type UomOrganizationIdCodeCompoundUniqueInput = {
@@ -2970,7 +2963,27 @@ export type UomSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   _count?: boolean | Prisma.UomCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["uom"]>
 
+export type UomSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  symbol?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["uom"]>
 
+export type UomSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  symbol?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["uom"]>
 
 export type UomSelectScalar = {
   id?: boolean
@@ -3002,6 +3015,12 @@ export type UomInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   moLines?: boolean | Prisma.Uom$moLinesArgs<ExtArgs>
   moOutputs?: boolean | Prisma.Uom$moOutputsArgs<ExtArgs>
   _count?: boolean | Prisma.UomCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type UomIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type UomIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $UomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3151,6 +3170,30 @@ export interface UomDelegate<ExtArgs extends runtime.Types.Extensions.InternalAr
   createMany<T extends UomCreateManyArgs>(args?: Prisma.SelectSubset<T, UomCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Uoms and returns the data saved in the database.
+   * @param {UomCreateManyAndReturnArgs} args - Arguments to create many Uoms.
+   * @example
+   * // Create many Uoms
+   * const uom = await prisma.uom.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Uoms and only return the `id`
+   * const uomWithIdOnly = await prisma.uom.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends UomCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, UomCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UomPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Uom.
    * @param {UomDeleteArgs} args - Arguments to delete one Uom.
    * @example
@@ -3213,6 +3256,36 @@ export interface UomDelegate<ExtArgs extends runtime.Types.Extensions.InternalAr
    * 
    */
   updateMany<T extends UomUpdateManyArgs>(args: Prisma.SelectSubset<T, UomUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Uoms and returns the data updated in the database.
+   * @param {UomUpdateManyAndReturnArgs} args - Arguments to update many Uoms.
+   * @example
+   * // Update many Uoms
+   * const uom = await prisma.uom.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Uoms and only return the `id`
+   * const uomWithIdOnly = await prisma.uom.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends UomUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, UomUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UomPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Uom.
@@ -3659,6 +3732,29 @@ export type UomCreateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 }
 
 /**
+ * Uom createManyAndReturn
+ */
+export type UomCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Uom
+   */
+  select?: Prisma.UomSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Uom
+   */
+  omit?: Prisma.UomOmit<ExtArgs> | null
+  /**
+   * The data used to create many Uoms.
+   */
+  data: Prisma.UomCreateManyInput | Prisma.UomCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UomIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Uom update
  */
 export type UomUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3700,6 +3796,36 @@ export type UomUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Limit how many Uoms to update.
    */
   limit?: number
+}
+
+/**
+ * Uom updateManyAndReturn
+ */
+export type UomUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Uom
+   */
+  select?: Prisma.UomSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Uom
+   */
+  omit?: Prisma.UomOmit<ExtArgs> | null
+  /**
+   * The data used to update Uoms.
+   */
+  data: Prisma.XOR<Prisma.UomUpdateManyMutationInput, Prisma.UomUncheckedUpdateManyInput>
+  /**
+   * Filter which Uoms to update
+   */
+  where?: Prisma.UomWhereInput
+  /**
+   * Limit how many Uoms to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UomIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -323,7 +323,6 @@ export type SmtpConfigOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  _relevance?: Prisma.SmtpConfigOrderByRelevanceInput
 }
 
 export type SmtpConfigWhereUniqueInput = Prisma.AtLeast<{
@@ -520,12 +519,6 @@ export type SmtpConfigUncheckedUpdateManyInput = {
 export type SmtpConfigNullableScalarRelationFilter = {
   is?: Prisma.SmtpConfigWhereInput | null
   isNot?: Prisma.SmtpConfigWhereInput | null
-}
-
-export type SmtpConfigOrderByRelevanceInput = {
-  fields: Prisma.SmtpConfigOrderByRelevanceFieldEnum | Prisma.SmtpConfigOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type SmtpConfigCountOrderByAggregateInput = {
@@ -743,7 +736,43 @@ export type SmtpConfigSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["smtpConfig"]>
 
+export type SmtpConfigSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  host?: boolean
+  port?: boolean
+  secure?: boolean
+  username?: boolean
+  password?: boolean
+  fromName?: boolean
+  fromEmail?: boolean
+  twoFactorMode?: boolean
+  topOtpEnabled?: boolean
+  otpExpiryMinutes?: boolean
+  trustedDeviceDays?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["smtpConfig"]>
 
+export type SmtpConfigSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  host?: boolean
+  port?: boolean
+  secure?: boolean
+  username?: boolean
+  password?: boolean
+  fromName?: boolean
+  fromEmail?: boolean
+  twoFactorMode?: boolean
+  topOtpEnabled?: boolean
+  otpExpiryMinutes?: boolean
+  trustedDeviceDays?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["smtpConfig"]>
 
 export type SmtpConfigSelectScalar = {
   id?: boolean
@@ -765,6 +794,12 @@ export type SmtpConfigSelectScalar = {
 
 export type SmtpConfigOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "host" | "port" | "secure" | "username" | "password" | "fromName" | "fromEmail" | "twoFactorMode" | "topOtpEnabled" | "otpExpiryMinutes" | "trustedDeviceDays" | "createdAt" | "updatedAt", ExtArgs["result"]["smtpConfig"]>
 export type SmtpConfigInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type SmtpConfigIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type SmtpConfigIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
@@ -907,6 +942,30 @@ export interface SmtpConfigDelegate<ExtArgs extends runtime.Types.Extensions.Int
   createMany<T extends SmtpConfigCreateManyArgs>(args?: Prisma.SelectSubset<T, SmtpConfigCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many SmtpConfigs and returns the data saved in the database.
+   * @param {SmtpConfigCreateManyAndReturnArgs} args - Arguments to create many SmtpConfigs.
+   * @example
+   * // Create many SmtpConfigs
+   * const smtpConfig = await prisma.smtpConfig.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many SmtpConfigs and only return the `id`
+   * const smtpConfigWithIdOnly = await prisma.smtpConfig.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends SmtpConfigCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, SmtpConfigCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SmtpConfigPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a SmtpConfig.
    * @param {SmtpConfigDeleteArgs} args - Arguments to delete one SmtpConfig.
    * @example
@@ -969,6 +1028,36 @@ export interface SmtpConfigDelegate<ExtArgs extends runtime.Types.Extensions.Int
    * 
    */
   updateMany<T extends SmtpConfigUpdateManyArgs>(args: Prisma.SelectSubset<T, SmtpConfigUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more SmtpConfigs and returns the data updated in the database.
+   * @param {SmtpConfigUpdateManyAndReturnArgs} args - Arguments to update many SmtpConfigs.
+   * @example
+   * // Update many SmtpConfigs
+   * const smtpConfig = await prisma.smtpConfig.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more SmtpConfigs and only return the `id`
+   * const smtpConfigWithIdOnly = await prisma.smtpConfig.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends SmtpConfigUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, SmtpConfigUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SmtpConfigPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one SmtpConfig.
@@ -1407,6 +1496,29 @@ export type SmtpConfigCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
+ * SmtpConfig createManyAndReturn
+ */
+export type SmtpConfigCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SmtpConfig
+   */
+  select?: Prisma.SmtpConfigSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SmtpConfig
+   */
+  omit?: Prisma.SmtpConfigOmit<ExtArgs> | null
+  /**
+   * The data used to create many SmtpConfigs.
+   */
+  data: Prisma.SmtpConfigCreateManyInput | Prisma.SmtpConfigCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SmtpConfigIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * SmtpConfig update
  */
 export type SmtpConfigUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1448,6 +1560,36 @@ export type SmtpConfigUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many SmtpConfigs to update.
    */
   limit?: number
+}
+
+/**
+ * SmtpConfig updateManyAndReturn
+ */
+export type SmtpConfigUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SmtpConfig
+   */
+  select?: Prisma.SmtpConfigSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the SmtpConfig
+   */
+  omit?: Prisma.SmtpConfigOmit<ExtArgs> | null
+  /**
+   * The data used to update SmtpConfigs.
+   */
+  data: Prisma.XOR<Prisma.SmtpConfigUpdateManyMutationInput, Prisma.SmtpConfigUncheckedUpdateManyInput>
+  /**
+   * Filter which SmtpConfigs to update
+   */
+  where?: Prisma.SmtpConfigWhereInput
+  /**
+   * Limit how many SmtpConfigs to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SmtpConfigIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -299,7 +299,6 @@ export type StockBalanceOrderByWithRelationInput = {
   product?: Prisma.ProductOrderByWithRelationInput
   variant?: Prisma.ProductVariantOrderByWithRelationInput
   lot?: Prisma.ProductLotOrderByWithRelationInput
-  _relevance?: Prisma.StockBalanceOrderByRelevanceInput
 }
 
 export type StockBalanceWhereUniqueInput = Prisma.AtLeast<{
@@ -462,12 +461,6 @@ export type StockBalanceListRelationFilter = {
 
 export type StockBalanceOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type StockBalanceOrderByRelevanceInput = {
-  fields: Prisma.StockBalanceOrderByRelevanceFieldEnum | Prisma.StockBalanceOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type StockBalanceOrganizationIdWarehouseIdProductIdVariantIdLotIdCompoundUniqueInput = {
@@ -1302,7 +1295,43 @@ export type StockBalanceSelect<ExtArgs extends runtime.Types.Extensions.Internal
   lot?: boolean | Prisma.StockBalance$lotArgs<ExtArgs>
 }, ExtArgs["result"]["stockBalance"]>
 
+export type StockBalanceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  warehouseId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  qtyOnHand?: boolean
+  qtyReserved?: boolean
+  qtyAvailable?: boolean
+  avgCost?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockBalance$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockBalance$lotArgs<ExtArgs>
+}, ExtArgs["result"]["stockBalance"]>
 
+export type StockBalanceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  warehouseId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  lotId?: boolean
+  qtyOnHand?: boolean
+  qtyReserved?: boolean
+  qtyAvailable?: boolean
+  avgCost?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockBalance$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockBalance$lotArgs<ExtArgs>
+}, ExtArgs["result"]["stockBalance"]>
 
 export type StockBalanceSelectScalar = {
   id?: boolean
@@ -1320,6 +1349,20 @@ export type StockBalanceSelectScalar = {
 
 export type StockBalanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "warehouseId" | "productId" | "variantId" | "lotId" | "qtyOnHand" | "qtyReserved" | "qtyAvailable" | "avgCost" | "updatedAt", ExtArgs["result"]["stockBalance"]>
 export type StockBalanceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockBalance$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockBalance$lotArgs<ExtArgs>
+}
+export type StockBalanceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  variant?: boolean | Prisma.StockBalance$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.StockBalance$lotArgs<ExtArgs>
+}
+export type StockBalanceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1466,6 +1509,30 @@ export interface StockBalanceDelegate<ExtArgs extends runtime.Types.Extensions.I
   createMany<T extends StockBalanceCreateManyArgs>(args?: Prisma.SelectSubset<T, StockBalanceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many StockBalances and returns the data saved in the database.
+   * @param {StockBalanceCreateManyAndReturnArgs} args - Arguments to create many StockBalances.
+   * @example
+   * // Create many StockBalances
+   * const stockBalance = await prisma.stockBalance.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many StockBalances and only return the `id`
+   * const stockBalanceWithIdOnly = await prisma.stockBalance.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends StockBalanceCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, StockBalanceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockBalancePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a StockBalance.
    * @param {StockBalanceDeleteArgs} args - Arguments to delete one StockBalance.
    * @example
@@ -1528,6 +1595,36 @@ export interface StockBalanceDelegate<ExtArgs extends runtime.Types.Extensions.I
    * 
    */
   updateMany<T extends StockBalanceUpdateManyArgs>(args: Prisma.SelectSubset<T, StockBalanceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more StockBalances and returns the data updated in the database.
+   * @param {StockBalanceUpdateManyAndReturnArgs} args - Arguments to update many StockBalances.
+   * @example
+   * // Update many StockBalances
+   * const stockBalance = await prisma.stockBalance.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more StockBalances and only return the `id`
+   * const stockBalanceWithIdOnly = await prisma.stockBalance.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends StockBalanceUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, StockBalanceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StockBalancePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one StockBalance.
@@ -1966,6 +2063,29 @@ export type StockBalanceCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * StockBalance createManyAndReturn
+ */
+export type StockBalanceCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockBalance
+   */
+  select?: Prisma.StockBalanceSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockBalance
+   */
+  omit?: Prisma.StockBalanceOmit<ExtArgs> | null
+  /**
+   * The data used to create many StockBalances.
+   */
+  data: Prisma.StockBalanceCreateManyInput | Prisma.StockBalanceCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockBalanceIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * StockBalance update
  */
 export type StockBalanceUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2007,6 +2127,36 @@ export type StockBalanceUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many StockBalances to update.
    */
   limit?: number
+}
+
+/**
+ * StockBalance updateManyAndReturn
+ */
+export type StockBalanceUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StockBalance
+   */
+  select?: Prisma.StockBalanceSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the StockBalance
+   */
+  omit?: Prisma.StockBalanceOmit<ExtArgs> | null
+  /**
+   * The data used to update StockBalances.
+   */
+  data: Prisma.XOR<Prisma.StockBalanceUpdateManyMutationInput, Prisma.StockBalanceUncheckedUpdateManyInput>
+  /**
+   * Filter which StockBalances to update
+   */
+  where?: Prisma.StockBalanceWhereInput
+  /**
+   * Limit how many StockBalances to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StockBalanceIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

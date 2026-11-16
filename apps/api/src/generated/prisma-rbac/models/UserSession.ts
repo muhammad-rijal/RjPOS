@@ -200,7 +200,6 @@ export type UserSessionOrderByWithRelationInput = {
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
-  _relevance?: Prisma.UserSessionOrderByRelevanceInput
 }
 
 export type UserSessionWhereUniqueInput = Prisma.AtLeast<{
@@ -310,12 +309,6 @@ export type UserSessionListRelationFilter = {
 
 export type UserSessionOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type UserSessionOrderByRelevanceInput = {
-  fields: Prisma.UserSessionOrderByRelevanceFieldEnum | Prisma.UserSessionOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type UserSessionCountOrderByAggregateInput = {
@@ -485,7 +478,25 @@ export type UserSessionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["userSession"]>
 
+export type UserSessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  userId?: boolean
+  tokenHash?: boolean
+  expiresAt?: boolean
+  revokedAt?: boolean
+  createdAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["userSession"]>
 
+export type UserSessionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  userId?: boolean
+  tokenHash?: boolean
+  expiresAt?: boolean
+  revokedAt?: boolean
+  createdAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["userSession"]>
 
 export type UserSessionSelectScalar = {
   id?: boolean
@@ -498,6 +509,12 @@ export type UserSessionSelectScalar = {
 
 export type UserSessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "tokenHash" | "expiresAt" | "revokedAt" | "createdAt", ExtArgs["result"]["userSession"]>
 export type UserSessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type UserSessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type UserSessionIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
@@ -631,6 +648,30 @@ export interface UserSessionDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends UserSessionCreateManyArgs>(args?: Prisma.SelectSubset<T, UserSessionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many UserSessions and returns the data saved in the database.
+   * @param {UserSessionCreateManyAndReturnArgs} args - Arguments to create many UserSessions.
+   * @example
+   * // Create many UserSessions
+   * const userSession = await prisma.userSession.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many UserSessions and only return the `id`
+   * const userSessionWithIdOnly = await prisma.userSession.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends UserSessionCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, UserSessionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a UserSession.
    * @param {UserSessionDeleteArgs} args - Arguments to delete one UserSession.
    * @example
@@ -693,6 +734,36 @@ export interface UserSessionDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends UserSessionUpdateManyArgs>(args: Prisma.SelectSubset<T, UserSessionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more UserSessions and returns the data updated in the database.
+   * @param {UserSessionUpdateManyAndReturnArgs} args - Arguments to update many UserSessions.
+   * @example
+   * // Update many UserSessions
+   * const userSession = await prisma.userSession.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more UserSessions and only return the `id`
+   * const userSessionWithIdOnly = await prisma.userSession.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends UserSessionUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, UserSessionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one UserSession.
@@ -1122,6 +1193,29 @@ export type UserSessionCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * UserSession createManyAndReturn
+ */
+export type UserSessionCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserSession
+   */
+  select?: Prisma.UserSessionSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserSession
+   */
+  omit?: Prisma.UserSessionOmit<ExtArgs> | null
+  /**
+   * The data used to create many UserSessions.
+   */
+  data: Prisma.UserSessionCreateManyInput | Prisma.UserSessionCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSessionIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * UserSession update
  */
 export type UserSessionUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1163,6 +1257,36 @@ export type UserSessionUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many UserSessions to update.
    */
   limit?: number
+}
+
+/**
+ * UserSession updateManyAndReturn
+ */
+export type UserSessionUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the UserSession
+   */
+  select?: Prisma.UserSessionSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the UserSession
+   */
+  omit?: Prisma.UserSessionOmit<ExtArgs> | null
+  /**
+   * The data used to update UserSessions.
+   */
+  data: Prisma.XOR<Prisma.UserSessionUpdateManyMutationInput, Prisma.UserSessionUncheckedUpdateManyInput>
+  /**
+   * Filter which UserSessions to update
+   */
+  where?: Prisma.UserSessionWhereInput
+  /**
+   * Limit how many UserSessions to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserSessionIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

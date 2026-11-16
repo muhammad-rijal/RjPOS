@@ -236,7 +236,6 @@ export type ProductAttributeLineValueOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   attributeLine?: Prisma.ProductAttributeLineOrderByWithRelationInput
   attributeValue?: Prisma.ProductAttributeValueOrderByWithRelationInput
-  _relevance?: Prisma.ProductAttributeLineValueOrderByRelevanceInput
 }
 
 export type ProductAttributeLineValueWhereUniqueInput = Prisma.AtLeast<{
@@ -349,12 +348,6 @@ export type ProductAttributeLineValueListRelationFilter = {
 
 export type ProductAttributeLineValueOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ProductAttributeLineValueOrderByRelevanceInput = {
-  fields: Prisma.ProductAttributeLineValueOrderByRelevanceFieldEnum | Prisma.ProductAttributeLineValueOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ProductAttributeLineValueAttributeLineIdAttributeValueIdCompoundUniqueInput = {
@@ -654,7 +647,27 @@ export type ProductAttributeLineValueSelect<ExtArgs extends runtime.Types.Extens
   attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productAttributeLineValue"]>
 
+export type ProductAttributeLineValueSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  attributeLineId?: boolean
+  attributeValueId?: boolean
+  priceExtra?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  attributeLine?: boolean | Prisma.ProductAttributeLineDefaultArgs<ExtArgs>
+  attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productAttributeLineValue"]>
 
+export type ProductAttributeLineValueSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  attributeLineId?: boolean
+  attributeValueId?: boolean
+  priceExtra?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  attributeLine?: boolean | Prisma.ProductAttributeLineDefaultArgs<ExtArgs>
+  attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productAttributeLineValue"]>
 
 export type ProductAttributeLineValueSelectScalar = {
   id?: boolean
@@ -667,6 +680,14 @@ export type ProductAttributeLineValueSelectScalar = {
 
 export type ProductAttributeLineValueOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "attributeLineId" | "attributeValueId" | "priceExtra" | "createdAt" | "updatedAt", ExtArgs["result"]["productAttributeLineValue"]>
 export type ProductAttributeLineValueInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  attributeLine?: boolean | Prisma.ProductAttributeLineDefaultArgs<ExtArgs>
+  attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
+}
+export type ProductAttributeLineValueIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  attributeLine?: boolean | Prisma.ProductAttributeLineDefaultArgs<ExtArgs>
+  attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
+}
+export type ProductAttributeLineValueIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attributeLine?: boolean | Prisma.ProductAttributeLineDefaultArgs<ExtArgs>
   attributeValue?: boolean | Prisma.ProductAttributeValueDefaultArgs<ExtArgs>
 }
@@ -802,6 +823,30 @@ export interface ProductAttributeLineValueDelegate<ExtArgs extends runtime.Types
   createMany<T extends ProductAttributeLineValueCreateManyArgs>(args?: Prisma.SelectSubset<T, ProductAttributeLineValueCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ProductAttributeLineValues and returns the data saved in the database.
+   * @param {ProductAttributeLineValueCreateManyAndReturnArgs} args - Arguments to create many ProductAttributeLineValues.
+   * @example
+   * // Create many ProductAttributeLineValues
+   * const productAttributeLineValue = await prisma.productAttributeLineValue.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ProductAttributeLineValues and only return the `id`
+   * const productAttributeLineValueWithIdOnly = await prisma.productAttributeLineValue.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ProductAttributeLineValueCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ProductAttributeLineValueCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductAttributeLineValuePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ProductAttributeLineValue.
    * @param {ProductAttributeLineValueDeleteArgs} args - Arguments to delete one ProductAttributeLineValue.
    * @example
@@ -864,6 +909,36 @@ export interface ProductAttributeLineValueDelegate<ExtArgs extends runtime.Types
    * 
    */
   updateMany<T extends ProductAttributeLineValueUpdateManyArgs>(args: Prisma.SelectSubset<T, ProductAttributeLineValueUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ProductAttributeLineValues and returns the data updated in the database.
+   * @param {ProductAttributeLineValueUpdateManyAndReturnArgs} args - Arguments to update many ProductAttributeLineValues.
+   * @example
+   * // Update many ProductAttributeLineValues
+   * const productAttributeLineValue = await prisma.productAttributeLineValue.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ProductAttributeLineValues and only return the `id`
+   * const productAttributeLineValueWithIdOnly = await prisma.productAttributeLineValue.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ProductAttributeLineValueUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ProductAttributeLineValueUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductAttributeLineValuePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ProductAttributeLineValue.
@@ -1294,6 +1369,29 @@ export type ProductAttributeLineValueCreateManyArgs<ExtArgs extends runtime.Type
 }
 
 /**
+ * ProductAttributeLineValue createManyAndReturn
+ */
+export type ProductAttributeLineValueCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductAttributeLineValue
+   */
+  select?: Prisma.ProductAttributeLineValueSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductAttributeLineValue
+   */
+  omit?: Prisma.ProductAttributeLineValueOmit<ExtArgs> | null
+  /**
+   * The data used to create many ProductAttributeLineValues.
+   */
+  data: Prisma.ProductAttributeLineValueCreateManyInput | Prisma.ProductAttributeLineValueCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductAttributeLineValueIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ProductAttributeLineValue update
  */
 export type ProductAttributeLineValueUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1335,6 +1433,36 @@ export type ProductAttributeLineValueUpdateManyArgs<ExtArgs extends runtime.Type
    * Limit how many ProductAttributeLineValues to update.
    */
   limit?: number
+}
+
+/**
+ * ProductAttributeLineValue updateManyAndReturn
+ */
+export type ProductAttributeLineValueUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductAttributeLineValue
+   */
+  select?: Prisma.ProductAttributeLineValueSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductAttributeLineValue
+   */
+  omit?: Prisma.ProductAttributeLineValueOmit<ExtArgs> | null
+  /**
+   * The data used to update ProductAttributeLineValues.
+   */
+  data: Prisma.XOR<Prisma.ProductAttributeLineValueUpdateManyMutationInput, Prisma.ProductAttributeLineValueUncheckedUpdateManyInput>
+  /**
+   * Filter which ProductAttributeLineValues to update
+   */
+  where?: Prisma.ProductAttributeLineValueWhereInput
+  /**
+   * Limit how many ProductAttributeLineValues to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductAttributeLineValueIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

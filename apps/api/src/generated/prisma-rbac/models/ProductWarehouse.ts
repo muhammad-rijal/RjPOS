@@ -320,7 +320,6 @@ export type ProductWarehouseOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   product?: Prisma.ProductOrderByWithRelationInput
   warehouse?: Prisma.WarehouseOrderByWithRelationInput
-  _relevance?: Prisma.ProductWarehouseOrderByRelevanceInput
 }
 
 export type ProductWarehouseWhereUniqueInput = Prisma.AtLeast<{
@@ -513,12 +512,6 @@ export type ProductWarehouseListRelationFilter = {
 
 export type ProductWarehouseOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ProductWarehouseOrderByRelevanceInput = {
-  fields: Prisma.ProductWarehouseOrderByRelevanceFieldEnum | Prisma.ProductWarehouseOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ProductWarehouseProductIdWarehouseIdCompoundUniqueInput = {
@@ -968,7 +961,43 @@ export type ProductWarehouseSelect<ExtArgs extends runtime.Types.Extensions.Inte
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productWarehouse"]>
 
+export type ProductWarehouseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  productId?: boolean
+  warehouseId?: boolean
+  purchasePrice?: boolean
+  sellingPrice?: boolean
+  valuationCost?: boolean
+  taxRate?: boolean
+  salesTaxIds?: boolean
+  purchaseTaxIds?: boolean
+  minStock?: boolean
+  maxStock?: boolean
+  rackLocation?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productWarehouse"]>
 
+export type ProductWarehouseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  productId?: boolean
+  warehouseId?: boolean
+  purchasePrice?: boolean
+  sellingPrice?: boolean
+  valuationCost?: boolean
+  taxRate?: boolean
+  salesTaxIds?: boolean
+  purchaseTaxIds?: boolean
+  minStock?: boolean
+  maxStock?: boolean
+  rackLocation?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productWarehouse"]>
 
 export type ProductWarehouseSelectScalar = {
   id?: boolean
@@ -989,6 +1018,14 @@ export type ProductWarehouseSelectScalar = {
 
 export type ProductWarehouseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "warehouseId" | "purchasePrice" | "sellingPrice" | "valuationCost" | "taxRate" | "salesTaxIds" | "purchaseTaxIds" | "minStock" | "maxStock" | "rackLocation" | "createdAt" | "updatedAt", ExtArgs["result"]["productWarehouse"]>
 export type ProductWarehouseInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+}
+export type ProductWarehouseIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
+}
+export type ProductWarehouseIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.WarehouseDefaultArgs<ExtArgs>
 }
@@ -1132,6 +1169,30 @@ export interface ProductWarehouseDelegate<ExtArgs extends runtime.Types.Extensio
   createMany<T extends ProductWarehouseCreateManyArgs>(args?: Prisma.SelectSubset<T, ProductWarehouseCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ProductWarehouses and returns the data saved in the database.
+   * @param {ProductWarehouseCreateManyAndReturnArgs} args - Arguments to create many ProductWarehouses.
+   * @example
+   * // Create many ProductWarehouses
+   * const productWarehouse = await prisma.productWarehouse.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ProductWarehouses and only return the `id`
+   * const productWarehouseWithIdOnly = await prisma.productWarehouse.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ProductWarehouseCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ProductWarehouseCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductWarehousePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ProductWarehouse.
    * @param {ProductWarehouseDeleteArgs} args - Arguments to delete one ProductWarehouse.
    * @example
@@ -1194,6 +1255,36 @@ export interface ProductWarehouseDelegate<ExtArgs extends runtime.Types.Extensio
    * 
    */
   updateMany<T extends ProductWarehouseUpdateManyArgs>(args: Prisma.SelectSubset<T, ProductWarehouseUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ProductWarehouses and returns the data updated in the database.
+   * @param {ProductWarehouseUpdateManyAndReturnArgs} args - Arguments to update many ProductWarehouses.
+   * @example
+   * // Update many ProductWarehouses
+   * const productWarehouse = await prisma.productWarehouse.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ProductWarehouses and only return the `id`
+   * const productWarehouseWithIdOnly = await prisma.productWarehouse.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ProductWarehouseUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ProductWarehouseUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductWarehousePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ProductWarehouse.
@@ -1632,6 +1723,29 @@ export type ProductWarehouseCreateManyArgs<ExtArgs extends runtime.Types.Extensi
 }
 
 /**
+ * ProductWarehouse createManyAndReturn
+ */
+export type ProductWarehouseCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductWarehouse
+   */
+  select?: Prisma.ProductWarehouseSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductWarehouse
+   */
+  omit?: Prisma.ProductWarehouseOmit<ExtArgs> | null
+  /**
+   * The data used to create many ProductWarehouses.
+   */
+  data: Prisma.ProductWarehouseCreateManyInput | Prisma.ProductWarehouseCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductWarehouseIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ProductWarehouse update
  */
 export type ProductWarehouseUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1673,6 +1787,36 @@ export type ProductWarehouseUpdateManyArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many ProductWarehouses to update.
    */
   limit?: number
+}
+
+/**
+ * ProductWarehouse updateManyAndReturn
+ */
+export type ProductWarehouseUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductWarehouse
+   */
+  select?: Prisma.ProductWarehouseSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductWarehouse
+   */
+  omit?: Prisma.ProductWarehouseOmit<ExtArgs> | null
+  /**
+   * The data used to update ProductWarehouses.
+   */
+  data: Prisma.XOR<Prisma.ProductWarehouseUpdateManyMutationInput, Prisma.ProductWarehouseUncheckedUpdateManyInput>
+  /**
+   * Filter which ProductWarehouses to update
+   */
+  where?: Prisma.ProductWarehouseWhereInput
+  /**
+   * Limit how many ProductWarehouses to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductWarehouseIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

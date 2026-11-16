@@ -313,7 +313,6 @@ export type FoodWasteLogOrderByWithRelationInput = {
   warehouse?: Prisma.WarehouseOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
   loggedBy?: Prisma.UserOrderByWithRelationInput
-  _relevance?: Prisma.FoodWasteLogOrderByRelevanceInput
 }
 
 export type FoodWasteLogWhereUniqueInput = Prisma.AtLeast<{
@@ -495,12 +494,6 @@ export type FoodWasteLogListRelationFilter = {
 
 export type FoodWasteLogOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type FoodWasteLogOrderByRelevanceInput = {
-  fields: Prisma.FoodWasteLogOrderByRelevanceFieldEnum | Prisma.FoodWasteLogOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type FoodWasteLogCountOrderByAggregateInput = {
@@ -1395,7 +1388,47 @@ export type FoodWasteLogSelect<ExtArgs extends runtime.Types.Extensions.Internal
   loggedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["foodWasteLog"]>
 
+export type FoodWasteLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  salesOrderId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  quantity?: boolean
+  unitCost?: boolean
+  totalCost?: boolean
+  reason?: boolean
+  loggedByUserId?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.FoodWasteLog$warehouseArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  loggedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["foodWasteLog"]>
 
+export type FoodWasteLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  outletId?: boolean
+  warehouseId?: boolean
+  salesOrderId?: boolean
+  productId?: boolean
+  variantId?: boolean
+  quantity?: boolean
+  unitCost?: boolean
+  totalCost?: boolean
+  reason?: boolean
+  loggedByUserId?: boolean
+  createdAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.FoodWasteLog$warehouseArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  loggedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["foodWasteLog"]>
 
 export type FoodWasteLogSelectScalar = {
   id?: boolean
@@ -1415,6 +1448,20 @@ export type FoodWasteLogSelectScalar = {
 
 export type FoodWasteLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "salesOrderId" | "productId" | "variantId" | "quantity" | "unitCost" | "totalCost" | "reason" | "loggedByUserId" | "createdAt", ExtArgs["result"]["foodWasteLog"]>
 export type FoodWasteLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.FoodWasteLog$warehouseArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  loggedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type FoodWasteLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+  warehouse?: boolean | Prisma.FoodWasteLog$warehouseArgs<ExtArgs>
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  loggedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type FoodWasteLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.FoodWasteLog$warehouseArgs<ExtArgs>
@@ -1563,6 +1610,30 @@ export interface FoodWasteLogDelegate<ExtArgs extends runtime.Types.Extensions.I
   createMany<T extends FoodWasteLogCreateManyArgs>(args?: Prisma.SelectSubset<T, FoodWasteLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many FoodWasteLogs and returns the data saved in the database.
+   * @param {FoodWasteLogCreateManyAndReturnArgs} args - Arguments to create many FoodWasteLogs.
+   * @example
+   * // Create many FoodWasteLogs
+   * const foodWasteLog = await prisma.foodWasteLog.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many FoodWasteLogs and only return the `id`
+   * const foodWasteLogWithIdOnly = await prisma.foodWasteLog.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends FoodWasteLogCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, FoodWasteLogCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FoodWasteLogPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a FoodWasteLog.
    * @param {FoodWasteLogDeleteArgs} args - Arguments to delete one FoodWasteLog.
    * @example
@@ -1625,6 +1696,36 @@ export interface FoodWasteLogDelegate<ExtArgs extends runtime.Types.Extensions.I
    * 
    */
   updateMany<T extends FoodWasteLogUpdateManyArgs>(args: Prisma.SelectSubset<T, FoodWasteLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more FoodWasteLogs and returns the data updated in the database.
+   * @param {FoodWasteLogUpdateManyAndReturnArgs} args - Arguments to update many FoodWasteLogs.
+   * @example
+   * // Update many FoodWasteLogs
+   * const foodWasteLog = await prisma.foodWasteLog.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more FoodWasteLogs and only return the `id`
+   * const foodWasteLogWithIdOnly = await prisma.foodWasteLog.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends FoodWasteLogUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, FoodWasteLogUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FoodWasteLogPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one FoodWasteLog.
@@ -2065,6 +2166,29 @@ export type FoodWasteLogCreateManyArgs<ExtArgs extends runtime.Types.Extensions.
 }
 
 /**
+ * FoodWasteLog createManyAndReturn
+ */
+export type FoodWasteLogCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FoodWasteLog
+   */
+  select?: Prisma.FoodWasteLogSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the FoodWasteLog
+   */
+  omit?: Prisma.FoodWasteLogOmit<ExtArgs> | null
+  /**
+   * The data used to create many FoodWasteLogs.
+   */
+  data: Prisma.FoodWasteLogCreateManyInput | Prisma.FoodWasteLogCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FoodWasteLogIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * FoodWasteLog update
  */
 export type FoodWasteLogUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2106,6 +2230,36 @@ export type FoodWasteLogUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many FoodWasteLogs to update.
    */
   limit?: number
+}
+
+/**
+ * FoodWasteLog updateManyAndReturn
+ */
+export type FoodWasteLogUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FoodWasteLog
+   */
+  select?: Prisma.FoodWasteLogSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the FoodWasteLog
+   */
+  omit?: Prisma.FoodWasteLogOmit<ExtArgs> | null
+  /**
+   * The data used to update FoodWasteLogs.
+   */
+  data: Prisma.XOR<Prisma.FoodWasteLogUpdateManyMutationInput, Prisma.FoodWasteLogUncheckedUpdateManyInput>
+  /**
+   * Filter which FoodWasteLogs to update
+   */
+  where?: Prisma.FoodWasteLogWhereInput
+  /**
+   * Limit how many FoodWasteLogs to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FoodWasteLogIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

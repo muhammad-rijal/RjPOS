@@ -542,6 +542,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.OrganizationCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.OrganizationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPayload>[]
+        }
         delete: {
           args: Prisma.OrganizationDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPayload>
@@ -557,6 +561,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.OrganizationUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OrganizationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OrganizationPayload>[]
         }
         upsert: {
           args: Prisma.OrganizationUpsertArgs<ExtArgs>
@@ -608,6 +616,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.UserCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.UserCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>[]
+        }
         delete: {
           args: Prisma.UserDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>
@@ -623,6 +635,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.UserUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPayload>[]
         }
         upsert: {
           args: Prisma.UserUpsertArgs<ExtArgs>
@@ -674,6 +690,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.SmtpConfigCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.SmtpConfigCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmtpConfigPayload>[]
+        }
         delete: {
           args: Prisma.SmtpConfigDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$SmtpConfigPayload>
@@ -689,6 +709,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.SmtpConfigUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SmtpConfigUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmtpConfigPayload>[]
         }
         upsert: {
           args: Prisma.SmtpConfigUpsertArgs<ExtArgs>
@@ -740,6 +764,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.UserOtpCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.UserOtpCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOtpPayload>[]
+        }
         delete: {
           args: Prisma.UserOtpDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOtpPayload>
@@ -755,6 +783,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.UserOtpUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserOtpUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOtpPayload>[]
         }
         upsert: {
           args: Prisma.UserOtpUpsertArgs<ExtArgs>
@@ -806,6 +838,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.TrustedDeviceCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.TrustedDeviceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrustedDevicePayload>[]
+        }
         delete: {
           args: Prisma.TrustedDeviceDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$TrustedDevicePayload>
@@ -821,6 +857,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.TrustedDeviceUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TrustedDeviceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TrustedDevicePayload>[]
         }
         upsert: {
           args: Prisma.TrustedDeviceUpsertArgs<ExtArgs>
@@ -872,6 +912,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.UserSessionCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.UserSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSessionPayload>[]
+        }
         delete: {
           args: Prisma.UserSessionDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSessionPayload>
@@ -887,6 +931,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.UserSessionUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserSessionPayload>[]
         }
         upsert: {
           args: Prisma.UserSessionUpsertArgs<ExtArgs>
@@ -938,6 +986,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.OutletCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.OutletCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletPayload>[]
+        }
         delete: {
           args: Prisma.OutletDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletPayload>
@@ -953,6 +1005,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.OutletUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OutletUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OutletPayload>[]
         }
         upsert: {
           args: Prisma.OutletUpsertArgs<ExtArgs>
@@ -1004,6 +1060,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.WarehouseCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.WarehouseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarehousePayload>[]
+        }
         delete: {
           args: Prisma.WarehouseDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$WarehousePayload>
@@ -1019,6 +1079,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.WarehouseUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WarehouseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WarehousePayload>[]
         }
         upsert: {
           args: Prisma.WarehouseUpsertArgs<ExtArgs>
@@ -1070,6 +1134,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.RegisterCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.RegisterCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegisterPayload>[]
+        }
         delete: {
           args: Prisma.RegisterDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$RegisterPayload>
@@ -1085,6 +1153,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.RegisterUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RegisterUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegisterPayload>[]
         }
         upsert: {
           args: Prisma.RegisterUpsertArgs<ExtArgs>
@@ -1136,6 +1208,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.DocumentSequenceCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.DocumentSequenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentSequencePayload>[]
+        }
         delete: {
           args: Prisma.DocumentSequenceDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentSequencePayload>
@@ -1151,6 +1227,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.DocumentSequenceUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DocumentSequenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DocumentSequencePayload>[]
         }
         upsert: {
           args: Prisma.DocumentSequenceUpsertArgs<ExtArgs>
@@ -1202,6 +1282,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.CategoryCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.CategoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>[]
+        }
         delete: {
           args: Prisma.CategoryDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>
@@ -1217,6 +1301,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.CategoryUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CategoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CategoryPayload>[]
         }
         upsert: {
           args: Prisma.CategoryUpsertArgs<ExtArgs>
@@ -1268,6 +1356,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.BrandCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.BrandCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrandPayload>[]
+        }
         delete: {
           args: Prisma.BrandDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$BrandPayload>
@@ -1283,6 +1375,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.BrandUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BrandUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BrandPayload>[]
         }
         upsert: {
           args: Prisma.BrandUpsertArgs<ExtArgs>
@@ -1334,6 +1430,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.UomCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.UomCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UomPayload>[]
+        }
         delete: {
           args: Prisma.UomDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$UomPayload>
@@ -1349,6 +1449,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.UomUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UomUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UomPayload>[]
         }
         upsert: {
           args: Prisma.UomUpsertArgs<ExtArgs>
@@ -1400,6 +1504,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductPayload>[]
+        }
         delete: {
           args: Prisma.ProductDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductPayload>
@@ -1415,6 +1523,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductPayload>[]
         }
         upsert: {
           args: Prisma.ProductUpsertArgs<ExtArgs>
@@ -1466,6 +1578,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductWarehouseCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductWarehouseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductWarehousePayload>[]
+        }
         delete: {
           args: Prisma.ProductWarehouseDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductWarehousePayload>
@@ -1481,6 +1597,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductWarehouseUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductWarehouseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductWarehousePayload>[]
         }
         upsert: {
           args: Prisma.ProductWarehouseUpsertArgs<ExtArgs>
@@ -1532,6 +1652,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductOutletPriceCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductOutletPriceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductOutletPricePayload>[]
+        }
         delete: {
           args: Prisma.ProductOutletPriceDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductOutletPricePayload>
@@ -1547,6 +1671,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductOutletPriceUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductOutletPriceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductOutletPricePayload>[]
         }
         upsert: {
           args: Prisma.ProductOutletPriceUpsertArgs<ExtArgs>
@@ -1598,6 +1726,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductVariantOutletPriceCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductVariantOutletPriceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload>[]
+        }
         delete: {
           args: Prisma.ProductVariantOutletPriceDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload>
@@ -1613,6 +1745,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductVariantOutletPriceUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductVariantOutletPriceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantOutletPricePayload>[]
         }
         upsert: {
           args: Prisma.ProductVariantOutletPriceUpsertArgs<ExtArgs>
@@ -1664,6 +1800,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductUomConversionCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductUomConversionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductUomConversionPayload>[]
+        }
         delete: {
           args: Prisma.ProductUomConversionDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductUomConversionPayload>
@@ -1679,6 +1819,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductUomConversionUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductUomConversionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductUomConversionPayload>[]
         }
         upsert: {
           args: Prisma.ProductUomConversionUpsertArgs<ExtArgs>
@@ -1730,6 +1874,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductComboItemCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductComboItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductComboItemPayload>[]
+        }
         delete: {
           args: Prisma.ProductComboItemDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductComboItemPayload>
@@ -1745,6 +1893,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductComboItemUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductComboItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductComboItemPayload>[]
         }
         upsert: {
           args: Prisma.ProductComboItemUpsertArgs<ExtArgs>
@@ -1796,6 +1948,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductAttributeCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductAttributeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload>[]
+        }
         delete: {
           args: Prisma.ProductAttributeDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload>
@@ -1811,6 +1967,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductAttributeUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductAttributeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributePayload>[]
         }
         upsert: {
           args: Prisma.ProductAttributeUpsertArgs<ExtArgs>
@@ -1862,6 +2022,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductAttributeValueCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductAttributeValueCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload>[]
+        }
         delete: {
           args: Prisma.ProductAttributeValueDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload>
@@ -1877,6 +2041,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductAttributeValueUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductAttributeValueUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeValuePayload>[]
         }
         upsert: {
           args: Prisma.ProductAttributeValueUpsertArgs<ExtArgs>
@@ -1928,6 +2096,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductAttributeLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductAttributeLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload>[]
+        }
         delete: {
           args: Prisma.ProductAttributeLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload>
@@ -1943,6 +2115,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductAttributeLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductAttributeLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLinePayload>[]
         }
         upsert: {
           args: Prisma.ProductAttributeLineUpsertArgs<ExtArgs>
@@ -1994,6 +2170,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductAttributeLineValueCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductAttributeLineValueCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload>[]
+        }
         delete: {
           args: Prisma.ProductAttributeLineValueDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload>
@@ -2009,6 +2189,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductAttributeLineValueUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductAttributeLineValueUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductAttributeLineValuePayload>[]
         }
         upsert: {
           args: Prisma.ProductAttributeLineValueUpsertArgs<ExtArgs>
@@ -2060,6 +2244,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductVariantCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductVariantCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload>[]
+        }
         delete: {
           args: Prisma.ProductVariantDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload>
@@ -2075,6 +2263,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductVariantUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductVariantUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantPayload>[]
         }
         upsert: {
           args: Prisma.ProductVariantUpsertArgs<ExtArgs>
@@ -2126,6 +2318,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductVariantCombinationCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductVariantCombinationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload>[]
+        }
         delete: {
           args: Prisma.ProductVariantCombinationDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload>
@@ -2141,6 +2337,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductVariantCombinationUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductVariantCombinationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductVariantCombinationPayload>[]
         }
         upsert: {
           args: Prisma.ProductVariantCombinationUpsertArgs<ExtArgs>
@@ -2192,6 +2392,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.RoleCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.RoleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RolePayload>[]
+        }
         delete: {
           args: Prisma.RoleDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$RolePayload>
@@ -2207,6 +2411,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.RoleUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RoleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RolePayload>[]
         }
         upsert: {
           args: Prisma.RoleUpsertArgs<ExtArgs>
@@ -2258,6 +2466,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PermissionCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PermissionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionPayload>[]
+        }
         delete: {
           args: Prisma.PermissionDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionPayload>
@@ -2273,6 +2485,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PermissionUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PermissionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PermissionPayload>[]
         }
         upsert: {
           args: Prisma.PermissionUpsertArgs<ExtArgs>
@@ -2324,6 +2540,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.UserRoleCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.UserRoleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserRolePayload>[]
+        }
         delete: {
           args: Prisma.UserRoleDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$UserRolePayload>
@@ -2339,6 +2559,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.UserRoleUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserRoleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserRolePayload>[]
         }
         upsert: {
           args: Prisma.UserRoleUpsertArgs<ExtArgs>
@@ -2390,6 +2614,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.RolePermissionCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.RolePermissionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RolePermissionPayload>[]
+        }
         delete: {
           args: Prisma.RolePermissionDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$RolePermissionPayload>
@@ -2405,6 +2633,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.RolePermissionUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RolePermissionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RolePermissionPayload>[]
         }
         upsert: {
           args: Prisma.RolePermissionUpsertArgs<ExtArgs>
@@ -2456,6 +2688,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.UserOutletAccessCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.UserOutletAccessCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOutletAccessPayload>[]
+        }
         delete: {
           args: Prisma.UserOutletAccessDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOutletAccessPayload>
@@ -2471,6 +2707,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.UserOutletAccessUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserOutletAccessUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserOutletAccessPayload>[]
         }
         upsert: {
           args: Prisma.UserOutletAccessUpsertArgs<ExtArgs>
@@ -2522,6 +2762,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.AuditLogCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.AuditLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>[]
+        }
         delete: {
           args: Prisma.AuditLogDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>
@@ -2537,6 +2781,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.AuditLogUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AuditLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AuditLogPayload>[]
         }
         upsert: {
           args: Prisma.AuditLogUpsertArgs<ExtArgs>
@@ -2588,6 +2836,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.MemberLevelCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.MemberLevelCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLevelPayload>[]
+        }
         delete: {
           args: Prisma.MemberLevelDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLevelPayload>
@@ -2603,6 +2855,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.MemberLevelUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MemberLevelUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MemberLevelPayload>[]
         }
         upsert: {
           args: Prisma.MemberLevelUpsertArgs<ExtArgs>
@@ -2654,6 +2910,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.CustomerCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.CustomerCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPayload>[]
+        }
         delete: {
           args: Prisma.CustomerDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPayload>
@@ -2669,6 +2929,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.CustomerUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CustomerUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerPayload>[]
         }
         upsert: {
           args: Prisma.CustomerUpsertArgs<ExtArgs>
@@ -2720,6 +2984,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PaymentTermCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PaymentTermCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTermPayload>[]
+        }
         delete: {
           args: Prisma.PaymentTermDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTermPayload>
@@ -2735,6 +3003,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PaymentTermUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PaymentTermUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentTermPayload>[]
         }
         upsert: {
           args: Prisma.PaymentTermUpsertArgs<ExtArgs>
@@ -2786,6 +3058,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.SupplierCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.SupplierCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupplierPayload>[]
+        }
         delete: {
           args: Prisma.SupplierDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$SupplierPayload>
@@ -2801,6 +3077,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.SupplierUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SupplierUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupplierPayload>[]
         }
         upsert: {
           args: Prisma.SupplierUpsertArgs<ExtArgs>
@@ -2852,6 +3132,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PaymentMethodCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PaymentMethodCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodPayload>[]
+        }
         delete: {
           args: Prisma.PaymentMethodDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodPayload>
@@ -2867,6 +3151,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PaymentMethodUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PaymentMethodUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaymentMethodPayload>[]
         }
         upsert: {
           args: Prisma.PaymentMethodUpsertArgs<ExtArgs>
@@ -2918,6 +3206,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.TaxCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.TaxCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxPayload>[]
+        }
         delete: {
           args: Prisma.TaxDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxPayload>
@@ -2933,6 +3225,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.TaxUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TaxUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TaxPayload>[]
         }
         upsert: {
           args: Prisma.TaxUpsertArgs<ExtArgs>
@@ -2984,6 +3280,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.SalesChannelCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.SalesChannelCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesChannelPayload>[]
+        }
         delete: {
           args: Prisma.SalesChannelDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesChannelPayload>
@@ -2999,6 +3299,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.SalesChannelUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SalesChannelUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesChannelPayload>[]
         }
         upsert: {
           args: Prisma.SalesChannelUpsertArgs<ExtArgs>
@@ -3050,6 +3354,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ProductLotCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ProductLotCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>[]
+        }
         delete: {
           args: Prisma.ProductLotDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>
@@ -3065,6 +3373,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ProductLotUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductLotUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductLotPayload>[]
         }
         upsert: {
           args: Prisma.ProductLotUpsertArgs<ExtArgs>
@@ -3116,6 +3428,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.StockMovementCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.StockMovementCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockMovementPayload>[]
+        }
         delete: {
           args: Prisma.StockMovementDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$StockMovementPayload>
@@ -3131,6 +3447,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.StockMovementUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StockMovementUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockMovementPayload>[]
         }
         upsert: {
           args: Prisma.StockMovementUpsertArgs<ExtArgs>
@@ -3182,6 +3502,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.StockBalanceCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.StockBalanceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockBalancePayload>[]
+        }
         delete: {
           args: Prisma.StockBalanceDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$StockBalancePayload>
@@ -3197,6 +3521,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.StockBalanceUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StockBalanceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockBalancePayload>[]
         }
         upsert: {
           args: Prisma.StockBalanceUpsertArgs<ExtArgs>
@@ -3248,6 +3576,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.StockReservationCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.StockReservationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockReservationPayload>[]
+        }
         delete: {
           args: Prisma.StockReservationDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$StockReservationPayload>
@@ -3263,6 +3595,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.StockReservationUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StockReservationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockReservationPayload>[]
         }
         upsert: {
           args: Prisma.StockReservationUpsertArgs<ExtArgs>
@@ -3314,6 +3650,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PurchaseOrderCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PurchaseOrderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>[]
+        }
         delete: {
           args: Prisma.PurchaseOrderDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>
@@ -3329,6 +3669,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PurchaseOrderUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PurchaseOrderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderPayload>[]
         }
         upsert: {
           args: Prisma.PurchaseOrderUpsertArgs<ExtArgs>
@@ -3380,6 +3724,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PurchaseOrderLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PurchaseOrderLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderLinePayload>[]
+        }
         delete: {
           args: Prisma.PurchaseOrderLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderLinePayload>
@@ -3395,6 +3743,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PurchaseOrderLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PurchaseOrderLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseOrderLinePayload>[]
         }
         upsert: {
           args: Prisma.PurchaseOrderLineUpsertArgs<ExtArgs>
@@ -3446,6 +3798,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PurchaseReceiptCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PurchaseReceiptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseReceiptPayload>[]
+        }
         delete: {
           args: Prisma.PurchaseReceiptDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseReceiptPayload>
@@ -3461,6 +3817,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PurchaseReceiptUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PurchaseReceiptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseReceiptPayload>[]
         }
         upsert: {
           args: Prisma.PurchaseReceiptUpsertArgs<ExtArgs>
@@ -3512,6 +3872,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PurchaseReceiptLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PurchaseReceiptLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseReceiptLinePayload>[]
+        }
         delete: {
           args: Prisma.PurchaseReceiptLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseReceiptLinePayload>
@@ -3527,6 +3891,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PurchaseReceiptLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PurchaseReceiptLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseReceiptLinePayload>[]
         }
         upsert: {
           args: Prisma.PurchaseReceiptLineUpsertArgs<ExtArgs>
@@ -3578,6 +3946,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PurchaseInvoiceCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PurchaseInvoiceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseInvoicePayload>[]
+        }
         delete: {
           args: Prisma.PurchaseInvoiceDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseInvoicePayload>
@@ -3593,6 +3965,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PurchaseInvoiceUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PurchaseInvoiceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseInvoicePayload>[]
         }
         upsert: {
           args: Prisma.PurchaseInvoiceUpsertArgs<ExtArgs>
@@ -3644,6 +4020,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PurchaseInvoiceLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PurchaseInvoiceLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseInvoiceLinePayload>[]
+        }
         delete: {
           args: Prisma.PurchaseInvoiceLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseInvoiceLinePayload>
@@ -3659,6 +4039,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PurchaseInvoiceLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PurchaseInvoiceLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PurchaseInvoiceLinePayload>[]
         }
         upsert: {
           args: Prisma.PurchaseInvoiceLineUpsertArgs<ExtArgs>
@@ -3710,6 +4094,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.StockAdjustmentCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.StockAdjustmentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockAdjustmentPayload>[]
+        }
         delete: {
           args: Prisma.StockAdjustmentDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$StockAdjustmentPayload>
@@ -3725,6 +4113,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.StockAdjustmentUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StockAdjustmentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockAdjustmentPayload>[]
         }
         upsert: {
           args: Prisma.StockAdjustmentUpsertArgs<ExtArgs>
@@ -3776,6 +4168,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.StockAdjustmentLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.StockAdjustmentLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockAdjustmentLinePayload>[]
+        }
         delete: {
           args: Prisma.StockAdjustmentLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$StockAdjustmentLinePayload>
@@ -3791,6 +4187,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.StockAdjustmentLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StockAdjustmentLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockAdjustmentLinePayload>[]
         }
         upsert: {
           args: Prisma.StockAdjustmentLineUpsertArgs<ExtArgs>
@@ -3842,6 +4242,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.StockOpnameCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.StockOpnameCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockOpnamePayload>[]
+        }
         delete: {
           args: Prisma.StockOpnameDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$StockOpnamePayload>
@@ -3857,6 +4261,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.StockOpnameUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StockOpnameUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockOpnamePayload>[]
         }
         upsert: {
           args: Prisma.StockOpnameUpsertArgs<ExtArgs>
@@ -3908,6 +4316,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.StockOpnameLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.StockOpnameLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockOpnameLinePayload>[]
+        }
         delete: {
           args: Prisma.StockOpnameLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$StockOpnameLinePayload>
@@ -3923,6 +4335,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.StockOpnameLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StockOpnameLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockOpnameLinePayload>[]
         }
         upsert: {
           args: Prisma.StockOpnameLineUpsertArgs<ExtArgs>
@@ -3974,6 +4390,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.StockTransferCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.StockTransferCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockTransferPayload>[]
+        }
         delete: {
           args: Prisma.StockTransferDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$StockTransferPayload>
@@ -3989,6 +4409,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.StockTransferUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StockTransferUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockTransferPayload>[]
         }
         upsert: {
           args: Prisma.StockTransferUpsertArgs<ExtArgs>
@@ -4040,6 +4464,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.StockTransferLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.StockTransferLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockTransferLinePayload>[]
+        }
         delete: {
           args: Prisma.StockTransferLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$StockTransferLinePayload>
@@ -4055,6 +4483,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.StockTransferLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StockTransferLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockTransferLinePayload>[]
         }
         upsert: {
           args: Prisma.StockTransferLineUpsertArgs<ExtArgs>
@@ -4106,6 +4538,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.StockRequisitionCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.StockRequisitionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload>[]
+        }
         delete: {
           args: Prisma.StockRequisitionDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload>
@@ -4121,6 +4557,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.StockRequisitionUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StockRequisitionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionPayload>[]
         }
         upsert: {
           args: Prisma.StockRequisitionUpsertArgs<ExtArgs>
@@ -4172,6 +4612,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.StockRequisitionLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.StockRequisitionLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload>[]
+        }
         delete: {
           args: Prisma.StockRequisitionLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload>
@@ -4187,6 +4631,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.StockRequisitionLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StockRequisitionLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StockRequisitionLinePayload>[]
         }
         upsert: {
           args: Prisma.StockRequisitionLineUpsertArgs<ExtArgs>
@@ -4238,6 +4686,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.DeliveryBatchCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.DeliveryBatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload>[]
+        }
         delete: {
           args: Prisma.DeliveryBatchDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload>
@@ -4253,6 +4705,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.DeliveryBatchUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DeliveryBatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DeliveryBatchPayload>[]
         }
         upsert: {
           args: Prisma.DeliveryBatchUpsertArgs<ExtArgs>
@@ -4304,6 +4760,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PosSessionCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PosSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSessionPayload>[]
+        }
         delete: {
           args: Prisma.PosSessionDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSessionPayload>
@@ -4319,6 +4779,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PosSessionUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PosSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSessionPayload>[]
         }
         upsert: {
           args: Prisma.PosSessionUpsertArgs<ExtArgs>
@@ -4370,6 +4834,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PosSessionPaymentSummaryCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PosSessionPaymentSummaryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSessionPaymentSummaryPayload>[]
+        }
         delete: {
           args: Prisma.PosSessionPaymentSummaryDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSessionPaymentSummaryPayload>
@@ -4385,6 +4853,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PosSessionPaymentSummaryUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PosSessionPaymentSummaryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosSessionPaymentSummaryPayload>[]
         }
         upsert: {
           args: Prisma.PosSessionPaymentSummaryUpsertArgs<ExtArgs>
@@ -4436,6 +4908,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PosCartCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PosCartCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosCartPayload>[]
+        }
         delete: {
           args: Prisma.PosCartDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PosCartPayload>
@@ -4451,6 +4927,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PosCartUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PosCartUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosCartPayload>[]
         }
         upsert: {
           args: Prisma.PosCartUpsertArgs<ExtArgs>
@@ -4502,6 +4982,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PosCartLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PosCartLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosCartLinePayload>[]
+        }
         delete: {
           args: Prisma.PosCartLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PosCartLinePayload>
@@ -4517,6 +5001,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PosCartLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PosCartLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PosCartLinePayload>[]
         }
         upsert: {
           args: Prisma.PosCartLineUpsertArgs<ExtArgs>
@@ -4568,6 +5056,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.SalesOrderCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.SalesOrderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesOrderPayload>[]
+        }
         delete: {
           args: Prisma.SalesOrderDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesOrderPayload>
@@ -4583,6 +5075,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.SalesOrderUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SalesOrderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesOrderPayload>[]
         }
         upsert: {
           args: Prisma.SalesOrderUpsertArgs<ExtArgs>
@@ -4634,6 +5130,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.SalesOrderLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.SalesOrderLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesOrderLinePayload>[]
+        }
         delete: {
           args: Prisma.SalesOrderLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesOrderLinePayload>
@@ -4649,6 +5149,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.SalesOrderLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SalesOrderLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesOrderLinePayload>[]
         }
         upsert: {
           args: Prisma.SalesOrderLineUpsertArgs<ExtArgs>
@@ -4700,6 +5204,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.SalesInvoiceCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.SalesInvoiceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesInvoicePayload>[]
+        }
         delete: {
           args: Prisma.SalesInvoiceDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesInvoicePayload>
@@ -4715,6 +5223,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.SalesInvoiceUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SalesInvoiceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesInvoicePayload>[]
         }
         upsert: {
           args: Prisma.SalesInvoiceUpsertArgs<ExtArgs>
@@ -4766,6 +5278,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.SalesInvoiceLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.SalesInvoiceLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesInvoiceLinePayload>[]
+        }
         delete: {
           args: Prisma.SalesInvoiceLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesInvoiceLinePayload>
@@ -4781,6 +5297,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.SalesInvoiceLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SalesInvoiceLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesInvoiceLinePayload>[]
         }
         upsert: {
           args: Prisma.SalesInvoiceLineUpsertArgs<ExtArgs>
@@ -4832,6 +5352,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.SalesPaymentCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.SalesPaymentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesPaymentPayload>[]
+        }
         delete: {
           args: Prisma.SalesPaymentDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesPaymentPayload>
@@ -4847,6 +5371,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.SalesPaymentUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SalesPaymentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesPaymentPayload>[]
         }
         upsert: {
           args: Prisma.SalesPaymentUpsertArgs<ExtArgs>
@@ -4898,6 +5426,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.SalesReturnCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.SalesReturnCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesReturnPayload>[]
+        }
         delete: {
           args: Prisma.SalesReturnDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesReturnPayload>
@@ -4913,6 +5445,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.SalesReturnUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SalesReturnUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesReturnPayload>[]
         }
         upsert: {
           args: Prisma.SalesReturnUpsertArgs<ExtArgs>
@@ -4964,6 +5500,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.SalesReturnLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.SalesReturnLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesReturnLinePayload>[]
+        }
         delete: {
           args: Prisma.SalesReturnLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesReturnLinePayload>
@@ -4979,6 +5519,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.SalesReturnLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SalesReturnLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SalesReturnLinePayload>[]
         }
         upsert: {
           args: Prisma.SalesReturnLineUpsertArgs<ExtArgs>
@@ -5030,6 +5574,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.CustomerDebtCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.CustomerDebtCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerDebtPayload>[]
+        }
         delete: {
           args: Prisma.CustomerDebtDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerDebtPayload>
@@ -5045,6 +5593,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.CustomerDebtUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CustomerDebtUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CustomerDebtPayload>[]
         }
         upsert: {
           args: Prisma.CustomerDebtUpsertArgs<ExtArgs>
@@ -5096,6 +5648,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.SupplierDebtCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.SupplierDebtCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupplierDebtPayload>[]
+        }
         delete: {
           args: Prisma.SupplierDebtDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$SupplierDebtPayload>
@@ -5111,6 +5667,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.SupplierDebtUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SupplierDebtUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SupplierDebtPayload>[]
         }
         upsert: {
           args: Prisma.SupplierDebtUpsertArgs<ExtArgs>
@@ -5162,6 +5722,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ArPaymentAllocationCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ArPaymentAllocationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ArPaymentAllocationPayload>[]
+        }
         delete: {
           args: Prisma.ArPaymentAllocationDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ArPaymentAllocationPayload>
@@ -5177,6 +5741,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ArPaymentAllocationUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ArPaymentAllocationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ArPaymentAllocationPayload>[]
         }
         upsert: {
           args: Prisma.ArPaymentAllocationUpsertArgs<ExtArgs>
@@ -5228,6 +5796,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ApPaymentAllocationCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ApPaymentAllocationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApPaymentAllocationPayload>[]
+        }
         delete: {
           args: Prisma.ApPaymentAllocationDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ApPaymentAllocationPayload>
@@ -5243,6 +5815,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ApPaymentAllocationUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ApPaymentAllocationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApPaymentAllocationPayload>[]
         }
         upsert: {
           args: Prisma.ApPaymentAllocationUpsertArgs<ExtArgs>
@@ -5294,6 +5870,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.CreditNoteCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.CreditNoteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditNotePayload>[]
+        }
         delete: {
           args: Prisma.CreditNoteDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditNotePayload>
@@ -5309,6 +5889,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.CreditNoteUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CreditNoteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditNotePayload>[]
         }
         upsert: {
           args: Prisma.CreditNoteUpsertArgs<ExtArgs>
@@ -5360,6 +5944,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.CreditNoteLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.CreditNoteLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditNoteLinePayload>[]
+        }
         delete: {
           args: Prisma.CreditNoteLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditNoteLinePayload>
@@ -5375,6 +5963,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.CreditNoteLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.CreditNoteLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CreditNoteLinePayload>[]
         }
         upsert: {
           args: Prisma.CreditNoteLineUpsertArgs<ExtArgs>
@@ -5426,6 +6018,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ConsolidatedBillingCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ConsolidatedBillingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsolidatedBillingPayload>[]
+        }
         delete: {
           args: Prisma.ConsolidatedBillingDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsolidatedBillingPayload>
@@ -5441,6 +6037,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ConsolidatedBillingUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConsolidatedBillingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsolidatedBillingPayload>[]
         }
         upsert: {
           args: Prisma.ConsolidatedBillingUpsertArgs<ExtArgs>
@@ -5492,6 +6092,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ConsolidatedBillingLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ConsolidatedBillingLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsolidatedBillingLinePayload>[]
+        }
         delete: {
           args: Prisma.ConsolidatedBillingLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsolidatedBillingLinePayload>
@@ -5507,6 +6111,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ConsolidatedBillingLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConsolidatedBillingLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConsolidatedBillingLinePayload>[]
         }
         upsert: {
           args: Prisma.ConsolidatedBillingLineUpsertArgs<ExtArgs>
@@ -5558,6 +6166,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PromotionCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PromotionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>[]
+        }
         delete: {
           args: Prisma.PromotionDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>
@@ -5573,6 +6185,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PromotionUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PromotionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionPayload>[]
         }
         upsert: {
           args: Prisma.PromotionUpsertArgs<ExtArgs>
@@ -5624,6 +6240,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PromotionChannelScopeCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PromotionChannelScopeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionChannelScopePayload>[]
+        }
         delete: {
           args: Prisma.PromotionChannelScopeDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionChannelScopePayload>
@@ -5639,6 +6259,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PromotionChannelScopeUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PromotionChannelScopeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionChannelScopePayload>[]
         }
         upsert: {
           args: Prisma.PromotionChannelScopeUpsertArgs<ExtArgs>
@@ -5690,6 +6314,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PromotionOutletScopeCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PromotionOutletScopeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionOutletScopePayload>[]
+        }
         delete: {
           args: Prisma.PromotionOutletScopeDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionOutletScopePayload>
@@ -5705,6 +6333,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PromotionOutletScopeUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PromotionOutletScopeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionOutletScopePayload>[]
         }
         upsert: {
           args: Prisma.PromotionOutletScopeUpsertArgs<ExtArgs>
@@ -5756,6 +6388,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PromotionTierCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PromotionTierCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTierPayload>[]
+        }
         delete: {
           args: Prisma.PromotionTierDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTierPayload>
@@ -5771,6 +6407,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PromotionTierUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PromotionTierUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionTierPayload>[]
         }
         upsert: {
           args: Prisma.PromotionTierUpsertArgs<ExtArgs>
@@ -5822,6 +6462,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PromotionUsageCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PromotionUsageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionUsagePayload>[]
+        }
         delete: {
           args: Prisma.PromotionUsageDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionUsagePayload>
@@ -5837,6 +6481,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PromotionUsageUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PromotionUsageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionUsagePayload>[]
         }
         upsert: {
           args: Prisma.PromotionUsageUpsertArgs<ExtArgs>
@@ -5888,6 +6536,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.PromotionVoucherCodeCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.PromotionVoucherCodeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload>[]
+        }
         delete: {
           args: Prisma.PromotionVoucherCodeDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload>
@@ -5903,6 +6555,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.PromotionVoucherCodeUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PromotionVoucherCodeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PromotionVoucherCodePayload>[]
         }
         upsert: {
           args: Prisma.PromotionVoucherCodeUpsertArgs<ExtArgs>
@@ -5954,6 +6610,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.LoyaltyProgramConfigCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.LoyaltyProgramConfigCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoyaltyProgramConfigPayload>[]
+        }
         delete: {
           args: Prisma.LoyaltyProgramConfigDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$LoyaltyProgramConfigPayload>
@@ -5969,6 +6629,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.LoyaltyProgramConfigUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LoyaltyProgramConfigUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoyaltyProgramConfigPayload>[]
         }
         upsert: {
           args: Prisma.LoyaltyProgramConfigUpsertArgs<ExtArgs>
@@ -6020,6 +6684,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.LoyaltyPointLedgerCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.LoyaltyPointLedgerCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoyaltyPointLedgerPayload>[]
+        }
         delete: {
           args: Prisma.LoyaltyPointLedgerDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$LoyaltyPointLedgerPayload>
@@ -6035,6 +6703,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.LoyaltyPointLedgerUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LoyaltyPointLedgerUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoyaltyPointLedgerPayload>[]
         }
         upsert: {
           args: Prisma.LoyaltyPointLedgerUpsertArgs<ExtArgs>
@@ -6086,6 +6758,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.RestaurantSectionCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.RestaurantSectionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload>[]
+        }
         delete: {
           args: Prisma.RestaurantSectionDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload>
@@ -6101,6 +6777,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.RestaurantSectionUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RestaurantSectionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantSectionPayload>[]
         }
         upsert: {
           args: Prisma.RestaurantSectionUpsertArgs<ExtArgs>
@@ -6152,6 +6832,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.RestaurantTableCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.RestaurantTableCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload>[]
+        }
         delete: {
           args: Prisma.RestaurantTableDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload>
@@ -6167,6 +6851,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.RestaurantTableUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RestaurantTableUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantTablePayload>[]
         }
         upsert: {
           args: Prisma.RestaurantTableUpsertArgs<ExtArgs>
@@ -6218,6 +6906,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.BillOfMaterialCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.BillOfMaterialCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload>[]
+        }
         delete: {
           args: Prisma.BillOfMaterialDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload>
@@ -6233,6 +6925,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.BillOfMaterialUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BillOfMaterialUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialPayload>[]
         }
         upsert: {
           args: Prisma.BillOfMaterialUpsertArgs<ExtArgs>
@@ -6284,6 +6980,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.BillOfMaterialItemCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.BillOfMaterialItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload>[]
+        }
         delete: {
           args: Prisma.BillOfMaterialItemDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload>
@@ -6299,6 +6999,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.BillOfMaterialItemUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BillOfMaterialItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialItemPayload>[]
         }
         upsert: {
           args: Prisma.BillOfMaterialItemUpsertArgs<ExtArgs>
@@ -6350,6 +7054,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.BillOfMaterialOutputCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.BillOfMaterialOutputCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload>[]
+        }
         delete: {
           args: Prisma.BillOfMaterialOutputDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload>
@@ -6365,6 +7073,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.BillOfMaterialOutputUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BillOfMaterialOutputUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BillOfMaterialOutputPayload>[]
         }
         upsert: {
           args: Prisma.BillOfMaterialOutputUpsertArgs<ExtArgs>
@@ -6416,6 +7128,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ManufacturingOrderCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ManufacturingOrderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload>[]
+        }
         delete: {
           args: Prisma.ManufacturingOrderDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload>
@@ -6431,6 +7147,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ManufacturingOrderUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ManufacturingOrderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderPayload>[]
         }
         upsert: {
           args: Prisma.ManufacturingOrderUpsertArgs<ExtArgs>
@@ -6482,6 +7202,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ManufacturingOrderLineCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ManufacturingOrderLineCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload>[]
+        }
         delete: {
           args: Prisma.ManufacturingOrderLineDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload>
@@ -6497,6 +7221,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ManufacturingOrderLineUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ManufacturingOrderLineUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderLinePayload>[]
         }
         upsert: {
           args: Prisma.ManufacturingOrderLineUpsertArgs<ExtArgs>
@@ -6548,6 +7276,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.ManufacturingOrderOutputCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.ManufacturingOrderOutputCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload>[]
+        }
         delete: {
           args: Prisma.ManufacturingOrderOutputDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload>
@@ -6563,6 +7295,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.ManufacturingOrderOutputUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ManufacturingOrderOutputUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ManufacturingOrderOutputPayload>[]
         }
         upsert: {
           args: Prisma.ManufacturingOrderOutputUpsertArgs<ExtArgs>
@@ -6614,6 +7350,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.KitchenStationCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.KitchenStationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload>[]
+        }
         delete: {
           args: Prisma.KitchenStationDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload>
@@ -6629,6 +7369,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.KitchenStationUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.KitchenStationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenStationPayload>[]
         }
         upsert: {
           args: Prisma.KitchenStationUpsertArgs<ExtArgs>
@@ -6680,6 +7424,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.KitchenTicketCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.KitchenTicketCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload>[]
+        }
         delete: {
           args: Prisma.KitchenTicketDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload>
@@ -6695,6 +7443,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.KitchenTicketUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.KitchenTicketUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketPayload>[]
         }
         upsert: {
           args: Prisma.KitchenTicketUpsertArgs<ExtArgs>
@@ -6746,6 +7498,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.KitchenTicketItemCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.KitchenTicketItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload>[]
+        }
         delete: {
           args: Prisma.KitchenTicketItemDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload>
@@ -6761,6 +7517,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.KitchenTicketItemUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.KitchenTicketItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KitchenTicketItemPayload>[]
         }
         upsert: {
           args: Prisma.KitchenTicketItemUpsertArgs<ExtArgs>
@@ -6812,6 +7572,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.FoodWasteLogCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.FoodWasteLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload>[]
+        }
         delete: {
           args: Prisma.FoodWasteLogDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload>
@@ -6827,6 +7591,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.FoodWasteLogUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FoodWasteLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FoodWasteLogPayload>[]
         }
         upsert: {
           args: Prisma.FoodWasteLogUpsertArgs<ExtArgs>
@@ -6878,6 +7646,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
           args: Prisma.RestaurantReservationCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
+        createManyAndReturn: {
+          args: Prisma.RestaurantReservationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload>[]
+        }
         delete: {
           args: Prisma.RestaurantReservationDeleteArgs<ExtArgs>
           result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload>
@@ -6893,6 +7665,10 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         updateMany: {
           args: Prisma.RestaurantReservationUpdateManyArgs<ExtArgs>
           result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RestaurantReservationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RestaurantReservationPayload>[]
         }
         upsert: {
           args: Prisma.RestaurantReservationUpsertArgs<ExtArgs>
@@ -8786,183 +9562,20 @@ export const NullableJsonNullValueInput = {
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
 export const NullsOrder = {
   first: 'first',
   last: 'last'
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
-
-
-export const OrganizationOrderByRelevanceFieldEnum = {
-  id: 'id',
-  code: 'code',
-  name: 'name',
-  currency: 'currency',
-  timezone: 'timezone',
-  address: 'address',
-  phone: 'phone'
-} as const
-
-export type OrganizationOrderByRelevanceFieldEnum = (typeof OrganizationOrderByRelevanceFieldEnum)[keyof typeof OrganizationOrderByRelevanceFieldEnum]
-
-
-export const UserOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  email: 'email',
-  displayName: 'displayName',
-  passwordHash: 'passwordHash',
-  pinHash: 'pinHash',
-  preferredLanguage: 'preferredLanguage',
-  defaultOutletId: 'defaultOutletId'
-} as const
-
-export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
-
-
-export const SmtpConfigOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  host: 'host',
-  username: 'username',
-  password: 'password',
-  fromName: 'fromName',
-  fromEmail: 'fromEmail'
-} as const
-
-export type SmtpConfigOrderByRelevanceFieldEnum = (typeof SmtpConfigOrderByRelevanceFieldEnum)[keyof typeof SmtpConfigOrderByRelevanceFieldEnum]
-
-
-export const UserOtpOrderByRelevanceFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  code: 'code',
-  referenceId: 'referenceId'
-} as const
-
-export type UserOtpOrderByRelevanceFieldEnum = (typeof UserOtpOrderByRelevanceFieldEnum)[keyof typeof UserOtpOrderByRelevanceFieldEnum]
-
-
-export const TrustedDeviceOrderByRelevanceFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  deviceToken: 'deviceToken',
-  deviceName: 'deviceName',
-  ipAddress: 'ipAddress',
-  userAgent: 'userAgent'
-} as const
-
-export type TrustedDeviceOrderByRelevanceFieldEnum = (typeof TrustedDeviceOrderByRelevanceFieldEnum)[keyof typeof TrustedDeviceOrderByRelevanceFieldEnum]
-
-
-export const UserSessionOrderByRelevanceFieldEnum = {
-  id: 'id',
-  userId: 'userId',
-  tokenHash: 'tokenHash'
-} as const
-
-export type UserSessionOrderByRelevanceFieldEnum = (typeof UserSessionOrderByRelevanceFieldEnum)[keyof typeof UserSessionOrderByRelevanceFieldEnum]
-
-
-export const OutletOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name',
-  timezone: 'timezone',
-  logoUrl: 'logoUrl',
-  promoMediaUrl: 'promoMediaUrl',
-  promoMediaType: 'promoMediaType',
-  promoBannerText: 'promoBannerText',
-  address: 'address',
-  phone: 'phone',
-  email: 'email',
-  website: 'website',
-  socialMedia: 'socialMedia',
-  receiptHeaderNotes: 'receiptHeaderNotes',
-  receiptFooter: 'receiptFooter',
-  allowNegativeStockMode: 'allowNegativeStockMode',
-  unroutedStockWarehouseId: 'unroutedStockWarehouseId',
-  tableRunnerPrinterInterface: 'tableRunnerPrinterInterface',
-  tableRunnerPrinterDeviceName: 'tableRunnerPrinterDeviceName',
-  tableRunnerPrinterIp: 'tableRunnerPrinterIp'
-} as const
-
-export type OutletOrderByRelevanceFieldEnum = (typeof OutletOrderByRelevanceFieldEnum)[keyof typeof OutletOrderByRelevanceFieldEnum]
-
-
-export const WarehouseOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  code: 'code',
-  name: 'name',
-  logoUrl: 'logoUrl',
-  address: 'address',
-  phone: 'phone',
-  email: 'email',
-  website: 'website',
-  socialMedia: 'socialMedia',
-  receiptHeaderNotes: 'receiptHeaderNotes',
-  receiptFooter: 'receiptFooter'
-} as const
-
-export type WarehouseOrderByRelevanceFieldEnum = (typeof WarehouseOrderByRelevanceFieldEnum)[keyof typeof WarehouseOrderByRelevanceFieldEnum]
-
-
-export const RegisterOrderByRelevanceFieldEnum = {
-  id: 'id',
-  outletId: 'outletId',
-  code: 'code',
-  name: 'name'
-} as const
-
-export type RegisterOrderByRelevanceFieldEnum = (typeof RegisterOrderByRelevanceFieldEnum)[keyof typeof RegisterOrderByRelevanceFieldEnum]
-
-
-export const DocumentSequenceOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  docType: 'docType',
-  prefix: 'prefix',
-  suffix: 'suffix'
-} as const
-
-export type DocumentSequenceOrderByRelevanceFieldEnum = (typeof DocumentSequenceOrderByRelevanceFieldEnum)[keyof typeof DocumentSequenceOrderByRelevanceFieldEnum]
-
-
-export const CategoryOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name',
-  parentId: 'parentId'
-} as const
-
-export type CategoryOrderByRelevanceFieldEnum = (typeof CategoryOrderByRelevanceFieldEnum)[keyof typeof CategoryOrderByRelevanceFieldEnum]
-
-
-export const BrandOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name'
-} as const
-
-export type BrandOrderByRelevanceFieldEnum = (typeof BrandOrderByRelevanceFieldEnum)[keyof typeof BrandOrderByRelevanceFieldEnum]
-
-
-export const UomOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name',
-  symbol: 'symbol'
-} as const
-
-export type UomOrderByRelevanceFieldEnum = (typeof UomOrderByRelevanceFieldEnum)[keyof typeof UomOrderByRelevanceFieldEnum]
 
 
 export const JsonNullValueFilter = {
@@ -8972,1074 +9585,6 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
-} as const
-
-export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
-
-
-export const ProductOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name',
-  sku: 'sku',
-  barcode: 'barcode',
-  imageUrl: 'imageUrl',
-  description: 'description',
-  categoryId: 'categoryId',
-  brandId: 'brandId',
-  baseUomId: 'baseUomId'
-} as const
-
-export type ProductOrderByRelevanceFieldEnum = (typeof ProductOrderByRelevanceFieldEnum)[keyof typeof ProductOrderByRelevanceFieldEnum]
-
-
-export const ProductWarehouseOrderByRelevanceFieldEnum = {
-  id: 'id',
-  productId: 'productId',
-  warehouseId: 'warehouseId',
-  rackLocation: 'rackLocation'
-} as const
-
-export type ProductWarehouseOrderByRelevanceFieldEnum = (typeof ProductWarehouseOrderByRelevanceFieldEnum)[keyof typeof ProductWarehouseOrderByRelevanceFieldEnum]
-
-
-export const ProductOutletPriceOrderByRelevanceFieldEnum = {
-  id: 'id',
-  productId: 'productId',
-  outletId: 'outletId'
-} as const
-
-export type ProductOutletPriceOrderByRelevanceFieldEnum = (typeof ProductOutletPriceOrderByRelevanceFieldEnum)[keyof typeof ProductOutletPriceOrderByRelevanceFieldEnum]
-
-
-export const ProductVariantOutletPriceOrderByRelevanceFieldEnum = {
-  id: 'id',
-  variantId: 'variantId',
-  outletId: 'outletId'
-} as const
-
-export type ProductVariantOutletPriceOrderByRelevanceFieldEnum = (typeof ProductVariantOutletPriceOrderByRelevanceFieldEnum)[keyof typeof ProductVariantOutletPriceOrderByRelevanceFieldEnum]
-
-
-export const ProductUomConversionOrderByRelevanceFieldEnum = {
-  id: 'id',
-  productId: 'productId',
-  fromUomId: 'fromUomId',
-  toUomId: 'toUomId'
-} as const
-
-export type ProductUomConversionOrderByRelevanceFieldEnum = (typeof ProductUomConversionOrderByRelevanceFieldEnum)[keyof typeof ProductUomConversionOrderByRelevanceFieldEnum]
-
-
-export const ProductComboItemOrderByRelevanceFieldEnum = {
-  id: 'id',
-  comboProductId: 'comboProductId',
-  componentProductId: 'componentProductId'
-} as const
-
-export type ProductComboItemOrderByRelevanceFieldEnum = (typeof ProductComboItemOrderByRelevanceFieldEnum)[keyof typeof ProductComboItemOrderByRelevanceFieldEnum]
-
-
-export const ProductAttributeOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name',
-  displayType: 'displayType'
-} as const
-
-export type ProductAttributeOrderByRelevanceFieldEnum = (typeof ProductAttributeOrderByRelevanceFieldEnum)[keyof typeof ProductAttributeOrderByRelevanceFieldEnum]
-
-
-export const ProductAttributeValueOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  attributeId: 'attributeId',
-  code: 'code',
-  name: 'name',
-  colorHex: 'colorHex'
-} as const
-
-export type ProductAttributeValueOrderByRelevanceFieldEnum = (typeof ProductAttributeValueOrderByRelevanceFieldEnum)[keyof typeof ProductAttributeValueOrderByRelevanceFieldEnum]
-
-
-export const ProductAttributeLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  productId: 'productId',
-  attributeId: 'attributeId'
-} as const
-
-export type ProductAttributeLineOrderByRelevanceFieldEnum = (typeof ProductAttributeLineOrderByRelevanceFieldEnum)[keyof typeof ProductAttributeLineOrderByRelevanceFieldEnum]
-
-
-export const ProductAttributeLineValueOrderByRelevanceFieldEnum = {
-  id: 'id',
-  attributeLineId: 'attributeLineId',
-  attributeValueId: 'attributeValueId'
-} as const
-
-export type ProductAttributeLineValueOrderByRelevanceFieldEnum = (typeof ProductAttributeLineValueOrderByRelevanceFieldEnum)[keyof typeof ProductAttributeLineValueOrderByRelevanceFieldEnum]
-
-
-export const ProductVariantOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  productId: 'productId',
-  sku: 'sku',
-  barcode: 'barcode',
-  variantName: 'variantName',
-  imageUrl: 'imageUrl'
-} as const
-
-export type ProductVariantOrderByRelevanceFieldEnum = (typeof ProductVariantOrderByRelevanceFieldEnum)[keyof typeof ProductVariantOrderByRelevanceFieldEnum]
-
-
-export const ProductVariantCombinationOrderByRelevanceFieldEnum = {
-  id: 'id',
-  variantId: 'variantId',
-  attributeValueId: 'attributeValueId'
-} as const
-
-export type ProductVariantCombinationOrderByRelevanceFieldEnum = (typeof ProductVariantCombinationOrderByRelevanceFieldEnum)[keyof typeof ProductVariantCombinationOrderByRelevanceFieldEnum]
-
-
-export const RoleOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name'
-} as const
-
-export type RoleOrderByRelevanceFieldEnum = (typeof RoleOrderByRelevanceFieldEnum)[keyof typeof RoleOrderByRelevanceFieldEnum]
-
-
-export const PermissionOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  resource: 'resource',
-  action: 'action'
-} as const
-
-export type PermissionOrderByRelevanceFieldEnum = (typeof PermissionOrderByRelevanceFieldEnum)[keyof typeof PermissionOrderByRelevanceFieldEnum]
-
-
-export const UserRoleOrderByRelevanceFieldEnum = {
-  userId: 'userId',
-  roleId: 'roleId'
-} as const
-
-export type UserRoleOrderByRelevanceFieldEnum = (typeof UserRoleOrderByRelevanceFieldEnum)[keyof typeof UserRoleOrderByRelevanceFieldEnum]
-
-
-export const RolePermissionOrderByRelevanceFieldEnum = {
-  roleId: 'roleId',
-  permissionId: 'permissionId'
-} as const
-
-export type RolePermissionOrderByRelevanceFieldEnum = (typeof RolePermissionOrderByRelevanceFieldEnum)[keyof typeof RolePermissionOrderByRelevanceFieldEnum]
-
-
-export const UserOutletAccessOrderByRelevanceFieldEnum = {
-  userId: 'userId',
-  outletId: 'outletId'
-} as const
-
-export type UserOutletAccessOrderByRelevanceFieldEnum = (typeof UserOutletAccessOrderByRelevanceFieldEnum)[keyof typeof UserOutletAccessOrderByRelevanceFieldEnum]
-
-
-export const AuditLogOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  actorUserId: 'actorUserId',
-  action: 'action',
-  entityType: 'entityType',
-  entityId: 'entityId'
-} as const
-
-export type AuditLogOrderByRelevanceFieldEnum = (typeof AuditLogOrderByRelevanceFieldEnum)[keyof typeof AuditLogOrderByRelevanceFieldEnum]
-
-
-export const MemberLevelOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name',
-  downgradeLevelId: 'downgradeLevelId',
-  rewardDescription: 'rewardDescription'
-} as const
-
-export type MemberLevelOrderByRelevanceFieldEnum = (typeof MemberLevelOrderByRelevanceFieldEnum)[keyof typeof MemberLevelOrderByRelevanceFieldEnum]
-
-
-export const CustomerOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name',
-  phone: 'phone',
-  email: 'email',
-  address: 'address',
-  memberLevelId: 'memberLevelId',
-  paymentTermId: 'paymentTermId'
-} as const
-
-export type CustomerOrderByRelevanceFieldEnum = (typeof CustomerOrderByRelevanceFieldEnum)[keyof typeof CustomerOrderByRelevanceFieldEnum]
-
-
-export const PaymentTermOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name'
-} as const
-
-export type PaymentTermOrderByRelevanceFieldEnum = (typeof PaymentTermOrderByRelevanceFieldEnum)[keyof typeof PaymentTermOrderByRelevanceFieldEnum]
-
-
-export const SupplierOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name',
-  contactPerson: 'contactPerson',
-  phone: 'phone',
-  email: 'email',
-  address: 'address',
-  taxId: 'taxId',
-  paymentTermId: 'paymentTermId',
-  bankName: 'bankName',
-  bankAccountNumber: 'bankAccountNumber',
-  bankAccountName: 'bankAccountName'
-} as const
-
-export type SupplierOrderByRelevanceFieldEnum = (typeof SupplierOrderByRelevanceFieldEnum)[keyof typeof SupplierOrderByRelevanceFieldEnum]
-
-
-export const PaymentMethodOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name'
-} as const
-
-export type PaymentMethodOrderByRelevanceFieldEnum = (typeof PaymentMethodOrderByRelevanceFieldEnum)[keyof typeof PaymentMethodOrderByRelevanceFieldEnum]
-
-
-export const TaxOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name'
-} as const
-
-export type TaxOrderByRelevanceFieldEnum = (typeof TaxOrderByRelevanceFieldEnum)[keyof typeof TaxOrderByRelevanceFieldEnum]
-
-
-export const SalesChannelOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name',
-  taxId: 'taxId'
-} as const
-
-export type SalesChannelOrderByRelevanceFieldEnum = (typeof SalesChannelOrderByRelevanceFieldEnum)[keyof typeof SalesChannelOrderByRelevanceFieldEnum]
-
-
-export const ProductLotOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotNumber: 'lotNumber',
-  supplierId: 'supplierId'
-} as const
-
-export type ProductLotOrderByRelevanceFieldEnum = (typeof ProductLotOrderByRelevanceFieldEnum)[keyof typeof ProductLotOrderByRelevanceFieldEnum]
-
-
-export const StockMovementOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  warehouseId: 'warehouseId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotId: 'lotId',
-  referenceType: 'referenceType',
-  referenceId: 'referenceId',
-  notes: 'notes',
-  actorUserId: 'actorUserId'
-} as const
-
-export type StockMovementOrderByRelevanceFieldEnum = (typeof StockMovementOrderByRelevanceFieldEnum)[keyof typeof StockMovementOrderByRelevanceFieldEnum]
-
-
-export const StockBalanceOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  warehouseId: 'warehouseId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotId: 'lotId'
-} as const
-
-export type StockBalanceOrderByRelevanceFieldEnum = (typeof StockBalanceOrderByRelevanceFieldEnum)[keyof typeof StockBalanceOrderByRelevanceFieldEnum]
-
-
-export const StockReservationOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  warehouseId: 'warehouseId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotId: 'lotId',
-  cartId: 'cartId',
-  cashierUserId: 'cashierUserId'
-} as const
-
-export type StockReservationOrderByRelevanceFieldEnum = (typeof StockReservationOrderByRelevanceFieldEnum)[keyof typeof StockReservationOrderByRelevanceFieldEnum]
-
-
-export const PurchaseOrderOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  warehouseId: 'warehouseId',
-  poNumber: 'poNumber',
-  supplierId: 'supplierId',
-  notes: 'notes',
-  createdById: 'createdById',
-  approvedById: 'approvedById'
-} as const
-
-export type PurchaseOrderOrderByRelevanceFieldEnum = (typeof PurchaseOrderOrderByRelevanceFieldEnum)[keyof typeof PurchaseOrderOrderByRelevanceFieldEnum]
-
-
-export const PurchaseOrderLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  purchaseOrderId: 'purchaseOrderId',
-  productId: 'productId',
-  variantId: 'variantId',
-  uomId: 'uomId'
-} as const
-
-export type PurchaseOrderLineOrderByRelevanceFieldEnum = (typeof PurchaseOrderLineOrderByRelevanceFieldEnum)[keyof typeof PurchaseOrderLineOrderByRelevanceFieldEnum]
-
-
-export const PurchaseReceiptOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  receiptNumber: 'receiptNumber',
-  purchaseOrderId: 'purchaseOrderId',
-  supplierId: 'supplierId',
-  warehouseId: 'warehouseId',
-  notes: 'notes',
-  receivedById: 'receivedById'
-} as const
-
-export type PurchaseReceiptOrderByRelevanceFieldEnum = (typeof PurchaseReceiptOrderByRelevanceFieldEnum)[keyof typeof PurchaseReceiptOrderByRelevanceFieldEnum]
-
-
-export const PurchaseReceiptLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  purchaseReceiptId: 'purchaseReceiptId',
-  poLineId: 'poLineId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotId: 'lotId',
-  uomId: 'uomId'
-} as const
-
-export type PurchaseReceiptLineOrderByRelevanceFieldEnum = (typeof PurchaseReceiptLineOrderByRelevanceFieldEnum)[keyof typeof PurchaseReceiptLineOrderByRelevanceFieldEnum]
-
-
-export const PurchaseInvoiceOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  invoiceNumber: 'invoiceNumber',
-  supplierId: 'supplierId',
-  purchaseReceiptId: 'purchaseReceiptId'
-} as const
-
-export type PurchaseInvoiceOrderByRelevanceFieldEnum = (typeof PurchaseInvoiceOrderByRelevanceFieldEnum)[keyof typeof PurchaseInvoiceOrderByRelevanceFieldEnum]
-
-
-export const PurchaseInvoiceLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  purchaseInvoiceId: 'purchaseInvoiceId',
-  productId: 'productId',
-  uomId: 'uomId'
-} as const
-
-export type PurchaseInvoiceLineOrderByRelevanceFieldEnum = (typeof PurchaseInvoiceLineOrderByRelevanceFieldEnum)[keyof typeof PurchaseInvoiceLineOrderByRelevanceFieldEnum]
-
-
-export const StockAdjustmentOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  adjNumber: 'adjNumber',
-  warehouseId: 'warehouseId',
-  reason: 'reason',
-  createdById: 'createdById',
-  approvedById: 'approvedById'
-} as const
-
-export type StockAdjustmentOrderByRelevanceFieldEnum = (typeof StockAdjustmentOrderByRelevanceFieldEnum)[keyof typeof StockAdjustmentOrderByRelevanceFieldEnum]
-
-
-export const StockAdjustmentLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  adjustmentId: 'adjustmentId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotId: 'lotId'
-} as const
-
-export type StockAdjustmentLineOrderByRelevanceFieldEnum = (typeof StockAdjustmentLineOrderByRelevanceFieldEnum)[keyof typeof StockAdjustmentLineOrderByRelevanceFieldEnum]
-
-
-export const StockOpnameOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  opnameNumber: 'opnameNumber',
-  warehouseId: 'warehouseId',
-  notes: 'notes',
-  createdById: 'createdById',
-  reconciledById: 'reconciledById',
-  reconciledBySupervisor: 'reconciledBySupervisor'
-} as const
-
-export type StockOpnameOrderByRelevanceFieldEnum = (typeof StockOpnameOrderByRelevanceFieldEnum)[keyof typeof StockOpnameOrderByRelevanceFieldEnum]
-
-
-export const StockOpnameLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  opnameId: 'opnameId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotId: 'lotId',
-  notes: 'notes'
-} as const
-
-export type StockOpnameLineOrderByRelevanceFieldEnum = (typeof StockOpnameLineOrderByRelevanceFieldEnum)[keyof typeof StockOpnameLineOrderByRelevanceFieldEnum]
-
-
-export const StockTransferOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  transferNumber: 'transferNumber',
-  fromWarehouseId: 'fromWarehouseId',
-  toWarehouseId: 'toWarehouseId',
-  requisitionId: 'requisitionId',
-  deliveryBatchId: 'deliveryBatchId',
-  linkedTransferId: 'linkedTransferId',
-  failureReason: 'failureReason',
-  failedById: 'failedById',
-  notes: 'notes',
-  createdById: 'createdById'
-} as const
-
-export type StockTransferOrderByRelevanceFieldEnum = (typeof StockTransferOrderByRelevanceFieldEnum)[keyof typeof StockTransferOrderByRelevanceFieldEnum]
-
-
-export const StockTransferLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  transferId: 'transferId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotId: 'lotId',
-  uomId: 'uomId',
-  failureReason: 'failureReason'
-} as const
-
-export type StockTransferLineOrderByRelevanceFieldEnum = (typeof StockTransferLineOrderByRelevanceFieldEnum)[keyof typeof StockTransferLineOrderByRelevanceFieldEnum]
-
-
-export const StockRequisitionOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  requisitionNumber: 'requisitionNumber',
-  fromWarehouseId: 'fromWarehouseId',
-  toWarehouseId: 'toWarehouseId',
-  toOutletId: 'toOutletId',
-  notes: 'notes',
-  createdById: 'createdById',
-  approvedRequesterById: 'approvedRequesterById',
-  approvedSenderById: 'approvedSenderById',
-  rejectedById: 'rejectedById',
-  rejectionReason: 'rejectionReason'
-} as const
-
-export type StockRequisitionOrderByRelevanceFieldEnum = (typeof StockRequisitionOrderByRelevanceFieldEnum)[keyof typeof StockRequisitionOrderByRelevanceFieldEnum]
-
-
-export const StockRequisitionLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  requisitionId: 'requisitionId',
-  productId: 'productId',
-  variantId: 'variantId',
-  uomId: 'uomId',
-  notes: 'notes'
-} as const
-
-export type StockRequisitionLineOrderByRelevanceFieldEnum = (typeof StockRequisitionLineOrderByRelevanceFieldEnum)[keyof typeof StockRequisitionLineOrderByRelevanceFieldEnum]
-
-
-export const DeliveryBatchOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  sourceWarehouseId: 'sourceWarehouseId',
-  batchNumber: 'batchNumber',
-  vehicleType: 'vehicleType',
-  vehicleNumber: 'vehicleNumber',
-  driverName: 'driverName',
-  driverPhone: 'driverPhone',
-  helperName: 'helperName',
-  notes: 'notes',
-  createdById: 'createdById',
-  dispatchedById: 'dispatchedById'
-} as const
-
-export type DeliveryBatchOrderByRelevanceFieldEnum = (typeof DeliveryBatchOrderByRelevanceFieldEnum)[keyof typeof DeliveryBatchOrderByRelevanceFieldEnum]
-
-
-export const PosSessionOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  warehouseId: 'warehouseId',
-  registerId: 'registerId',
-  cashierUserId: 'cashierUserId',
-  sessionNumber: 'sessionNumber',
-  closingNotes: 'closingNotes',
-  supervisorApprovedById: 'supervisorApprovedById',
-  reconciledById: 'reconciledById'
-} as const
-
-export type PosSessionOrderByRelevanceFieldEnum = (typeof PosSessionOrderByRelevanceFieldEnum)[keyof typeof PosSessionOrderByRelevanceFieldEnum]
-
-
-export const PosSessionPaymentSummaryOrderByRelevanceFieldEnum = {
-  id: 'id',
-  posSessionId: 'posSessionId',
-  paymentMethodId: 'paymentMethodId',
-  notes: 'notes'
-} as const
-
-export type PosSessionPaymentSummaryOrderByRelevanceFieldEnum = (typeof PosSessionPaymentSummaryOrderByRelevanceFieldEnum)[keyof typeof PosSessionPaymentSummaryOrderByRelevanceFieldEnum]
-
-
-export const PosCartOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  warehouseId: 'warehouseId',
-  registerId: 'registerId',
-  cashierUserId: 'cashierUserId',
-  posSessionId: 'posSessionId',
-  customerId: 'customerId',
-  salesChannelId: 'salesChannelId',
-  cartNumber: 'cartNumber',
-  voucherCode: 'voucherCode',
-  tableId: 'tableId',
-  waiterUserId: 'waiterUserId',
-  customerName: 'customerName',
-  notes: 'notes'
-} as const
-
-export type PosCartOrderByRelevanceFieldEnum = (typeof PosCartOrderByRelevanceFieldEnum)[keyof typeof PosCartOrderByRelevanceFieldEnum]
-
-
-export const PosCartLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  cartId: 'cartId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotId: 'lotId',
-  uomId: 'uomId',
-  parentLineId: 'parentLineId',
-  kitchenNotes: 'kitchenNotes',
-  notes: 'notes'
-} as const
-
-export type PosCartLineOrderByRelevanceFieldEnum = (typeof PosCartLineOrderByRelevanceFieldEnum)[keyof typeof PosCartLineOrderByRelevanceFieldEnum]
-
-
-export const SalesOrderOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  warehouseId: 'warehouseId',
-  registerId: 'registerId',
-  posSessionId: 'posSessionId',
-  cashierUserId: 'cashierUserId',
-  customerId: 'customerId',
-  salesChannelId: 'salesChannelId',
-  orderNumber: 'orderNumber',
-  tableId: 'tableId',
-  waiterUserId: 'waiterUserId',
-  customerName: 'customerName',
-  voucherCode: 'voucherCode',
-  notes: 'notes',
-  voidReason: 'voidReason',
-  voidedById: 'voidedById',
-  ratingFeedback: 'ratingFeedback',
-  ratingTags: 'ratingTags'
-} as const
-
-export type SalesOrderOrderByRelevanceFieldEnum = (typeof SalesOrderOrderByRelevanceFieldEnum)[keyof typeof SalesOrderOrderByRelevanceFieldEnum]
-
-
-export const SalesOrderLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  salesOrderId: 'salesOrderId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotId: 'lotId',
-  uomId: 'uomId',
-  parentLineId: 'parentLineId',
-  kitchenNotes: 'kitchenNotes',
-  notes: 'notes'
-} as const
-
-export type SalesOrderLineOrderByRelevanceFieldEnum = (typeof SalesOrderLineOrderByRelevanceFieldEnum)[keyof typeof SalesOrderLineOrderByRelevanceFieldEnum]
-
-
-export const SalesInvoiceOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  warehouseId: 'warehouseId',
-  salesOrderId: 'salesOrderId',
-  customerId: 'customerId',
-  invoiceNumber: 'invoiceNumber',
-  notes: 'notes'
-} as const
-
-export type SalesInvoiceOrderByRelevanceFieldEnum = (typeof SalesInvoiceOrderByRelevanceFieldEnum)[keyof typeof SalesInvoiceOrderByRelevanceFieldEnum]
-
-
-export const SalesInvoiceLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  salesInvoiceId: 'salesInvoiceId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotId: 'lotId',
-  uomId: 'uomId'
-} as const
-
-export type SalesInvoiceLineOrderByRelevanceFieldEnum = (typeof SalesInvoiceLineOrderByRelevanceFieldEnum)[keyof typeof SalesInvoiceLineOrderByRelevanceFieldEnum]
-
-
-export const SalesPaymentOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  salesInvoiceId: 'salesInvoiceId',
-  salesOrderId: 'salesOrderId',
-  paymentMethodId: 'paymentMethodId',
-  posSessionId: 'posSessionId',
-  cashierUserId: 'cashierUserId',
-  paymentNumber: 'paymentNumber',
-  referenceNumber: 'referenceNumber',
-  notes: 'notes'
-} as const
-
-export type SalesPaymentOrderByRelevanceFieldEnum = (typeof SalesPaymentOrderByRelevanceFieldEnum)[keyof typeof SalesPaymentOrderByRelevanceFieldEnum]
-
-
-export const SalesReturnOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  warehouseId: 'warehouseId',
-  salesOrderId: 'salesOrderId',
-  posSessionId: 'posSessionId',
-  cashierUserId: 'cashierUserId',
-  returnNumber: 'returnNumber',
-  reason: 'reason',
-  refundPaymentMethodId: 'refundPaymentMethodId',
-  authorizedBySupervisorId: 'authorizedBySupervisorId',
-  notes: 'notes'
-} as const
-
-export type SalesReturnOrderByRelevanceFieldEnum = (typeof SalesReturnOrderByRelevanceFieldEnum)[keyof typeof SalesReturnOrderByRelevanceFieldEnum]
-
-
-export const SalesReturnLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  salesReturnId: 'salesReturnId',
-  productId: 'productId',
-  variantId: 'variantId',
-  lotId: 'lotId',
-  uomId: 'uomId'
-} as const
-
-export type SalesReturnLineOrderByRelevanceFieldEnum = (typeof SalesReturnLineOrderByRelevanceFieldEnum)[keyof typeof SalesReturnLineOrderByRelevanceFieldEnum]
-
-
-export const CustomerDebtOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  customerId: 'customerId',
-  salesInvoiceId: 'salesInvoiceId',
-  invoiceNumber: 'invoiceNumber',
-  notes: 'notes'
-} as const
-
-export type CustomerDebtOrderByRelevanceFieldEnum = (typeof CustomerDebtOrderByRelevanceFieldEnum)[keyof typeof CustomerDebtOrderByRelevanceFieldEnum]
-
-
-export const SupplierDebtOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  supplierId: 'supplierId',
-  purchaseInvoiceId: 'purchaseInvoiceId',
-  invoiceNumber: 'invoiceNumber',
-  notes: 'notes'
-} as const
-
-export type SupplierDebtOrderByRelevanceFieldEnum = (typeof SupplierDebtOrderByRelevanceFieldEnum)[keyof typeof SupplierDebtOrderByRelevanceFieldEnum]
-
-
-export const ArPaymentAllocationOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  customerDebtId: 'customerDebtId',
-  salesInvoiceId: 'salesInvoiceId',
-  salesPaymentId: 'salesPaymentId',
-  creditNoteId: 'creditNoteId',
-  notes: 'notes'
-} as const
-
-export type ArPaymentAllocationOrderByRelevanceFieldEnum = (typeof ArPaymentAllocationOrderByRelevanceFieldEnum)[keyof typeof ArPaymentAllocationOrderByRelevanceFieldEnum]
-
-
-export const ApPaymentAllocationOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  supplierDebtId: 'supplierDebtId',
-  purchaseInvoiceId: 'purchaseInvoiceId',
-  paymentMethodId: 'paymentMethodId',
-  referenceNumber: 'referenceNumber',
-  notes: 'notes'
-} as const
-
-export type ApPaymentAllocationOrderByRelevanceFieldEnum = (typeof ApPaymentAllocationOrderByRelevanceFieldEnum)[keyof typeof ApPaymentAllocationOrderByRelevanceFieldEnum]
-
-
-export const CreditNoteOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  customerId: 'customerId',
-  salesInvoiceId: 'salesInvoiceId',
-  creditNoteNumber: 'creditNoteNumber',
-  reason: 'reason',
-  approvedBySupervisorId: 'approvedBySupervisorId',
-  notes: 'notes'
-} as const
-
-export type CreditNoteOrderByRelevanceFieldEnum = (typeof CreditNoteOrderByRelevanceFieldEnum)[keyof typeof CreditNoteOrderByRelevanceFieldEnum]
-
-
-export const CreditNoteLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  creditNoteId: 'creditNoteId',
-  productId: 'productId',
-  description: 'description'
-} as const
-
-export type CreditNoteLineOrderByRelevanceFieldEnum = (typeof CreditNoteLineOrderByRelevanceFieldEnum)[keyof typeof CreditNoteLineOrderByRelevanceFieldEnum]
-
-
-export const ConsolidatedBillingOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  customerId: 'customerId',
-  billingNumber: 'billingNumber',
-  notes: 'notes'
-} as const
-
-export type ConsolidatedBillingOrderByRelevanceFieldEnum = (typeof ConsolidatedBillingOrderByRelevanceFieldEnum)[keyof typeof ConsolidatedBillingOrderByRelevanceFieldEnum]
-
-
-export const ConsolidatedBillingLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  consolidatedBillingId: 'consolidatedBillingId',
-  salesInvoiceId: 'salesInvoiceId'
-} as const
-
-export type ConsolidatedBillingLineOrderByRelevanceFieldEnum = (typeof ConsolidatedBillingLineOrderByRelevanceFieldEnum)[keyof typeof ConsolidatedBillingLineOrderByRelevanceFieldEnum]
-
-
-export const PromotionOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name',
-  description: 'description',
-  voucherCode: 'voucherCode',
-  voucherMode: 'voucherMode',
-  voucherImageUrl: 'voucherImageUrl',
-  stackGroup: 'stackGroup',
-  rewardType: 'rewardType',
-  rewardProductId: 'rewardProductId',
-  restaurantOrderType: 'restaurantOrderType'
-} as const
-
-export type PromotionOrderByRelevanceFieldEnum = (typeof PromotionOrderByRelevanceFieldEnum)[keyof typeof PromotionOrderByRelevanceFieldEnum]
-
-
-export const PromotionChannelScopeOrderByRelevanceFieldEnum = {
-  id: 'id',
-  promotionId: 'promotionId',
-  salesChannelId: 'salesChannelId'
-} as const
-
-export type PromotionChannelScopeOrderByRelevanceFieldEnum = (typeof PromotionChannelScopeOrderByRelevanceFieldEnum)[keyof typeof PromotionChannelScopeOrderByRelevanceFieldEnum]
-
-
-export const PromotionOutletScopeOrderByRelevanceFieldEnum = {
-  id: 'id',
-  promotionId: 'promotionId',
-  outletId: 'outletId'
-} as const
-
-export type PromotionOutletScopeOrderByRelevanceFieldEnum = (typeof PromotionOutletScopeOrderByRelevanceFieldEnum)[keyof typeof PromotionOutletScopeOrderByRelevanceFieldEnum]
-
-
-export const PromotionTierOrderByRelevanceFieldEnum = {
-  id: 'id',
-  promotionId: 'promotionId'
-} as const
-
-export type PromotionTierOrderByRelevanceFieldEnum = (typeof PromotionTierOrderByRelevanceFieldEnum)[keyof typeof PromotionTierOrderByRelevanceFieldEnum]
-
-
-export const PromotionUsageOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  promotionId: 'promotionId',
-  salesOrderId: 'salesOrderId',
-  salesInvoiceId: 'salesInvoiceId',
-  customerId: 'customerId'
-} as const
-
-export type PromotionUsageOrderByRelevanceFieldEnum = (typeof PromotionUsageOrderByRelevanceFieldEnum)[keyof typeof PromotionUsageOrderByRelevanceFieldEnum]
-
-
-export const PromotionVoucherCodeOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  promotionId: 'promotionId',
-  code: 'code',
-  redeemedByCustomerId: 'redeemedByCustomerId',
-  salesOrderId: 'salesOrderId',
-  salesInvoiceId: 'salesInvoiceId',
-  posCartId: 'posCartId',
-  notes: 'notes'
-} as const
-
-export type PromotionVoucherCodeOrderByRelevanceFieldEnum = (typeof PromotionVoucherCodeOrderByRelevanceFieldEnum)[keyof typeof PromotionVoucherCodeOrderByRelevanceFieldEnum]
-
-
-export const LoyaltyProgramConfigOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId'
-} as const
-
-export type LoyaltyProgramConfigOrderByRelevanceFieldEnum = (typeof LoyaltyProgramConfigOrderByRelevanceFieldEnum)[keyof typeof LoyaltyProgramConfigOrderByRelevanceFieldEnum]
-
-
-export const LoyaltyPointLedgerOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  customerId: 'customerId',
-  salesOrderId: 'salesOrderId',
-  referenceDocNumber: 'referenceDocNumber',
-  notes: 'notes'
-} as const
-
-export type LoyaltyPointLedgerOrderByRelevanceFieldEnum = (typeof LoyaltyPointLedgerOrderByRelevanceFieldEnum)[keyof typeof LoyaltyPointLedgerOrderByRelevanceFieldEnum]
-
-
-export const RestaurantSectionOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  name: 'name'
-} as const
-
-export type RestaurantSectionOrderByRelevanceFieldEnum = (typeof RestaurantSectionOrderByRelevanceFieldEnum)[keyof typeof RestaurantSectionOrderByRelevanceFieldEnum]
-
-
-export const RestaurantTableOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  sectionId: 'sectionId',
-  code: 'code',
-  name: 'name',
-  currentOrderId: 'currentOrderId'
-} as const
-
-export type RestaurantTableOrderByRelevanceFieldEnum = (typeof RestaurantTableOrderByRelevanceFieldEnum)[keyof typeof RestaurantTableOrderByRelevanceFieldEnum]
-
-
-export const BillOfMaterialOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  code: 'code',
-  name: 'name',
-  productId: 'productId',
-  notes: 'notes'
-} as const
-
-export type BillOfMaterialOrderByRelevanceFieldEnum = (typeof BillOfMaterialOrderByRelevanceFieldEnum)[keyof typeof BillOfMaterialOrderByRelevanceFieldEnum]
-
-
-export const BillOfMaterialItemOrderByRelevanceFieldEnum = {
-  id: 'id',
-  bomId: 'bomId',
-  productId: 'productId',
-  variantId: 'variantId',
-  uomId: 'uomId',
-  notes: 'notes'
-} as const
-
-export type BillOfMaterialItemOrderByRelevanceFieldEnum = (typeof BillOfMaterialItemOrderByRelevanceFieldEnum)[keyof typeof BillOfMaterialItemOrderByRelevanceFieldEnum]
-
-
-export const BillOfMaterialOutputOrderByRelevanceFieldEnum = {
-  id: 'id',
-  bomId: 'bomId',
-  productId: 'productId',
-  variantId: 'variantId',
-  uomId: 'uomId'
-} as const
-
-export type BillOfMaterialOutputOrderByRelevanceFieldEnum = (typeof BillOfMaterialOutputOrderByRelevanceFieldEnum)[keyof typeof BillOfMaterialOutputOrderByRelevanceFieldEnum]
-
-
-export const ManufacturingOrderOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  warehouseId: 'warehouseId',
-  sourceWarehouseId: 'sourceWarehouseId',
-  destinationWarehouseId: 'destinationWarehouseId',
-  moNumber: 'moNumber',
-  bomId: 'bomId',
-  notes: 'notes',
-  createdById: 'createdById'
-} as const
-
-export type ManufacturingOrderOrderByRelevanceFieldEnum = (typeof ManufacturingOrderOrderByRelevanceFieldEnum)[keyof typeof ManufacturingOrderOrderByRelevanceFieldEnum]
-
-
-export const ManufacturingOrderLineOrderByRelevanceFieldEnum = {
-  id: 'id',
-  manufacturingOrderId: 'manufacturingOrderId',
-  productId: 'productId',
-  variantId: 'variantId',
-  uomId: 'uomId'
-} as const
-
-export type ManufacturingOrderLineOrderByRelevanceFieldEnum = (typeof ManufacturingOrderLineOrderByRelevanceFieldEnum)[keyof typeof ManufacturingOrderLineOrderByRelevanceFieldEnum]
-
-
-export const ManufacturingOrderOutputOrderByRelevanceFieldEnum = {
-  id: 'id',
-  manufacturingOrderId: 'manufacturingOrderId',
-  productId: 'productId',
-  variantId: 'variantId',
-  uomId: 'uomId',
-  lotId: 'lotId',
-  lotNumber: 'lotNumber'
-} as const
-
-export type ManufacturingOrderOutputOrderByRelevanceFieldEnum = (typeof ManufacturingOrderOutputOrderByRelevanceFieldEnum)[keyof typeof ManufacturingOrderOutputOrderByRelevanceFieldEnum]
-
-
-export const KitchenStationOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  warehouseId: 'warehouseId',
-  code: 'code',
-  name: 'name',
-  printerInterface: 'printerInterface',
-  printerDeviceName: 'printerDeviceName',
-  printerIp: 'printerIp'
-} as const
-
-export type KitchenStationOrderByRelevanceFieldEnum = (typeof KitchenStationOrderByRelevanceFieldEnum)[keyof typeof KitchenStationOrderByRelevanceFieldEnum]
-
-
-export const KitchenTicketOrderByRelevanceFieldEnum = {
-  id: 'id',
-  salesOrderId: 'salesOrderId',
-  stationId: 'stationId',
-  ticketNumber: 'ticketNumber'
-} as const
-
-export type KitchenTicketOrderByRelevanceFieldEnum = (typeof KitchenTicketOrderByRelevanceFieldEnum)[keyof typeof KitchenTicketOrderByRelevanceFieldEnum]
-
-
-export const KitchenTicketItemOrderByRelevanceFieldEnum = {
-  id: 'id',
-  ticketId: 'ticketId',
-  salesOrderLineId: 'salesOrderLineId',
-  productId: 'productId',
-  variantId: 'variantId',
-  parentLineId: 'parentLineId',
-  notes: 'notes'
-} as const
-
-export type KitchenTicketItemOrderByRelevanceFieldEnum = (typeof KitchenTicketItemOrderByRelevanceFieldEnum)[keyof typeof KitchenTicketItemOrderByRelevanceFieldEnum]
-
-
-export const FoodWasteLogOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  warehouseId: 'warehouseId',
-  salesOrderId: 'salesOrderId',
-  productId: 'productId',
-  variantId: 'variantId',
-  reason: 'reason',
-  loggedByUserId: 'loggedByUserId'
-} as const
-
-export type FoodWasteLogOrderByRelevanceFieldEnum = (typeof FoodWasteLogOrderByRelevanceFieldEnum)[keyof typeof FoodWasteLogOrderByRelevanceFieldEnum]
-
-
-export const RestaurantReservationOrderByRelevanceFieldEnum = {
-  id: 'id',
-  organizationId: 'organizationId',
-  outletId: 'outletId',
-  tableId: 'tableId',
-  customerId: 'customerId',
-  reservationNo: 'reservationNo',
-  customerName: 'customerName',
-  customerPhone: 'customerPhone',
-  customerEmail: 'customerEmail',
-  notes: 'notes',
-  specialRequests: 'specialRequests',
-  createdById: 'createdById'
-} as const
-
-export type RestaurantReservationOrderByRelevanceFieldEnum = (typeof RestaurantReservationOrderByRelevanceFieldEnum)[keyof typeof RestaurantReservationOrderByRelevanceFieldEnum]
 
 
 
@@ -10056,9 +9601,23 @@ export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 
 
 
 /**
+ * Reference to a field of type 'String[]'
+ */
+export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>
+    
+
+
+/**
  * Reference to a field of type 'OrganizationStatus'
  */
 export type EnumOrganizationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrganizationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'OrganizationStatus[]'
+ */
+export type ListEnumOrganizationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrganizationStatus[]'>
     
 
 
@@ -10077,9 +9636,23 @@ export type EnumInvoicePolicyFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'InvoicePolicy[]'
+ */
+export type ListEnumInvoicePolicyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvoicePolicy[]'>
+    
+
+
+/**
  * Reference to a field of type 'AllocationPolicy'
  */
 export type EnumAllocationPolicyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllocationPolicy'>
+    
+
+
+/**
+ * Reference to a field of type 'AllocationPolicy[]'
+ */
+export type ListEnumAllocationPolicyFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllocationPolicy[]'>
     
 
 
@@ -10091,9 +9664,23 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
 
 
 /**
+ * Reference to a field of type 'DateTime[]'
+ */
+export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+/**
  * Reference to a field of type 'UserStatus'
  */
 export type EnumUserStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'UserStatus[]'
+ */
+export type ListEnumUserStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserStatus[]'>
     
 
 
@@ -10105,9 +9692,23 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
 
 
 /**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
  * Reference to a field of type 'TwoFactorMode'
  */
 export type EnumTwoFactorModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TwoFactorMode'>
+    
+
+
+/**
+ * Reference to a field of type 'TwoFactorMode[]'
+ */
+export type ListEnumTwoFactorModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TwoFactorMode[]'>
     
 
 
@@ -10119,9 +9720,23 @@ export type EnumOtpPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
 
 
 /**
+ * Reference to a field of type 'OtpPurpose[]'
+ */
+export type ListEnumOtpPurposeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OtpPurpose[]'>
+    
+
+
+/**
  * Reference to a field of type 'OutletStatus'
  */
 export type EnumOutletStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OutletStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'OutletStatus[]'
+ */
+export type ListEnumOutletStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OutletStatus[]'>
     
 
 
@@ -10133,9 +9748,23 @@ export type EnumOutletTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
 
 
 /**
+ * Reference to a field of type 'OutletType[]'
+ */
+export type ListEnumOutletTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OutletType[]'>
+    
+
+
+/**
  * Reference to a field of type 'RestaurantPaymentTiming'
  */
 export type EnumRestaurantPaymentTimingFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RestaurantPaymentTiming'>
+    
+
+
+/**
+ * Reference to a field of type 'RestaurantPaymentTiming[]'
+ */
+export type ListEnumRestaurantPaymentTimingFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RestaurantPaymentTiming[]'>
     
 
 
@@ -10147,9 +9776,23 @@ export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
 
 
 /**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
  * Reference to a field of type 'ServiceChargeScope'
  */
 export type EnumServiceChargeScopeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ServiceChargeScope'>
+    
+
+
+/**
+ * Reference to a field of type 'ServiceChargeScope[]'
+ */
+export type ListEnumServiceChargeScopeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ServiceChargeScope[]'>
     
 
 
@@ -10161,9 +9804,23 @@ export type EnumTaxCalculationBaseFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'TaxCalculationBase[]'
+ */
+export type ListEnumTaxCalculationBaseFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxCalculationBase[]'>
+    
+
+
+/**
  * Reference to a field of type 'StockDeductTrigger'
  */
 export type EnumStockDeductTriggerFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StockDeductTrigger'>
+    
+
+
+/**
+ * Reference to a field of type 'StockDeductTrigger[]'
+ */
+export type ListEnumStockDeductTriggerFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StockDeductTrigger[]'>
     
 
 
@@ -10175,9 +9832,23 @@ export type EnumWarehouseStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$
 
 
 /**
+ * Reference to a field of type 'WarehouseStatus[]'
+ */
+export type ListEnumWarehouseStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'WarehouseStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'RegisterStatus'
  */
 export type EnumRegisterStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RegisterStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'RegisterStatus[]'
+ */
+export type ListEnumRegisterStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RegisterStatus[]'>
     
 
 
@@ -10189,9 +9860,23 @@ export type EnumSequenceResetCycleFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'SequenceResetCycle[]'
+ */
+export type ListEnumSequenceResetCycleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SequenceResetCycle[]'>
+    
+
+
+/**
  * Reference to a field of type 'ProductType'
  */
 export type EnumProductTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProductType'>
+    
+
+
+/**
+ * Reference to a field of type 'ProductType[]'
+ */
+export type ListEnumProductTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ProductType[]'>
     
 
 
@@ -10217,9 +9902,23 @@ export type EnumCustomerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
+ * Reference to a field of type 'CustomerStatus[]'
+ */
+export type ListEnumCustomerStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CustomerStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'SupplierStatus'
  */
 export type EnumSupplierStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupplierStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SupplierStatus[]'
+ */
+export type ListEnumSupplierStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SupplierStatus[]'>
     
 
 
@@ -10231,9 +9930,23 @@ export type EnumPaymentMethodTypeFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'PaymentMethodType[]'
+ */
+export type ListEnumPaymentMethodTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentMethodType[]'>
+    
+
+
+/**
  * Reference to a field of type 'TaxType'
  */
 export type EnumTaxTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxType'>
+    
+
+
+/**
+ * Reference to a field of type 'TaxType[]'
+ */
+export type ListEnumTaxTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxType[]'>
     
 
 
@@ -10245,9 +9958,23 @@ export type EnumTaxScopeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'TaxScope[]'
+ */
+export type ListEnumTaxScopeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TaxScope[]'>
+    
+
+
+/**
  * Reference to a field of type 'SalesChannelType'
  */
 export type EnumSalesChannelTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesChannelType'>
+    
+
+
+/**
+ * Reference to a field of type 'SalesChannelType[]'
+ */
+export type ListEnumSalesChannelTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesChannelType[]'>
     
 
 
@@ -10259,9 +9986,23 @@ export type EnumChannelBasePriceModeFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
+ * Reference to a field of type 'ChannelBasePriceMode[]'
+ */
+export type ListEnumChannelBasePriceModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ChannelBasePriceMode[]'>
+    
+
+
+/**
  * Reference to a field of type 'StockMovementType'
  */
 export type EnumStockMovementTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StockMovementType'>
+    
+
+
+/**
+ * Reference to a field of type 'StockMovementType[]'
+ */
+export type ListEnumStockMovementTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StockMovementType[]'>
     
 
 
@@ -10273,9 +10014,23 @@ export type EnumReservationStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'ReservationStatus[]'
+ */
+export type ListEnumReservationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ReservationStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'PurchaseOrderStatus'
  */
 export type EnumPurchaseOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PurchaseOrderStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PurchaseOrderStatus[]'
+ */
+export type ListEnumPurchaseOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PurchaseOrderStatus[]'>
     
 
 
@@ -10287,9 +10042,23 @@ export type EnumPurchaseReceiptStatusFieldRefInput<$PrismaModel> = FieldRefInput
 
 
 /**
+ * Reference to a field of type 'PurchaseReceiptStatus[]'
+ */
+export type ListEnumPurchaseReceiptStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PurchaseReceiptStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'PurchaseInvoiceStatus'
  */
 export type EnumPurchaseInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PurchaseInvoiceStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PurchaseInvoiceStatus[]'
+ */
+export type ListEnumPurchaseInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PurchaseInvoiceStatus[]'>
     
 
 
@@ -10301,9 +10070,23 @@ export type EnumAdjustmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'AdjustmentStatus[]'
+ */
+export type ListEnumAdjustmentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdjustmentStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'OpnameStatus'
  */
 export type EnumOpnameStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OpnameStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'OpnameStatus[]'
+ */
+export type ListEnumOpnameStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OpnameStatus[]'>
     
 
 
@@ -10315,9 +10098,23 @@ export type EnumTransferDirectionFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'TransferDirection[]'
+ */
+export type ListEnumTransferDirectionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransferDirection[]'>
+    
+
+
+/**
  * Reference to a field of type 'TransferStatus'
  */
 export type EnumTransferStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransferStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TransferStatus[]'
+ */
+export type ListEnumTransferStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TransferStatus[]'>
     
 
 
@@ -10329,9 +10126,23 @@ export type EnumRequisitionStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'RequisitionStatus[]'
+ */
+export type ListEnumRequisitionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RequisitionStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'DeliveryBatchStatus'
  */
 export type EnumDeliveryBatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryBatchStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DeliveryBatchStatus[]'
+ */
+export type ListEnumDeliveryBatchStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DeliveryBatchStatus[]'>
     
 
 
@@ -10343,9 +10154,23 @@ export type EnumPosSessionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'PosSessionStatus[]'
+ */
+export type ListEnumPosSessionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PosSessionStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'CartStatus'
  */
 export type EnumCartStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CartStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'CartStatus[]'
+ */
+export type ListEnumCartStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CartStatus[]'>
     
 
 
@@ -10357,9 +10182,23 @@ export type EnumDiningTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
 
 
 /**
+ * Reference to a field of type 'DiningType[]'
+ */
+export type ListEnumDiningTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiningType[]'>
+    
+
+
+/**
  * Reference to a field of type 'LineKitchenStatus'
  */
 export type EnumLineKitchenStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LineKitchenStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'LineKitchenStatus[]'
+ */
+export type ListEnumLineKitchenStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LineKitchenStatus[]'>
     
 
 
@@ -10371,9 +10210,23 @@ export type EnumSalesOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'SalesOrderStatus[]'
+ */
+export type ListEnumSalesOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesOrderStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'SalesOrderType'
  */
 export type EnumSalesOrderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesOrderType'>
+    
+
+
+/**
+ * Reference to a field of type 'SalesOrderType[]'
+ */
+export type ListEnumSalesOrderTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesOrderType[]'>
     
 
 
@@ -10385,9 +10238,23 @@ export type EnumTableOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'TableOrderStatus[]'
+ */
+export type ListEnumTableOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableOrderStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'PaymentStatus'
  */
 export type EnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PaymentStatus[]'
+ */
+export type ListEnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaymentStatus[]'>
     
 
 
@@ -10399,9 +10266,23 @@ export type EnumSalesInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'SalesInvoiceStatus[]'
+ */
+export type ListEnumSalesInvoiceStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesInvoiceStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'SalesPaymentStatus'
  */
 export type EnumSalesPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesPaymentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'SalesPaymentStatus[]'
+ */
+export type ListEnumSalesPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesPaymentStatus[]'>
     
 
 
@@ -10413,9 +10294,23 @@ export type EnumSalesReturnStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'SalesReturnStatus[]'
+ */
+export type ListEnumSalesReturnStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SalesReturnStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'ArStatus'
  */
 export type EnumArStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ArStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ArStatus[]'
+ */
+export type ListEnumArStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ArStatus[]'>
     
 
 
@@ -10427,9 +10322,23 @@ export type EnumApStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'ApStatus[]'
+ */
+export type ListEnumApStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ApStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'AllocationType'
  */
 export type EnumAllocationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllocationType'>
+    
+
+
+/**
+ * Reference to a field of type 'AllocationType[]'
+ */
+export type ListEnumAllocationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AllocationType[]'>
     
 
 
@@ -10441,9 +10350,23 @@ export type EnumCreditNoteStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'CreditNoteStatus[]'
+ */
+export type ListEnumCreditNoteStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CreditNoteStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'ConsolidatedBillingStatus'
  */
 export type EnumConsolidatedBillingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConsolidatedBillingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ConsolidatedBillingStatus[]'
+ */
+export type ListEnumConsolidatedBillingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ConsolidatedBillingStatus[]'>
     
 
 
@@ -10455,9 +10378,23 @@ export type EnumPromotionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 
 
 /**
+ * Reference to a field of type 'PromotionType[]'
+ */
+export type ListEnumPromotionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PromotionType[]'>
+    
+
+
+/**
  * Reference to a field of type 'PromotionStatus'
  */
 export type EnumPromotionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PromotionStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'PromotionStatus[]'
+ */
+export type ListEnumPromotionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PromotionStatus[]'>
     
 
 
@@ -10469,9 +10406,23 @@ export type EnumStackingModeFieldRefInput<$PrismaModel> = FieldRefInputType<$Pri
 
 
 /**
+ * Reference to a field of type 'StackingMode[]'
+ */
+export type ListEnumStackingModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StackingMode[]'>
+    
+
+
+/**
  * Reference to a field of type 'ApplyTarget'
  */
 export type EnumApplyTargetFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ApplyTarget'>
+    
+
+
+/**
+ * Reference to a field of type 'ApplyTarget[]'
+ */
+export type ListEnumApplyTargetFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ApplyTarget[]'>
     
 
 
@@ -10483,9 +10434,23 @@ export type EnumPromotionTierTypeFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'PromotionTierType[]'
+ */
+export type ListEnumPromotionTierTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PromotionTierType[]'>
+    
+
+
+/**
  * Reference to a field of type 'VoucherCodeStatus'
  */
 export type EnumVoucherCodeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VoucherCodeStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'VoucherCodeStatus[]'
+ */
+export type ListEnumVoucherCodeStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VoucherCodeStatus[]'>
     
 
 
@@ -10497,9 +10462,23 @@ export type EnumLoyaltyPeriodTypeFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'LoyaltyPeriodType[]'
+ */
+export type ListEnumLoyaltyPeriodTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LoyaltyPeriodType[]'>
+    
+
+
+/**
  * Reference to a field of type 'LoyaltyTransactionType'
  */
 export type EnumLoyaltyTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LoyaltyTransactionType'>
+    
+
+
+/**
+ * Reference to a field of type 'LoyaltyTransactionType[]'
+ */
+export type ListEnumLoyaltyTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LoyaltyTransactionType[]'>
     
 
 
@@ -10511,9 +10490,23 @@ export type EnumTableShapeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
 
 
 /**
+ * Reference to a field of type 'TableShape[]'
+ */
+export type ListEnumTableShapeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableShape[]'>
+    
+
+
+/**
  * Reference to a field of type 'TableStatus'
  */
 export type EnumTableStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TableStatus[]'
+ */
+export type ListEnumTableStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableStatus[]'>
     
 
 
@@ -10525,9 +10518,23 @@ export type EnumBomTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMo
 
 
 /**
+ * Reference to a field of type 'BomType[]'
+ */
+export type ListEnumBomTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BomType[]'>
+    
+
+
+/**
  * Reference to a field of type 'ManufacturingOrderStatus'
  */
 export type EnumManufacturingOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ManufacturingOrderStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ManufacturingOrderStatus[]'
+ */
+export type ListEnumManufacturingOrderStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ManufacturingOrderStatus[]'>
     
 
 
@@ -10539,6 +10546,13 @@ export type EnumKitchenStationTypeFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'KitchenStationType[]'
+ */
+export type ListEnumKitchenStationTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KitchenStationType[]'>
+    
+
+
+/**
  * Reference to a field of type 'KitchenItemStatus'
  */
 export type EnumKitchenItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KitchenItemStatus'>
@@ -10546,9 +10560,23 @@ export type EnumKitchenItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'KitchenItemStatus[]'
+ */
+export type ListEnumKitchenItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'KitchenItemStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'TableReservationStatus'
  */
 export type EnumTableReservationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableReservationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TableReservationStatus[]'
+ */
+export type ListEnumTableReservationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TableReservationStatus[]'>
     
 
 /**

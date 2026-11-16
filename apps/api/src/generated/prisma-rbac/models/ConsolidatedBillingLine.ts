@@ -218,7 +218,6 @@ export type ConsolidatedBillingLineOrderByWithRelationInput = {
   amount?: Prisma.SortOrder
   consolidatedBilling?: Prisma.ConsolidatedBillingOrderByWithRelationInput
   salesInvoice?: Prisma.SalesInvoiceOrderByWithRelationInput
-  _relevance?: Prisma.ConsolidatedBillingLineOrderByRelevanceInput
 }
 
 export type ConsolidatedBillingLineWhereUniqueInput = Prisma.AtLeast<{
@@ -311,12 +310,6 @@ export type ConsolidatedBillingLineListRelationFilter = {
 
 export type ConsolidatedBillingLineOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ConsolidatedBillingLineOrderByRelevanceInput = {
-  fields: Prisma.ConsolidatedBillingLineOrderByRelevanceFieldEnum | Prisma.ConsolidatedBillingLineOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ConsolidatedBillingLineConsolidatedBillingIdSalesInvoiceIdCompoundUniqueInput = {
@@ -582,7 +575,23 @@ export type ConsolidatedBillingLineSelect<ExtArgs extends runtime.Types.Extensio
   salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["consolidatedBillingLine"]>
 
+export type ConsolidatedBillingLineSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  consolidatedBillingId?: boolean
+  salesInvoiceId?: boolean
+  amount?: boolean
+  consolidatedBilling?: boolean | Prisma.ConsolidatedBillingDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["consolidatedBillingLine"]>
 
+export type ConsolidatedBillingLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  consolidatedBillingId?: boolean
+  salesInvoiceId?: boolean
+  amount?: boolean
+  consolidatedBilling?: boolean | Prisma.ConsolidatedBillingDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["consolidatedBillingLine"]>
 
 export type ConsolidatedBillingLineSelectScalar = {
   id?: boolean
@@ -593,6 +602,14 @@ export type ConsolidatedBillingLineSelectScalar = {
 
 export type ConsolidatedBillingLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "consolidatedBillingId" | "salesInvoiceId" | "amount", ExtArgs["result"]["consolidatedBillingLine"]>
 export type ConsolidatedBillingLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  consolidatedBilling?: boolean | Prisma.ConsolidatedBillingDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
+}
+export type ConsolidatedBillingLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  consolidatedBilling?: boolean | Prisma.ConsolidatedBillingDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
+}
+export type ConsolidatedBillingLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   consolidatedBilling?: boolean | Prisma.ConsolidatedBillingDefaultArgs<ExtArgs>
   salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
 }
@@ -726,6 +743,30 @@ export interface ConsolidatedBillingLineDelegate<ExtArgs extends runtime.Types.E
   createMany<T extends ConsolidatedBillingLineCreateManyArgs>(args?: Prisma.SelectSubset<T, ConsolidatedBillingLineCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ConsolidatedBillingLines and returns the data saved in the database.
+   * @param {ConsolidatedBillingLineCreateManyAndReturnArgs} args - Arguments to create many ConsolidatedBillingLines.
+   * @example
+   * // Create many ConsolidatedBillingLines
+   * const consolidatedBillingLine = await prisma.consolidatedBillingLine.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ConsolidatedBillingLines and only return the `id`
+   * const consolidatedBillingLineWithIdOnly = await prisma.consolidatedBillingLine.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ConsolidatedBillingLineCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ConsolidatedBillingLineCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConsolidatedBillingLinePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ConsolidatedBillingLine.
    * @param {ConsolidatedBillingLineDeleteArgs} args - Arguments to delete one ConsolidatedBillingLine.
    * @example
@@ -788,6 +829,36 @@ export interface ConsolidatedBillingLineDelegate<ExtArgs extends runtime.Types.E
    * 
    */
   updateMany<T extends ConsolidatedBillingLineUpdateManyArgs>(args: Prisma.SelectSubset<T, ConsolidatedBillingLineUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ConsolidatedBillingLines and returns the data updated in the database.
+   * @param {ConsolidatedBillingLineUpdateManyAndReturnArgs} args - Arguments to update many ConsolidatedBillingLines.
+   * @example
+   * // Update many ConsolidatedBillingLines
+   * const consolidatedBillingLine = await prisma.consolidatedBillingLine.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ConsolidatedBillingLines and only return the `id`
+   * const consolidatedBillingLineWithIdOnly = await prisma.consolidatedBillingLine.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ConsolidatedBillingLineUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ConsolidatedBillingLineUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConsolidatedBillingLinePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ConsolidatedBillingLine.
@@ -1216,6 +1287,29 @@ export type ConsolidatedBillingLineCreateManyArgs<ExtArgs extends runtime.Types.
 }
 
 /**
+ * ConsolidatedBillingLine createManyAndReturn
+ */
+export type ConsolidatedBillingLineCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConsolidatedBillingLine
+   */
+  select?: Prisma.ConsolidatedBillingLineSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConsolidatedBillingLine
+   */
+  omit?: Prisma.ConsolidatedBillingLineOmit<ExtArgs> | null
+  /**
+   * The data used to create many ConsolidatedBillingLines.
+   */
+  data: Prisma.ConsolidatedBillingLineCreateManyInput | Prisma.ConsolidatedBillingLineCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConsolidatedBillingLineIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ConsolidatedBillingLine update
  */
 export type ConsolidatedBillingLineUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1257,6 +1351,36 @@ export type ConsolidatedBillingLineUpdateManyArgs<ExtArgs extends runtime.Types.
    * Limit how many ConsolidatedBillingLines to update.
    */
   limit?: number
+}
+
+/**
+ * ConsolidatedBillingLine updateManyAndReturn
+ */
+export type ConsolidatedBillingLineUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ConsolidatedBillingLine
+   */
+  select?: Prisma.ConsolidatedBillingLineSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ConsolidatedBillingLine
+   */
+  omit?: Prisma.ConsolidatedBillingLineOmit<ExtArgs> | null
+  /**
+   * The data used to update ConsolidatedBillingLines.
+   */
+  data: Prisma.XOR<Prisma.ConsolidatedBillingLineUpdateManyMutationInput, Prisma.ConsolidatedBillingLineUncheckedUpdateManyInput>
+  /**
+   * Filter which ConsolidatedBillingLines to update
+   */
+  where?: Prisma.ConsolidatedBillingLineWhereInput
+  /**
+   * Limit how many ConsolidatedBillingLines to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConsolidatedBillingLineIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

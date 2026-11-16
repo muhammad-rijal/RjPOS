@@ -278,7 +278,6 @@ export type ArPaymentAllocationOrderByWithRelationInput = {
   salesInvoice?: Prisma.SalesInvoiceOrderByWithRelationInput
   salesPayment?: Prisma.SalesPaymentOrderByWithRelationInput
   creditNote?: Prisma.CreditNoteOrderByWithRelationInput
-  _relevance?: Prisma.ArPaymentAllocationOrderByRelevanceInput
 }
 
 export type ArPaymentAllocationWhereUniqueInput = Prisma.AtLeast<{
@@ -430,12 +429,6 @@ export type ArPaymentAllocationListRelationFilter = {
 
 export type ArPaymentAllocationOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ArPaymentAllocationOrderByRelevanceInput = {
-  fields: Prisma.ArPaymentAllocationOrderByRelevanceFieldEnum | Prisma.ArPaymentAllocationOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ArPaymentAllocationCountOrderByAggregateInput = {
@@ -1225,7 +1218,41 @@ export type ArPaymentAllocationSelect<ExtArgs extends runtime.Types.Extensions.I
   creditNote?: boolean | Prisma.ArPaymentAllocation$creditNoteArgs<ExtArgs>
 }, ExtArgs["result"]["arPaymentAllocation"]>
 
+export type ArPaymentAllocationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  customerDebtId?: boolean
+  salesInvoiceId?: boolean
+  salesPaymentId?: boolean
+  creditNoteId?: boolean
+  allocationType?: boolean
+  amount?: boolean
+  allocatedAt?: boolean
+  notes?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customerDebt?: boolean | Prisma.CustomerDebtDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
+  salesPayment?: boolean | Prisma.ArPaymentAllocation$salesPaymentArgs<ExtArgs>
+  creditNote?: boolean | Prisma.ArPaymentAllocation$creditNoteArgs<ExtArgs>
+}, ExtArgs["result"]["arPaymentAllocation"]>
 
+export type ArPaymentAllocationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  customerDebtId?: boolean
+  salesInvoiceId?: boolean
+  salesPaymentId?: boolean
+  creditNoteId?: boolean
+  allocationType?: boolean
+  amount?: boolean
+  allocatedAt?: boolean
+  notes?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customerDebt?: boolean | Prisma.CustomerDebtDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
+  salesPayment?: boolean | Prisma.ArPaymentAllocation$salesPaymentArgs<ExtArgs>
+  creditNote?: boolean | Prisma.ArPaymentAllocation$creditNoteArgs<ExtArgs>
+}, ExtArgs["result"]["arPaymentAllocation"]>
 
 export type ArPaymentAllocationSelectScalar = {
   id?: boolean
@@ -1242,6 +1269,20 @@ export type ArPaymentAllocationSelectScalar = {
 
 export type ArPaymentAllocationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "customerDebtId" | "salesInvoiceId" | "salesPaymentId" | "creditNoteId" | "allocationType" | "amount" | "allocatedAt" | "notes", ExtArgs["result"]["arPaymentAllocation"]>
 export type ArPaymentAllocationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customerDebt?: boolean | Prisma.CustomerDebtDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
+  salesPayment?: boolean | Prisma.ArPaymentAllocation$salesPaymentArgs<ExtArgs>
+  creditNote?: boolean | Prisma.ArPaymentAllocation$creditNoteArgs<ExtArgs>
+}
+export type ArPaymentAllocationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+  customerDebt?: boolean | Prisma.CustomerDebtDefaultArgs<ExtArgs>
+  salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
+  salesPayment?: boolean | Prisma.ArPaymentAllocation$salesPaymentArgs<ExtArgs>
+  creditNote?: boolean | Prisma.ArPaymentAllocation$creditNoteArgs<ExtArgs>
+}
+export type ArPaymentAllocationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   customerDebt?: boolean | Prisma.CustomerDebtDefaultArgs<ExtArgs>
   salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
@@ -1387,6 +1428,30 @@ export interface ArPaymentAllocationDelegate<ExtArgs extends runtime.Types.Exten
   createMany<T extends ArPaymentAllocationCreateManyArgs>(args?: Prisma.SelectSubset<T, ArPaymentAllocationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ArPaymentAllocations and returns the data saved in the database.
+   * @param {ArPaymentAllocationCreateManyAndReturnArgs} args - Arguments to create many ArPaymentAllocations.
+   * @example
+   * // Create many ArPaymentAllocations
+   * const arPaymentAllocation = await prisma.arPaymentAllocation.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ArPaymentAllocations and only return the `id`
+   * const arPaymentAllocationWithIdOnly = await prisma.arPaymentAllocation.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ArPaymentAllocationCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ArPaymentAllocationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ArPaymentAllocationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ArPaymentAllocation.
    * @param {ArPaymentAllocationDeleteArgs} args - Arguments to delete one ArPaymentAllocation.
    * @example
@@ -1449,6 +1514,36 @@ export interface ArPaymentAllocationDelegate<ExtArgs extends runtime.Types.Exten
    * 
    */
   updateMany<T extends ArPaymentAllocationUpdateManyArgs>(args: Prisma.SelectSubset<T, ArPaymentAllocationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ArPaymentAllocations and returns the data updated in the database.
+   * @param {ArPaymentAllocationUpdateManyAndReturnArgs} args - Arguments to update many ArPaymentAllocations.
+   * @example
+   * // Update many ArPaymentAllocations
+   * const arPaymentAllocation = await prisma.arPaymentAllocation.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ArPaymentAllocations and only return the `id`
+   * const arPaymentAllocationWithIdOnly = await prisma.arPaymentAllocation.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ArPaymentAllocationUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ArPaymentAllocationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ArPaymentAllocationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ArPaymentAllocation.
@@ -1886,6 +1981,29 @@ export type ArPaymentAllocationCreateManyArgs<ExtArgs extends runtime.Types.Exte
 }
 
 /**
+ * ArPaymentAllocation createManyAndReturn
+ */
+export type ArPaymentAllocationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ArPaymentAllocation
+   */
+  select?: Prisma.ArPaymentAllocationSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ArPaymentAllocation
+   */
+  omit?: Prisma.ArPaymentAllocationOmit<ExtArgs> | null
+  /**
+   * The data used to create many ArPaymentAllocations.
+   */
+  data: Prisma.ArPaymentAllocationCreateManyInput | Prisma.ArPaymentAllocationCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ArPaymentAllocationIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ArPaymentAllocation update
  */
 export type ArPaymentAllocationUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1927,6 +2045,36 @@ export type ArPaymentAllocationUpdateManyArgs<ExtArgs extends runtime.Types.Exte
    * Limit how many ArPaymentAllocations to update.
    */
   limit?: number
+}
+
+/**
+ * ArPaymentAllocation updateManyAndReturn
+ */
+export type ArPaymentAllocationUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ArPaymentAllocation
+   */
+  select?: Prisma.ArPaymentAllocationSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ArPaymentAllocation
+   */
+  omit?: Prisma.ArPaymentAllocationOmit<ExtArgs> | null
+  /**
+   * The data used to update ArPaymentAllocations.
+   */
+  data: Prisma.XOR<Prisma.ArPaymentAllocationUpdateManyMutationInput, Prisma.ArPaymentAllocationUncheckedUpdateManyInput>
+  /**
+   * Filter which ArPaymentAllocations to update
+   */
+  where?: Prisma.ArPaymentAllocationWhereInput
+  /**
+   * Limit how many ArPaymentAllocations to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ArPaymentAllocationIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

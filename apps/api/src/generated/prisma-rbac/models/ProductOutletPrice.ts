@@ -329,7 +329,6 @@ export type ProductOutletPriceOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   product?: Prisma.ProductOrderByWithRelationInput
   outlet?: Prisma.OutletOrderByWithRelationInput
-  _relevance?: Prisma.ProductOutletPriceOrderByRelevanceInput
 }
 
 export type ProductOutletPriceWhereUniqueInput = Prisma.AtLeast<{
@@ -532,12 +531,6 @@ export type ProductOutletPriceListRelationFilter = {
 
 export type ProductOutletPriceOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type ProductOutletPriceOrderByRelevanceInput = {
-  fields: Prisma.ProductOutletPriceOrderByRelevanceFieldEnum | Prisma.ProductOutletPriceOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type ProductOutletPriceProductIdOutletIdCompoundUniqueInput = {
@@ -996,7 +989,45 @@ export type ProductOutletPriceSelect<ExtArgs extends runtime.Types.Extensions.In
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productOutletPrice"]>
 
+export type ProductOutletPriceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  productId?: boolean
+  outletId?: boolean
+  purchasePrice?: boolean
+  sellingPrice?: boolean
+  valuationCost?: boolean
+  taxRate?: boolean
+  salesTaxIds?: boolean
+  purchaseTaxIds?: boolean
+  minStock?: boolean
+  maxStock?: boolean
+  isActive?: boolean
+  isSoldOut?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productOutletPrice"]>
 
+export type ProductOutletPriceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  productId?: boolean
+  outletId?: boolean
+  purchasePrice?: boolean
+  sellingPrice?: boolean
+  valuationCost?: boolean
+  taxRate?: boolean
+  salesTaxIds?: boolean
+  purchaseTaxIds?: boolean
+  minStock?: boolean
+  maxStock?: boolean
+  isActive?: boolean
+  isSoldOut?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["productOutletPrice"]>
 
 export type ProductOutletPriceSelectScalar = {
   id?: boolean
@@ -1018,6 +1049,14 @@ export type ProductOutletPriceSelectScalar = {
 
 export type ProductOutletPriceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "productId" | "outletId" | "purchasePrice" | "sellingPrice" | "valuationCost" | "taxRate" | "salesTaxIds" | "purchaseTaxIds" | "minStock" | "maxStock" | "isActive" | "isSoldOut" | "createdAt" | "updatedAt", ExtArgs["result"]["productOutletPrice"]>
 export type ProductOutletPriceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}
+export type ProductOutletPriceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
+}
+export type ProductOutletPriceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
 }
@@ -1162,6 +1201,30 @@ export interface ProductOutletPriceDelegate<ExtArgs extends runtime.Types.Extens
   createMany<T extends ProductOutletPriceCreateManyArgs>(args?: Prisma.SelectSubset<T, ProductOutletPriceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many ProductOutletPrices and returns the data saved in the database.
+   * @param {ProductOutletPriceCreateManyAndReturnArgs} args - Arguments to create many ProductOutletPrices.
+   * @example
+   * // Create many ProductOutletPrices
+   * const productOutletPrice = await prisma.productOutletPrice.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many ProductOutletPrices and only return the `id`
+   * const productOutletPriceWithIdOnly = await prisma.productOutletPrice.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends ProductOutletPriceCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, ProductOutletPriceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductOutletPricePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a ProductOutletPrice.
    * @param {ProductOutletPriceDeleteArgs} args - Arguments to delete one ProductOutletPrice.
    * @example
@@ -1224,6 +1287,36 @@ export interface ProductOutletPriceDelegate<ExtArgs extends runtime.Types.Extens
    * 
    */
   updateMany<T extends ProductOutletPriceUpdateManyArgs>(args: Prisma.SelectSubset<T, ProductOutletPriceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more ProductOutletPrices and returns the data updated in the database.
+   * @param {ProductOutletPriceUpdateManyAndReturnArgs} args - Arguments to update many ProductOutletPrices.
+   * @example
+   * // Update many ProductOutletPrices
+   * const productOutletPrice = await prisma.productOutletPrice.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more ProductOutletPrices and only return the `id`
+   * const productOutletPriceWithIdOnly = await prisma.productOutletPrice.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends ProductOutletPriceUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, ProductOutletPriceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductOutletPricePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one ProductOutletPrice.
@@ -1663,6 +1756,29 @@ export type ProductOutletPriceCreateManyArgs<ExtArgs extends runtime.Types.Exten
 }
 
 /**
+ * ProductOutletPrice createManyAndReturn
+ */
+export type ProductOutletPriceCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductOutletPrice
+   */
+  select?: Prisma.ProductOutletPriceSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductOutletPrice
+   */
+  omit?: Prisma.ProductOutletPriceOmit<ExtArgs> | null
+  /**
+   * The data used to create many ProductOutletPrices.
+   */
+  data: Prisma.ProductOutletPriceCreateManyInput | Prisma.ProductOutletPriceCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductOutletPriceIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * ProductOutletPrice update
  */
 export type ProductOutletPriceUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1704,6 +1820,36 @@ export type ProductOutletPriceUpdateManyArgs<ExtArgs extends runtime.Types.Exten
    * Limit how many ProductOutletPrices to update.
    */
   limit?: number
+}
+
+/**
+ * ProductOutletPrice updateManyAndReturn
+ */
+export type ProductOutletPriceUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductOutletPrice
+   */
+  select?: Prisma.ProductOutletPriceSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductOutletPrice
+   */
+  omit?: Prisma.ProductOutletPriceOmit<ExtArgs> | null
+  /**
+   * The data used to update ProductOutletPrices.
+   */
+  data: Prisma.XOR<Prisma.ProductOutletPriceUpdateManyMutationInput, Prisma.ProductOutletPriceUncheckedUpdateManyInput>
+  /**
+   * Filter which ProductOutletPrices to update
+   */
+  where?: Prisma.ProductOutletPriceWhereInput
+  /**
+   * Limit how many ProductOutletPrices to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductOutletPriceIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

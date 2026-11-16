@@ -615,7 +615,6 @@ export type OutletOrderByWithRelationInput = {
   kitchenStations?: Prisma.KitchenStationOrderByRelationAggregateInput
   manufacturingOrders?: Prisma.ManufacturingOrderOrderByRelationAggregateInput
   foodWasteLogs?: Prisma.FoodWasteLogOrderByRelationAggregateInput
-  _relevance?: Prisma.OutletOrderByRelevanceInput
 }
 
 export type OutletWhereUniqueInput = Prisma.AtLeast<{
@@ -1208,12 +1207,6 @@ export type OutletOrderByRelationAggregateInput = {
 export type OutletNullableScalarRelationFilter = {
   is?: Prisma.OutletWhereInput | null
   isNot?: Prisma.OutletWhereInput | null
-}
-
-export type OutletOrderByRelevanceInput = {
-  fields: Prisma.OutletOrderByRelevanceFieldEnum | Prisma.OutletOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type OutletOrganizationIdCodeCompoundUniqueInput = {
@@ -9769,7 +9762,95 @@ export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   _count?: boolean | Prisma.OutletCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["outlet"]>
 
+export type OutletSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  status?: boolean
+  timezone?: boolean
+  logoUrl?: boolean
+  promoMediaUrl?: boolean
+  promoMediaType?: boolean
+  promoBannerText?: boolean
+  address?: boolean
+  phone?: boolean
+  email?: boolean
+  website?: boolean
+  socialMedia?: boolean
+  receiptHeaderNotes?: boolean
+  receiptFooter?: boolean
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: boolean
+  restaurantPaymentTiming?: boolean
+  enableServiceCharge?: boolean
+  serviceChargeRate?: boolean
+  serviceChargeScope?: boolean
+  taxCalculationBase?: boolean
+  allocationPolicy?: boolean
+  allowNegativeStockMode?: boolean
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: boolean
+  unroutedStockDeductTrigger?: boolean
+  unroutedStockWarehouseId?: boolean
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: boolean
+  tableRunnerPrinterDeviceName?: boolean
+  tableRunnerPrinterIp?: boolean
+  tableRunnerPrinterPort?: boolean
+  tableRunnerPaperWidth?: boolean
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["outlet"]>
 
+export type OutletSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  id?: boolean
+  organizationId?: boolean
+  code?: boolean
+  name?: boolean
+  status?: boolean
+  timezone?: boolean
+  logoUrl?: boolean
+  promoMediaUrl?: boolean
+  promoMediaType?: boolean
+  promoBannerText?: boolean
+  address?: boolean
+  phone?: boolean
+  email?: boolean
+  website?: boolean
+  socialMedia?: boolean
+  receiptHeaderNotes?: boolean
+  receiptFooter?: boolean
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: boolean
+  restaurantPaymentTiming?: boolean
+  enableServiceCharge?: boolean
+  serviceChargeRate?: boolean
+  serviceChargeScope?: boolean
+  taxCalculationBase?: boolean
+  allocationPolicy?: boolean
+  allowNegativeStockMode?: boolean
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: boolean
+  unroutedStockDeductTrigger?: boolean
+  unroutedStockWarehouseId?: boolean
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: boolean
+  tableRunnerPrinterDeviceName?: boolean
+  tableRunnerPrinterIp?: boolean
+  tableRunnerPrinterPort?: boolean
+  tableRunnerPaperWidth?: boolean
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: boolean
+  createdAt?: boolean
+  updatedAt?: boolean
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["outlet"]>
 
 export type OutletSelectScalar = {
   id?: boolean
@@ -9844,6 +9925,12 @@ export type OutletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   manufacturingOrders?: boolean | Prisma.Outlet$manufacturingOrdersArgs<ExtArgs>
   foodWasteLogs?: boolean | Prisma.Outlet$foodWasteLogsArgs<ExtArgs>
   _count?: boolean | Prisma.OutletCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type OutletIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
+}
+export type OutletIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }
 
 export type $OutletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -10036,6 +10123,30 @@ export interface OutletDelegate<ExtArgs extends runtime.Types.Extensions.Interna
   createMany<T extends OutletCreateManyArgs>(args?: Prisma.SelectSubset<T, OutletCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Outlets and returns the data saved in the database.
+   * @param {OutletCreateManyAndReturnArgs} args - Arguments to create many Outlets.
+   * @example
+   * // Create many Outlets
+   * const outlet = await prisma.outlet.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Outlets and only return the `id`
+   * const outletWithIdOnly = await prisma.outlet.createManyAndReturn({
+   *   select: { id: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends OutletCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, OutletCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OutletPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Outlet.
    * @param {OutletDeleteArgs} args - Arguments to delete one Outlet.
    * @example
@@ -10098,6 +10209,36 @@ export interface OutletDelegate<ExtArgs extends runtime.Types.Extensions.Interna
    * 
    */
   updateMany<T extends OutletUpdateManyArgs>(args: Prisma.SelectSubset<T, OutletUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Outlets and returns the data updated in the database.
+   * @param {OutletUpdateManyAndReturnArgs} args - Arguments to update many Outlets.
+   * @example
+   * // Update many Outlets
+   * const outlet = await prisma.outlet.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Outlets and only return the `id`
+   * const outletWithIdOnly = await prisma.outlet.updateManyAndReturn({
+   *   select: { id: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends OutletUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, OutletUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OutletPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Outlet.
@@ -10587,6 +10728,29 @@ export type OutletCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
 }
 
 /**
+ * Outlet createManyAndReturn
+ */
+export type OutletCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Outlet
+   */
+  select?: Prisma.OutletSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Outlet
+   */
+  omit?: Prisma.OutletOmit<ExtArgs> | null
+  /**
+   * The data used to create many Outlets.
+   */
+  data: Prisma.OutletCreateManyInput | Prisma.OutletCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OutletIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Outlet update
  */
 export type OutletUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -10628,6 +10792,36 @@ export type OutletUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Outlets to update.
    */
   limit?: number
+}
+
+/**
+ * Outlet updateManyAndReturn
+ */
+export type OutletUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Outlet
+   */
+  select?: Prisma.OutletSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Outlet
+   */
+  omit?: Prisma.OutletOmit<ExtArgs> | null
+  /**
+   * The data used to update Outlets.
+   */
+  data: Prisma.XOR<Prisma.OutletUpdateManyMutationInput, Prisma.OutletUncheckedUpdateManyInput>
+  /**
+   * Filter which Outlets to update
+   */
+  where?: Prisma.OutletWhereInput
+  /**
+   * Limit how many Outlets to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OutletIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

@@ -7,29 +7,23 @@
 name: rjpos-dev
 
 services:
-  # 1. Database MySQL 8.0 (Menggantikan Laragon)
+  # 1. Database PostgreSQL 16 Alpine
   rjpos-dev-db:
-    image: mysql:8.0
+    image: postgres:16-alpine
     container_name: rjpos-dev-db
     restart: unless-stopped
     ports:
-      - "${DB_PORT:-3306}:3306"
+      - "${DB_PORT:-5432}:5432"
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-devrootpassword123}
-      MYSQL_DATABASE: ${DB_NAME:-rjpos_dev}
-      MYSQL_USER: ${DB_USER:-rjpos_dev}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-devpassword123}
-    command:
-      - --character-set-server=utf8mb4
-      - --collation-server=utf8mb4_unicode_ci
-      - --default-authentication-plugin=mysql_native_password
+      POSTGRES_DB: ${DB_NAME:-rjpos_dev}
+      POSTGRES_USER: ${DB_USER:-rjpos_dev}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-devpassword123}
     volumes:
-      - rjpos_dev_db_data:/var/lib/mysql
-      - ./scripts/docker/init-dev-db.sql:/docker-entrypoint-initdb.d/init-auth.sql:ro
+      - rjpos_dev_pg_data:/var/lib/postgresql/data
     networks:
       - rjpos-dev-net
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-devrootpassword123}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-rjpos_dev} -d ${DB_NAME:-rjpos_dev}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -47,7 +41,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 3001
-      DATABASE_URL: mysql://${DB_USER:-rjpos_dev}:${DB_PASSWORD:-devpassword123}@rjpos-dev-db:3306/${DB_NAME:-rjpos_dev}
+      DATABASE_URL: postgresql://${DB_USER:-rjpos_dev}:${DB_PASSWORD:-devpassword123}@rjpos-dev-db:5432/${DB_NAME:-rjpos_dev}?schema=public
       JWT_SECRET: ${JWT_SECRET:-dev-jwt-secret-key-min-32-characters-long}
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
       CHOKIDAR_USEPOLLING: "true"
@@ -87,7 +81,7 @@ services:
       - rjpos-dev-api
 
 volumes:
-  rjpos_dev_db_data:
+  rjpos_dev_pg_data:
   rjpos_dev_node_modules:
 
 networks:
