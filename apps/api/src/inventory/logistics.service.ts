@@ -1054,8 +1054,25 @@ export class LogisticsService {
     return this.db.$transaction(async (tx) => {
       // 1. Deduct stock from source DC warehouse for each line
       for (const line of transfer.lines) {
-        const lineRatio = await this.inventoryService.resolveUomRatio(tx, line.product, line.uomId);
+        // ANM-05: rasio dikunci saat dispatch dan disimpan di baris (dipakai saat receive)
+        const lineRatio = await this.inventoryService.lineUomRatio(tx, line.product, line.uomId, (line as any).uomRatio);
         const qtyToAllocate = line.qtySent * lineRatio;
+        if (!((line as any).uomRatio > 0)) {
+          await tx.stockTransferLine.update({ where: { id: line.id }, data: { uomRatio: lineRatio } });
+          (line as any).uomRatio = lineRatio;
+          if (transfer.linkedTransferId) {
+            await tx.stockTransferLine.updateMany({
+              where: {
+                transferId: transfer.linkedTransferId,
+                productId: line.productId,
+                variantId: line.variantId || null,
+                uomId: line.uomId,
+                uomRatio: null,
+              },
+              data: { uomRatio: lineRatio },
+            });
+          }
+        }
 
         if (!line.lotId && line.product.isLotTracked) {
           // Automatic FEFO / FIFO / LIFO allocation if lot was not selected
@@ -1104,6 +1121,7 @@ export class LogisticsService {
               notes: `Dispatch Transfer OUT ${transfer.transferNumber} ke gudang tujuan`,
             },
             tx as any,
+            { uomRatio: (line as any).uomRatio },
           );
         }
       }
@@ -1230,6 +1248,7 @@ export class LogisticsService {
               notes: `Penerimaan Transfer IN ${transfer.transferNumber} dari DC`,
             },
             tx as any,
+            { uomRatio: (line as any).uomRatio },
           );
         }
 
@@ -1251,6 +1270,7 @@ export class LogisticsService {
               notes: `Retur otomatis stok gagal kirim/rusak (${transfer.transferNumber}): ${lineReason || 'Barang tidak diterima toko'}`,
             },
             tx as any,
+            { uomRatio: (line as any).uomRatio },
           );
         }
 
@@ -1422,6 +1442,7 @@ export class LogisticsService {
               notes: `Pengembalian stok gagal kirim total (${transfer.transferNumber}): ${dto.reason.trim()}`,
             },
             tx as any,
+            { uomRatio: (line as any).uomRatio },
           );
 
           await tx.stockTransferLine.update({
@@ -1488,6 +1509,7 @@ export class LogisticsService {
               notes: `Pengembalian stok gagal kirim parsial: ${item.reason || dto.reason.trim()}`,
             },
             tx as any,
+            { uomRatio: (targetLine as any).uomRatio },
           );
 
           await tx.stockTransferLine.update({
@@ -1720,8 +1742,25 @@ export class LogisticsService {
     return this.db.$transaction(async (tx) => {
       // 1. Deduct stock from store
       for (const line of returnTransfer.lines) {
-        const lineRatio = await this.inventoryService.resolveUomRatio(tx, line.product, line.uomId);
+        // ANM-05: rasio dikunci saat dispatch dan disimpan di baris (dipakai saat receive)
+        const lineRatio = await this.inventoryService.lineUomRatio(tx, line.product, line.uomId, (line as any).uomRatio);
         const qtyToAllocate = line.qtySent * lineRatio;
+        if (!((line as any).uomRatio > 0)) {
+          await tx.stockTransferLine.update({ where: { id: line.id }, data: { uomRatio: lineRatio } });
+          (line as any).uomRatio = lineRatio;
+          if (returnTransfer.linkedTransferId) {
+            await tx.stockTransferLine.updateMany({
+              where: {
+                transferId: returnTransfer.linkedTransferId,
+                productId: line.productId,
+                variantId: line.variantId || null,
+                uomId: line.uomId,
+                uomRatio: null,
+              },
+              data: { uomRatio: lineRatio },
+            });
+          }
+        }
 
         if (!line.lotId && line.product.isLotTracked) {
           const allocs = await this.inventoryService.allocateStock(
@@ -1769,6 +1808,7 @@ export class LogisticsService {
               notes: `Validasi Keluar Retur Cabang ${returnTransfer.transferNumber}`,
             },
             tx as any,
+            { uomRatio: (line as any).uomRatio },
           );
         }
       }
@@ -1897,6 +1937,7 @@ export class LogisticsService {
               notes: `Validasi Terima Retur Cabang ${returnTransfer.transferNumber} di DC`,
             },
             tx as any,
+            { uomRatio: (line as any).uomRatio },
           );
         }
 
@@ -1918,6 +1959,7 @@ export class LogisticsService {
               notes: `Pengembalian fisik retur cabang gagal diterima di DC (${returnTransfer.transferNumber}): ${lineReason || 'Ditolak/rusak di jalan'}`,
             },
             tx as any,
+            { uomRatio: (line as any).uomRatio },
           );
         }
 
@@ -2441,7 +2483,7 @@ export class LogisticsService {
     if (lotAllocs.length === 1) {
       await tx.stockTransferLine.update({ where: { id: line.id }, data: { lotId: lotAllocs[0]!.lotId } });
       if (pairedLine) {
-        await tx.stockTransferLine.update({ where: { id: pairedLine.id }, data: { lotId: lotAllocs[0]!.lotId } });
+        await tx.stockTransferLine.update({ where: { id: pairedLine.id }, data: { lotId: lotAllocs[0]!.lotId, uomRatio: lineRatio } });
       }
       return;
     }
@@ -2452,7 +2494,7 @@ export class LogisticsService {
       const [first, ...rest] = lotAllocs as [typeof lotAllocs[number], ...typeof lotAllocs];
       await tx.stockTransferLine.update({
         where: { id: target.id },
-        data: { lotId: first.lotId, uomId: baseUomId, qtySent: first.qtyAllocated, unitCost: unitCostBase },
+        data: { lotId: first.lotId, uomId: baseUomId, uomRatio: 1, qtySent: first.qtyAllocated, unitCost: unitCostBase },
       });
       for (const alloc of rest) {
         await tx.stockTransferLine.create({

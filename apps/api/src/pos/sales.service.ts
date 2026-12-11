@@ -383,6 +383,7 @@ export class SalesService {
               variantId: line.variantId ?? null,
               lotId: line.lotId ?? null,
               uomId: lineUomId,
+              uomRatio: await this.inventoryService.lineUomRatio(tx, line.product, lineUomId),
               quantity: line.quantity,
               unitPrice: line.unitPrice,
               unitCost: line.product.basePurchasePrice,
@@ -456,6 +457,7 @@ export class SalesService {
               variantId: line.variantId ?? null,
               lotId: line.lotId ?? null,
               uomId: lineUomId,
+              uomRatio: await this.inventoryService.lineUomRatio(tx, line.product, lineUomId),
               quantity: line.quantity,
               unitPrice: line.unitPrice,
               unitCost: line.product.basePurchasePrice,
@@ -556,6 +558,7 @@ export class SalesService {
             variantId: line.variantId ?? null,
             lotId: line.lotId ?? null,
             uomId: lineUomId,
+            uomRatio: await this.inventoryService.lineUomRatio(tx, line.product, lineUomId),
             quantity: line.quantity,
             unitPrice: line.unitPrice,
             taxRate: line.taxRate,
@@ -1430,19 +1433,9 @@ export class SalesService {
         // 3. Reverse stock movements (POS_VOID) — RETAIL MODE ONLY
         for (const line of order.lines) {
           if (line.product.type === 'STORABLE') {
-            let voidQtyInBase = line.quantity;
-            if (line.uomId && line.product.baseUomId && line.uomId !== line.product.baseUomId) {
-              const conversion = await tx.productUomConversion.findFirst({
-                where: {
-                  productId: line.productId,
-                  fromUomId: line.uomId,
-                },
-              });
-              if (conversion) {
-                const ratio = Number(conversion.conversionRatio) || 1;
-                voidQtyInBase = line.quantity * ratio;
-              }
-            }
+            // ANM-05: pakai snapshot rasio baris (data lama: master)
+            const voidQtyInBase =
+              line.quantity * (await this.inventoryService.lineUomRatio(tx, line.product, line.uomId, (line as any).uomRatio));
 
             await tx.stockMovement.create({
               data: {
@@ -1671,19 +1664,10 @@ export class SalesService {
           });
         } else if (orderLine.product.type === 'STORABLE') {
           // Restock inventory via append-only StockMovement in Base UOM (RETAIL MODE ONLY)
-          let returnQtyInBase = retItem.quantity;
-          if (orderLine.uomId && orderLine.uomId !== orderLine.product.baseUomId) {
-            const conversion = await tx.productUomConversion.findFirst({
-              where: {
-                productId: orderLine.productId,
-                fromUomId: orderLine.uomId,
-              },
-            });
-            if (conversion) {
-              const ratio = Number(conversion.conversionRatio) || 1;
-              returnQtyInBase = retItem.quantity * ratio;
-            }
-          }
+          // ANM-05: pakai snapshot rasio baris (data lama: master)
+          const returnQtyInBase =
+            retItem.quantity *
+            (await this.inventoryService.lineUomRatio(tx, orderLine.product, orderLine.uomId, (orderLine as any).uomRatio));
 
           await tx.stockMovement.create({
             data: {
@@ -2573,6 +2557,9 @@ export class SalesService {
           throw new BadRequestException(`Satuan (UoM) untuk produk ${product?.name || line.productId} tidak ditemukan.`);
         }
 
+        // ANM-05: rasio dari master (tolak bila konversi tidak ada) + snapshot di baris faktur
+        const lineRatio = product ? await this.inventoryService.resolveUomRatio(tx, product, lineUomId) : 1;
+
         await tx.salesInvoiceLine.create({
           data: {
             salesInvoiceId: salesInvoice.id,
@@ -2580,6 +2567,7 @@ export class SalesService {
             variantId: line.variantId || null,
             lotId: line.lotId || null,
             uomId: lineUomId,
+            uomRatio: lineRatio,
             quantity: line.quantity,
             unitPrice: line.unitPrice,
             taxRate: line.taxRate || 0,
@@ -2590,19 +2578,7 @@ export class SalesService {
 
         // Stock deduction in Base UOM
         if (product && product.type === 'STORABLE' && resolvedWarehouseId) {
-          let invoiceQtyInBase = line.quantity;
-          if (lineUomId && product.baseUomId && lineUomId !== product.baseUomId) {
-            const conversion = await tx.productUomConversion.findFirst({
-              where: {
-                productId: line.productId,
-                fromUomId: lineUomId,
-              },
-            });
-            if (conversion) {
-              const ratio = Number(conversion.conversionRatio) || 1;
-              invoiceQtyInBase = line.quantity * ratio;
-            }
-          }
+          const invoiceQtyInBase = line.quantity * lineRatio;
 
           // Effective blockNegativeStock setting: Outlet policy override > Product policy > Organization policy
           const outlet = dto.outletId
@@ -3164,6 +3140,7 @@ export class SalesService {
           where: { id: line.id },
           data: {
             unitCost: res.qtyInBase > 0 ? res.totalCost / res.qtyInBase : 0,
+            uomRatio: Number(line.quantity) > 0 ? res.qtyInBase / Number(line.quantity) : null,
             ...(!line.lotId && firstLotId ? { lotId: firstLotId } : {}),
           },
         });
@@ -3643,18 +3620,8 @@ export class SalesService {
       for (const line of invoiceOwnsStock ? invoice.lines : []) {
         const product = await tx.product.findUnique({ where: { id: line.productId } });
         if (product && product.type === 'STORABLE' && invoice.warehouseId) {
-          let qtyInBase = line.quantity;
-          if (line.uomId && product.baseUomId && line.uomId !== product.baseUomId) {
-            const conversion = await tx.productUomConversion.findFirst({
-              where: {
-                productId: line.productId,
-                fromUomId: line.uomId,
-              },
-            });
-            if (conversion && Number(conversion.conversionRatio) > 0) {
-              qtyInBase = line.quantity * Number(conversion.conversionRatio);
-            }
-          }
+          // ANM-05: pakai snapshot rasio baris faktur (data lama: master)
+          const qtyInBase = line.quantity * (await this.inventoryService.lineUomRatio(tx, product, line.uomId, (line as any).uomRatio));
 
           const balance = await tx.stockBalance.findFirst({
             where: {

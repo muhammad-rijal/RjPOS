@@ -1514,6 +1514,7 @@ model PurchaseOrderLine {
   productId       String
   variantId       String?
   uomId           String
+  uomRatio       Float?   // snapshot rasio UoM baris -> UoM dasar saat transaksi (ANM-05); null = data lama
   qtyOrdered      Float
   qtyReceived     Float             @default(0)
   unitPrice       Float             @default(0)
@@ -1748,6 +1749,7 @@ model StockTransferLine {
   variantId     String?
   lotId         String?
   uomId         String?
+  uomRatio       Float?   // snapshot rasio UoM baris -> UoM dasar saat transaksi (ANM-05); null = data lama
   qtySent       Float
   qtyReceived   Float           @default(0)
   qtyFailed     Float           @default(0)
@@ -2049,6 +2051,7 @@ model SalesOrderLine {
   variantId      String?
   lotId          String?
   uomId          String
+  uomRatio       Float?   // snapshot rasio UoM baris -> UoM dasar saat transaksi (ANM-05); null = data lama
   parentLineId   String?
   quantity       Float
   unitPrice      Float             @default(0)
@@ -2119,6 +2122,7 @@ model SalesInvoiceLine {
   variantId      String?
   lotId          String?
   uomId          String
+  uomRatio       Float?   // snapshot rasio UoM baris -> UoM dasar saat transaksi (ANM-05); null = data lama
   quantity       Float
   unitPrice      Float           @default(0)
   taxRate        Float           @default(0)

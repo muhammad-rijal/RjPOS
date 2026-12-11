@@ -1295,6 +1295,7 @@ export class RestaurantService {
               variantId: origLine.variantId,
               lotId: origLine.lotId,
               uomId: origLine.uomId,
+              uomRatio: (origLine as any).uomRatio ?? null,
               parentLineId: origLine.parentLineId,
               quantity: splitQty,
               unitPrice: origLine.unitPrice,

@@ -34,7 +34,9 @@
 | ANM-14 | 🟠 | Expiry × Semua | Lot kedaluwarsa tetap dialokasikan (FEFO) & boleh keluar | 🔍 (audit modul) | ☐ |
 | ANM-15 | 🟢 | LOT × Produk non-lot | Nomor lot diisi untuk produk non-lot → lot tetap dibuat | 🔍 (audit modul) | ☐ |
 
-### 1.1 Status Perbaikan (11 Desember 2026, belum di-commit, perlu uji ulang)
+### 1.1 Status Perbaikan (11 Desember 2026, branch `fix/uat-anomali-proses`, perlu uji ulang)
+
+Semua 15 anomali sudah diperbaiki di kode. Statusnya masih menunggu uji eksekusi.
 
 | ID | Status | Perubahan |
 |---|:-:|---|
@@ -42,7 +44,7 @@
 | ANM-02 | ✅ Diperbaiki | Error alokasi tidak lagi ditelan. Ditemukan juga bug: `tx` terkirim sebagai `variantId` ke `allocateStock`, sehingga alokasi selalu gagal |
 | ANM-03 | ✅ Diperbaiki | Bayar (`sales.service.ts`), kirim dapur & item tanpa stasiun (`pos-cart.service.ts`) memakai `consumeStock`: alokasi lot FEFO/FIFO, filter varian, kebijakan stok minus, lalu `recordMovement` |
 | ANM-04 | ✅ Diperbaiki | GRN menolak UoM tanpa konversi. Validasi semua baris dilakukan sebelum mutasi, sehingga GRN tidak tercatat sebagian |
-| ANM-05 | 🟡 Sebagian | Helper baru `resolveUomRatio` mendukung rantai konversi (BOX→PACK→PCS) dan dipakai di `recordMovement`, GRN, retur beli, dan jalur dapur. Snapshot rasio di baris transaksi **belum** (butuh migrasi skema) |
+| ANM-05 | ✅ Diperbaiki (perlu migrasi DB) | `resolveUomRatio` mendukung rantai konversi (BOX→PACK→PCS). Kolom baru `uomRatio` (snapshot) di PurchaseOrderLine, SalesOrderLine, SalesInvoiceLine, StockTransferLine, diisi saat PO dibuat, checkout/kirim dapur, faktur langsung, SO TOP, dan dispatch transfer. Void/retur POS, batal faktur, detail PO, update PO dari GRN, retur beli, serta receive transfer memakai snapshot (`lineUomRatio`). Baris lama tanpa snapshot memakai master. Baris GRN sudah tersimpan dalam satuan dasar sehingga tidak perlu snapshot |
 | ANM-06 | ✅ Diperbaiki | Keputusan: stok dipotong **saat SO dikonfirmasi**. SO TOP langsung berstatus COMPLETED saat dibuat, jadi `createSalesOrder` memotong stok lewat `consumeStock` (lot pilihan atau FEFO/FIFO, konversi UoM, stok minus) lalu menyimpan `lotId` & `unitCost` di baris. Batal faktur dari SO TOP tidak lagi me-restock; stok kembali lewat void/retur SO. Ini juga menutup celah lama: void SO TOP dulu menambah stok yang tidak pernah dipotong |
 | ANM-07 | ✅ Diperbaiki | `canBeSold` dicek di `addItemToCart` (kecuali add-on), faktur langsung, dan SO. `canBePurchased` dicek di PO |
 | ANM-08 | ✅ Diperbaiki | Keputusan: Sales Channel hanya untuk **markup**. `pricing.service.ts` tidak lagi memakai `SalesChannel.taxId`. Prioritas pajak: taxId eksplisit > pajak jual gudang > outlet > master produk > default organisasi. Beberapa pajak dijumlahkan. Form SO (web) mengambil tarif dari pajak produk |
@@ -50,11 +52,16 @@
 | ANM-10 | ✅ Diperbaiki (perlu migrasi DB) | Kolom baru `lotId` di ManufacturingOrderLine (lot bahan utama; rincian multi-lot ada di StockMovement MO) dan FoodWasteLog (lot baris pesanan / mutasi KITCHEN_CONSUME). Konversi UoM MO memakai `resolveUomRatio` |
 | ANM-11 | ✅ Diperbaiki (perlu migrasi DB) | Kolom baru `variantId` di PurchaseInvoiceLine. Batas faktur dihitung per produk + varian. UI bill memakai baris PO (bukan produk) dan menampilkan varian. Retur beli menghitung qty yang sudah diretur & stok fisik per varian + lot, dan UI menampilkan varian |
 | ANM-12 | ✅ Diperbaiki | Dispatch transfer dan validasi retur cabang: bila alokasi lebih dari satu lot, baris transfer (dan pasangannya di dokumen IN) dipecah per lot dalam satuan dasar. Penerimaan masuk ke lot asal masing-masing. Tanpa perubahan skema |
-| ANM-13 | 🟡 Sebagian | GRN mengisi expiry otomatis dari `shelfLifeDays`. Bila masa simpan kosong, API menolak GRN tanpa expiry. Lot otomatis opname belum diubah |
+| ANM-13 | ✅ Diperbaiki | GRN mengisi expiry otomatis dari `shelfLifeDays`; bila masa simpan kosong, API menolak GRN tanpa expiry. Lot otomatis opname/penyesuaian (4 titik) memakai `resolveAutoLotExpiry`: tanggal input > hari ini + masa simpan > ditolak untuk produk ber-expiry. Produk tanpa expiry tidak lagi diberi tanggal fiktif "+1 tahun" |
 | ANM-14 | ✅ Diperbaiki | `allocateStock` melewati lot kedaluwarsa. Pesan error menyebut jumlah lot kedaluwarsa |
 | ANM-15 | ✅ Diperbaiki | GRN & `recordMovement` tidak membuat lot baru untuk produk non-lot. `lotId` lama tetap dihormati demi data warisan |
 
-**⚠️ Wajib sebelum uji ulang: migrasi database.** `prisma/schema.prisma` menambah 3 kolom nullable: `manufacturing_order_lines.lotId`, `food_waste_logs.lotId`, `purchase_invoice_lines.variantId`. Jalankan `npm --workspace apps/api run db:migrate` (atau mekanisme migrasi yang biasa dipakai). Client Prisma sudah di-generate. Binary engine Linux gagal disalin karena file terkunci proses lain, jadi jalankan `npm run db:generate` lagi setelah server API dihentikan.
+**⚠️ Wajib sebelum uji ulang: migrasi database.** `prisma/schema.prisma` menambah 7 kolom nullable: `manufacturing_order_lines.lotId`, `food_waste_logs.lotId`, `purchase_invoice_lines.variantId`, serta `uomRatio` di `purchase_order_lines`, `sales_order_lines`, `sales_invoice_lines`, `stock_transfer_lines`. Semua kolom nullable, jadi data lama aman. Proyek memakai `prisma db push` (lihat `DOCKER_GUIDE.md`), contoh untuk stack dev:
+
+```bash
+docker compose -f docker-compose.dev.yml exec rjpos-dev-api npx prisma db push --schema=/app/prisma/schema.prisma
+docker compose -f docker-compose.dev.yml restart rjpos-dev-api
+```
 
 **Perubahan perilaku yang perlu diperhatikan saat uji ulang (restoran):**
 1. Bahan bertipe **CONSUMABLE** tidak lagi dipotong stoknya. Hanya STORABLE, konsisten dengan `recordMovement`.
@@ -66,6 +73,8 @@
 7. **Pajak POS** untuk channel yang dulu punya `taxId` sekarang mengikuti pajak produk atau default organisasi. Produk tanpa pajak (`[]`) tetap memakai pajak default. Untuk produk bebas pajak, buat pajak 0% dan pasang di produk.
 8. **Resep BoM** yang memakai bahan bervarian tanpa varian akan ditolak saat disimpan. Buka dan simpan ulang resep tersebut dengan memilih varian.
 9. **Transfer** dengan lot otomatis lintas beberapa lot akan menampilkan beberapa baris (satu per lot) dalam satuan dasar setelah dispatch.
+10. **Stock opname** produk ber-expiry yang belum pernah punya lot dan tidak punya masa simpan akan ditolak. Isi tanggal kedaluwarsa atau atur masa simpan di master produk.
+11. **Ubah rasio konversi di master** tidak lagi mengubah qty transaksi yang sudah tercatat setelah perbaikan ini. Transaksi lama (sebelum migrasi) tetap memakai rasio master.
 
 **Berkas yang diubah:**
 - `apps/api/src/inventory/inventory.service.ts`: `allocateStock` (param `tx`, lewati lot expired), `resolveUomRatio`, `consumeStock`, dan `recordMovement`.
@@ -81,6 +90,7 @@
 - `apps/api/src/inventory/logistics.service.ts`: `bindTransferLineLots` (pecah baris transfer per lot).
 - `apps/api/src/inventory/procurement.service.ts` & `inventory.dto.ts`: varian di bill & retur beli.
 - `apps/web/app/inventory/bom/page.tsx`, `procurement/bills/page.tsx`, `procurement/returns/page.tsx`: pilihan/tampilan varian.
+- ANM-05/13 (lanjutan): `inventory.service.ts` (`lineUomRatio`, opsi `uomRatio` di `recordMovement`, `resolveAutoLotExpiry`), `procurement.service.ts` (snapshot PO), `sales.service.ts` & `pos-cart.service.ts` (snapshot baris penjualan, void/retur/batal faktur), `logistics.service.ts` (snapshot dispatch & receive transfer), `restaurant.service.ts` (split bill menyalin snapshot).
 
 ---
 

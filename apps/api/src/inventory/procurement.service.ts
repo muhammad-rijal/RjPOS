@@ -101,17 +101,10 @@ export class ProcurementService {
         let qtyOrdered = Number(line.qtyOrdered ?? (line as any).qty ?? 1);
         let unitPrice = Number(line.unitPrice ?? product?.basePurchasePrice ?? 0);
 
-        // Validate that chosen UoM is valid (either base UoM or registered conversion)
-        if (line.uomId && product?.baseUomId && line.uomId !== product.baseUomId) {
-          const conv = await this.db.productUomConversion.findFirst({
-            where: { productId: product.id, fromUomId: line.uomId },
-          });
-          if (!conv || Number(conv.conversionRatio) <= 0) {
-            throw new BadRequestException(
-              `Satuan '${line.uomId}' tidak valid atau belum memiliki konversi untuk produk '${product.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
-            );
-          }
-        }
+        // Validasi UoM terhadap master + snapshot rasio di baris PO (ANM-05)
+        const uomRatio = product
+          ? await this.inventoryService.resolveUomRatio(this.db, product, uomId)
+          : 1;
 
         let taxRate = Number(line.taxRate ?? 0);
         if ((!taxRate || isNaN(taxRate) || taxRate === 0) && Array.isArray(line.taxIds) && line.taxIds.length > 0) {
@@ -132,6 +125,7 @@ export class ProcurementService {
           productId: line.productId,
           variantId: line.variantId || null,
           uomId,
+          uomRatio,
           qtyOrdered: isNaN(qtyOrdered) ? 1 : qtyOrdered,
           unitPrice: isNaN(unitPrice) ? 0 : unitPrice,
           taxRate: isNaN(taxRate) ? 0 : taxRate,
@@ -316,8 +310,9 @@ export class ProcurementService {
     const enrichedLines = po.lines.map((line) => {
       const qtyOrdered = line.qtyOrdered;
       const baseUomId = line.product?.baseUomId || line.product?.baseUom?.id;
-      let poRatio = 1;
-      if (line.uomId && baseUomId && line.uomId !== baseUomId) {
+      // ANM-05: snapshot rasio baris PO diutamakan; data lama memakai master
+      let poRatio = Number((line as any).uomRatio) > 0 ? Number((line as any).uomRatio) : 1;
+      if (!(Number((line as any).uomRatio) > 0) && line.uomId && baseUomId && line.uomId !== baseUomId) {
         const conv = (line.product?.uomConversions || []).find((c: any) => c.fromUomId === line.uomId);
         if (conv && Number(conv.conversionRatio) > 0) {
           poRatio = Number(conv.conversionRatio);
@@ -683,7 +678,7 @@ export class ProcurementService {
           if (line.uomId && poLine.uomId && line.uomId !== poLine.uomId) {
             const inputRatio = uomRatioByLine.get(idx) ?? 1;
             const inBase = qtyReceivedInPoUom * inputRatio;
-            const poRatio = await this.inventoryService.resolveUomRatio(this.db, product, poLine.uomId);
+            const poRatio = await this.inventoryService.lineUomRatio(this.db, product, poLine.uomId, poLine.uomRatio);
             qtyReceivedInPoUom = poRatio > 0 ? inBase / poRatio : inBase;
           }
           const newQtyReceived = poLine.qtyReceived + qtyReceivedInPoUom;
@@ -1153,7 +1148,7 @@ export class ProcurementService {
         if (poLine) {
           let poLineReturnDelta = returnQty;
           if (poLine.uomId && receiptLine.product?.baseUomId && poLine.uomId !== receiptLine.product.baseUomId) {
-            const poRatio = await this.inventoryService.resolveUomRatio(this.db, receiptLine.product, poLine.uomId);
+            const poRatio = await this.inventoryService.lineUomRatio(this.db, receiptLine.product, poLine.uomId, poLine.uomRatio);
             if (poRatio > 0) {
               poLineReturnDelta = returnQty / poRatio;
             }

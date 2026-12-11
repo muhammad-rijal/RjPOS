@@ -131,7 +131,13 @@ export class InventoryService {
   // STOCK MOVEMENT LEDGER (IMMUTABLE APPEND-ONLY)
   // -------------------------------------------------------------------------
 
-  async recordMovement(organizationId: string, actorUserId: string, dto: RecordStockMovementDto, tx?: any) {
+  async recordMovement(
+    organizationId: string,
+    actorUserId: string,
+    dto: RecordStockMovementDto,
+    tx?: any,
+    opts?: { uomRatio?: number | null },
+  ) {
     const client = tx || this.db;
     const product = await client.product.findFirst({
       where: { id: dto.productId, organizationId },
@@ -231,15 +237,13 @@ export class InventoryService {
             ? (await client.productVariant.findUnique({ where: { id: dto.variantId } }))?.sku
             : null;
           const cleanCode = (varSku || product.sku || product.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-          const nextYear = new Date();
-          nextYear.setFullYear(nextYear.getFullYear() + 1);
           lot = await client.productLot.create({
             data: {
               organizationId,
               productId: product.id,
               variantId: dto.variantId || null,
               lotNumber: `LOT-${cleanCode}-${Date.now().toString().slice(-4)}`,
-              expiryDate: nextYear,
+              expiryDate: this.resolveAutoLotExpiry(product, dto.expiryDate),
             },
           });
         }
@@ -279,7 +283,8 @@ export class InventoryService {
     let unitCostInBase = dto.unitCost ?? product.basePurchasePrice;
 
     if (dto.uomId && dto.uomId !== product.baseUomId) {
-      const ratio = await this.resolveUomRatio(client, product, dto.uomId);
+      // ANM-05: snapshot rasio baris dokumen (bila dikirim) diutamakan daripada master
+      const ratio = await this.lineUomRatio(client, product, dto.uomId, opts?.uomRatio);
       qtyInBase = dto.quantity * ratio;
       unitCostInBase = unitCostInBase / ratio;
     }
@@ -748,6 +753,44 @@ export class InventoryService {
     }
 
     return allocations;
+  }
+
+  /**
+   * ANM-05: rasio UoM sebuah baris transaksi. Snapshot di baris (uomRatio) diutamakan agar
+   * perubahan master tidak mengubah histori; baris lama tanpa snapshot memakai master.
+   */
+  async lineUomRatio(
+    client: any,
+    product: { id: string; name: string; baseUomId: string | null },
+    uomId: string | null | undefined,
+    snapshot?: number | null,
+  ): Promise<number> {
+    if (snapshot !== null && snapshot !== undefined && Number(snapshot) > 0) return Number(snapshot);
+    return this.resolveUomRatio(client, product, uomId);
+  }
+
+  /**
+   * Expiry untuk lot yang dibuat otomatis (opname/penyesuaian), ANM-13:
+   * tanggal input pengguna > hari ini + masa simpan produk (shelfLifeDays).
+   * Produk ber-expiry tanpa keduanya ditolak; produk tanpa expiry tidak diberi tanggal fiktif.
+   */
+  resolveAutoLotExpiry(
+    product: { name: string; isExpiryTracked?: boolean | null; shelfLifeDays?: number | null },
+    explicitExpiry?: string | Date | null,
+  ): Date | null {
+    const parsed = explicitExpiry ? parseSafeExpiryDate(explicitExpiry as any) : null;
+    if (parsed) return parsed;
+    if (product.shelfLifeDays && product.shelfLifeDays > 0) {
+      const exp = new Date();
+      exp.setDate(exp.getDate() + product.shelfLifeDays);
+      return exp;
+    }
+    if (product.isExpiryTracked) {
+      throw new BadRequestException(
+        `Produk ${product.name} wajib memiliki tanggal kedaluwarsa. Isi tanggal kedaluwarsa lot atau atur masa simpan di master produk.`,
+      );
+    }
+    return null;
   }
 
   /**
@@ -2554,9 +2597,7 @@ export class InventoryService {
                 ? (await this.db.productVariant.findUnique({ where: { id: line.variantId } }))?.sku
                 : null;
               const cleanCode = (varSku || product.sku || product.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-              const nextYear = new Date();
-              nextYear.setFullYear(nextYear.getFullYear() + 1);
-              const expDate = parseSafeExpiryDate(line.newExpiryDate || line.expiryDate) || nextYear;
+              const expDate = this.resolveAutoLotExpiry(product, line.newExpiryDate || line.expiryDate);
               const newLot = await this.db.productLot.create({
                 data: {
                   organizationId,
@@ -2664,15 +2705,13 @@ export class InventoryService {
                   ? (await tx.productVariant.findUnique({ where: { id: line.variantId } }))?.sku
                   : null;
                 const cleanCode = (varSku || prod.sku || prod.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-                const nextYear = new Date();
-                nextYear.setFullYear(nextYear.getFullYear() + 1);
                 lot = await tx.productLot.create({
                   data: {
                     organizationId,
                     productId: prod.id,
                     variantId: line.variantId || null,
                     lotNumber: `LOT-${cleanCode}-${Date.now().toString().slice(-4)}`,
-                    expiryDate: nextYear,
+                    expiryDate: this.resolveAutoLotExpiry(prod, (line as any).newExpiryDate || (line as any).expiryDate),
                   },
                 });
               }
@@ -3081,15 +3120,13 @@ export class InventoryService {
                   ? (await tx.productVariant.findUnique({ where: { id: line.variantId } }))?.sku
                   : null;
                 const cleanCode = (varSku || prod.sku || prod.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-                const nextYear = new Date();
-                nextYear.setFullYear(nextYear.getFullYear() + 1);
                 lot = await tx.productLot.create({
                   data: {
                     organizationId,
                     productId: prod.id,
                     variantId: line.variantId || null,
                     lotNumber: `LOT-${cleanCode}-${Date.now().toString().slice(-4)}`,
-                    expiryDate: nextYear,
+                    expiryDate: this.resolveAutoLotExpiry(prod),
                   },
                 });
               }
