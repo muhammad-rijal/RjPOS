@@ -707,7 +707,7 @@ function PurchaseReturnsContent() {
                               <td>
                                 <strong>{line.productName}</strong>
                                 {line.variantName && (
-                                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                                     {locale === 'id' ? 'Varian' : 'Variant'}: {line.variantName}
                                   </div>
                                 )}

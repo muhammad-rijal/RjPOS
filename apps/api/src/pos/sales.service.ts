@@ -644,6 +644,7 @@ export class SalesService {
               variantId: bomItem.variantId ?? null,
               uomId: bomItem.uomId ?? null,
               quantity: qtyInBomUom,
+              movementType: 'KITCHEN_CONSUME',
               referenceType: 'KITCHEN_CONSUME',
               referenceId: ol.id,
               notes: `Potong Resep BoM KiT (ON_PAYMENT) ${ol.product.name} x${ol.quantity} [${salesOrder.orderNumber}]`,
@@ -690,19 +691,9 @@ export class SalesService {
 
         if (line.product.type === 'STORABLE' && !hasActiveKitBom) {
           // Resolve conversion to Base UOM (Stock ledger & balances are ALWAYS recorded in Base UOM)
-          let lineQtyInBase = line.quantity;
-          if (line.uomId && line.uomId !== line.product.baseUomId) {
-            const conversion = await tx.productUomConversion.findFirst({
-              where: {
-                productId: line.productId,
-                fromUomId: line.uomId,
-              },
-            });
-            if (conversion) {
-              const ratio = Number(conversion.conversionRatio) || 1;
-              lineQtyInBase = line.quantity * ratio;
-            }
-          }
+          // ANM-05: rasio sama dengan snapshot di SalesOrderLine (master; tolak bila konversi hilang)
+          let lineQtyInBase =
+            line.quantity * (await this.inventoryService.resolveUomRatio(tx, line.product, line.uomId || line.product.baseUomId));
 
           // In restaurant outlet, check if this storable product was already deducted earlier
           // (e.g. via ON_SEND_ORDER or ON_START_COOKING)

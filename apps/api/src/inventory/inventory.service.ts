@@ -859,7 +859,7 @@ export class InventoryService {
   }
 
   /**
-   * Jalur tunggal potong stok konsumsi (resep BoM KiT / menu restoran / dapur):
+   * Shared core: potong stok keluar (dipakai jalur restoran KITCHEN_CONSUME dan SO TOP back-office OUT):
    * konversi UoM master -> alokasi lot FEFO/FIFO (lewati lot kedaluwarsa) -> kebijakan stok minus -> recordMovement.
    * Hanya produk STORABLE yang dipotong (konsisten dengan recordMovement).
    */
@@ -875,7 +875,8 @@ export class InventoryService {
       quantity: number;
       /** Lot pilihan pengguna. Bila diisi, alokasi otomatis dilewati. */
       lotId?: string | null;
-      movementType?: string;
+      /** Wajib eksplisit: KITCHEN_CONSUME (jalur restoran) atau OUT (penjualan back-office) */
+      movementType: string;
       referenceType: string;
       referenceId: string;
       notes?: string;
@@ -971,7 +972,7 @@ export class InventoryService {
           productId: product.id,
           variantId: params.variantId ?? undefined,
           lotId: lotId ?? undefined,
-          movementType: params.movementType ?? 'KITCHEN_CONSUME',
+          movementType: params.movementType,
           quantity: qty,
           unitCost,
           referenceType: params.referenceType,

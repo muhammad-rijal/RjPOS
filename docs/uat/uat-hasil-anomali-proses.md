@@ -76,6 +76,19 @@ docker compose -f docker-compose.dev.yml restart rjpos-dev-api
 10. **Stock opname** produk ber-expiry yang belum pernah punya lot dan tidak punya masa simpan akan ditolak. Isi tanggal kedaluwarsa atau atur masa simpan di master produk.
 11. **Ubah rasio konversi di master** tidak lagi mengubah qty transaksi yang sudah tercatat setelah perbaikan ini. Transaksi lama (sebelum migrasi) tetap memakai rasio master.
 
+**Kepatuhan aturan (AGENTS.md & `.agents/rules/*`), dicek 11 Desember 2026:**
+
+| Aturan | Hasil |
+|---|---|
+| Jalur restoran hanya aktif di outlet RESTAURANT | ✅ Potong resep saat bayar ada di blok `isRestaurantOutlet`. Food waste hanya di cabang restoran (void/retur). KDS hanya untuk tiket dapur. **Ditambahkan:** `sendCartToKitchen` kini menolak outlet non-restoran (sebelumnya tanpa guard; checkout retail tidak memanggilnya) |
+| Shared core tidak berbau restoran | ✅ `consumeStock` (InventoryService) wajib menerima `movementType` eksplisit: `KITCHEN_CONSUME` dari jalur restoran, `OUT` dari SO TOP |
+| Nol regresi retail | ⚠️ Perubahan di jalur bersama yang **wajib diuji regresi retail**: lot kedaluwarsa tidak dialokasikan; `canBeSold` di keranjang; pajak dari produk (bukan channel); snapshot `uomRatio` saat checkout & void/retur memakai snapshot; checkout memakai rasio master tanpa fallback diam-diam ke 1 |
+| Kolom baru pada model inti wajib nullable | ✅ Semua kolom baru nullable (`uomRatio`, `lotId`, `variantId`) |
+| Ledger stok immutable | ✅ Tidak ada update/hapus StockMovement; semua mutasi baru lewat `recordMovement` |
+| Lot FEFO/FIFO wajib untuk produk lot | ✅ Semua jalur potong stok memakai `allocateStock` atau lot pilihan yang divalidasi |
+| UI: i18n, token tema, tanpa `window.confirm` | ✅ Label baru memakai `locale`; warna memakai token (`--text-muted`, menggantikan `--text-secondary` yang tidak terdefinisi); tidak ada warna hardcode |
+| Backend: `@ApiPropertyOptional` bertipe, nama field sesuai schema | ✅ DTO `variantId` bertipe `String`; `tsc` API bersih |
+
 **Berkas yang diubah:**
 - `apps/api/src/inventory/inventory.service.ts`: `allocateStock` (param `tx`, lewati lot expired), `resolveUomRatio`, `consumeStock`, dan `recordMovement`.
 - `apps/api/src/restaurant/restaurant.service.ts`: `deductKitBomForOrderLineTx`.

@@ -3031,6 +3031,11 @@ export class PosCartService {
       );
     }
 
+    // Batas domain: kirim ke dapur/KDS hanya untuk outlet RESTAURANT (restaurant_retail_boundary.md)
+    if (cart.outlet?.outletType !== 'RESTAURANT') {
+      throw new BadRequestException('Kirim pesanan ke dapur hanya tersedia untuk outlet bertipe Restoran.');
+    }
+
     if (cart.diningType === 'DINE_IN' && !cart.tableId) {
       throw new BadRequestException(
         'Untuk pesanan Makan di Tempat (Dine-in), pilih Nomor Meja terlebih dahulu sebelum mengirim pesanan ke dapur.',
@@ -3407,6 +3412,7 @@ export class PosCartService {
                   variantId: bomItem.variantId ?? null,
                   uomId: bomItem.uomId ?? null,
                   quantity: qtyInBomUom,
+                  movementType: 'KITCHEN_CONSUME',
                   referenceType: 'KITCHEN_CONSUME',
                   referenceId: item.orderLine.id,
                   notes: `Potong Resep BoM KiT (ON_SEND_ORDER) ${item.cartLine.product.name} x${item.cartLine.quantity} [${ticket.ticketNumber}]`,
@@ -3420,6 +3426,7 @@ export class PosCartService {
                 variantId: item.cartLine.variantId ?? null,
                 uomId: item.cartLine.uomId ?? null,
                 quantity: Number(item.cartLine.quantity),
+                movementType: 'KITCHEN_CONSUME',
                 referenceType: 'KITCHEN_CONSUME',
                 referenceId: item.orderLine.id,
                 notes: `Potong Stok Menu (ON_SEND_ORDER) ${item.cartLine.product.name} x${item.cartLine.quantity} [${ticket.ticketNumber}]`,
@@ -3486,6 +3493,7 @@ export class PosCartService {
                   variantId: bomItem.variantId ?? null,
                   uomId: bomItem.uomId ?? null,
                   quantity: qtyInBomUom,
+                  movementType: 'KITCHEN_CONSUME',
                   referenceType: 'KITCHEN_CONSUME',
                   referenceId: unrouted.orderLine.id,
                   notes: `Potong Resep BoM KiT (UNROUTED ON_SEND_ORDER) ${unrouted.cartLine.product.name} x${unrouted.cartLine.quantity}`,
@@ -3499,6 +3507,7 @@ export class PosCartService {
                 variantId: unrouted.cartLine.variantId ?? null,
                 uomId: unrouted.cartLine.uomId ?? null,
                 quantity: Number(unrouted.cartLine.quantity),
+                movementType: 'KITCHEN_CONSUME',
                 referenceType: 'KITCHEN_CONSUME',
                 referenceId: unrouted.orderLine.id,
                 notes: `Potong Stok Menu (UNROUTED ON_SEND_ORDER) ${unrouted.cartLine.product.name} x${unrouted.cartLine.quantity}`,
