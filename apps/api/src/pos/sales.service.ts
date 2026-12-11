@@ -627,82 +627,23 @@ export class SalesService {
           });
           if (alreadyDeducted) continue;
 
+          // Jalur tunggal: konversi UoM master + alokasi lot FEFO/FIFO + kebijakan stok minus (InventoryService.consumeStock)
           const yieldQty = Math.max(0.0001, Number(kitBom.yieldQuantity || 1));
-          let parentRatio = 1;
-          if (ol.uomId && ol.product?.baseUomId && ol.uomId !== ol.product.baseUomId) {
-            const pConv = await tx.productUomConversion.findFirst({
-              where: { productId: ol.productId, fromUomId: ol.uomId },
-            });
-            if (pConv && Number(pConv.conversionRatio) > 0) {
-              parentRatio = Number(pConv.conversionRatio);
-            }
-          }
+          const parentRatio = await this.inventoryService.resolveUomRatio(tx, ol.product, ol.uomId);
           const parentQtyInBase = Number(ol.quantity || 1) * parentRatio;
 
           for (const bomItem of kitBom.items) {
-            let bomItemRatio = 1;
-            if (bomItem.uomId && (bomItem as any).product?.baseUomId && bomItem.uomId !== (bomItem as any).product.baseUomId) {
-              const conv = await tx.productUomConversion.findFirst({
-                where: { productId: bomItem.productId, fromUomId: bomItem.uomId },
-              });
-              if (conv && Number(conv.conversionRatio) > 0) {
-                bomItemRatio = Number(conv.conversionRatio);
-              }
-            }
-            const rawQtyNeeded = ((Number(bomItem.quantity || 0) * bomItemRatio) / yieldQty) * parentQtyInBase;
-            if (rawQtyNeeded <= 0) continue;
-            const rawBalance = await tx.stockBalance.findFirst({
-              where: {
-                organizationId,
-                warehouseId: cart.warehouseId,
-                productId: bomItem.productId,
-              },
-              orderBy: { qtyOnHand: 'desc' },
-            });
-
-            const rawCost = Number(rawBalance?.avgCost ?? bomItem.product?.basePurchasePrice ?? 0);
-
-            if (rawBalance) {
-              const newOnHand = rawBalance.qtyOnHand - rawQtyNeeded;
-              await tx.stockBalance.update({
-                where: { id: rawBalance.id },
-                data: {
-                  qtyOnHand: newOnHand,
-                  qtyAvailable: newOnHand - rawBalance.qtyReserved,
-                },
-              });
-            } else {
-              await tx.stockBalance.create({
-                data: {
-                  organizationId,
-                  warehouseId: cart.warehouseId,
-                  productId: bomItem.productId,
-                  variantId: bomItem.variantId ?? null,
-                  lotId: null,
-                  qtyOnHand: -rawQtyNeeded,
-                  qtyReserved: 0,
-                  qtyAvailable: -rawQtyNeeded,
-                  avgCost: rawCost,
-                },
-              });
-            }
-
-            await tx.stockMovement.create({
-              data: {
-                organizationId,
-                warehouseId: cart.warehouseId,
-                productId: bomItem.productId,
-                variantId: bomItem.variantId ?? null,
-                lotId: rawBalance?.lotId ?? null,
-                movementType: 'KITCHEN_CONSUME' as any,
-                quantity: -Math.abs(rawQtyNeeded),
-                unitCost: rawCost,
-                totalCost: rawQtyNeeded * rawCost,
-                referenceType: 'KITCHEN_CONSUME',
-                referenceId: ol.id,
-                notes: `Potong Resep BoM KiT (ON_PAYMENT) ${ol.product.name} x${ol.quantity} [${salesOrder.orderNumber}]`,
-                actorUserId: cashierUserId,
-              },
+            const qtyInBomUom = (Number(bomItem.quantity || 0) / yieldQty) * parentQtyInBase;
+            if (qtyInBomUom <= 0) continue;
+            await this.inventoryService.consumeStock(tx, organizationId, cashierUserId, {
+              warehouseId: cart.warehouseId,
+              productId: bomItem.productId,
+              variantId: bomItem.variantId ?? null,
+              uomId: bomItem.uomId ?? null,
+              quantity: qtyInBomUom,
+              referenceType: 'KITCHEN_CONSUME',
+              referenceId: ol.id,
+              notes: `Potong Resep BoM KiT (ON_PAYMENT) ${ol.product.name} x${ol.quantity} [${salesOrder.orderNumber}]`,
             });
           }
         }
@@ -1476,6 +1417,7 @@ export class SalesService {
               salesOrderId: order.orderNumber,
               productId: line.productId,
               variantId: line.variantId ?? null,
+              lotId: await this.inventoryService.resolveConsumedLotId(tx, organizationId, line.id, line.productId, line.lotId),
               quantity: line.quantity,
               unitCost,
               totalCost: line.quantity * unitCost,
@@ -1719,6 +1661,7 @@ export class SalesService {
               salesOrderId: order.orderNumber,
               productId: orderLine.productId,
               variantId: orderLine.variantId ?? null,
+              lotId: await this.inventoryService.resolveConsumedLotId(tx, organizationId, orderLine.id, orderLine.productId, orderLine.lotId),
               quantity: retItem.quantity,
               unitCost,
               totalCost: retItem.quantity * unitCost,
@@ -2448,6 +2391,9 @@ export class SalesService {
           where: { id: line.productId },
           include: { variants: { where: { isActive: true } } },
         });
+        if (prod && prod.canBeSold === false) {
+          throw new BadRequestException(`Produk "${prod.name}" tidak diatur sebagai produk yang dapat dijual.`);
+        }
         if (prod?.hasVariants && prod.variants.length > 0 && !line.variantId) {
           throw new BadRequestException(
             `Produk "${prod.name}" memiliki varian. Pemilihan varian wajib dilakukan.`,
@@ -3074,6 +3020,9 @@ export class SalesService {
           where: { id: line.productId },
           include: { variants: { where: { isActive: true } } },
         });
+        if (prod && prod.canBeSold === false) {
+          throw new BadRequestException(`Produk "${prod.name}" tidak diatur sebagai produk yang dapat dijual.`);
+        }
         if (prod?.hasVariants && prod.variants.length > 0 && !line.variantId) {
           throw new BadRequestException(
             `Produk "${prod.name}" memiliki varian. Pemilihan varian wajib dilakukan.`,
@@ -3189,6 +3138,36 @@ export class SalesService {
           lines: { include: { product: true, uom: true } },
         },
       });
+
+      // ANM-06: SO TOP langsung terkonfirmasi (status COMPLETED) -> stok dipotong saat itu juga,
+      // memakai lot pilihan (atau FEFO/FIFO), konversi UoM master, dan kebijakan stok minus.
+      // Void/retur SO mengembalikan stok ke line.lotId, sehingga lot & unitCost baris diperbarui di sini.
+      if (!resolvedWarehouseId) {
+        throw new BadRequestException('Gudang untuk Sales Order tidak ditemukan; stok tidak dapat dipotong.');
+      }
+      for (const line of salesOrder.lines) {
+        const res = await this.inventoryService.consumeStock(tx, organizationId, actorUserId, {
+          warehouseId: resolvedWarehouseId,
+          productId: line.productId,
+          variantId: line.variantId ?? null,
+          uomId: line.uomId || null,
+          quantity: Number(line.quantity),
+          lotId: line.lotId ?? null,
+          movementType: 'OUT',
+          referenceType: 'SALES_ORDER',
+          referenceId: orderNumber,
+          notes: `Sales Order TOP ${orderNumber}`,
+        });
+        if (res.movements === 0) continue;
+        const firstLotId = res.allocations.find((a) => a.lotId)?.lotId ?? null;
+        await tx.salesOrderLine.update({
+          where: { id: line.id },
+          data: {
+            unitCost: res.qtyInBase > 0 ? res.totalCost / res.qtyInBase : 0,
+            ...(!line.lotId && firstLotId ? { lotId: firstLotId } : {}),
+          },
+        });
+      }
 
       await this.audit.record({
         organizationId,
@@ -3612,6 +3591,7 @@ export class SalesService {
           arAllocations: true,
           customerDebts: true,
           lines: true,
+          salesOrder: { select: { orderType: true } },
         },
       });
 
@@ -3657,7 +3637,10 @@ export class SalesService {
       }
 
       // 4. Reverse inventory stock movements for invoice lines (with UoM conversion to Base UoM)
-      for (const line of invoice.lines) {
+      // Faktur dari SO TOP tidak memotong stok (stok dipotong saat SO dikonfirmasi),
+      // sehingga batal faktur tidak me-restock; pengembalian stok lewat void/retur SO.
+      const invoiceOwnsStock = invoice.salesOrder?.orderType !== 'TOP_CREDIT';
+      for (const line of invoiceOwnsStock ? invoice.lines : []) {
         const product = await tx.product.findUnique({ where: { id: line.productId } });
         if (product && product.type === 'STORABLE' && invoice.warehouseId) {
           let qtyInBase = line.quantity;

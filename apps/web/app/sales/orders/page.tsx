@@ -404,7 +404,12 @@ function SalesOrdersContent() {
       updated[index].lotId = '';
       updated[index].uomId = (prod as any)?.baseUomId || (prod as any)?.baseUom?.id || '';
       updated[index].unitPrice = price;
-      if (!updated[index].taxRate && defaultSalesTax) {
+      // Pajak jual diambil dari master produk; bila tidak diatur, pakai pajak jual default organisasi
+      const productTaxIds: string[] = Array.isArray((prod as any)?.salesTaxIds) ? (prod as any).salesTaxIds : [];
+      const productTaxes = taxes.filter((tax) => productTaxIds.includes(tax.id));
+      if (productTaxes.length > 0) {
+        updated[index].taxRate = productTaxes.reduce((sum, tax) => sum + Number(tax.rate || 0), 0);
+      } else if (defaultSalesTax) {
         updated[index].taxRate = Number(defaultSalesTax.rate);
       }
     }

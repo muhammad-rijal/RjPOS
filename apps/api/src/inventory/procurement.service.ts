@@ -70,8 +70,13 @@ export class ProcurementService {
       dto.lines.map(async (line) => {
         const product = await this.db.product.findUnique({
           where: { id: line.productId },
-          select: { id: true, name: true, hasVariants: true, baseUomId: true, basePurchasePrice: true },
+          select: { id: true, name: true, hasVariants: true, baseUomId: true, basePurchasePrice: true, canBePurchased: true },
         });
+
+        // Master flag "Dapat Dibeli" ditegakkan di backend
+        if (product && product.canBePurchased === false) {
+          throw new BadRequestException(`Produk "${product.name}" tidak diatur sebagai produk yang dapat dibeli.`);
+        }
 
         if (product?.hasVariants && !line.variantId) {
           const activeVariantsCount = await this.db.productVariant.count({
@@ -555,7 +560,35 @@ export class ProcurementService {
 
     const receiptLinesToCreate = [];
 
-    for (const line of dto.lines) {
+    // Validasi seluruh baris sebelum ada mutasi stok (hindari GRN tercatat sebagian):
+    // UoM wajib punya konversi di master, expiry wajib untuk produk ber-expiry.
+    const uomRatioByLine = new Map<number, number>();
+    const expiryByLine = new Map<number, string | undefined>();
+    for (const [idx, line] of dto.lines.entries()) {
+      const product = await this.db.product.findFirst({
+        where: { id: line.productId, organizationId },
+      });
+      if (!product) {
+        throw new NotFoundException(`Product ${line.productId} not found`);
+      }
+      uomRatioByLine.set(idx, await this.inventoryService.resolveUomRatio(this.db, product, line.uomId));
+
+      let expiryDate: string | undefined = line.expiryDate || undefined;
+      if (product.isLotTracked && product.isExpiryTracked && !expiryDate) {
+        if (product.shelfLifeDays && product.shelfLifeDays > 0) {
+          const exp = new Date();
+          exp.setDate(exp.getDate() + product.shelfLifeDays);
+          expiryDate = exp.toISOString().slice(0, 10);
+        } else {
+          throw new BadRequestException(
+            `Produk ${product.name} wajib mengisi tanggal kedaluwarsa (atau atur masa simpan di master produk).`,
+          );
+        }
+      }
+      expiryByLine.set(idx, expiryDate);
+    }
+
+    for (const [idx, line] of dto.lines.entries()) {
       const product = await this.db.product.findFirst({
         where: { id: line.productId, organizationId },
       });
@@ -563,13 +596,14 @@ export class ProcurementService {
         throw new NotFoundException(`Product ${line.productId} not found`);
       }
 
+      // Lot hanya untuk produk lot-tracked (nomor lot pada produk non-lot diabaikan)
       let lotId: string | null = null;
-      if (product.isLotTracked || line.lotNumber) {
+      if (product.isLotTracked) {
         const lotNumber = line.lotNumber || `LOT-${Date.now()}`;
         const lot = await this.inventoryService.createLot(organizationId, receivedById, {
           productId: line.productId,
           lotNumber,
-          expiryDate: line.expiryDate,
+          expiryDate: expiryByLine.get(idx),
           supplierId: dto.supplierId,
         });
         lotId = lot.id;
@@ -599,15 +633,11 @@ export class ProcurementService {
       }
 
       if (line.uomId && product.baseUomId && line.uomId !== product.baseUomId) {
-        const conv = await this.db.productUomConversion.findFirst({
-          where: { productId: product.id, fromUomId: line.uomId },
-        });
-        const ratio = Number(conv?.conversionRatio) || 1;
-        if (ratio > 0) {
-          qtyReceived = qtyReceived * ratio;
-          unitCost = unitCost / ratio;
-          uomIdToUse = product.baseUomId;
-        }
+        // Rasio dari master (sudah divalidasi di atas; tidak ada fallback rasio 1)
+        const ratio = uomRatioByLine.get(idx) ?? 1;
+        qtyReceived = qtyReceived * ratio;
+        unitCost = unitCost / ratio;
+        uomIdToUse = product.baseUomId;
       }
 
       let resolvedVariantId = line.variantId;
@@ -651,15 +681,9 @@ export class ProcurementService {
         if (poLine) {
           let qtyReceivedInPoUom = Number(line.qtyReceived ?? (line as any).qty ?? 1);
           if (line.uomId && poLine.uomId && line.uomId !== poLine.uomId) {
-            const inputConv = await this.db.productUomConversion.findFirst({
-              where: { productId: product.id, fromUomId: line.uomId },
-            });
-            const inputRatio = Number(inputConv?.conversionRatio) || 1;
+            const inputRatio = uomRatioByLine.get(idx) ?? 1;
             const inBase = qtyReceivedInPoUom * inputRatio;
-            const poConv = await this.db.productUomConversion.findFirst({
-              where: { productId: product.id, fromUomId: poLine.uomId },
-            });
-            const poRatio = Number(poConv?.conversionRatio) || 1;
+            const poRatio = await this.inventoryService.resolveUomRatio(this.db, product, poLine.uomId);
             qtyReceivedInPoUom = poRatio > 0 ? inBase / poRatio : inBase;
           }
           const newQtyReceived = poLine.qtyReceived + qtyReceivedInPoUom;
@@ -815,6 +839,7 @@ export class ProcurementService {
               },
             },
             lot: true,
+            variant: { select: { id: true, name: true } },
             uom: true,
             poLine: true,
           },
@@ -861,6 +886,8 @@ export class ProcurementService {
           const notes = m.notes || '';
           return (
             m.productId === line.productId &&
+            (m.variantId ?? null) === (line.variantId ?? null) &&
+            (!line.lotId || m.lotId === line.lotId) &&
             (notes.includes(receipt.receiptNumber) || notes.includes(receipt.id))
           );
         });
@@ -873,6 +900,7 @@ export class ProcurementService {
             organizationId,
             warehouseId: receipt.warehouseId,
             productId: line.productId,
+            variantId: line.variantId ?? null,
             lotId: line.lotId ?? null,
           },
         });
@@ -898,6 +926,8 @@ export class ProcurementService {
           poLineId: line.poLineId,
           productId: line.productId,
           productName: line.product.name,
+          variantId: line.variantId ?? null,
+          variantName: (line as any).variant?.name ?? null,
           sku: line.product.sku,
           code: line.product.code,
           lotId: line.lotId,
@@ -1038,11 +1068,17 @@ export class ProcurementService {
         throw new BadRequestException(`Produk tidak ditemukan dalam surat penerimaan barang ${receipt.receiptNumber}.`);
       }
 
-      // Calculate previously returned qty
+      // ANM-11: varian & lot retur mengikuti baris GRN
+      const returnVariantId: string | null = (receiptLine as any).variantId ?? (line as any).variantId ?? null;
+      const returnLotId: string | null = line.lotId ?? receiptLine.lotId ?? null;
+
+      // Calculate previously returned qty (per produk + varian + lot baris GRN)
       const prevReturns = existingReturns.filter((m) => {
         const notes = m.notes || '';
         return (
           m.productId === line.productId &&
+          (m.variantId ?? null) === returnVariantId &&
+          (!receiptLine.lotId || m.lotId === receiptLine.lotId) &&
           (notes.includes(receipt.receiptNumber) || notes.includes(receipt.id))
         );
       });
@@ -1061,7 +1097,8 @@ export class ProcurementService {
           organizationId,
           warehouseId,
           productId: line.productId,
-          lotId: line.lotId ?? receiptLine.lotId ?? null,
+          variantId: returnVariantId,
+          lotId: returnLotId,
         },
       });
       const availableStock = stockBalance?.qtyOnHand ?? 0;
@@ -1098,8 +1135,8 @@ export class ProcurementService {
       const movement = await this.inventoryService.recordMovement(organizationId, actorUserId, {
         warehouseId,
         productId: line.productId,
-        variantId: (line as any).variantId ?? (receiptLine as any).variantId ?? undefined,
-        lotId: line.lotId ?? receiptLine.lotId ?? undefined,
+        variantId: returnVariantId ?? undefined,
+        lotId: returnLotId ?? undefined,
         uomId: receiptLine.uomId,
         movementType: StockMovementTypeEnum.OUT,
         quantity: -Math.abs(returnQty),
@@ -1116,10 +1153,7 @@ export class ProcurementService {
         if (poLine) {
           let poLineReturnDelta = returnQty;
           if (poLine.uomId && receiptLine.product?.baseUomId && poLine.uomId !== receiptLine.product.baseUomId) {
-            const poConv = await this.db.productUomConversion.findFirst({
-              where: { productId: receiptLine.productId, fromUomId: poLine.uomId },
-            });
-            const poRatio = Number(poConv?.conversionRatio) || 1;
+            const poRatio = await this.inventoryService.resolveUomRatio(this.db, receiptLine.product, poLine.uomId);
             if (poRatio > 0) {
               poLineReturnDelta = returnQty / poRatio;
             }
@@ -1339,6 +1373,7 @@ export class ProcurementService {
               },
             },
             uom: true,
+            variant: { select: { id: true, name: true, sku: true } },
           },
         },
         receipts: {
@@ -1379,11 +1414,11 @@ export class ProcurementService {
       const qtyOrdered = line.qtyOrdered;
       const qtyReceived = line.qtyReceived;
 
-      // Calculate already billed quantity for this product in this PO
+      // Calculate already billed quantity for this product + variant in this PO (ANM-11)
       let alreadyBilledQty = 0;
       for (const inv of existingInvoices) {
         for (const invLine of inv.lines) {
-          if (invLine.productId === line.productId) {
+          if (invLine.productId === line.productId && (invLine.variantId ?? null) === (line.variantId ?? null)) {
             alreadyBilledQty += invLine.qty;
           }
         }
@@ -1406,6 +1441,8 @@ export class ProcurementService {
       return {
         poLineId: line.id,
         productId: line.productId,
+        variantId: line.variantId ?? null,
+        variantName: (line as any).variant?.name ?? null,
         productName: line.product.name,
         sku: line.product.sku,
         code: line.product.code,
@@ -1531,18 +1568,28 @@ export class ProcurementService {
       for (const line of requestedLines) {
         const product = await this.db.product.findUnique({
           where: { id: line.productId },
-          select: { id: true, name: true, baseUomId: true, invoicePolicy: true, basePurchasePrice: true },
+          select: { id: true, name: true, baseUomId: true, invoicePolicy: true, basePurchasePrice: true, hasVariants: true },
         });
         if (!product) throw new NotFoundException(`Produk ${line.productId} tidak ditemukan.`);
 
         const invoicePolicy = product.invoicePolicy || 'RECEIVED_QTY';
-        const poLine = po?.lines?.find((pl: any) => pl.productId === line.productId);
 
-        // Compute already billed qty
+        // ANM-11: baris dicocokkan per produk + varian. Bila varian tidak dikirim dan PO hanya punya
+        // satu baris untuk produk ini, varian diambil dari baris PO tersebut.
+        const productPoLines = (po?.lines || []).filter((pl: any) => pl.productId === line.productId);
+        let variantId: string | null = line.variantId || null;
+        if (!variantId && productPoLines.length === 1) variantId = productPoLines[0].variantId ?? null;
+        if (!variantId && product.hasVariants && productPoLines.length > 1) {
+          throw new BadRequestException(`Produk "${product.name}" memiliki beberapa varian di PO. Pilih varian pada baris faktur.`);
+        }
+        const sameItem = (x: any) => x.productId === line.productId && (x.variantId ?? null) === variantId;
+        const poLine = productPoLines.find(sameItem) ?? (variantId ? undefined : productPoLines[0]);
+
+        // Compute already billed qty (per produk + varian)
         let alreadyBilled = 0;
         for (const inv of existingInvoices) {
           for (const invLine of inv.lines) {
-            if (invLine.productId === line.productId) {
+            if (sameItem(invLine)) {
               alreadyBilled += invLine.qty;
             }
           }
@@ -1555,7 +1602,9 @@ export class ProcurementService {
 
         // Domain Guard by Invoice Policy
         if (invoicePolicy === 'RECEIVED_QTY') {
-          const qtyReceived = poLine ? poLine.qtyReceived : (receipt?.lines?.find((rl: any) => rl.productId === line.productId)?.qtyReceived ?? 0);
+          const qtyReceived = poLine
+            ? poLine.qtyReceived
+            : (receipt?.lines?.filter(sameItem).reduce((sum: number, rl: any) => sum + Number(rl.qtyReceived || 0), 0) ?? 0);
           const maxBillable = Math.max(0, qtyReceived - alreadyBilled);
 
           if (qtyReceived === 0) {
@@ -1587,6 +1636,7 @@ export class ProcurementService {
 
         linesToCreate.push({
           productId: line.productId,
+          variantId,
           uomId: line.uomId || poLine?.uomId || product.baseUomId || '',
           qty: qtyRequested,
           unitPrice,
@@ -1600,7 +1650,7 @@ export class ProcurementService {
         let alreadyBilled = 0;
         for (const inv of existingInvoices) {
           for (const invLine of inv.lines) {
-            if (invLine.productId === line.productId) {
+            if (invLine.productId === line.productId && (invLine.variantId ?? null) === (line.variantId ?? null)) {
               alreadyBilled += invLine.qty;
             }
           }
@@ -1615,6 +1665,7 @@ export class ProcurementService {
           subtotal += lineSubtotal;
           linesToCreate.push({
             productId: line.productId,
+            variantId: line.variantId ?? null,
             uomId: line.uomId,
             qty: maxBillable,
             unitPrice: line.unitPrice,

@@ -318,6 +318,23 @@ export class BomService {
       if (!p) {
         throw new NotFoundException(`Produk bahan baku (${item.productId}) tidak ditemukan.`);
       }
+      // ANM-09: bahan bervarian wajib menyebut varian; varian harus milik produk bahan
+      if (item.variantId) {
+        const v = await this.prisma.productVariant.findFirst({
+          where: { id: item.variantId, productId: item.productId, organizationId },
+          select: { id: true },
+        });
+        if (!v) {
+          throw new BadRequestException(`Varian yang dipilih bukan milik bahan baku '${p.name}'.`);
+        }
+      } else if (p.hasVariants) {
+        const activeVariants = await this.prisma.productVariant.count({
+          where: { productId: item.productId, organizationId, isActive: true },
+        });
+        if (activeVariants > 0) {
+          throw new BadRequestException(`Bahan baku '${p.name}' memiliki varian. Pilih varian bahan pada resep.`);
+        }
+      }
       if (item.uomId && item.uomId !== p.baseUomId) {
         const isValidConv = (p.uomConversions ?? []).some((c: any) => c.fromUomId === item.uomId && Number(c.conversionRatio) > 0);
         if (!isValidConv) {
@@ -446,6 +463,21 @@ export class BomService {
       for (const item of dto.items) {
         const p = productMap.get(item.productId);
         if (!p) throw new NotFoundException(`Produk komponen ${item.productId} tidak ditemukan.`);
+        // ANM-09: bahan bervarian wajib menyebut varian; varian harus milik produk bahan
+        if (item.variantId) {
+          const v = await this.prisma.productVariant.findFirst({
+            where: { id: item.variantId, productId: item.productId, organizationId },
+            select: { id: true },
+          });
+          if (!v) throw new BadRequestException(`Varian yang dipilih bukan milik bahan baku '${p.name}'.`);
+        } else if (p.hasVariants) {
+          const activeVariants = await this.prisma.productVariant.count({
+            where: { productId: item.productId, organizationId, isActive: true },
+          });
+          if (activeVariants > 0) {
+            throw new BadRequestException(`Bahan baku '${p.name}' memiliki varian. Pilih varian bahan pada resep.`);
+          }
+        }
         if (item.uomId && item.uomId !== p.baseUomId) {
           const isValidConv = (p.uomConversions ?? []).some((c: any) => c.fromUomId === item.uomId && Number(c.conversionRatio) > 0);
           if (!isValidConv) {
@@ -812,13 +844,8 @@ export class BomService {
       });
       if (!product) continue;
 
-      let conversionRatio = 1;
-      if (line.uomId && line.uomId !== product.baseUomId) {
-        const conv = product.uomConversions.find((c) => c.fromUomId === line.uomId);
-        if (conv && Number(conv.conversionRatio) > 0) {
-          conversionRatio = Number(conv.conversionRatio);
-        }
-      }
+      // Konversi UoM dari master (mendukung rantai; tolak bila konversi tidak terdaftar)
+      const conversionRatio = await this.inventoryService.resolveUomRatio(this.prisma, product, line.uomId);
 
       const qtyNeededInBase = Number(line.qtyRequired) * conversionRatio;
       const allocations = await this.inventoryService.allocateStock(
@@ -860,9 +887,16 @@ export class BomService {
       totalMaterialCost += lineTotalCost;
       const lineUnitCost = Number(line.qtyRequired) > 0 ? lineTotalCost / Number(line.qtyRequired) : 0;
 
+      // Traceability (ANM-10): simpan lot bahan utama (qty terbesar). Rincian multi-lot ada di StockMovement (referenceId = MO).
+      const primaryLotId =
+        [...allocations]
+          .filter((a) => a.lotId && a.qtyAllocated > 0)
+          .sort((a, b) => b.qtyAllocated - a.qtyAllocated)[0]?.lotId ?? null;
+
       await this.prisma.manufacturingOrderLine.update({
         where: { id: line.id },
         data: {
+          lotId: primaryLotId,
           qtyConsumed: line.qtyRequired,
           unitCost: lineUnitCost,
           totalCost: lineTotalCost,

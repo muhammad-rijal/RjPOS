@@ -27,6 +27,8 @@ interface ReturnableLine {
   poLineId?: string;
   productId: string;
   productName: string;
+  variantId?: string | null;
+  variantName?: string | null;
   sku: string;
   code?: string;
   lotId?: string;
@@ -704,6 +706,11 @@ function PurchaseReturnsContent() {
                             <tr key={line.id}>
                               <td>
                                 <strong>{line.productName}</strong>
+                                {line.variantName && (
+                                  <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                                    {locale === 'id' ? 'Varian' : 'Variant'}: {line.variantName}
+                                  </div>
+                                )}
                                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                                   SKU: {line.sku} {line.lotNumber ? `| Lot: ${line.lotNumber}` : ''}
                                 </div>

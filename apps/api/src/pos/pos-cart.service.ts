@@ -262,6 +262,12 @@ export class PosCartService {
       throw new NotFoundException('Product not found or inactive');
     }
 
+    // Master flag "Dapat Dijual" ditegakkan di backend (berlaku juga untuk scan barcode/SKU & API).
+    // Add-on/modifier (parentLineId) dikecualikan karena dijual sebagai bagian menu induk.
+    if (product.canBeSold === false && !dto.parentLineId) {
+      throw new BadRequestException(`Produk "${product.name}" tidak diatur sebagai produk yang dapat dijual.`);
+    }
+
     const resolvedVariantId = resolvedVariant ? resolvedVariant.id : (dto.variantId ?? null);
 
     // Check if product is marked Sold Out (86) at this outlet
@@ -3382,134 +3388,39 @@ export class PosCartService {
             });
             if (alreadyDeducted) continue;
 
+            // Jalur tunggal: konversi UoM master + alokasi lot FEFO/FIFO + kebijakan stok minus (InventoryService.consumeStock)
             const rawBom = item.cartLine.product?.bomParent;
             const kitBom = rawBom && rawBom.bomType === 'KIT' && rawBom.isActive ? rawBom : null;
             if (kitBom && kitBom.items && kitBom.items.length > 0) {
-              const yieldQty = Number(kitBom.yieldQuantity || 1);
-              let parentRatio = 1;
-              if (item.cartLine.uomId && item.cartLine.product?.baseUomId && item.cartLine.uomId !== item.cartLine.product.baseUomId) {
-                const pConv = await tx.productUomConversion.findFirst({
-                  where: { productId: item.cartLine.productId, fromUomId: item.cartLine.uomId },
-                });
-                if (pConv && Number(pConv.conversionRatio) > 0) {
-                  parentRatio = Number(pConv.conversionRatio);
-                }
-              }
+              const yieldQty = Math.max(0.0001, Number(kitBom.yieldQuantity || 1));
+              const parentRatio = await this.inventoryService.resolveUomRatio(tx, item.cartLine.product, item.cartLine.uomId);
               const parentQtyInBase = Number(item.cartLine.quantity) * parentRatio;
 
               for (const bomItem of kitBom.items) {
-                let bomItemRatio = 1;
-                if (bomItem.uomId && (bomItem as any).product?.baseUomId && bomItem.uomId !== (bomItem as any).product.baseUomId) {
-                  const conv = await tx.productUomConversion.findFirst({
-                    where: { productId: bomItem.productId, fromUomId: bomItem.uomId },
-                  });
-                  if (conv && Number(conv.conversionRatio) > 0) {
-                    bomItemRatio = Number(conv.conversionRatio);
-                  }
-                }
-                const rawQtyNeeded = ((Number(bomItem.quantity || 0) * bomItemRatio) / yieldQty) * parentQtyInBase;
-                if (rawQtyNeeded <= 0) continue;
-                const rawCost = Number(bomItem.product?.basePurchasePrice || 0);
-
-                const rawBalance = await tx.stockBalance.findFirst({
-                  where: {
-                    organizationId,
-                    warehouseId: targetWhId,
-                    productId: bomItem.productId,
-                  },
-                  orderBy: { qtyOnHand: 'desc' },
-                });
-
-                if (rawBalance) {
-                  const newOnHand = rawBalance.qtyOnHand - rawQtyNeeded;
-                  await tx.stockBalance.update({
-                    where: { id: rawBalance.id },
-                    data: {
-                      qtyOnHand: newOnHand,
-                      qtyAvailable: newOnHand - rawBalance.qtyReserved,
-                    },
-                  });
-                }
-
-                await tx.stockMovement.create({
-                  data: {
-                    organizationId,
-                    warehouseId: targetWhId,
-                    productId: bomItem.productId,
-                    movementType: 'KITCHEN_CONSUME' as any,
-                    quantity: -Math.abs(rawQtyNeeded),
-                    unitCost: rawCost,
-                    totalCost: rawQtyNeeded * rawCost,
-                    referenceType: 'KITCHEN_CONSUME',
-                    referenceId: item.orderLine.id,
-                    notes: `Potong Resep BoM KiT (ON_SEND_ORDER) ${item.cartLine.product.name} x${item.cartLine.quantity} [${ticket.ticketNumber}]`,
-                    actorUserId,
-                  },
+                const qtyInBomUom = (Number(bomItem.quantity || 0) / yieldQty) * parentQtyInBase;
+                if (qtyInBomUom <= 0) continue;
+                await this.inventoryService.consumeStock(tx, organizationId, actorUserId, {
+                  warehouseId: targetWhId,
+                  productId: bomItem.productId,
+                  variantId: bomItem.variantId ?? null,
+                  uomId: bomItem.uomId ?? null,
+                  quantity: qtyInBomUom,
+                  referenceType: 'KITCHEN_CONSUME',
+                  referenceId: item.orderLine.id,
+                  notes: `Potong Resep BoM KiT (ON_SEND_ORDER) ${item.cartLine.product.name} x${item.cartLine.quantity} [${ticket.ticketNumber}]`,
                 });
               }
             } else if (item.cartLine.product?.type === 'STORABLE') {
-              // Direct Storable item without BoM KiT (e.g. Canned Drink, Bottled Beverage, Retail Snack)
-              let lineQtyInBase = Number(item.cartLine.quantity);
-              if (item.cartLine.uomId && item.cartLine.uomId !== item.cartLine.product.baseUomId) {
-                const conversion = await tx.productUomConversion.findFirst({
-                  where: {
-                    productId: item.cartLine.productId,
-                    fromUomId: item.cartLine.uomId,
-                  },
-                });
-                if (conversion) {
-                  const ratio = Number(conversion.conversionRatio) || 1;
-                  lineQtyInBase = item.cartLine.quantity * ratio;
-                }
-              }
-
-              const rawBalance = await tx.stockBalance.findFirst({
-                where: {
-                  organizationId,
-                  warehouseId: targetWhId,
-                  productId: item.cartLine.productId,
-                },
-                orderBy: { qtyOnHand: 'desc' },
-              });
-
-              if (rawBalance) {
-                const newOnHand = rawBalance.qtyOnHand - lineQtyInBase;
-                await tx.stockBalance.update({
-                  where: { id: rawBalance.id },
-                  data: {
-                    qtyOnHand: newOnHand,
-                    qtyAvailable: newOnHand - rawBalance.qtyReserved,
-                  },
-                });
-              } else {
-                await tx.stockBalance.create({
-                  data: {
-                    organizationId,
-                    warehouseId: targetWhId,
-                    productId: item.cartLine.productId,
-                    qtyOnHand: -lineQtyInBase,
-                    qtyReserved: 0,
-                    qtyAvailable: -lineQtyInBase,
-                    avgCost: Number(item.cartLine.product?.basePurchasePrice || 0),
-                  },
-                });
-              }
-
-              const rawCost = Number(item.cartLine.product?.basePurchasePrice || 0);
-              await tx.stockMovement.create({
-                data: {
-                  organizationId,
-                  warehouseId: targetWhId,
-                  productId: item.cartLine.productId,
-                  movementType: 'KITCHEN_CONSUME' as any,
-                  quantity: -Math.abs(lineQtyInBase),
-                  unitCost: rawCost,
-                  totalCost: lineQtyInBase * rawCost,
-                  referenceType: 'KITCHEN_CONSUME',
-                  referenceId: item.orderLine.id,
-                  notes: `Potong Stok Menu (ON_SEND_ORDER) ${item.cartLine.product.name} x${item.cartLine.quantity} [${ticket.ticketNumber}]`,
-                  actorUserId,
-                },
+              // Produk storable tanpa BoM KiT (minuman kaleng, snack, dll.)
+              await this.inventoryService.consumeStock(tx, organizationId, actorUserId, {
+                warehouseId: targetWhId,
+                productId: item.cartLine.productId,
+                variantId: item.cartLine.variantId ?? null,
+                uomId: item.cartLine.uomId ?? null,
+                quantity: Number(item.cartLine.quantity),
+                referenceType: 'KITCHEN_CONSUME',
+                referenceId: item.orderLine.id,
+                notes: `Potong Stok Menu (ON_SEND_ORDER) ${item.cartLine.product.name} x${item.cartLine.quantity} [${ticket.ticketNumber}]`,
               });
             }
           }
@@ -3556,134 +3467,39 @@ export class PosCartService {
             });
             if (alreadyDeducted) continue;
 
+            // Jalur tunggal: konversi UoM master + alokasi lot FEFO/FIFO + kebijakan stok minus (InventoryService.consumeStock)
             const rawBom = unrouted.cartLine.product?.bomParent;
             const kitBom = rawBom && rawBom.bomType === 'KIT' && rawBom.isActive ? rawBom : null;
             if (kitBom && kitBom.items && kitBom.items.length > 0) {
-              const yieldQty = Number(kitBom.yieldQuantity || 1);
-              let parentRatio = 1;
-              if (unrouted.cartLine.uomId && unrouted.cartLine.product?.baseUomId && unrouted.cartLine.uomId !== unrouted.cartLine.product.baseUomId) {
-                const pConv = await tx.productUomConversion.findFirst({
-                  where: { productId: unrouted.cartLine.productId, fromUomId: unrouted.cartLine.uomId },
-                });
-                if (pConv && Number(pConv.conversionRatio) > 0) {
-                  parentRatio = Number(pConv.conversionRatio);
-                }
-              }
+              const yieldQty = Math.max(0.0001, Number(kitBom.yieldQuantity || 1));
+              const parentRatio = await this.inventoryService.resolveUomRatio(tx, unrouted.cartLine.product, unrouted.cartLine.uomId);
               const parentQtyInBase = Number(unrouted.cartLine.quantity) * parentRatio;
 
               for (const bomItem of kitBom.items) {
-                let bomItemRatio = 1;
-                if (bomItem.uomId && (bomItem as any).product?.baseUomId && bomItem.uomId !== (bomItem as any).product.baseUomId) {
-                  const conv = await tx.productUomConversion.findFirst({
-                    where: { productId: bomItem.productId, fromUomId: bomItem.uomId },
-                  });
-                  if (conv && Number(conv.conversionRatio) > 0) {
-                    bomItemRatio = Number(conv.conversionRatio);
-                  }
-                }
-                const rawQtyNeeded = ((Number(bomItem.quantity || 0) * bomItemRatio) / yieldQty) * parentQtyInBase;
-                if (rawQtyNeeded <= 0) continue;
-                const rawCost = Number(bomItem.product?.basePurchasePrice || 0);
-
-                const rawBalance = await tx.stockBalance.findFirst({
-                  where: {
-                    organizationId,
-                    warehouseId: unroutedWhId,
-                    productId: bomItem.productId,
-                  },
-                  orderBy: { qtyOnHand: 'desc' },
-                });
-
-                if (rawBalance) {
-                  const newOnHand = rawBalance.qtyOnHand - rawQtyNeeded;
-                  await tx.stockBalance.update({
-                    where: { id: rawBalance.id },
-                    data: {
-                      qtyOnHand: newOnHand,
-                      qtyAvailable: newOnHand - rawBalance.qtyReserved,
-                    },
-                  });
-                }
-
-                await tx.stockMovement.create({
-                  data: {
-                    organizationId,
-                    warehouseId: unroutedWhId,
-                    productId: bomItem.productId,
-                    movementType: 'KITCHEN_CONSUME' as any,
-                    quantity: -Math.abs(rawQtyNeeded),
-                    unitCost: rawCost,
-                    totalCost: rawQtyNeeded * rawCost,
-                    referenceType: 'KITCHEN_CONSUME',
-                    referenceId: unrouted.orderLine.id,
-                    notes: `Potong Resep BoM KiT (UNROUTED ON_SEND_ORDER) ${unrouted.cartLine.product.name} x${unrouted.cartLine.quantity}`,
-                    actorUserId,
-                  },
+                const qtyInBomUom = (Number(bomItem.quantity || 0) / yieldQty) * parentQtyInBase;
+                if (qtyInBomUom <= 0) continue;
+                await this.inventoryService.consumeStock(tx, organizationId, actorUserId, {
+                  warehouseId: unroutedWhId,
+                  productId: bomItem.productId,
+                  variantId: bomItem.variantId ?? null,
+                  uomId: bomItem.uomId ?? null,
+                  quantity: qtyInBomUom,
+                  referenceType: 'KITCHEN_CONSUME',
+                  referenceId: unrouted.orderLine.id,
+                  notes: `Potong Resep BoM KiT (UNROUTED ON_SEND_ORDER) ${unrouted.cartLine.product.name} x${unrouted.cartLine.quantity}`,
                 });
               }
             } else if (unrouted.cartLine.product?.type === 'STORABLE') {
-              // Direct Storable item without BoM KiT (Unrouted)
-              let lineQtyInBase = Number(unrouted.cartLine.quantity);
-              if (unrouted.cartLine.uomId && unrouted.cartLine.uomId !== unrouted.cartLine.product.baseUomId) {
-                const conversion = await tx.productUomConversion.findFirst({
-                  where: {
-                    productId: unrouted.cartLine.productId,
-                    fromUomId: unrouted.cartLine.uomId,
-                  },
-                });
-                if (conversion) {
-                  const ratio = Number(conversion.conversionRatio) || 1;
-                  lineQtyInBase = unrouted.cartLine.quantity * ratio;
-                }
-              }
-
-              const rawBalance = await tx.stockBalance.findFirst({
-                where: {
-                  organizationId,
-                  warehouseId: unroutedWhId,
-                  productId: unrouted.cartLine.productId,
-                },
-                orderBy: { qtyOnHand: 'desc' },
-              });
-
-              if (rawBalance) {
-                const newOnHand = rawBalance.qtyOnHand - lineQtyInBase;
-                await tx.stockBalance.update({
-                  where: { id: rawBalance.id },
-                  data: {
-                    qtyOnHand: newOnHand,
-                    qtyAvailable: newOnHand - rawBalance.qtyReserved,
-                  },
-                });
-              } else {
-                await tx.stockBalance.create({
-                  data: {
-                    organizationId,
-                    warehouseId: unroutedWhId,
-                    productId: unrouted.cartLine.productId,
-                    qtyOnHand: -lineQtyInBase,
-                    qtyReserved: 0,
-                    qtyAvailable: -lineQtyInBase,
-                    avgCost: Number(unrouted.cartLine.product?.basePurchasePrice || 0),
-                  },
-                });
-              }
-
-              const rawCost = Number(unrouted.cartLine.product?.basePurchasePrice || 0);
-              await tx.stockMovement.create({
-                data: {
-                  organizationId,
-                  warehouseId: unroutedWhId,
-                  productId: unrouted.cartLine.productId,
-                  movementType: 'KITCHEN_CONSUME' as any,
-                  quantity: -Math.abs(lineQtyInBase),
-                  unitCost: rawCost,
-                  totalCost: lineQtyInBase * rawCost,
-                  referenceType: 'KITCHEN_CONSUME',
-                  referenceId: unrouted.orderLine.id,
-                  notes: `Potong Stok Menu (UNROUTED ON_SEND_ORDER) ${unrouted.cartLine.product.name} x${unrouted.cartLine.quantity}`,
-                  actorUserId,
-                },
+              // Produk storable tanpa BoM KiT (minuman kaleng, snack, dll.)
+              await this.inventoryService.consumeStock(tx, organizationId, actorUserId, {
+                warehouseId: unroutedWhId,
+                productId: unrouted.cartLine.productId,
+                variantId: unrouted.cartLine.variantId ?? null,
+                uomId: unrouted.cartLine.uomId ?? null,
+                quantity: Number(unrouted.cartLine.quantity),
+                referenceType: 'KITCHEN_CONSUME',
+                referenceId: unrouted.orderLine.id,
+                notes: `Potong Stok Menu (UNROUTED ON_SEND_ORDER) ${unrouted.cartLine.product.name} x${unrouted.cartLine.quantity}`,
               });
             }
           }

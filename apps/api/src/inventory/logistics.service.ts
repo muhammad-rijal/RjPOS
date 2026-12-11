@@ -1054,15 +1054,8 @@ export class LogisticsService {
     return this.db.$transaction(async (tx) => {
       // 1. Deduct stock from source DC warehouse for each line
       for (const line of transfer.lines) {
-        let qtyToAllocate = line.qtySent;
-        if (line.uomId && line.product.baseUomId && line.uomId !== line.product.baseUomId) {
-          const conv = await tx.productUomConversion.findFirst({
-            where: { productId: line.productId, fromUomId: line.uomId },
-          });
-          if (conv && Number(conv.conversionRatio) > 0) {
-            qtyToAllocate = line.qtySent * Number(conv.conversionRatio);
-          }
-        }
+        const lineRatio = await this.inventoryService.resolveUomRatio(tx, line.product, line.uomId);
+        const qtyToAllocate = line.qtySent * lineRatio;
 
         if (!line.lotId && line.product.isLotTracked) {
           // Automatic FEFO / FIFO / LIFO allocation if lot was not selected
@@ -1072,6 +1065,7 @@ export class LogisticsService {
             line.productId,
             qtyToAllocate,
             line.variantId,
+            tx,
           );
           for (const alloc of allocs) {
             await this.inventoryService.recordMovement(
@@ -1091,29 +1085,8 @@ export class LogisticsService {
               tx as any,
             );
           }
-          const primaryAlloc = allocs.find((a) => a.lotId) || allocs[0];
-          if (primaryAlloc?.lotId) {
-            await tx.stockTransferLine.update({
-              where: { id: line.id },
-              data: { lotId: primaryAlloc.lotId },
-            });
-            if (transfer.linkedTransferId) {
-              const pairedLine = await tx.stockTransferLine.findFirst({
-                where: {
-                  transferId: transfer.linkedTransferId,
-                  productId: line.productId,
-                  variantId: line.variantId || null,
-                  qtySent: line.qtySent,
-                },
-              });
-              if (pairedLine) {
-                await tx.stockTransferLine.update({
-                  where: { id: pairedLine.id },
-                  data: { lotId: primaryAlloc.lotId },
-                });
-              }
-            }
-          }
+          // ANM-12: ikat baris transfer (dan pasangannya) ke lot yang benar-benar dikirim
+          await this.bindTransferLineLots(tx, line, transfer.linkedTransferId, allocs, lineRatio);
         } else {
           await this.inventoryService.recordMovement(
             organizationId,
@@ -1747,15 +1720,8 @@ export class LogisticsService {
     return this.db.$transaction(async (tx) => {
       // 1. Deduct stock from store
       for (const line of returnTransfer.lines) {
-        let qtyToAllocate = line.qtySent;
-        if (line.uomId && line.product.baseUomId && line.uomId !== line.product.baseUomId) {
-          const conv = await tx.productUomConversion.findFirst({
-            where: { productId: line.productId, fromUomId: line.uomId },
-          });
-          if (conv && Number(conv.conversionRatio) > 0) {
-            qtyToAllocate = line.qtySent * Number(conv.conversionRatio);
-          }
-        }
+        const lineRatio = await this.inventoryService.resolveUomRatio(tx, line.product, line.uomId);
+        const qtyToAllocate = line.qtySent * lineRatio;
 
         if (!line.lotId && line.product.isLotTracked) {
           const allocs = await this.inventoryService.allocateStock(
@@ -1764,6 +1730,7 @@ export class LogisticsService {
             line.productId,
             qtyToAllocate,
             line.variantId,
+            tx,
           );
           for (const alloc of allocs) {
             await this.inventoryService.recordMovement(
@@ -1783,29 +1750,8 @@ export class LogisticsService {
               tx as any,
             );
           }
-          const primaryAlloc = allocs.find((a) => a.lotId) || allocs[0];
-          if (primaryAlloc?.lotId) {
-            await tx.stockTransferLine.update({
-              where: { id: line.id },
-              data: { lotId: primaryAlloc.lotId },
-            });
-            if (returnTransfer.linkedTransferId) {
-              const pairedLine = await tx.stockTransferLine.findFirst({
-                where: {
-                  transferId: returnTransfer.linkedTransferId,
-                  productId: line.productId,
-                  variantId: line.variantId || null,
-                  qtySent: line.qtySent,
-                },
-              });
-              if (pairedLine) {
-                await tx.stockTransferLine.update({
-                  where: { id: pairedLine.id },
-                  data: { lotId: primaryAlloc.lotId },
-                });
-              }
-            }
-          }
+          // ANM-12: ikat baris retur (dan pasangannya) ke lot yang benar-benar dikirim
+          await this.bindTransferLineLots(tx, line, returnTransfer.linkedTransferId, allocs, lineRatio);
         } else {
           await this.inventoryService.recordMovement(
             organizationId,
@@ -2464,5 +2410,65 @@ export class LogisticsService {
     });
 
     return updated;
+  }
+
+  /**
+   * ANM-12: ikat baris transfer ke lot hasil alokasi. Bila lebih dari satu lot, baris (dan pasangannya
+   * di dokumen tertaut) dipecah per lot dalam satuan dasar agar penerimaan masuk ke lot asal masing-masing.
+   */
+  private async bindTransferLineLots(
+    tx: any,
+    line: any,
+    linkedTransferId: string | null | undefined,
+    allocs: Array<{ lotId: string | null; qtyAllocated: number }>,
+    lineRatio: number,
+  ) {
+    const lotAllocs = allocs.filter((a) => a.qtyAllocated > 0 && a.lotId);
+    if (lotAllocs.length === 0) return;
+
+    const pairedLine = linkedTransferId
+      ? await tx.stockTransferLine.findFirst({
+          where: {
+            transferId: linkedTransferId,
+            productId: line.productId,
+            variantId: line.variantId || null,
+            qtySent: line.qtySent,
+            lotId: null,
+          },
+        })
+      : null;
+
+    if (lotAllocs.length === 1) {
+      await tx.stockTransferLine.update({ where: { id: line.id }, data: { lotId: lotAllocs[0]!.lotId } });
+      if (pairedLine) {
+        await tx.stockTransferLine.update({ where: { id: pairedLine.id }, data: { lotId: lotAllocs[0]!.lotId } });
+      }
+      return;
+    }
+
+    const baseUomId = line.product?.baseUomId || line.uomId;
+    const unitCostBase = lineRatio > 0 ? Number(line.unitCost || 0) / lineRatio : Number(line.unitCost || 0);
+    const splitLine = async (target: any) => {
+      const [first, ...rest] = lotAllocs as [typeof lotAllocs[number], ...typeof lotAllocs];
+      await tx.stockTransferLine.update({
+        where: { id: target.id },
+        data: { lotId: first.lotId, uomId: baseUomId, qtySent: first.qtyAllocated, unitCost: unitCostBase },
+      });
+      for (const alloc of rest) {
+        await tx.stockTransferLine.create({
+          data: {
+            transferId: target.transferId,
+            productId: target.productId,
+            variantId: target.variantId ?? null,
+            lotId: alloc.lotId,
+            uomId: baseUomId,
+            qtySent: alloc.qtyAllocated,
+            unitCost: unitCostBase,
+          },
+        });
+      }
+    };
+    await splitLine(line);
+    if (pairedLine) await splitLine(pairedLine);
   }
 }

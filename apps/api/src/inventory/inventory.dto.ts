@@ -480,6 +480,11 @@ export class PurchaseInvoiceLineItemDto {
   @IsNotEmpty()
   productId!: string;
 
+  @ApiPropertyOptional({ type: String, description: 'Product Variant ID (wajib untuk produk bervarian)' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
+
   @ApiPropertyOptional({ type: String, description: 'UOM ID' })
   @IsString()
   @IsOptional()

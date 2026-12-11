@@ -19,6 +19,8 @@ interface ProductOption {
   shelfLifeDays?: number | null;
   baseUomId: string;
   baseUom?: { id: string; code: string; name: string };
+  hasVariants?: boolean;
+  variants?: Array<{ id: string; name: string; sku?: string; isActive?: boolean }>;
   uomConversions?: Array<{
     id: string;
     fromUomId: string;
@@ -59,6 +61,7 @@ interface UomOption {
 
 interface BomItemRow {
   productId: string;
+  variantId?: string;
   quantity: number;
   uomId: string;
   notes: string;
@@ -210,6 +213,7 @@ export default function BillOfMaterialsPage() {
         ? [
             {
               productId: defaultProd.id,
+              variantId: defaultProd.variants?.[0]?.id || '',
               quantity: 1,
               uomId: defaultProd.baseUomId || defaultProd.baseUom?.id || '',
               notes: '',
@@ -246,6 +250,7 @@ export default function BillOfMaterialsPage() {
       notes: bom.notes || '',
       items: (bom.items || []).map((i: any) => ({
         productId: i.productId,
+        variantId: i.variantId || '',
         quantity: Number(i.quantity || 1),
         uomId: i.uomId || i.product?.baseUomId || '',
         notes: i.notes || '',
@@ -270,6 +275,7 @@ export default function BillOfMaterialsPage() {
         ...prev.items,
         {
           productId: firstProd.id,
+          variantId: firstProd.variants?.[0]?.id || '',
           quantity: 1,
           uomId: firstProd.baseUomId || firstProd.baseUom?.id || '',
           notes: '',
@@ -285,6 +291,8 @@ export default function BillOfMaterialsPage() {
       if (field === 'productId') {
         const p = productMap.get(value);
         current.productId = value;
+        // Bahan bervarian wajib memilih varian (stok dipotong per varian)
+        current.variantId = p?.variants?.[0]?.id || '';
         if (p) current.uomId = p.baseUomId || p.baseUom?.id || current.uomId;
       } else {
         (current as any)[field] = value;
@@ -383,6 +391,7 @@ export default function BillOfMaterialsPage() {
         notes: formData.notes.trim() || null,
         items: formData.items.map((i) => ({
           productId: i.productId,
+          variantId: i.variantId || null,
           quantity: Number(i.quantity),
           uomId: i.uomId || undefined,
           notes: i.notes || undefined,
@@ -1020,6 +1029,21 @@ export default function BillOfMaterialsPage() {
                               </option>
                             ))}
                           </select>
+                          {(p?.variants?.length ?? 0) > 0 && (
+                            <select
+                              className="form-select"
+                              style={{ marginTop: '4px' }}
+                              value={item.variantId || ''}
+                              onChange={(e) => handleUpdateItem(idx, 'variantId', e.target.value)}
+                              title={locale === 'id' ? 'Varian bahan' : 'Material variant'}
+                            >
+                              {p!.variants!.map((v) => (
+                                <option key={v.id} value={v.id}>
+                                  {locale === 'id' ? 'Varian' : 'Variant'}: {v.name}{v.sku ? ` (${v.sku})` : ''}
+                                </option>
+                              ))}
+                            </select>
+                          )}
                         </td>
                         <td>
                           <input

@@ -39,6 +39,8 @@ interface PurchaseOrderOption {
 interface BillablePoLine {
   poLineId: string;
   productId: string;
+  variantId?: string | null;
+  variantName?: string | null;
   productName: string;
   sku: string;
   code?: string;
@@ -152,7 +154,9 @@ function VendorBillsContent() {
 
   const [taxes, setTaxes] = useState<TaxOption[]>([]);
   const [billLines, setBillLines] = useState<{
+    poLineId: string;
     productId: string;
+    variantId?: string | null;
     uomId?: string;
     qty: number;
     unitPrice: number;
@@ -378,7 +382,9 @@ function VendorBillsContent() {
           if (matchingTax) lineTaxIds = [matchingTax.id];
         }
         return {
+          poLineId: l.poLineId,
           productId: l.productId,
+          variantId: l.variantId ?? null,
           uomId: l.uomId,
           qty: l.billableQty,
           unitPrice: l.unitPrice,
@@ -411,9 +417,9 @@ function VendorBillsContent() {
     }
   }, [selectedPoId]);
 
-  const updateBillQty = (productId: string, qty: number) => {
+  const updateBillQty = (poLineId: string, qty: number) => {
     setBillLines((prev) => {
-      const next = prev.map((l) => (l.productId === productId ? { ...l, qty: Math.max(0, qty) } : l));
+      const next = prev.map((l) => (l.poLineId === poLineId ? { ...l, qty: Math.max(0, qty) } : l));
       const computedTax = next.reduce((sum, l) => {
         const lineTaxRate = (l.taxIds || []).reduce((rateAcc, taxId) => {
           const found = purchaseTaxes.find((t) => t.id === taxId);
@@ -426,9 +432,9 @@ function VendorBillsContent() {
     });
   };
 
-  const updateBillLineTaxes = (productId: string, taxIds: string[]) => {
+  const updateBillLineTaxes = (poLineId: string, taxIds: string[]) => {
     setBillLines((prev) => {
-      const next = prev.map((l) => (l.productId === productId ? { ...l, taxIds } : l));
+      const next = prev.map((l) => (l.poLineId === poLineId ? { ...l, taxIds } : l));
       const computedTax = next.reduce((sum, l) => {
         const lineTaxRate = (l.taxIds || []).reduce((rateAcc, taxId) => {
           const found = purchaseTaxes.find((t) => t.id === taxId);
@@ -477,7 +483,7 @@ function VendorBillsContent() {
 
     // Validate each line against invoice policy
     for (const item of activeLines) {
-      const poLineInfo = billablePoInfo.lines.find((l) => l.productId === item.productId);
+      const poLineInfo = billablePoInfo.lines.find((l) => l.poLineId === item.poLineId);
       if (!poLineInfo) continue;
 
       if (item.qty > poLineInfo.billableQty) {
@@ -497,7 +503,8 @@ function VendorBillsContent() {
         dueDate: billDueDate ? new Date(billDueDate).toISOString() : undefined,
         taxAmount: Number(billTaxAmount || 0),
         notes: billNotes || undefined,
-        lines: activeLines,
+        // Varian dikirim per baris agar batas faktur dihitung per produk + varian
+        lines: activeLines.map(({ poLineId: _poLineId, ...rest }) => ({ ...rest, variantId: rest.variantId || undefined })),
       });
 
       showToast('Faktur Pembelian (Vendor Bill) berhasil dibuat & tercatat pada Hutang Dagang (AP).', 'success');
@@ -1048,7 +1055,7 @@ function VendorBillsContent() {
                           </thead>
                           <tbody>
                             {billablePoInfo.lines.map((line) => {
-                              const currentLine = billLines.find((l) => l.productId === line.productId);
+                              const currentLine = billLines.find((l) => l.poLineId === line.poLineId);
                               const qtyToBill = currentLine?.qty || 0;
                               const lineSubtotal = qtyToBill * line.unitPrice;
                               const isOverLimit = qtyToBill > line.billableQty;
@@ -1062,6 +1069,11 @@ function VendorBillsContent() {
                                 <tr key={line.poLineId} style={{ background: qtyToBill > 0 ? 'rgba(37, 141, 203, 0.04)' : undefined }}>
                                   <td>
                                     <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{line.productName}</div>
+                                    {line.variantName && (
+                                      <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
+                                        {locale === 'id' ? 'Varian' : 'Variant'}: {line.variantName}
+                                      </div>
+                                    )}
                                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SKU: {line.sku}</div>
                                   </td>
                                   <td>
@@ -1088,7 +1100,7 @@ function VendorBillsContent() {
                                       value={qtyToBill || ''}
                                       placeholder="0"
                                       disabled={line.billableQty <= 0}
-                                      onChange={(e) => updateBillQty(line.productId, parseFloat(e.target.value) || 0)}
+                                      onChange={(e) => updateBillQty(line.poLineId, parseFloat(e.target.value) || 0)}
                                       className={`form-control ${isOverLimit ? 'is-invalid' : ''}`}
                                       style={{
                                         textAlign: 'center',
@@ -1114,7 +1126,7 @@ function VendorBillsContent() {
                                         label: `${tax.name} (${tax.rate}%)`,
                                       }))}
                                       values={currentLine?.taxIds || []}
-                                      onChange={(selectedIds) => updateBillLineTaxes(line.productId, selectedIds)}
+                                      onChange={(selectedIds) => updateBillLineTaxes(line.poLineId, selectedIds)}
                                     />
                                     {lineTaxRate > 0 && (
                                       <div style={{ fontSize: '10px', color: 'var(--brand-ocean)', fontWeight: 600, marginTop: '2px' }}>

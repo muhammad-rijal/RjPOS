@@ -1092,6 +1092,7 @@ model ProductVariant {
   bomOutputs        BillOfMaterialOutput[]
   moLines           ManufacturingOrderLine[]
   moOutputs         ManufacturingOrderOutput[]
+  purchaseInvoiceLines PurchaseInvoiceLine[]
 
   @@unique([organizationId, sku])
   @@unique([organizationId, barcode])
@@ -1392,6 +1393,8 @@ model ProductLot {
   salesOrderLines SalesOrderLine[]
   salesInvoiceLines SalesInvoiceLine[]
   salesReturnLines SalesReturnLine[]
+  moLines         ManufacturingOrderLine[]
+  foodWasteLogs   FoodWasteLog[]
 
   @@unique([organizationId, productId, lotNumber])
   @@index([organizationId, variantId])
@@ -1605,12 +1608,14 @@ model PurchaseInvoiceLine {
   id                String          @id @default(cuid())
   purchaseInvoiceId String
   productId         String
+  variantId         String?
   uomId             String
   qty               Float
   unitPrice         Float           @default(0)
   subtotal          Float           @default(0)
   purchaseInvoice   PurchaseInvoice @relation(fields: [purchaseInvoiceId], references: [id], onDelete: Restrict)
   product           Product         @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant           ProductVariant? @relation(fields: [variantId], references: [id], onDelete: Restrict)
   uom               Uom             @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("purchase_invoice_lines")
@@ -2782,6 +2787,7 @@ model ManufacturingOrderLine {
   manufacturingOrderId String
   productId            String
   variantId            String?
+  lotId                String?
   uomId                String
   qtyRequired          Float
   qtyConsumed          Float              @default(0)
@@ -2790,6 +2796,7 @@ model ManufacturingOrderLine {
   manufacturingOrder   ManufacturingOrder @relation(fields: [manufacturingOrderId], references: [id], onDelete: Cascade)
   product              Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
   variant              ProductVariant?    @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  lot                  ProductLot?        @relation(fields: [lotId], references: [id], onDelete: Restrict)
   uom                  Uom                @relation(fields: [uomId], references: [id], onDelete: Restrict)
 
   @@map("manufacturing_order_lines")
@@ -2898,6 +2905,7 @@ model FoodWasteLog {
   salesOrderId   String?      @db.VarChar(100)
   productId      String
   variantId      String?      @db.VarChar(100)
+  lotId          String?
   quantity       Float
   unitCost       Float        @default(0)
   totalCost      Float        @default(0)
@@ -2908,6 +2916,7 @@ model FoodWasteLog {
   outlet         Outlet       @relation(fields: [outletId], references: [id], onDelete: Restrict)
   warehouse      Warehouse?   @relation(fields: [warehouseId], references: [id], onDelete: SetNull)
   product        Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  lot            ProductLot?  @relation(fields: [lotId], references: [id], onDelete: Restrict)
   loggedBy       User         @relation("FoodWasteLoggedBy", fields: [loggedByUserId], references: [id], onDelete: Restrict)
 
   @@index([organizationId, outletId, createdAt])

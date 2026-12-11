@@ -149,6 +149,12 @@ export class InventoryService {
       };
     }
 
+    // Produk non-lot: jangan buat lot baru dari nomor lot yang dikirim
+    // (lotId lama tetap dihormati agar saldo ber-lot warisan tetap rekonsiliasi)
+    if (!product.isLotTracked) {
+      dto.lotNumber = undefined;
+    }
+
     // Handle new lot creation if lotNumber is provided
     if (dto.lotNumber && dto.lotNumber.trim()) {
       const trimmedLotNumber = dto.lotNumber.trim();
@@ -273,18 +279,7 @@ export class InventoryService {
     let unitCostInBase = dto.unitCost ?? product.basePurchasePrice;
 
     if (dto.uomId && dto.uomId !== product.baseUomId) {
-      const conversion = await client.productUomConversion.findFirst({
-        where: {
-          productId: dto.productId,
-          fromUomId: dto.uomId,
-        },
-      });
-      if (!conversion || Number(conversion.conversionRatio) <= 0) {
-        throw new BadRequestException(
-          `Satuan yang dipilih tidak valid atau belum memiliki konversi untuk produk '${product.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
-        );
-      }
-      const ratio = Number(conversion.conversionRatio);
+      const ratio = await this.resolveUomRatio(client, product, dto.uomId);
       qtyInBase = dto.quantity * ratio;
       unitCostInBase = unitCostInBase / ratio;
     }
@@ -639,8 +634,10 @@ export class InventoryService {
     productId: string,
     qtyNeeded: number,
     variantId?: string | null,
+    tx?: any,
   ) {
-    const product = await this.db.product.findFirst({
+    const client = tx || this.db;
+    const product = await client.product.findFirst({
       where: { id: productId, organizationId },
       include: { category: true },
     });
@@ -663,7 +660,7 @@ export class InventoryService {
     // -------------------------------------------------------------------------
 
     // Load warehouse → outlet in a single round-trip (outlet.allocationPolicy is always set)
-    const warehouse = await this.db.warehouse.findUnique({
+    const warehouse = await client.warehouse.findUnique({
       where: { id: warehouseId },
       include: { outlet: true },
     });
@@ -681,7 +678,7 @@ export class InventoryService {
     }
 
     // Fetch available stock balances per lot
-    const balances = await this.db.stockBalance.findMany({
+    const rawBalances = await client.stockBalance.findMany({
       where: {
         organizationId,
         warehouseId,
@@ -691,6 +688,13 @@ export class InventoryService {
       },
       include: { lot: true },
     });
+
+    // Lot kedaluwarsa tidak dialokasikan otomatis (keluarkan lewat waste/adjustment)
+    const now = Date.now();
+    const balances = rawBalances.filter(
+      (b: any) => !(b.lot?.expiryDate && new Date(b.lot.expiryDate).getTime() < now),
+    );
+    const expiredLotCount = rawBalances.length - balances.length;
 
     // Sort balances according to policy
     if (policy === 'FEFO') {
@@ -731,7 +735,8 @@ export class InventoryService {
       const blockNegativeStock = await this.resolveBlockNegativeStock(organizationId, warehouseId, product);
       if (blockNegativeStock) {
         throw new BadRequestException(
-          `Cannot allocate ${qtyNeeded} units for product ${product.name}. Available: ${qtyNeeded - remaining}`,
+          `Stok ${product.name} tidak cukup. Dibutuhkan: ${qtyNeeded}, tersedia: ${qtyNeeded - remaining}` +
+            (expiredLotCount > 0 ? ` (${expiredLotCount} lot kedaluwarsa tidak dialokasikan)` : ''),
         );
       }
       // If negative stock allowed, allocate remaining from default
@@ -743,6 +748,201 @@ export class InventoryService {
     }
 
     return allocations;
+  }
+
+  /**
+   * Lot yang terpakai untuk sebuah baris pesanan (traceability food waste):
+   * lotId baris bila ada, jika tidak dari mutasi keluar (KITCHEN_CONSUME/POS_SALE) baris tersebut.
+   */
+  async resolveConsumedLotId(
+    client: any,
+    organizationId: string,
+    salesOrderLineId: string | null | undefined,
+    productId: string,
+    lineLotId?: string | null,
+  ): Promise<string | null> {
+    if (lineLotId) return lineLotId;
+    if (!salesOrderLineId) return null;
+    const mv = await (client || this.db).stockMovement.findFirst({
+      where: {
+        organizationId,
+        productId,
+        referenceId: salesOrderLineId,
+        lotId: { not: null },
+        quantity: { lt: 0 },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { lotId: true },
+    });
+    return mv?.lotId ?? null;
+  }
+
+  /**
+   * Rasio konversi dari `uomId` ke UoM dasar produk, diambil dari master ProductUomConversion.
+   * Mendukung rantai konversi (mis. BOX -> PACK -> PCS). Melempar error bila konversi tidak terdaftar.
+   */
+  async resolveUomRatio(
+    client: any,
+    product: { id: string; name: string; baseUomId: string | null },
+    uomId?: string | null,
+  ): Promise<number> {
+    if (!uomId || !product.baseUomId || uomId === product.baseUomId) return 1;
+
+    const conversions = await (client || this.db).productUomConversion.findMany({
+      where: { productId: product.id },
+    });
+
+    // Telusuri rantai fromUom -> toUom sampai UoM dasar (maks. 5 tingkat, cegah siklus)
+    let ratio = 1;
+    let current: string = uomId;
+    const visited = new Set<string>();
+    for (let depth = 0; depth < 5 && current !== product.baseUomId; depth++) {
+      visited.add(current);
+      const candidates = conversions.filter(
+        (c: any) => c.fromUomId === current && Number(c.conversionRatio) > 0 && !visited.has(c.toUomId),
+      );
+      const step = candidates.find((c: any) => c.toUomId === product.baseUomId) ?? candidates[0];
+      if (!step) break;
+      ratio *= Number(step.conversionRatio);
+      current = step.toUomId;
+    }
+
+    if (current !== product.baseUomId) {
+      throw new BadRequestException(
+        `Satuan yang dipilih belum memiliki konversi ke satuan dasar untuk produk '${product.name}'. Daftarkan konversinya di master produk.`,
+      );
+    }
+    return ratio;
+  }
+
+  /**
+   * Jalur tunggal potong stok konsumsi (resep BoM KiT / menu restoran / dapur):
+   * konversi UoM master -> alokasi lot FEFO/FIFO (lewati lot kedaluwarsa) -> kebijakan stok minus -> recordMovement.
+   * Hanya produk STORABLE yang dipotong (konsisten dengan recordMovement).
+   */
+  async consumeStock(
+    tx: any,
+    organizationId: string,
+    actorUserId: string,
+    params: {
+      warehouseId: string;
+      productId: string;
+      variantId?: string | null;
+      uomId?: string | null;
+      quantity: number;
+      /** Lot pilihan pengguna. Bila diisi, alokasi otomatis dilewati. */
+      lotId?: string | null;
+      movementType?: string;
+      referenceType: string;
+      referenceId: string;
+      notes?: string;
+    },
+  ): Promise<{
+    totalCost: number;
+    movements: number;
+    qtyInBase: number;
+    allocations: Array<{ lotId: string | null; qty: number; unitCost: number }>;
+  }> {
+    const client = tx || this.db;
+    const product = await client.product.findFirst({
+      where: { id: params.productId, organizationId },
+    });
+    if (!product || product.type !== 'STORABLE') {
+      return { totalCost: 0, movements: 0, qtyInBase: 0, allocations: [] };
+    }
+
+    const ratio = await this.resolveUomRatio(client, product, params.uomId);
+    const qtyInBase = Number(params.quantity || 0) * ratio;
+    if (qtyInBase <= 0) return { totalCost: 0, movements: 0, qtyInBase: 0, allocations: [] };
+
+    let allocations: Array<{ lotId: string | null; qtyAllocated: number; avgCost: number }>;
+    if (params.lotId && product.isLotTracked) {
+      // Lot dipilih pengguna: validasi kepemilikan & kedaluwarsa, kecukupan dicek recordMovement
+      const lot = await client.productLot.findFirst({
+        where: { id: params.lotId, organizationId, productId: product.id },
+      });
+      if (!lot) {
+        throw new BadRequestException(`Lot yang dipilih bukan milik produk ${product.name}.`);
+      }
+      if (lot.expiryDate && new Date(lot.expiryDate).getTime() < Date.now()) {
+        throw new BadRequestException(`Lot ${lot.lotNumber} produk ${product.name} sudah kedaluwarsa.`);
+      }
+      const bal = await client.stockBalance.findFirst({
+        where: {
+          organizationId,
+          warehouseId: params.warehouseId,
+          productId: product.id,
+          variantId: params.variantId ?? null,
+          lotId: lot.id,
+        },
+      });
+      allocations = [{ lotId: lot.id, qtyAllocated: qtyInBase, avgCost: Number(bal?.avgCost ?? product.basePurchasePrice ?? 0) }];
+    } else {
+      allocations = await this.allocateStock(
+        organizationId,
+        params.warehouseId,
+        product.id,
+        qtyInBase,
+        params.variantId ?? null,
+        client,
+      );
+    }
+
+    const result: Array<{ lotId: string | null; qty: number; unitCost: number }> = [];
+    let totalCost = 0;
+    let movements = 0;
+    let lastLotId: string | null = null;
+    for (const alloc of allocations) {
+      const qty = Number(alloc.qtyAllocated || 0);
+      if (qty <= 0) continue;
+
+      let lotId: string | null = alloc.lotId ?? null;
+      if (!lotId && product.isLotTracked) {
+        // Sisa minus (bila stok minus diizinkan) tetap diikat ke lot agar ledger per lot konsisten
+        lotId = lastLotId;
+        if (!lotId) {
+          const latestLot = await client.productLot.findFirst({
+            where: {
+              organizationId,
+              productId: product.id,
+              ...(params.variantId ? { variantId: params.variantId } : {}),
+            },
+            orderBy: { createdAt: 'desc' },
+          });
+          lotId = latestLot?.id ?? null;
+        }
+        if (!lotId) {
+          throw new BadRequestException(
+            `Produk ${product.name} wajib lot, tetapi belum memiliki lot. Lakukan penerimaan barang terlebih dahulu.`,
+          );
+        }
+      }
+      lastLotId = lotId;
+
+      const unitCost = Number(alloc.avgCost ?? product.basePurchasePrice ?? 0);
+      await this.recordMovement(
+        organizationId,
+        actorUserId,
+        {
+          warehouseId: params.warehouseId,
+          productId: product.id,
+          variantId: params.variantId ?? undefined,
+          lotId: lotId ?? undefined,
+          movementType: params.movementType ?? 'KITCHEN_CONSUME',
+          quantity: qty,
+          unitCost,
+          referenceType: params.referenceType,
+          referenceId: params.referenceId,
+          notes: params.notes,
+        } as any,
+        client,
+      );
+      totalCost += qty * unitCost;
+      movements += 1;
+      result.push({ lotId, qty, unitCost });
+    }
+
+    return { totalCost, movements, qtyInBase, allocations: result };
   }
 
   // -------------------------------------------------------------------------

@@ -98,7 +98,6 @@ export class PricingService {
     // 3. Resolve Sales Channel markup
     let markupPercent = 0;
     let markupAmount = 0;
-    let channelTaxId: string | null = null;
     let packagingAllowance = 0;
 
     if (dto.salesChannelId) {
@@ -108,7 +107,6 @@ export class PricingService {
       if (channel) {
         markupPercent = Number(channel.markupPercent ?? 0);
         markupAmount = Number(channel.markupAmount ?? 0);
-        channelTaxId = channel.taxId;
         if ((channel as any).basePriceMode === 'BASE_PLUS_TAKEAWAY_FEE') {
           packagingAllowance = Number((product as any).takeawayPackagingFee ?? 0);
         }
@@ -122,19 +120,51 @@ export class PricingService {
       effectiveBaseForMarkup * (1 + markupPercent / 100) + markupAmount,
     );
 
-    // 4. Resolve Tax
+    // 4. Resolve Tax (ANM-08). Sales Channel hanya mengatur markup, tidak menentukan pajak.
+    // Prioritas: taxId eksplisit > pajak jual per gudang > per outlet > master produk > default organisasi.
+    // Daftar kosong ([]) dianggap "tidak diatur" sehingga turun ke level berikutnya.
     let taxRate = 0;
     let taxType: 'INCLUSIVE' | 'EXCLUSIVE' = 'EXCLUSIVE';
 
-    const taxIdToUse = dto.taxId ?? channelTaxId;
-    if (taxIdToUse) {
-      const tax = await this.prisma.tax.findFirst({
-        where: { id: taxIdToUse, organizationId, isActive: true },
+    const toTaxIds = (v: unknown): string[] =>
+      Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0) : [];
+
+    let taxIdsToUse: string[] = dto.taxId ? [dto.taxId] : [];
+    if (taxIdsToUse.length === 0 && dto.warehouseId) {
+      const pwTax = await this.prisma.productWarehouse.findUnique({
+        where: { productId_warehouseId: { productId: dto.productId, warehouseId: dto.warehouseId } },
+        select: { salesTaxIds: true },
       });
-      if (tax) {
-        taxRate = Number(tax.rate);
-        taxType = tax.type as 'INCLUSIVE' | 'EXCLUSIVE';
+      taxIdsToUse = toTaxIds(pwTax?.salesTaxIds);
+    }
+    if (taxIdsToUse.length === 0) {
+      let taxOutletId = dto.outletId;
+      if (!taxOutletId && dto.warehouseId) {
+        const wh = await this.prisma.warehouse.findUnique({
+          where: { id: dto.warehouseId },
+          select: { outletId: true },
+        });
+        taxOutletId = wh?.outletId ?? undefined;
       }
+      if (taxOutletId) {
+        const popTax = await this.prisma.productOutletPrice.findUnique({
+          where: { productId_outletId: { productId: dto.productId, outletId: taxOutletId } },
+          select: { salesTaxIds: true },
+        });
+        taxIdsToUse = toTaxIds(popTax?.salesTaxIds);
+      }
+    }
+    if (taxIdsToUse.length === 0) {
+      taxIdsToUse = toTaxIds(product.salesTaxIds);
+    }
+
+    if (taxIdsToUse.length > 0) {
+      const taxes = await this.prisma.tax.findMany({
+        where: { id: { in: taxIdsToUse }, organizationId, isActive: true },
+      });
+      // Beberapa pajak dijumlahkan tarifnya; INCLUSIVE hanya bila seluruh pajak INCLUSIVE
+      taxRate = taxes.reduce((sum, t) => sum + Number(t.rate || 0), 0);
+      taxType = taxes.length > 0 && taxes.every((t) => t.type === 'INCLUSIVE') ? 'INCLUSIVE' : 'EXCLUSIVE';
     } else {
       // Fallback to default tax for organization
       const defaultTax = await this.prisma.tax.findFirst({

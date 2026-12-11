@@ -8,7 +8,6 @@ import {
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { InventoryService } from '../inventory/inventory.service';
-import { StockMovementTypeEnum } from '../inventory/inventory.dto';
 import {
   sendEscPosToNetworkPrinter,
   pingNetworkPrinter,
@@ -2214,208 +2213,63 @@ export class RestaurantService {
       include: {
         bomParent: {
           include: {
-            items: {
-              include: {
-                product: true,
-              },
-            },
+            items: true,
           },
         },
       },
     });
 
+    // UoM & varian menu diambil dari baris pesanan (bukan diasumsikan satuan dasar)
+    const orderLine = await tx.salesOrderLine.findFirst({
+      where: { id: params.salesOrderLineId },
+      select: { uomId: true, variantId: true },
+    });
+
     const rawBom = product?.bomParent;
     const kitBom = rawBom && rawBom.bomType === 'KIT' && rawBom.isActive ? rawBom : null;
+    const notesSuffix = params.ticketNumber ? ` [${params.ticketNumber}]` : '';
+
     if (!kitBom || !kitBom.items || kitBom.items.length === 0) {
-      if (product?.type === 'STORABLE') {
-        const orderQty = Number(params.orderQuantity || 1);
-        let allocations: Array<{ lotId: string | null; qtyAllocated: number }> = [];
-        try {
-          const allocResult = await this.inventoryService.allocateStock(
-            params.organizationId,
-            params.targetWarehouseId,
-            params.productId,
-            orderQty,
-            tx,
-          );
-          if (Array.isArray(allocResult) && allocResult.length > 0) {
-            allocations = allocResult.map((a) => ({
-              lotId: a.lotId ?? null,
-              qtyAllocated: Number(a.qtyAllocated || orderQty),
-            }));
-          }
-        } catch {
-          allocations = [];
-        }
-
-        if (allocations.length === 0) {
-          allocations = [{ lotId: null, qtyAllocated: orderQty }];
-        }
-
-        let totalItemCost = 0;
-        const defaultUnitCost = Number(product.basePurchasePrice || 0);
-
-        for (const alloc of allocations) {
-          if (alloc.qtyAllocated <= 0) continue;
-
-          const balance = await tx.stockBalance.findFirst({
-            where: {
-              organizationId: params.organizationId,
-              warehouseId: params.targetWarehouseId,
-              productId: params.productId,
-              ...(alloc.lotId ? { lotId: alloc.lotId } : {}),
-            },
-            orderBy: { qtyOnHand: 'desc' },
-          });
-
-          const unitCost = Number(balance?.avgCost || defaultUnitCost || 0);
-          totalItemCost += alloc.qtyAllocated * unitCost;
-
-          if (balance) {
-            const newOnHand = balance.qtyOnHand - alloc.qtyAllocated;
-            await tx.stockBalance.update({
-              where: { id: balance.id },
-              data: {
-                qtyOnHand: newOnHand,
-                qtyAvailable: newOnHand - balance.qtyReserved,
-              },
-            });
-          } else {
-            await tx.stockBalance.create({
-              data: {
-                organizationId: params.organizationId,
-                warehouseId: params.targetWarehouseId,
-                productId: params.productId,
-                lotId: alloc.lotId ?? null,
-                qtyOnHand: -alloc.qtyAllocated,
-                qtyReserved: 0,
-                qtyAvailable: -alloc.qtyAllocated,
-                avgCost: unitCost,
-              },
-            });
-          }
-
-          await tx.stockMovement.create({
-            data: {
-              organizationId: params.organizationId,
-              warehouseId: params.targetWarehouseId,
-              productId: params.productId,
-              lotId: alloc.lotId ?? null,
-              movementType: StockMovementTypeEnum.KITCHEN_CONSUME as any,
-              quantity: -Math.abs(alloc.qtyAllocated),
-              unitCost,
-              totalCost: alloc.qtyAllocated * unitCost,
-              referenceType: 'KITCHEN_CONSUME',
-              referenceId: params.salesOrderLineId,
-              notes: `Potong Stok Menu (ON_START_COOKING) ${product.name} x${params.orderQuantity} [${params.ticketNumber ?? ''}]`,
-              actorUserId: params.actorUserId,
-            },
-          });
-        }
-
-        return { deducted: true, componentsDeducted: 1, totalMaterialCost: totalItemCost };
+      if (product?.type !== 'STORABLE') {
+        return { deducted: false, componentsDeducted: 0, totalMaterialCost: 0 };
       }
-
-      return { deducted: false, componentsDeducted: 0, totalMaterialCost: 0 };
+      const res = await this.inventoryService.consumeStock(tx, params.organizationId, params.actorUserId, {
+        warehouseId: params.targetWarehouseId,
+        productId: params.productId,
+        variantId: orderLine?.variantId ?? null,
+        uomId: orderLine?.uomId ?? null,
+        quantity: Number(params.orderQuantity || 1),
+        referenceType: 'KITCHEN_CONSUME',
+        referenceId: params.salesOrderLineId,
+        notes: `Potong Stok Menu (${params.triggerSource}) ${product.name} x${params.orderQuantity}${notesSuffix}`,
+      });
+      return { deducted: res.movements > 0, componentsDeducted: res.movements > 0 ? 1 : 0, totalMaterialCost: res.totalCost };
     }
 
+    // Qty menu dalam satuan dasar menu (konversi dari master)
+    const parentRatio = await this.inventoryService.resolveUomRatio(tx, product, orderLine?.uomId ?? null);
+    const parentQtyInBase = Number(params.orderQuantity || 1) * parentRatio;
     const yieldQty = Math.max(0.0001, Number(kitBom.yieldQuantity || 1));
     let componentsDeducted = 0;
     let totalMaterialCost = 0;
 
     for (const bomItem of kitBom.items) {
-      const rawQtyNeeded = (Number(bomItem.quantity || 0) / yieldQty) * Number(params.orderQuantity || 1);
-      if (rawQtyNeeded <= 0) continue;
+      const qtyInBomUom = (Number(bomItem.quantity || 0) / yieldQty) * parentQtyInBase;
+      if (qtyInBomUom <= 0) continue;
 
-      const compProduct = bomItem.product;
-      const defaultUnitCost = Number(compProduct?.basePurchasePrice || 0);
-
-      // Try FIFO/FEFO allocation via InventoryService when lot/balance exists
-      let allocations: Array<{ lotId: string | null; qtyAllocated: number }> = [];
-      try {
-        const allocResult = await this.inventoryService.allocateStock(
-          params.organizationId,
-          params.targetWarehouseId,
-          bomItem.productId,
-          rawQtyNeeded,
-          tx,
-        );
-        if (Array.isArray(allocResult) && allocResult.length > 0) {
-          allocations = allocResult.map((a) => ({
-            lotId: a.lotId ?? null,
-            qtyAllocated: Number(a.qtyAllocated || rawQtyNeeded),
-          }));
-        }
-      } catch {
-        allocations = [];
-      }
-
-      if (allocations.length === 0) {
-        allocations = [{ lotId: null, qtyAllocated: rawQtyNeeded }];
-      }
-
-      for (const alloc of allocations) {
-        if (alloc.qtyAllocated <= 0) continue;
-
-        const balance = await tx.stockBalance.findFirst({
-          where: {
-            organizationId: params.organizationId,
-            warehouseId: params.targetWarehouseId,
-            productId: bomItem.productId,
-            variantId: bomItem.variantId ?? null,
-            ...(alloc.lotId ? { lotId: alloc.lotId } : {}),
-          },
-          orderBy: { qtyOnHand: 'desc' },
-        });
-
-        const unitCost = Number(balance?.avgCost || defaultUnitCost || 0);
-        const lineCost = alloc.qtyAllocated * unitCost;
-        totalMaterialCost += lineCost;
-
-        if (balance) {
-          const newOnHand = balance.qtyOnHand - alloc.qtyAllocated;
-          await tx.stockBalance.update({
-            where: { id: balance.id },
-            data: {
-              qtyOnHand: newOnHand,
-              qtyAvailable: newOnHand - balance.qtyReserved,
-            },
-          });
-        } else {
-          await tx.stockBalance.create({
-            data: {
-              organizationId: params.organizationId,
-              warehouseId: params.targetWarehouseId,
-              productId: bomItem.productId,
-              variantId: bomItem.variantId ?? null,
-              lotId: alloc.lotId ?? null,
-              qtyOnHand: -alloc.qtyAllocated,
-              qtyReserved: 0,
-              qtyAvailable: -alloc.qtyAllocated,
-              avgCost: unitCost,
-            },
-          });
-        }
-
-        await tx.stockMovement.create({
-          data: {
-            organizationId: params.organizationId,
-            warehouseId: params.targetWarehouseId,
-            productId: bomItem.productId,
-            variantId: bomItem.variantId ?? null,
-            lotId: alloc.lotId ?? null,
-            movementType: StockMovementTypeEnum.KITCHEN_CONSUME as any,
-            quantity: -Math.abs(alloc.qtyAllocated),
-            unitCost,
-            totalCost: lineCost,
-            referenceType: 'KITCHEN_CONSUME',
-            referenceId: params.salesOrderLineId,
-            notes: `Potong Resep BoM KiT (${params.triggerSource}) ${product.name} x${params.orderQuantity}${params.ticketNumber ? ` [${params.ticketNumber}]` : ''}`,
-            actorUserId: params.actorUserId,
-          },
-        });
-        componentsDeducted += 1;
-      }
+      // consumeStock mengonversi UoM bahan BoM ke satuan dasar bahan & mengalokasikan lot (FEFO/FIFO)
+      const res = await this.inventoryService.consumeStock(tx, params.organizationId, params.actorUserId, {
+        warehouseId: params.targetWarehouseId,
+        productId: bomItem.productId,
+        variantId: bomItem.variantId ?? null,
+        uomId: bomItem.uomId ?? null,
+        quantity: qtyInBomUom,
+        referenceType: 'KITCHEN_CONSUME',
+        referenceId: params.salesOrderLineId,
+        notes: `Potong Resep BoM KiT (${params.triggerSource}) ${product.name} x${params.orderQuantity}${notesSuffix}`,
+      });
+      totalMaterialCost += res.totalCost;
+      componentsDeducted += res.movements;
     }
 
     return { deducted: componentsDeducted > 0, componentsDeducted, totalMaterialCost };
@@ -3076,6 +2930,7 @@ export class RestaurantService {
             salesOrderId: item.ticket.salesOrder.orderNumber,
             productId: item.productId,
             variantId: item.variantId ?? null,
+            lotId: await this.inventoryService.resolveConsumedLotId(tx, organizationId, item.salesOrderLineId, item.productId, item.salesOrderLine?.lotId),
             quantity: item.quantity,
             unitCost,
             totalCost: item.quantity * unitCost,

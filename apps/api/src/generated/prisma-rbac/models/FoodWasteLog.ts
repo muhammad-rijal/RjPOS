@@ -45,6 +45,7 @@ export type FoodWasteLogMinAggregateOutputType = {
   salesOrderId: string | null
   productId: string | null
   variantId: string | null
+  lotId: string | null
   quantity: number | null
   unitCost: number | null
   totalCost: number | null
@@ -61,6 +62,7 @@ export type FoodWasteLogMaxAggregateOutputType = {
   salesOrderId: string | null
   productId: string | null
   variantId: string | null
+  lotId: string | null
   quantity: number | null
   unitCost: number | null
   totalCost: number | null
@@ -77,6 +79,7 @@ export type FoodWasteLogCountAggregateOutputType = {
   salesOrderId: number
   productId: number
   variantId: number
+  lotId: number
   quantity: number
   unitCost: number
   totalCost: number
@@ -107,6 +110,7 @@ export type FoodWasteLogMinAggregateInputType = {
   salesOrderId?: true
   productId?: true
   variantId?: true
+  lotId?: true
   quantity?: true
   unitCost?: true
   totalCost?: true
@@ -123,6 +127,7 @@ export type FoodWasteLogMaxAggregateInputType = {
   salesOrderId?: true
   productId?: true
   variantId?: true
+  lotId?: true
   quantity?: true
   unitCost?: true
   totalCost?: true
@@ -139,6 +144,7 @@ export type FoodWasteLogCountAggregateInputType = {
   salesOrderId?: true
   productId?: true
   variantId?: true
+  lotId?: true
   quantity?: true
   unitCost?: true
   totalCost?: true
@@ -242,6 +248,7 @@ export type FoodWasteLogGroupByOutputType = {
   salesOrderId: string | null
   productId: string
   variantId: string | null
+  lotId: string | null
   quantity: number
   unitCost: number
   totalCost: number
@@ -281,6 +288,7 @@ export type FoodWasteLogWhereInput = {
   salesOrderId?: Prisma.StringNullableFilter<"FoodWasteLog"> | string | null
   productId?: Prisma.StringFilter<"FoodWasteLog"> | string
   variantId?: Prisma.StringNullableFilter<"FoodWasteLog"> | string | null
+  lotId?: Prisma.StringNullableFilter<"FoodWasteLog"> | string | null
   quantity?: Prisma.FloatFilter<"FoodWasteLog"> | number
   unitCost?: Prisma.FloatFilter<"FoodWasteLog"> | number
   totalCost?: Prisma.FloatFilter<"FoodWasteLog"> | number
@@ -291,6 +299,7 @@ export type FoodWasteLogWhereInput = {
   outlet?: Prisma.XOR<Prisma.OutletScalarRelationFilter, Prisma.OutletWhereInput>
   warehouse?: Prisma.XOR<Prisma.WarehouseNullableScalarRelationFilter, Prisma.WarehouseWhereInput> | null
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   loggedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
@@ -302,6 +311,7 @@ export type FoodWasteLogOrderByWithRelationInput = {
   salesOrderId?: Prisma.SortOrderInput | Prisma.SortOrder
   productId?: Prisma.SortOrder
   variantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitCost?: Prisma.SortOrder
   totalCost?: Prisma.SortOrder
@@ -312,6 +322,7 @@ export type FoodWasteLogOrderByWithRelationInput = {
   outlet?: Prisma.OutletOrderByWithRelationInput
   warehouse?: Prisma.WarehouseOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  lot?: Prisma.ProductLotOrderByWithRelationInput
   loggedBy?: Prisma.UserOrderByWithRelationInput
 }
 
@@ -326,6 +337,7 @@ export type FoodWasteLogWhereUniqueInput = Prisma.AtLeast<{
   salesOrderId?: Prisma.StringNullableFilter<"FoodWasteLog"> | string | null
   productId?: Prisma.StringFilter<"FoodWasteLog"> | string
   variantId?: Prisma.StringNullableFilter<"FoodWasteLog"> | string | null
+  lotId?: Prisma.StringNullableFilter<"FoodWasteLog"> | string | null
   quantity?: Prisma.FloatFilter<"FoodWasteLog"> | number
   unitCost?: Prisma.FloatFilter<"FoodWasteLog"> | number
   totalCost?: Prisma.FloatFilter<"FoodWasteLog"> | number
@@ -336,6 +348,7 @@ export type FoodWasteLogWhereUniqueInput = Prisma.AtLeast<{
   outlet?: Prisma.XOR<Prisma.OutletScalarRelationFilter, Prisma.OutletWhereInput>
   warehouse?: Prisma.XOR<Prisma.WarehouseNullableScalarRelationFilter, Prisma.WarehouseWhereInput> | null
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   loggedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
 
@@ -347,6 +360,7 @@ export type FoodWasteLogOrderByWithAggregationInput = {
   salesOrderId?: Prisma.SortOrderInput | Prisma.SortOrder
   productId?: Prisma.SortOrder
   variantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitCost?: Prisma.SortOrder
   totalCost?: Prisma.SortOrder
@@ -371,6 +385,7 @@ export type FoodWasteLogScalarWhereWithAggregatesInput = {
   salesOrderId?: Prisma.StringNullableWithAggregatesFilter<"FoodWasteLog"> | string | null
   productId?: Prisma.StringWithAggregatesFilter<"FoodWasteLog"> | string
   variantId?: Prisma.StringNullableWithAggregatesFilter<"FoodWasteLog"> | string | null
+  lotId?: Prisma.StringNullableWithAggregatesFilter<"FoodWasteLog"> | string | null
   quantity?: Prisma.FloatWithAggregatesFilter<"FoodWasteLog"> | number
   unitCost?: Prisma.FloatWithAggregatesFilter<"FoodWasteLog"> | number
   totalCost?: Prisma.FloatWithAggregatesFilter<"FoodWasteLog"> | number
@@ -392,6 +407,7 @@ export type FoodWasteLogCreateInput = {
   outlet: Prisma.OutletCreateNestedOneWithoutFoodWasteLogsInput
   warehouse?: Prisma.WarehouseCreateNestedOneWithoutFoodWasteLogsInput
   product: Prisma.ProductCreateNestedOneWithoutFoodWasteLogsInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutFoodWasteLogsInput
   loggedBy: Prisma.UserCreateNestedOneWithoutFoodWasteLoggedInput
 }
 
@@ -403,6 +419,7 @@ export type FoodWasteLogUncheckedCreateInput = {
   salesOrderId?: string | null
   productId: string
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -424,6 +441,7 @@ export type FoodWasteLogUpdateInput = {
   outlet?: Prisma.OutletUpdateOneRequiredWithoutFoodWasteLogsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneWithoutFoodWasteLogsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutFoodWasteLogsNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutFoodWasteLogsNestedInput
   loggedBy?: Prisma.UserUpdateOneRequiredWithoutFoodWasteLoggedNestedInput
 }
 
@@ -435,6 +453,7 @@ export type FoodWasteLogUncheckedUpdateInput = {
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -451,6 +470,7 @@ export type FoodWasteLogCreateManyInput = {
   salesOrderId?: string | null
   productId: string
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -478,6 +498,7 @@ export type FoodWasteLogUncheckedUpdateManyInput = {
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -504,6 +525,7 @@ export type FoodWasteLogCountOrderByAggregateInput = {
   salesOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
+  lotId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitCost?: Prisma.SortOrder
   totalCost?: Prisma.SortOrder
@@ -526,6 +548,7 @@ export type FoodWasteLogMaxOrderByAggregateInput = {
   salesOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
+  lotId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitCost?: Prisma.SortOrder
   totalCost?: Prisma.SortOrder
@@ -542,6 +565,7 @@ export type FoodWasteLogMinOrderByAggregateInput = {
   salesOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
+  lotId?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitCost?: Prisma.SortOrder
   totalCost?: Prisma.SortOrder
@@ -766,6 +790,48 @@ export type FoodWasteLogUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.FoodWasteLogScalarWhereInput | Prisma.FoodWasteLogScalarWhereInput[]
 }
 
+export type FoodWasteLogCreateNestedManyWithoutLotInput = {
+  create?: Prisma.XOR<Prisma.FoodWasteLogCreateWithoutLotInput, Prisma.FoodWasteLogUncheckedCreateWithoutLotInput> | Prisma.FoodWasteLogCreateWithoutLotInput[] | Prisma.FoodWasteLogUncheckedCreateWithoutLotInput[]
+  connectOrCreate?: Prisma.FoodWasteLogCreateOrConnectWithoutLotInput | Prisma.FoodWasteLogCreateOrConnectWithoutLotInput[]
+  createMany?: Prisma.FoodWasteLogCreateManyLotInputEnvelope
+  connect?: Prisma.FoodWasteLogWhereUniqueInput | Prisma.FoodWasteLogWhereUniqueInput[]
+}
+
+export type FoodWasteLogUncheckedCreateNestedManyWithoutLotInput = {
+  create?: Prisma.XOR<Prisma.FoodWasteLogCreateWithoutLotInput, Prisma.FoodWasteLogUncheckedCreateWithoutLotInput> | Prisma.FoodWasteLogCreateWithoutLotInput[] | Prisma.FoodWasteLogUncheckedCreateWithoutLotInput[]
+  connectOrCreate?: Prisma.FoodWasteLogCreateOrConnectWithoutLotInput | Prisma.FoodWasteLogCreateOrConnectWithoutLotInput[]
+  createMany?: Prisma.FoodWasteLogCreateManyLotInputEnvelope
+  connect?: Prisma.FoodWasteLogWhereUniqueInput | Prisma.FoodWasteLogWhereUniqueInput[]
+}
+
+export type FoodWasteLogUpdateManyWithoutLotNestedInput = {
+  create?: Prisma.XOR<Prisma.FoodWasteLogCreateWithoutLotInput, Prisma.FoodWasteLogUncheckedCreateWithoutLotInput> | Prisma.FoodWasteLogCreateWithoutLotInput[] | Prisma.FoodWasteLogUncheckedCreateWithoutLotInput[]
+  connectOrCreate?: Prisma.FoodWasteLogCreateOrConnectWithoutLotInput | Prisma.FoodWasteLogCreateOrConnectWithoutLotInput[]
+  upsert?: Prisma.FoodWasteLogUpsertWithWhereUniqueWithoutLotInput | Prisma.FoodWasteLogUpsertWithWhereUniqueWithoutLotInput[]
+  createMany?: Prisma.FoodWasteLogCreateManyLotInputEnvelope
+  set?: Prisma.FoodWasteLogWhereUniqueInput | Prisma.FoodWasteLogWhereUniqueInput[]
+  disconnect?: Prisma.FoodWasteLogWhereUniqueInput | Prisma.FoodWasteLogWhereUniqueInput[]
+  delete?: Prisma.FoodWasteLogWhereUniqueInput | Prisma.FoodWasteLogWhereUniqueInput[]
+  connect?: Prisma.FoodWasteLogWhereUniqueInput | Prisma.FoodWasteLogWhereUniqueInput[]
+  update?: Prisma.FoodWasteLogUpdateWithWhereUniqueWithoutLotInput | Prisma.FoodWasteLogUpdateWithWhereUniqueWithoutLotInput[]
+  updateMany?: Prisma.FoodWasteLogUpdateManyWithWhereWithoutLotInput | Prisma.FoodWasteLogUpdateManyWithWhereWithoutLotInput[]
+  deleteMany?: Prisma.FoodWasteLogScalarWhereInput | Prisma.FoodWasteLogScalarWhereInput[]
+}
+
+export type FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput = {
+  create?: Prisma.XOR<Prisma.FoodWasteLogCreateWithoutLotInput, Prisma.FoodWasteLogUncheckedCreateWithoutLotInput> | Prisma.FoodWasteLogCreateWithoutLotInput[] | Prisma.FoodWasteLogUncheckedCreateWithoutLotInput[]
+  connectOrCreate?: Prisma.FoodWasteLogCreateOrConnectWithoutLotInput | Prisma.FoodWasteLogCreateOrConnectWithoutLotInput[]
+  upsert?: Prisma.FoodWasteLogUpsertWithWhereUniqueWithoutLotInput | Prisma.FoodWasteLogUpsertWithWhereUniqueWithoutLotInput[]
+  createMany?: Prisma.FoodWasteLogCreateManyLotInputEnvelope
+  set?: Prisma.FoodWasteLogWhereUniqueInput | Prisma.FoodWasteLogWhereUniqueInput[]
+  disconnect?: Prisma.FoodWasteLogWhereUniqueInput | Prisma.FoodWasteLogWhereUniqueInput[]
+  delete?: Prisma.FoodWasteLogWhereUniqueInput | Prisma.FoodWasteLogWhereUniqueInput[]
+  connect?: Prisma.FoodWasteLogWhereUniqueInput | Prisma.FoodWasteLogWhereUniqueInput[]
+  update?: Prisma.FoodWasteLogUpdateWithWhereUniqueWithoutLotInput | Prisma.FoodWasteLogUpdateWithWhereUniqueWithoutLotInput[]
+  updateMany?: Prisma.FoodWasteLogUpdateManyWithWhereWithoutLotInput | Prisma.FoodWasteLogUpdateManyWithWhereWithoutLotInput[]
+  deleteMany?: Prisma.FoodWasteLogScalarWhereInput | Prisma.FoodWasteLogScalarWhereInput[]
+}
+
 export type FoodWasteLogCreateWithoutOrganizationInput = {
   id?: string
   salesOrderId?: string | null
@@ -778,6 +844,7 @@ export type FoodWasteLogCreateWithoutOrganizationInput = {
   outlet: Prisma.OutletCreateNestedOneWithoutFoodWasteLogsInput
   warehouse?: Prisma.WarehouseCreateNestedOneWithoutFoodWasteLogsInput
   product: Prisma.ProductCreateNestedOneWithoutFoodWasteLogsInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutFoodWasteLogsInput
   loggedBy: Prisma.UserCreateNestedOneWithoutFoodWasteLoggedInput
 }
 
@@ -788,6 +855,7 @@ export type FoodWasteLogUncheckedCreateWithoutOrganizationInput = {
   salesOrderId?: string | null
   productId: string
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -833,6 +901,7 @@ export type FoodWasteLogScalarWhereInput = {
   salesOrderId?: Prisma.StringNullableFilter<"FoodWasteLog"> | string | null
   productId?: Prisma.StringFilter<"FoodWasteLog"> | string
   variantId?: Prisma.StringNullableFilter<"FoodWasteLog"> | string | null
+  lotId?: Prisma.StringNullableFilter<"FoodWasteLog"> | string | null
   quantity?: Prisma.FloatFilter<"FoodWasteLog"> | number
   unitCost?: Prisma.FloatFilter<"FoodWasteLog"> | number
   totalCost?: Prisma.FloatFilter<"FoodWasteLog"> | number
@@ -854,6 +923,7 @@ export type FoodWasteLogCreateWithoutLoggedByInput = {
   outlet: Prisma.OutletCreateNestedOneWithoutFoodWasteLogsInput
   warehouse?: Prisma.WarehouseCreateNestedOneWithoutFoodWasteLogsInput
   product: Prisma.ProductCreateNestedOneWithoutFoodWasteLogsInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutFoodWasteLogsInput
 }
 
 export type FoodWasteLogUncheckedCreateWithoutLoggedByInput = {
@@ -864,6 +934,7 @@ export type FoodWasteLogUncheckedCreateWithoutLoggedByInput = {
   salesOrderId?: string | null
   productId: string
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -909,6 +980,7 @@ export type FoodWasteLogCreateWithoutOutletInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutFoodWasteLogsInput
   warehouse?: Prisma.WarehouseCreateNestedOneWithoutFoodWasteLogsInput
   product: Prisma.ProductCreateNestedOneWithoutFoodWasteLogsInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutFoodWasteLogsInput
   loggedBy: Prisma.UserCreateNestedOneWithoutFoodWasteLoggedInput
 }
 
@@ -919,6 +991,7 @@ export type FoodWasteLogUncheckedCreateWithoutOutletInput = {
   salesOrderId?: string | null
   productId: string
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -965,6 +1038,7 @@ export type FoodWasteLogCreateWithoutWarehouseInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutFoodWasteLogsInput
   outlet: Prisma.OutletCreateNestedOneWithoutFoodWasteLogsInput
   product: Prisma.ProductCreateNestedOneWithoutFoodWasteLogsInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutFoodWasteLogsInput
   loggedBy: Prisma.UserCreateNestedOneWithoutFoodWasteLoggedInput
 }
 
@@ -975,6 +1049,7 @@ export type FoodWasteLogUncheckedCreateWithoutWarehouseInput = {
   salesOrderId?: string | null
   productId: string
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -1021,6 +1096,7 @@ export type FoodWasteLogCreateWithoutProductInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutFoodWasteLogsInput
   outlet: Prisma.OutletCreateNestedOneWithoutFoodWasteLogsInput
   warehouse?: Prisma.WarehouseCreateNestedOneWithoutFoodWasteLogsInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutFoodWasteLogsInput
   loggedBy: Prisma.UserCreateNestedOneWithoutFoodWasteLoggedInput
 }
 
@@ -1031,6 +1107,7 @@ export type FoodWasteLogUncheckedCreateWithoutProductInput = {
   warehouseId?: string | null
   salesOrderId?: string | null
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -1065,6 +1142,64 @@ export type FoodWasteLogUpdateManyWithWhereWithoutProductInput = {
   data: Prisma.XOR<Prisma.FoodWasteLogUpdateManyMutationInput, Prisma.FoodWasteLogUncheckedUpdateManyWithoutProductInput>
 }
 
+export type FoodWasteLogCreateWithoutLotInput = {
+  id?: string
+  salesOrderId?: string | null
+  variantId?: string | null
+  quantity: number
+  unitCost?: number
+  totalCost?: number
+  reason: string
+  createdAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutFoodWasteLogsInput
+  outlet: Prisma.OutletCreateNestedOneWithoutFoodWasteLogsInput
+  warehouse?: Prisma.WarehouseCreateNestedOneWithoutFoodWasteLogsInput
+  product: Prisma.ProductCreateNestedOneWithoutFoodWasteLogsInput
+  loggedBy: Prisma.UserCreateNestedOneWithoutFoodWasteLoggedInput
+}
+
+export type FoodWasteLogUncheckedCreateWithoutLotInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId?: string | null
+  salesOrderId?: string | null
+  productId: string
+  variantId?: string | null
+  quantity: number
+  unitCost?: number
+  totalCost?: number
+  reason: string
+  loggedByUserId: string
+  createdAt?: Date | string
+}
+
+export type FoodWasteLogCreateOrConnectWithoutLotInput = {
+  where: Prisma.FoodWasteLogWhereUniqueInput
+  create: Prisma.XOR<Prisma.FoodWasteLogCreateWithoutLotInput, Prisma.FoodWasteLogUncheckedCreateWithoutLotInput>
+}
+
+export type FoodWasteLogCreateManyLotInputEnvelope = {
+  data: Prisma.FoodWasteLogCreateManyLotInput | Prisma.FoodWasteLogCreateManyLotInput[]
+  skipDuplicates?: boolean
+}
+
+export type FoodWasteLogUpsertWithWhereUniqueWithoutLotInput = {
+  where: Prisma.FoodWasteLogWhereUniqueInput
+  update: Prisma.XOR<Prisma.FoodWasteLogUpdateWithoutLotInput, Prisma.FoodWasteLogUncheckedUpdateWithoutLotInput>
+  create: Prisma.XOR<Prisma.FoodWasteLogCreateWithoutLotInput, Prisma.FoodWasteLogUncheckedCreateWithoutLotInput>
+}
+
+export type FoodWasteLogUpdateWithWhereUniqueWithoutLotInput = {
+  where: Prisma.FoodWasteLogWhereUniqueInput
+  data: Prisma.XOR<Prisma.FoodWasteLogUpdateWithoutLotInput, Prisma.FoodWasteLogUncheckedUpdateWithoutLotInput>
+}
+
+export type FoodWasteLogUpdateManyWithWhereWithoutLotInput = {
+  where: Prisma.FoodWasteLogScalarWhereInput
+  data: Prisma.XOR<Prisma.FoodWasteLogUpdateManyMutationInput, Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotInput>
+}
+
 export type FoodWasteLogCreateManyOrganizationInput = {
   id?: string
   outletId: string
@@ -1072,6 +1207,7 @@ export type FoodWasteLogCreateManyOrganizationInput = {
   salesOrderId?: string | null
   productId: string
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -1092,6 +1228,7 @@ export type FoodWasteLogUpdateWithoutOrganizationInput = {
   outlet?: Prisma.OutletUpdateOneRequiredWithoutFoodWasteLogsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneWithoutFoodWasteLogsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutFoodWasteLogsNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutFoodWasteLogsNestedInput
   loggedBy?: Prisma.UserUpdateOneRequiredWithoutFoodWasteLoggedNestedInput
 }
 
@@ -1102,6 +1239,7 @@ export type FoodWasteLogUncheckedUpdateWithoutOrganizationInput = {
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1117,6 +1255,7 @@ export type FoodWasteLogUncheckedUpdateManyWithoutOrganizationInput = {
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1133,6 +1272,7 @@ export type FoodWasteLogCreateManyLoggedByInput = {
   salesOrderId?: string | null
   productId: string
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -1153,6 +1293,7 @@ export type FoodWasteLogUpdateWithoutLoggedByInput = {
   outlet?: Prisma.OutletUpdateOneRequiredWithoutFoodWasteLogsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneWithoutFoodWasteLogsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutFoodWasteLogsNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutFoodWasteLogsNestedInput
 }
 
 export type FoodWasteLogUncheckedUpdateWithoutLoggedByInput = {
@@ -1163,6 +1304,7 @@ export type FoodWasteLogUncheckedUpdateWithoutLoggedByInput = {
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1178,6 +1320,7 @@ export type FoodWasteLogUncheckedUpdateManyWithoutLoggedByInput = {
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1192,6 +1335,7 @@ export type FoodWasteLogCreateManyOutletInput = {
   salesOrderId?: string | null
   productId: string
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -1212,6 +1356,7 @@ export type FoodWasteLogUpdateWithoutOutletInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutFoodWasteLogsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneWithoutFoodWasteLogsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutFoodWasteLogsNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutFoodWasteLogsNestedInput
   loggedBy?: Prisma.UserUpdateOneRequiredWithoutFoodWasteLoggedNestedInput
 }
 
@@ -1222,6 +1367,7 @@ export type FoodWasteLogUncheckedUpdateWithoutOutletInput = {
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1237,6 +1383,7 @@ export type FoodWasteLogUncheckedUpdateManyWithoutOutletInput = {
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1252,6 +1399,7 @@ export type FoodWasteLogCreateManyWarehouseInput = {
   salesOrderId?: string | null
   productId: string
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -1272,6 +1420,7 @@ export type FoodWasteLogUpdateWithoutWarehouseInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutFoodWasteLogsNestedInput
   outlet?: Prisma.OutletUpdateOneRequiredWithoutFoodWasteLogsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutFoodWasteLogsNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutFoodWasteLogsNestedInput
   loggedBy?: Prisma.UserUpdateOneRequiredWithoutFoodWasteLoggedNestedInput
 }
 
@@ -1282,6 +1431,7 @@ export type FoodWasteLogUncheckedUpdateWithoutWarehouseInput = {
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1297,6 +1447,7 @@ export type FoodWasteLogUncheckedUpdateManyWithoutWarehouseInput = {
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1312,6 +1463,7 @@ export type FoodWasteLogCreateManyProductInput = {
   warehouseId?: string | null
   salesOrderId?: string | null
   variantId?: string | null
+  lotId?: string | null
   quantity: number
   unitCost?: number
   totalCost?: number
@@ -1332,6 +1484,7 @@ export type FoodWasteLogUpdateWithoutProductInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutFoodWasteLogsNestedInput
   outlet?: Prisma.OutletUpdateOneRequiredWithoutFoodWasteLogsNestedInput
   warehouse?: Prisma.WarehouseUpdateOneWithoutFoodWasteLogsNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutFoodWasteLogsNestedInput
   loggedBy?: Prisma.UserUpdateOneRequiredWithoutFoodWasteLoggedNestedInput
 }
 
@@ -1342,6 +1495,7 @@ export type FoodWasteLogUncheckedUpdateWithoutProductInput = {
   warehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1356,6 +1510,71 @@ export type FoodWasteLogUncheckedUpdateManyWithoutProductInput = {
   outletId?: Prisma.StringFieldUpdateOperationsInput | string
   warehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  loggedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type FoodWasteLogCreateManyLotInput = {
+  id?: string
+  organizationId: string
+  outletId: string
+  warehouseId?: string | null
+  salesOrderId?: string | null
+  productId: string
+  variantId?: string | null
+  quantity: number
+  unitCost?: number
+  totalCost?: number
+  reason: string
+  loggedByUserId: string
+  createdAt?: Date | string
+}
+
+export type FoodWasteLogUpdateWithoutLotInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutFoodWasteLogsNestedInput
+  outlet?: Prisma.OutletUpdateOneRequiredWithoutFoodWasteLogsNestedInput
+  warehouse?: Prisma.WarehouseUpdateOneWithoutFoodWasteLogsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutFoodWasteLogsNestedInput
+  loggedBy?: Prisma.UserUpdateOneRequiredWithoutFoodWasteLoggedNestedInput
+}
+
+export type FoodWasteLogUncheckedUpdateWithoutLotInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quantity?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  reason?: Prisma.StringFieldUpdateOperationsInput | string
+  loggedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type FoodWasteLogUncheckedUpdateManyWithoutLotInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  outletId?: Prisma.StringFieldUpdateOperationsInput | string
+  warehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salesOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1375,6 +1594,7 @@ export type FoodWasteLogSelect<ExtArgs extends runtime.Types.Extensions.Internal
   salesOrderId?: boolean
   productId?: boolean
   variantId?: boolean
+  lotId?: boolean
   quantity?: boolean
   unitCost?: boolean
   totalCost?: boolean
@@ -1385,6 +1605,7 @@ export type FoodWasteLogSelect<ExtArgs extends runtime.Types.Extensions.Internal
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.FoodWasteLog$warehouseArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  lot?: boolean | Prisma.FoodWasteLog$lotArgs<ExtArgs>
   loggedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["foodWasteLog"]>
 
@@ -1396,6 +1617,7 @@ export type FoodWasteLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   salesOrderId?: boolean
   productId?: boolean
   variantId?: boolean
+  lotId?: boolean
   quantity?: boolean
   unitCost?: boolean
   totalCost?: boolean
@@ -1406,6 +1628,7 @@ export type FoodWasteLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.FoodWasteLog$warehouseArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  lot?: boolean | Prisma.FoodWasteLog$lotArgs<ExtArgs>
   loggedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["foodWasteLog"]>
 
@@ -1417,6 +1640,7 @@ export type FoodWasteLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   salesOrderId?: boolean
   productId?: boolean
   variantId?: boolean
+  lotId?: boolean
   quantity?: boolean
   unitCost?: boolean
   totalCost?: boolean
@@ -1427,6 +1651,7 @@ export type FoodWasteLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.FoodWasteLog$warehouseArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  lot?: boolean | Prisma.FoodWasteLog$lotArgs<ExtArgs>
   loggedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["foodWasteLog"]>
 
@@ -1438,6 +1663,7 @@ export type FoodWasteLogSelectScalar = {
   salesOrderId?: boolean
   productId?: boolean
   variantId?: boolean
+  lotId?: boolean
   quantity?: boolean
   unitCost?: boolean
   totalCost?: boolean
@@ -1446,12 +1672,13 @@ export type FoodWasteLogSelectScalar = {
   createdAt?: boolean
 }
 
-export type FoodWasteLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "salesOrderId" | "productId" | "variantId" | "quantity" | "unitCost" | "totalCost" | "reason" | "loggedByUserId" | "createdAt", ExtArgs["result"]["foodWasteLog"]>
+export type FoodWasteLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "outletId" | "warehouseId" | "salesOrderId" | "productId" | "variantId" | "lotId" | "quantity" | "unitCost" | "totalCost" | "reason" | "loggedByUserId" | "createdAt", ExtArgs["result"]["foodWasteLog"]>
 export type FoodWasteLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.FoodWasteLog$warehouseArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  lot?: boolean | Prisma.FoodWasteLog$lotArgs<ExtArgs>
   loggedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type FoodWasteLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1459,6 +1686,7 @@ export type FoodWasteLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.FoodWasteLog$warehouseArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  lot?: boolean | Prisma.FoodWasteLog$lotArgs<ExtArgs>
   loggedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type FoodWasteLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1466,6 +1694,7 @@ export type FoodWasteLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types
   outlet?: boolean | Prisma.OutletDefaultArgs<ExtArgs>
   warehouse?: boolean | Prisma.FoodWasteLog$warehouseArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  lot?: boolean | Prisma.FoodWasteLog$lotArgs<ExtArgs>
   loggedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
@@ -1476,6 +1705,7 @@ export type $FoodWasteLogPayload<ExtArgs extends runtime.Types.Extensions.Intern
     outlet: Prisma.$OutletPayload<ExtArgs>
     warehouse: Prisma.$WarehousePayload<ExtArgs> | null
     product: Prisma.$ProductPayload<ExtArgs>
+    lot: Prisma.$ProductLotPayload<ExtArgs> | null
     loggedBy: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1486,6 +1716,7 @@ export type $FoodWasteLogPayload<ExtArgs extends runtime.Types.Extensions.Intern
     salesOrderId: string | null
     productId: string
     variantId: string | null
+    lotId: string | null
     quantity: number
     unitCost: number
     totalCost: number
@@ -1890,6 +2121,7 @@ export interface Prisma__FoodWasteLogClient<T, Null = never, ExtArgs extends run
   outlet<T extends Prisma.OutletDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OutletDefaultArgs<ExtArgs>>): Prisma.Prisma__OutletClient<runtime.Types.Result.GetResult<Prisma.$OutletPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   warehouse<T extends Prisma.FoodWasteLog$warehouseArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FoodWasteLog$warehouseArgs<ExtArgs>>): Prisma.Prisma__WarehouseClient<runtime.Types.Result.GetResult<Prisma.$WarehousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  lot<T extends Prisma.FoodWasteLog$lotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.FoodWasteLog$lotArgs<ExtArgs>>): Prisma.Prisma__ProductLotClient<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   loggedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1927,6 +2159,7 @@ export interface FoodWasteLogFieldRefs {
   readonly salesOrderId: Prisma.FieldRef<"FoodWasteLog", 'String'>
   readonly productId: Prisma.FieldRef<"FoodWasteLog", 'String'>
   readonly variantId: Prisma.FieldRef<"FoodWasteLog", 'String'>
+  readonly lotId: Prisma.FieldRef<"FoodWasteLog", 'String'>
   readonly quantity: Prisma.FieldRef<"FoodWasteLog", 'Float'>
   readonly unitCost: Prisma.FieldRef<"FoodWasteLog", 'Float'>
   readonly totalCost: Prisma.FieldRef<"FoodWasteLog", 'Float'>
@@ -2345,6 +2578,25 @@ export type FoodWasteLog$warehouseArgs<ExtArgs extends runtime.Types.Extensions.
    */
   include?: Prisma.WarehouseInclude<ExtArgs> | null
   where?: Prisma.WarehouseWhereInput
+}
+
+/**
+ * FoodWasteLog.lot
+ */
+export type FoodWasteLog$lotArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductLot
+   */
+  select?: Prisma.ProductLotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductLot
+   */
+  omit?: Prisma.ProductLotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductLotInclude<ExtArgs> | null
+  where?: Prisma.ProductLotWhereInput
 }
 
 /**
