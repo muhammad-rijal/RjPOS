@@ -78,7 +78,7 @@ export default function AttributesPage() {
       const res = await api.get<ProductAttributeItem[]>('/catalog/attributes');
       setAttributes(res || []);
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal memuat daftar atribut produk');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal memuat daftar atribut produk' : 'Failed to load product attributes'));
     } finally {
       setLoading(false);
     }
@@ -201,7 +201,7 @@ export default function AttributesPage() {
       }));
 
     if (cleanValues.length === 0) {
-      setFormError('Minimal harus ada 1 nilai atribut yang valid (contoh: S, M, L).');
+      setFormError((locale === 'id' ? 'Minimal harus ada 1 nilai atribut yang valid (contoh: S, M, L).' : 'At least 1 valid attribute value is required (e.g. S, M, L).'));
       return;
     }
 
@@ -216,7 +216,7 @@ export default function AttributesPage() {
           displayType: formData.displayType,
           values: cleanValues,
         });
-        showToast('success', `Atribut '${formData.name}' berhasil diperbarui`);
+        showToast('success', (locale === 'id' ? `Atribut '${formData.name}' berhasil diperbarui` : `Attribute '${formData.name}' updated successfully`));
       } else {
         await api.post('/catalog/attributes', {
           name: formData.name.trim(),
@@ -224,12 +224,12 @@ export default function AttributesPage() {
           displayType: formData.displayType,
           values: cleanValues,
         });
-        showToast('success', `Atribut baru '${formData.name}' berhasil ditambahkan`);
+        showToast('success', (locale === 'id' ? `Atribut baru '${formData.name}' berhasil ditambahkan` : `New attribute '${formData.name}' added successfully`));
       }
       setModalOpen(false);
       loadAttributes();
     } catch (err: any) {
-      setFormError(err.message || 'Gagal menyimpan atribut');
+      setFormError(err.message || (locale === 'id' ? 'Gagal menyimpan atribut' : 'Failed to save attribute'));
     } finally {
       setIsSaving(false);
     }
@@ -240,12 +240,12 @@ export default function AttributesPage() {
     setIsDeleting(true);
     try {
       await api.delete(`/catalog/attributes/${itemToDelete.id}`);
-      showToast('success', `Atribut '${itemToDelete.name}' berhasil dihapus`);
+      showToast('success', (locale === 'id' ? `Atribut '${itemToDelete.name}' berhasil dihapus` : `Attribute '${itemToDelete.name}' deleted successfully`));
       setDeleteConfirmOpen(false);
       setItemToDelete(null);
       loadAttributes();
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal menghapus atribut produk');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal menghapus atribut produk' : 'Failed to delete product attribute'));
     } finally {
       setIsDeleting(false);
     }
@@ -270,23 +270,23 @@ export default function AttributesPage() {
       {/* Header & Breadcrumb */}
       <div style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-          <Link href="/catalog/products" style={{ color: 'inherit', textDecoration: 'none' }}>Katalog Produk</Link>
+          <Link href="/catalog/products" style={{ color: 'inherit', textDecoration: 'none' }}>{locale === 'id' ? "Katalog Produk" : "Product Catalog"}</Link>
           <span>/</span>
-          <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>Master Atribut Produk</span>
+          <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>{locale === 'id' ? "Master Atribut Produk" : "Product Attribute Master"}</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-              Master Atribut Produk
+              {locale === 'id' ? "Master Atribut Produk" : "Product Attribute Master"}
             </h1>
             <p style={{ margin: '4px 0 0', fontSize: '14px', color: 'var(--text-muted)' }}>
-              Kelola dimensi variasi produk (Ukuran, Warna, Material, Kapasitas) beserta nilai opsinya.
+              {locale === 'id' ? "Kelola dimensi variasi produk (Ukuran, Warna, Material, Kapasitas) beserta nilai opsinya." : "Manage product variation dimensions (Size, Color, Material, Capacity) and their option values."}
             </p>
           </div>
 
           <div style={{ display: 'flex', gap: '10px' }}>
             <Link href="/catalog/variants" className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>Lihat Daftar Varian Produk</span>
+              <span>{locale === 'id' ? "Lihat Daftar Varian Produk" : "View Product Variants"}</span>
             </Link>
             {canManage && (
               <button
@@ -367,16 +367,16 @@ export default function AttributesPage() {
                 <tr>
                   <td colSpan={6} style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
                     <div className="spinner" style={{ margin: '0 auto 12px' }} />
-                    <div>Memuat master atribut produk...</div>
+                    <div>{locale === 'id' ? "Memuat master atribut produk..." : "Loading product attributes..."}</div>
                   </td>
                 </tr>
               ) : paginatedAttributes.length === 0 ? (
                 <tr>
                   <td colSpan={6} style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
                     <div style={{ fontSize: '32px', marginBottom: '8px' }}>🏷️</div>
-                    <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>Belum Ada Atribut Produk</div>
+                    <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{locale === 'id' ? "Belum Ada Atribut Produk" : "No Product Attributes Yet"}</div>
                     <div style={{ fontSize: '13px', marginTop: '4px' }}>
-                      {search ? 'Tidak ada atribut yang cocok dengan pencarian.' : 'Mulai dengan menambahkan dimensi atribut varian seperti Ukuran, Warna, atau Rasa.'}
+                      {search ? (locale === 'id' ? 'Tidak ada atribut yang cocok dengan pencarian.' : 'No attributes match your search.') : (locale === 'id' ? 'Mulai dengan menambahkan dimensi atribut varian seperti Ukuran, Warna, atau Rasa.' : 'Start by adding variant attribute dimensions such as Size, Color, or Flavor.')}
                     </div>
                   </td>
                 </tr>
@@ -449,7 +449,7 @@ export default function AttributesPage() {
                               </span>
                             ))
                           ) : (
-                            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Tidak ada nilai</span>
+                            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Tidak ada nilai" : "No values"}</span>
                           )}
                         </div>
                       </td>
@@ -462,7 +462,7 @@ export default function AttributesPage() {
                         <ActionMenu
                           actions={[
                             {
-                              label: 'Edit Atribut',
+                              label: (locale === 'id' ? 'Edit Atribut' : 'Edit Attribute'),
                               onClick: () => openEditModal(attr),
                               icon: (
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -472,7 +472,7 @@ export default function AttributesPage() {
                               ),
                             },
                             {
-                              label: 'Hapus Atribut',
+                              label: (locale === 'id' ? 'Hapus Atribut' : 'Delete Attribute'),
                               onClick: () => {
                                 setItemToDelete(attr);
                                 setDeleteConfirmOpen(true);
@@ -506,7 +506,7 @@ export default function AttributesPage() {
             setPageSize(sz);
             setCurrentPage(1);
           }}
-          itemLabel="atribut"
+          itemLabel={locale === 'id' ? 'atribut' : 'attributes'}
         />
       </div>
 
@@ -541,10 +541,10 @@ export default function AttributesPage() {
           >
             <div>
               <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                {editingId ? `Edit Atribut: ${formData.name}` : 'Tambah Atribut Produk Baru'}
+                {editingId ? (locale === 'id' ? `Edit Atribut: ${formData.name}` : `Edit Attribute: ${formData.name}`) : (locale === 'id' ? "Tambah Atribut Produk Baru" : "Add New Product Attribute")}
               </h2>
               <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-                Definisikan dimensi karakteristik produk dan daftar opsi nilainya.
+                {locale === 'id' ? "Definisikan dimensi karakteristik produk dan daftar opsi nilainya." : "Define product characteristic dimensions and their option values."}
               </p>
             </div>
             <button
@@ -578,12 +578,12 @@ export default function AttributesPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                  Nama Atribut <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  {(locale === 'id' ? "Nama Atribut" : "Attribute Name")} <span style={{ color: 'var(--color-danger)' }}>*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Contoh: Ukuran, Warna, Material"
+                  placeholder={locale === 'id' ? "Contoh: Ukuran, Warna, Material" : "Example: Size, Color, Material"}
                   value={formData.name}
                   onChange={(e) => {
                     const name = e.target.value;
@@ -609,12 +609,12 @@ export default function AttributesPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                  Kode Atribut (Unik) <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  {(locale === 'id' ? "Kode Atribut (Unik)" : "Attribute Code (Unique)")} <span style={{ color: 'var(--color-danger)' }}>*</span>
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="Contoh: SIZE, COLOR, MATERIAL"
+                  placeholder={locale === 'id' ? "Contoh: SIZE, COLOR, MATERIAL" : "Example: SIZE, COLOR, MATERIAL"}
                   value={formData.code}
                   onChange={(e) => setFormData((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))}
                   style={{
@@ -637,7 +637,7 @@ export default function AttributesPage() {
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
                 {[
-                  { type: 'BUTTON' as const, label: 'Tombol Chip', icon: '🔲', desc: 'Cocok untuk Ukuran / Size' },
+                  { type: 'BUTTON' as const, label: (locale === 'id' ? "Tombol Chip" : "Chip Buttons"), icon: '🔲', desc: (locale === 'id' ? "Cocok untuk Ukuran / Size" : "Suitable for Size") },
                   { type: 'COLOR' as const, label: 'Warna Visual', icon: '🎨', desc: 'Palet lingkaran warna' },
                   { type: 'RADIO' as const, label: 'Tombol Radio', icon: '🔘', desc: 'Pilihan radio button' },
                   { type: 'SELECT' as const, label: 'Pilihan Dropdown', icon: '🔽', desc: 'Menu tarik-turun panjang' },
@@ -676,7 +676,7 @@ export default function AttributesPage() {
                     Nilai Opsi Atribut <span style={{ color: 'var(--color-danger)' }}>*</span>
                   </h3>
                   <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-                    Daftar pilihan nilai yang dapat dipilih produk (contoh: S, M, L, XL).
+                    {locale === 'id' ? "Daftar pilihan nilai yang dapat dipilih produk (contoh: S, M, L, XL)." : "List of values a product can select (e.g. S, M, L, XL)."}
                   </p>
                 </div>
                 <button
@@ -685,7 +685,7 @@ export default function AttributesPage() {
                   className="btn btn-secondary btn-sm"
                   style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
-                  <span>Tambah Baris Nilai</span>
+                  <span>{locale === 'id' ? "Tambah Baris Nilai" : "Add Value Row"}</span>
                 </button>
               </div>
 
@@ -722,7 +722,7 @@ export default function AttributesPage() {
                             padding: '1px',
                             cursor: 'pointer',
                           }}
-                          title="Pilih Warna"
+                          title={locale === 'id' ? "Pilih Warna" : "Pick Color"}
                         />
                       </div>
                     )}
@@ -730,7 +730,7 @@ export default function AttributesPage() {
                     <div style={{ flex: 2 }}>
                       <input
                         type="text"
-                        placeholder="Nama Opsi (contoh: S, Merah, 128GB)"
+                        placeholder={locale === 'id' ? "Nama Opsi (contoh: S, Merah, 128GB)" : "Option Name (e.g. S, Red, 128GB)"}
                         value={v.name}
                         onChange={(e) => handleValueChange(idx, 'name', e.target.value)}
                         style={{
@@ -748,7 +748,7 @@ export default function AttributesPage() {
                     <div style={{ flex: 1 }}>
                       <input
                         type="text"
-                        placeholder="Kode / Suffix SKU"
+                        placeholder={locale === 'id' ? "Kode / Suffix SKU" : "SKU Code / Suffix"}
                         value={v.code}
                         onChange={(e) => handleValueChange(idx, 'code', e.target.value.toUpperCase())}
                         style={{
@@ -770,7 +770,7 @@ export default function AttributesPage() {
                         onClick={() => handleRemoveValueRow(idx)}
                         className="btn btn-ghost btn-sm"
                         style={{ color: 'var(--color-danger)', padding: '4px 8px' }}
-                        title="Hapus Nilai"
+                        title={locale === 'id' ? "Hapus Nilai" : "Remove Value"}
                       >
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                       </button>
@@ -798,7 +798,7 @@ export default function AttributesPage() {
               onClick={() => setModalOpen(false)}
               disabled={isSaving}
             >
-              Batal
+              {locale === 'id' ? "Batal" : "Cancel"}
             </button>
             <button
               type="submit"
@@ -806,7 +806,7 @@ export default function AttributesPage() {
               disabled={isSaving}
               style={{ fontWeight: 700, minWidth: '130px' }}
             >
-              {isSaving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Buat Atribut'}
+              {isSaving ? 'Menyimpan...' : editingId ? (locale === 'id' ? 'Simpan Perubahan' : 'Save Changes') : (locale === 'id' ? 'Buat Atribut' : 'Create Attribute')}
             </button>
           </div>
         </form>
@@ -817,7 +817,7 @@ export default function AttributesPage() {
         isOpen={deleteConfirmOpen}
         onClose={() => setDeleteConfirmOpen(false)}
         onConfirm={handleDeleteAttribute}
-        title="Hapus Master Atribut Produk?"
+        title={locale === 'id' ? "Hapus Master Atribut Produk?" : "Delete Product Attribute?"}
         message={
           <div>
             Apakah Anda yakin ingin menghapus atribut <strong>{itemToDelete?.name}</strong> ({itemToDelete?.code})?
@@ -828,8 +828,8 @@ export default function AttributesPage() {
             </span>
           </div>
         }
-        confirmLabel="Ya, Hapus Atribut"
-        cancelLabel="Batal"
+        confirmLabel={locale === 'id' ? "Ya, Hapus Atribut" : 'Yes, Delete Attribute'}
+        cancelLabel={locale === 'id' ? "Batal" : 'Cancel'}
         variant="danger"
         isLoading={isDeleting}
       />

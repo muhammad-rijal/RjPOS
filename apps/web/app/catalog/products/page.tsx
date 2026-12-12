@@ -961,9 +961,9 @@ export default function ProductsPage() {
       if (res?.id) setFormData((prev) => ({ ...prev, categoryId: res.id }));
       setQuickCatOpen(false);
       setQuickCatForm({ code: '', name: '' });
-      showNotification('success', `Kategori "${quickCatForm.name}" berhasil dibuat`);
+      showNotification('success', (locale === 'id' ? `Kategori "${quickCatForm.name}" berhasil dibuat` : `Category "${quickCatForm.name}" created successfully`));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal membuat kategori');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal membuat kategori' : 'Failed to create category'));
     }
   };
 
@@ -980,9 +980,9 @@ export default function ProductsPage() {
       if (res?.id) setFormData((prev) => ({ ...prev, brandId: res.id }));
       setQuickBrandOpen(false);
       setQuickBrandForm({ code: '', name: '' });
-      showNotification('success', `Brand "${quickBrandForm.name}" berhasil dibuat`);
+      showNotification('success', (locale === 'id' ? `Brand "${quickBrandForm.name}" berhasil dibuat` : `Brand "${quickBrandForm.name}" created successfully`));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal membuat brand');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal membuat brand' : 'Failed to create brand'));
     }
   };
 
@@ -1000,9 +1000,9 @@ export default function ProductsPage() {
       if (res?.id) setFormData((prev) => ({ ...prev, baseUomId: res.id }));
       setQuickUomOpen(false);
       setQuickUomForm({ code: '', name: '', symbol: '' });
-      showNotification('success', `Satuan "${quickUomForm.name}" berhasil dibuat`);
+      showNotification('success', (locale === 'id' ? `Satuan "${quickUomForm.name}" berhasil dibuat` : `Unit "${quickUomForm.name}" created successfully`));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal membuat satuan');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal membuat satuan' : 'Failed to create unit'));
     }
   };
 
@@ -1010,7 +1010,7 @@ export default function ProductsPage() {
   const addComponentToCombo = (componentProductId: string) => {
     if (!componentProductId) return;
     if (formData.comboItems.some((ci) => ci.componentProductId === componentProductId)) {
-      showNotification('error', 'Produk ini sudah ada di dalam daftar komponen bundling');
+      showNotification('error', (locale === 'id' ? 'Produk ini sudah ada di dalam daftar komponen bundling' : 'This product is already in the bundle component list'));
       return;
     }
     setFormData((prev) => ({
@@ -1152,7 +1152,7 @@ export default function ProductsPage() {
     const usedAttrIds = formData.attributeLines.map((al) => al.attributeId);
     const availableAttr = attributes.find((a) => !usedAttrIds.includes(a.id));
     if (!availableAttr) {
-      showNotification('error', 'Semua dimensi master atribut sudah ditambahkan ke produk ini');
+      showNotification('error', (locale === 'id' ? 'Semua dimensi master atribut sudah ditambahkan ke produk ini' : 'All master attribute dimensions have already been added to this product'));
       return;
     }
     setFormData((prev) => ({
@@ -1240,7 +1240,7 @@ export default function ProductsPage() {
     );
     const defaultFromUom = remainingUoms[0] || uoms.find((u) => u.id !== formData.baseUomId);
     if (!defaultFromUom) {
-      showNotification('error', 'Semua master satuan sudah ditambahkan sebagai konversi');
+      showNotification('error', (locale === 'id' ? 'Semua master satuan sudah ditambahkan sebagai konversi' : 'All master units have already been added as conversions'));
       return;
     }
     setFormData((prev) => ({
@@ -1579,10 +1579,10 @@ export default function ProductsPage() {
         ),
       }));
 
-      showNotification('success', 'Nilai valuasi produk dan pergerakan stok berhasil diperbarui!');
+      showNotification('success', (locale === 'id' ? 'Nilai valuasi produk dan pergerakan stok berhasil diperbarui!' : 'Product valuation and stock movements updated successfully!'));
       setValAdjustModalOpen(false);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyesuaikan nilai valuasi');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyesuaikan nilai valuasi' : 'Failed to adjust valuation'));
     } finally {
       setIsAdjustingVal(false);
     }
@@ -1608,7 +1608,7 @@ export default function ProductsPage() {
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.sku.trim() || !formData.baseUomId) {
-      setFormError('Mohon lengkapi Nama Produk, SKU, dan Satuan Dasar (UOM)');
+      setFormError((locale === 'id' ? 'Mohon lengkapi Nama Produk, SKU, dan Satuan Dasar (UOM)' : 'Please complete Product Name, SKU, and Base Unit (UOM)'));
       return;
     }
     if (formData.isExpiryTracked && !(Number(formData.shelfLifeDays) > 0)) {
@@ -1708,16 +1708,16 @@ export default function ProductsPage() {
 
       if (editingId) {
         await api.put(`/catalog/products/${editingId}`, payload);
-        showNotification('success', 'Produk berhasil diperbarui');
+        showNotification('success', (locale === 'id' ? 'Produk berhasil diperbarui' : 'Product updated successfully'));
       } else {
         payload.code = formData.code.trim() || `PRD-${Date.now().toString().slice(-6)}`;
         await api.post('/catalog/products', payload);
-        showNotification('success', 'Produk baru berhasil ditambahkan');
+        showNotification('success', (locale === 'id' ? 'Produk baru berhasil ditambahkan' : 'New product added successfully'));
       }
       setModalOpen(false);
       loadProducts();
     } catch (err: any) {
-      setFormError(err.message || 'Gagal menyimpan produk');
+      setFormError(err.message || (locale === 'id' ? 'Gagal menyimpan produk' : 'Failed to save product'));
     } finally {
       setIsSaving(false);
     }
@@ -1728,14 +1728,14 @@ export default function ProductsPage() {
     try {
       if (p.isArchived) {
         await api.post(`/catalog/products/${p.id}/unarchive`, {});
-        showNotification('success', `Produk '${p.name}' berhasil diaktifkan kembali`);
+        showNotification('success', (locale === 'id' ? `Produk '${p.name}' berhasil diaktifkan kembali` : `Product '${p.name}' reactivated successfully`));
       } else {
         await api.post(`/catalog/products/${p.id}/archive`, {});
-        showNotification('success', `Produk '${p.name}' berhasil diarsipkan`);
+        showNotification('success', (locale === 'id' ? `Produk '${p.name}' berhasil diarsipkan` : `Product '${p.name}' archived successfully`));
       }
       loadProducts();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal mengubah status arsip produk');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengubah status arsip produk' : 'Failed to change product archive status'));
     }
   };
 
@@ -1744,7 +1744,7 @@ export default function ProductsPage() {
     try {
       const data = await api.get<any[]>('/catalog/products-export');
       if (!data || data.length === 0) {
-        showNotification('error', 'Tidak ada data produk untuk diekspor');
+        showNotification('error', (locale === 'id' ? 'Tidak ada data produk untuk diekspor' : 'No product data to export'));
         return;
       }
 
@@ -1794,7 +1794,7 @@ export default function ProductsPage() {
       document.body.removeChild(link);
       showNotification('success', t('master.exportSuccess'));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal mengekspor data produk');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengekspor data produk' : 'Failed to export product data'));
     }
   };
 
@@ -1849,7 +1849,7 @@ export default function ProductsPage() {
       const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '');
 
       if (lines.length <= 1) {
-        setImportErrors(['File CSV kosong atau hanya berisi baris judul.']);
+        setImportErrors([(locale === 'id' ? 'File CSV kosong atau hanya berisi baris judul.' : 'CSV file is empty or contains only the header row.')]);
         setIsImporting(false);
         return;
       }
@@ -1925,7 +1925,7 @@ export default function ProductsPage() {
       if (err.errors && Array.isArray(err.errors)) {
         setImportErrors(err.errors);
       } else {
-        setImportErrors([err.message || 'Gagal meng-import produk. Periksa kembali format file Anda.']);
+        setImportErrors([err.message || (locale === 'id' ? 'Gagal meng-import produk. Periksa kembali format file Anda.' : 'Failed to import products. Please check your file format.')]);
       }
     } finally {
       setIsImporting(false);
@@ -1997,7 +1997,7 @@ export default function ProductsPage() {
             <input
               type="text"
               className="form-input"
-              placeholder={`${t('common.search')} (SKU, Barcode, Nama)...`}
+              placeholder={`${t('common.search')} (SKU, Barcode, ${locale === 'id' ? 'Nama' : 'Name'})...`}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -2077,7 +2077,7 @@ export default function ProductsPage() {
             ) : products.length === 0 ? (
               <tr>
                 <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                  Tidak ada produk ditemukan.
+                  {locale === 'id' ? "Tidak ada produk ditemukan." : "No products found."}
                 </td>
               </tr>
             ) : (
@@ -2177,7 +2177,7 @@ export default function ProductsPage() {
                           }}
                           title={`Estimasi porsi tersedia: ${p.availableStock ?? 0}`}
                         >
-                          Resep BoM ({p.availableStock ?? 0} porsi)
+                          {locale === 'id' ? 'Resep BoM' : 'BoM Recipe'} ({p.availableStock ?? 0} {locale === 'id' ? 'porsi' : 'portions'})
                         </span>
                       )}
                       {Number(p.takeawayPackagingFee || 0) > 0 && (
@@ -2200,7 +2200,7 @@ export default function ProductsPage() {
                           className="badge badge-danger"
                           style={{ fontSize: '10px', padding: '2px 7px', fontWeight: 700, borderRadius: '12px' }}
                         >
-                          86 Habis
+                          {locale === 'id' ? "86 Habis" : "86 Sold Out"}
                         </span>
                       )}
                     </div>
@@ -2274,7 +2274,7 @@ export default function ProductsPage() {
                         ...(p.hasVariants
                           ? [
                               {
-                                label: 'Lihat Daftar Varian',
+                                label: (locale === 'id' ? 'Lihat Daftar Varian' : 'View Variant List'),
                                 onClick: () => {
                                   window.location.href = `/catalog/variants?productId=${p.id}`;
                                 },
@@ -2364,7 +2364,7 @@ export default function ProductsPage() {
             setLimit(sz);
             setPage(1);
           }}
-          itemLabel="produk"
+          itemLabel={locale === 'id' ? 'produk' : 'products'}
         />
       </div>
 
@@ -2417,10 +2417,10 @@ export default function ProductsPage() {
               </div>
               <div>
                 <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                  {editingId ? `Edit Master Produk: ${formData.name || formData.sku}` : 'Tambah Master Produk Baru'}
+                  {editingId ? (locale === 'id' ? `Edit Master Produk: ${formData.name || formData.sku}` : `Edit Product Master: ${formData.name || formData.sku}`) : (locale === 'id' ? "Tambah Master Produk Baru" : "Add New Product Master")}
                 </h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                  {editingId ? 'Atur data katalog master, harga acuan dasar, dan penyesuaian khusus per outlet.' : 'Lengkapi data produk baru untuk katalog penjualan POS dan inventori.'}
+                  {editingId ? (locale === 'id' ? "Atur data katalog master, harga acuan dasar, dan penyesuaian khusus per outlet." : "Manage master catalog data, base reference prices, and per-outlet adjustments.") : (locale === 'id' ? "Lengkapi data produk baru untuk katalog penjualan POS dan inventori." : "Complete the new product data for the POS sales catalog and inventory.")}
                 </p>
               </div>
             </div>
@@ -2506,7 +2506,7 @@ export default function ProductsPage() {
                 transition: 'all 0.15s ease',
               }}
             >
-              <span>3. Atribut & Varian ({formData.hasVariants ? `${matrixCombinations.length} Varian` : 'Nonaktif'})</span>
+              <span>{locale === 'id' ? '3. Atribut & Varian' : '3. Attributes & Variants'} ({formData.hasVariants ? `${matrixCombinations.length} ${locale === 'id' ? 'Varian' : 'Variants'}` : (locale === 'id' ? 'Nonaktif' : 'Disabled')})</span>
             </button>
           </div>
 
@@ -2630,7 +2630,7 @@ export default function ProductsPage() {
                             <input
                               type="text"
                               className="form-input"
-                              placeholder="Atau URL gambar web..."
+                              placeholder={(locale === 'id' ? "Atau URL gambar web..." : "Or web image URL...")}
                               value={formData.imageUrl}
                               onChange={(e) => setFormData((prev) => ({ ...prev, imageUrl: e.target.value }))}
                               style={{ fontSize: '12px', flex: '1 1 200px' }}
@@ -2659,7 +2659,7 @@ export default function ProductsPage() {
                           <input
                             type="text"
                             className="form-input"
-                            placeholder="Scan atau ketik barcode UPC..."
+                            placeholder={locale === 'id' ? "Scan atau ketik barcode UPC..." : "Scan or type UPC barcode..."}
                             value={formData.barcode}
                             onChange={(e) => setFormData((prev) => ({ ...prev, barcode: e.target.value }))}
                             style={{ fontFamily: 'monospace' }}
@@ -2673,7 +2673,7 @@ export default function ProductsPage() {
                         <input
                           type="text"
                           className="form-input"
-                          placeholder="Contoh: Indomie Goreng Spesial 85g"
+                          placeholder={locale === 'id' ? "Contoh: Indomie Goreng Spesial 85g" : "Example: Instant Fried Noodles 85g"}
                           value={formData.name}
                           onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                           required
@@ -2927,7 +2927,7 @@ export default function ProductsPage() {
                                         onClick={() => handleRemoveUomConversion(idx)}
                                         className="btn btn-ghost btn-sm"
                                         style={{ color: 'var(--color-danger)', fontSize: '14px', padding: '4px 8px' }}
-                                        title="Hapus Konversi"
+                                        title={locale === 'id' ? "Hapus Konversi" : "Remove Conversion"}
                                       >
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                                       </button>
@@ -3157,7 +3157,7 @@ export default function ProductsPage() {
                           {locale === 'id' ? 'Harga & Pajak Master Perusahaan' : 'Company Master Pricing & Taxes'}
                         </h3>
                         <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                          Acuan default untuk seluruh cabang outlet & modul transaksi
+                          {locale === 'id' ? "Acuan default untuk seluruh cabang outlet & modul transaksi" : "Default reference for all outlets & transaction modules"}
                         </span>
                       </div>
 
@@ -3183,7 +3183,7 @@ export default function ProductsPage() {
                             style={{ fontWeight: 700, fontSize: '15px' }}
                           />
                           <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                            Harga jual acuan di kasir POS seluruh outlet.
+                            {locale === 'id' ? "Harga jual acuan di kasir POS seluruh outlet." : "Reference selling price at the POS of every outlet."}
                           </span>
                         </div>
 
@@ -3207,7 +3207,7 @@ export default function ProductsPage() {
                             style={{ fontSize: '15px' }}
                           />
                           <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                            Estimasi harga beli/pokok pengadaan (PO).
+                            {locale === 'id' ? "Estimasi harga beli/pokok pengadaan (PO)." : "Estimated purchase/cost price for procurement (PO)."}
                           </span>
                         </div>
                       </div>
@@ -3265,14 +3265,14 @@ export default function ProductsPage() {
                         {/* Kebijakan Stok Minus */}
                         <div className="form-group" style={{ margin: 0 }}>
                           <label className="form-label" style={{ fontWeight: 600 }}>
-                            Kebijakan Stok Minus
+                            {locale === 'id' ? "Kebijakan Stok Minus" : "Negative Stock Policy"}
                           </label>
                           <select
                             className="form-select"
                             value={formData.negativeStockMode}
                             onChange={(e) => setFormData((prev) => ({ ...prev, negativeStockMode: e.target.value as any }))}
                           >
-                            <option value="INHERIT">Ikuti Pengaturan Umum</option>
+                            <option value="INHERIT">{locale === 'id' ? "Ikuti Pengaturan Umum" : "Follow General Settings"}</option>
                             <option value="ALLOW">{locale === 'id' ? 'Izinkan Stok Minus' : 'Allow Negative Stock'}</option>
                             <option value="BLOCK">{locale === 'id' ? 'Blokir Jika Stok Kurang' : 'Block on Insufficient Stock'}</option>
                           </select>
@@ -3298,7 +3298,7 @@ export default function ProductsPage() {
                         {/* Status Aktif Perusahaan */}
                         <div className="form-group" style={{ margin: 0 }}>
                           <label className="form-label" style={{ fontWeight: 600 }}>
-                            Status Master Produk
+                            {locale === 'id' ? "Status Master Produk" : "Product Master Status"}
                           </label>
                           <select
                             className="form-select"
@@ -3411,10 +3411,10 @@ export default function ProductsPage() {
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
                           <h4 style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: 'var(--color-warning-text)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            Pengaturan Menu Restoran, Kemasan Takeaway & Masa Simpan Dapur (WIP)
+                            {locale === 'id' ? "Pengaturan Menu Restoran, Kemasan Takeaway & Masa Simpan Dapur (WIP)" : "Restaurant Menu, Takeaway Packaging & Kitchen Shelf Life (WIP)"}
                           </h4>
                           <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                            Opsional — aktif pada POS Restoran & Produksi Dapur (MO)
+                            {locale === 'id' ? "Opsional — aktif pada POS Restoran & Produksi Dapur (MO)" : "Optional — active in Restaurant POS & Kitchen Production (MO)"}
                           </span>
                         </div>
 
@@ -3440,7 +3440,7 @@ export default function ProductsPage() {
                                   Menu Add-on / Topping
                                 </span>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '2px' }}>
-                                  Tampil di pilihan ekstra/topping POS Restoran & tetap bisa dijual terpisah.
+                                  {locale === 'id' ? "Tampil di pilihan ekstra/topping POS Restoran & tetap bisa dijual terpisah." : "Shown as extra/topping option in Restaurant POS & can still be sold separately."}
                                 </span>
                               </div>
                             </label>
@@ -3449,7 +3449,7 @@ export default function ProductsPage() {
                           {/* Takeaway Packaging Fee */}
                           <div className="form-group" style={{ margin: 0 }}>
                             <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
-                              Biaya Kemasan Takeaway / Porsi (Rp)
+                              {locale === 'id' ? "Biaya Kemasan Takeaway / Porsi (Rp)" : "Takeaway Packaging Fee / Portion (Rp)"}
                             </label>
                             <input
                               type="number"
@@ -3468,14 +3468,14 @@ export default function ProductsPage() {
                               onFocus={(e) => e.target.select()}
                             />
                             <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginTop: '3px' }}>
-                              Otomatis ditambahkan saat Takeaway atau Delivery (BASE_PLUS_TAKEAWAY_FEE).
+                              {locale === 'id' ? "Otomatis ditambahkan saat Takeaway atau Delivery (BASE_PLUS_TAKEAWAY_FEE)." : "Added automatically for Takeaway or Delivery (BASE_PLUS_TAKEAWAY_FEE)."}
                             </span>
                           </div>
 
                           {/* Default Shelf-Life Days for WIP Manufacturing */}
                           <div className="form-group" style={{ margin: 0 }}>
                             <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
-                              Masa Simpan Produksi Dapur (Hari)
+                              {locale === 'id' ? "Masa Simpan Produksi Dapur (Hari)" : "Kitchen Production Shelf Life (Days)"}
                               {formData.isExpiryTracked && <span style={{ color: 'var(--color-danger)' }}> *</span>}
                             </label>
                             <input
@@ -3483,7 +3483,7 @@ export default function ProductsPage() {
                               min="0"
                               step="1"
                               className="form-input"
-                              placeholder="Contoh: 3 (hari)"
+                              placeholder={locale === 'id' ? "Contoh: 3 (hari)" : "Example: 3 (days)"}
                               value={formData.shelfLifeDays}
                               onChange={(e) =>
                                 setFormData((prev) => ({
@@ -3493,7 +3493,7 @@ export default function ProductsPage() {
                               }
                             />
                             <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginTop: '3px' }}>
-                              Otomatis mengisi tanggal kedaluwarsa Lot saat selesai diproduksi di MO.
+                              {locale === 'id' ? "Otomatis mengisi tanggal kedaluwarsa Lot saat selesai diproduksi di MO." : "Auto-fills Lot expiry date when production completes in MO."}
                             </span>
                           </div>
                         </div>
@@ -3505,7 +3505,7 @@ export default function ProductsPage() {
                         <textarea
                           className="form-textarea"
                           rows={2}
-                          placeholder="Catatan / keterangan spesifikasi produk..."
+                          placeholder={locale === 'id' ? "Catatan / keterangan spesifikasi produk..." : "Notes / product specification details..."}
                           value={formData.description}
                           onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
                         />
@@ -3532,7 +3532,7 @@ export default function ProductsPage() {
                       }}
                     >
                       <div>
-                        <strong>Petunjuk Pengaturan Outlet:</strong> Kosongkan kolom jika outlet mengikuti pengaturan master default (Harga Jual: <strong>Rp {Number(formData.baseSellingPrice || 0).toLocaleString(currencyLocale)}</strong>, Harga Beli: <strong>Rp {Number(formData.basePurchasePrice || 0).toLocaleString(currencyLocale)}</strong>, Pajak: <strong>{formData.salesTaxIds.length} Sales / {formData.purchaseTaxIds.length} Purchase</strong>). Atur nilai khusus jika cabang memiliki kebijakan tersendiri.
+                        <strong>{locale === 'id' ? "Petunjuk Pengaturan Outlet:" : "Outlet Settings Guide:"}</strong> {locale === 'id' ? "Kosongkan kolom jika outlet mengikuti pengaturan master default (Harga Jual:" : "Leave fields empty to follow the master default settings (Selling Price:"} <strong>Rp {Number(formData.baseSellingPrice || 0).toLocaleString(currencyLocale)}</strong>{locale === 'id' ? ", Harga Beli:" : ", Purchase Price:"} <strong>Rp {Number(formData.basePurchasePrice || 0).toLocaleString(currencyLocale)}</strong>{locale === 'id' ? ", Pajak:" : ", Tax:"} <strong>{formData.salesTaxIds.length} Sales / {formData.purchaseTaxIds.length} Purchase</strong>). Atur nilai khusus jika cabang memiliki kebijakan tersendiri.
                       </div>
                     </div>
 
@@ -3578,7 +3578,7 @@ export default function ProductsPage() {
                                     opItem.minStock !== '' ||
                                     opItem.maxStock !== '' ||
                                     opItem.isActive === false);
-                                const statusText = opItem?.isActive === false ? ' [Nonaktif]' : hasCustom ? ' [Khusus/Override]' : ' [Default Master]';
+                                const statusText = opItem?.isActive === false ? (locale === 'id' ? ' [Nonaktif]' : ' [Inactive]') : hasCustom ? ' [Khusus/Override]' : ' [Default Master]';
                                 return (
                                   <option key={ot.id} value={ot.id}>
                                     {idx + 1}. {ot.name} ({ot.code}){statusText}
@@ -3601,9 +3601,9 @@ export default function ProductsPage() {
                                   setSelectedOutletTabId(prevOutlet.id);
                                 }
                               }}
-                              title="Pindah ke outlet sebelumnya"
+                              title={locale === 'id' ? "Pindah ke outlet sebelumnya" : "Go to previous outlet"}
                             >
-                              ← Outlet Sebelumnya
+                              {locale === 'id' ? "← Outlet Sebelumnya" : "← Previous Outlet"}
                             </button>
                             <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', padding: '0 4px' }}>
                               {displayOutlets.findIndex((o) => o.id === selectedOutletTabId) + 1} / {displayOutlets.length}
@@ -3619,9 +3619,9 @@ export default function ProductsPage() {
                                   setSelectedOutletTabId(nextOutlet.id);
                                 }
                               }}
-                              title="Pindah ke outlet berikutnya"
+                              title={locale === 'id' ? "Pindah ke outlet berikutnya" : "Go to next outlet"}
                             >
-                              Outlet Berikutnya →
+                              {locale === 'id' ? "Outlet Berikutnya →" : "Next Outlet →"}
                             </button>
                           </div>
                         </div>
@@ -3804,7 +3804,7 @@ export default function ProductsPage() {
                                   onChange={(e) => updateCurrentOutletField('isActive', e.target.checked)}
                                   style={{ cursor: 'pointer' }}
                                 />
-                                {op.isActive ? 'Aktif di Outlet Ini' : 'Non-Aktif di Outlet Ini'}
+                                {op.isActive ? (locale === 'id' ? 'Aktif di Outlet Ini' : 'Active at This Outlet') : (locale === 'id' ? 'Non-Aktif di Outlet Ini' : 'Inactive at This Outlet')}
                               </label>
 
                               {/* 86 / Sold Out per Outlet Toggle */}
@@ -3822,7 +3822,7 @@ export default function ProductsPage() {
                                   fontWeight: 700,
                                   color: op.isSoldOut ? 'var(--color-danger-text)' : 'var(--text-muted)',
                                 }}
-                                title="Tandai 86 / Habis sementara di outlet ini tanpa menonaktifkan produk permanen"
+                                title={locale === 'id' ? "Tandai 86 / Habis sementara di outlet ini tanpa menonaktifkan produk permanen" : "Mark as 86 / temporarily sold out at this outlet without deactivating the product"}
                               >
                                 <input
                                   type="checkbox"
@@ -3830,7 +3830,7 @@ export default function ProductsPage() {
                                   onChange={(e) => updateCurrentOutletField('isSoldOut', e.target.checked)}
                                   style={{ cursor: 'pointer', accentColor: 'var(--color-danger)' }}
                                 />
-                                {op.isSoldOut ? 'Status: 86 / Habis di Outlet Ini' : 'Tersedia (Tidak 86)'}
+                                {op.isSoldOut ? (locale === 'id' ? 'Status: 86 / Habis di Outlet Ini' : 'Status: 86 / Sold Out at This Outlet') : (locale === 'id' ? 'Tersedia (Tidak 86)' : 'Available (Not 86)')}
                               </label>
                             </div>
 
@@ -3844,9 +3844,9 @@ export default function ProductsPage() {
                                   updateCurrentOutletField('sellingPrice', formData.baseSellingPrice);
                                   updateCurrentOutletField('purchasePrice', formData.basePurchasePrice);
                                 }}
-                                title="Salin angka harga jual & beli master ke isian outlet ini"
+                                title={locale === 'id' ? "Salin angka harga jual & beli master ke isian outlet ini" : "Copy master selling & purchase prices into this outlet"}
                               >
-                                Salin Harga Master
+                                {locale === 'id' ? "Salin Harga Master" : "Copy Master Prices"}
                               </button>
                               <button
                                 type="button"
@@ -3862,7 +3862,7 @@ export default function ProductsPage() {
                                   updateCurrentOutletField('minStock', '');
                                   updateCurrentOutletField('maxStock', '');
                                 }}
-                                title="Kosongkan nilai agar otomatis mengikuti harga & pajak master"
+                                title={locale === 'id' ? "Kosongkan nilai agar otomatis mengikuti harga & pajak master" : "Clear values to automatically follow master price & tax"}
                               >
                                 Reset ke Default Master
                               </button>
@@ -3889,16 +3889,16 @@ export default function ProductsPage() {
                                 <div className="form-group" style={{ margin: 0 }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                                     <label className="form-label" style={{ fontSize: '12px', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>
-                                      Harga Jual Outlet (Rp)
+                                      {locale === 'id' ? "Harga Jual Outlet (Rp)" : "Outlet Selling Price (Rp)"}
                                     </label>
                                     <button
                                       type="button"
                                       className="btn btn-ghost btn-xs"
                                       style={{ fontSize: '11px', padding: '2px 8px', color: 'var(--brand-ocean)', fontWeight: 600 }}
                                       onClick={() => updateCurrentOutletField('sellingPrice', formData.baseSellingPrice)}
-                                      title="Salin harga jual master ke field ini"
+                                      title={locale === 'id' ? "Salin harga jual master ke field ini" : "Copy master selling price into this field"}
                                     >
-                                      Salin dari Master
+                                      {locale === 'id' ? "Salin dari Master" : "Copy from Master"}
                                     </button>
                                   </div>
                                   <input
@@ -3912,7 +3912,7 @@ export default function ProductsPage() {
                                     style={{ fontWeight: op.sellingPrice !== '' ? 700 : 400 }}
                                   />
                                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                                    {op.sellingPrice === '' ? 'Otomatis mengikuti harga jual master' : 'Harga jual khusus transaksi di outlet ini (POS)'}
+                                    {op.sellingPrice === '' ? 'Otomatis mengikuti harga jual master' : (locale === 'id' ? 'Harga jual khusus transaksi di outlet ini (POS)' : 'Outlet-specific selling price (POS)')}
                                   </span>
                                 </div>
 
@@ -3920,16 +3920,16 @@ export default function ProductsPage() {
                                 <div className="form-group" style={{ margin: 0 }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                                     <label className="form-label" style={{ fontSize: '12px', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>
-                                      Harga Beli / Biaya PO Outlet (Rp)
+                                      {locale === 'id' ? "Harga Beli / Biaya PO Outlet (Rp)" : "Outlet Purchase Price / PO Cost (Rp)"}
                                     </label>
                                     <button
                                       type="button"
                                       className="btn btn-ghost btn-xs"
                                       style={{ fontSize: '11px', padding: '2px 8px', color: 'var(--brand-ocean)', fontWeight: 600 }}
                                       onClick={() => updateCurrentOutletField('purchasePrice', formData.basePurchasePrice)}
-                                      title="Salin harga beli master ke field ini"
+                                      title={locale === 'id' ? "Salin harga beli master ke field ini" : "Copy master purchase price into this field"}
                                     >
-                                      Salin dari Master
+                                      {locale === 'id' ? "Salin dari Master" : "Copy from Master"}
                                     </button>
                                   </div>
                                   <input
@@ -3943,7 +3943,7 @@ export default function ProductsPage() {
                                     style={{ fontWeight: op.purchasePrice !== '' ? 700 : 400 }}
                                   />
                                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                                    {op.purchasePrice === '' ? 'Otomatis mengikuti harga beli master' : 'Harga beli khusus pesanan pengadaan (PO) outlet ini'}
+                                    {op.purchasePrice === '' ? 'Otomatis mengikuti harga beli master' : (locale === 'id' ? 'Harga beli khusus pesanan pengadaan (PO) outlet ini' : 'Outlet-specific purchase price (PO)')}
                                   </span>
                                 </div>
                               </div>
@@ -3952,7 +3952,7 @@ export default function ProductsPage() {
                               <div className="form-group" style={{ margin: 0 }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                                   <label className="form-label" style={{ fontSize: '12px', margin: 0, fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                                    Nilai Valuasi HPP Outlet (Rp)
+                                    {locale === 'id' ? "Nilai Valuasi HPP Outlet (Rp)" : "Outlet COGS Valuation (Rp)"}
                                   </label>
                                   {editingId && (
                                     <button
@@ -3960,7 +3960,7 @@ export default function ProductsPage() {
                                       className="btn btn-primary-outline btn-xs"
                                       style={{ fontSize: '11px', padding: '2px 8px', fontWeight: 600 }}
                                       onClick={() => openValuationAdjustModal(currentOutletId, op.valuationCost)}
-                                      title="Lakukan penyesuaian nilai valuasi dengan pencatatan mutasi stok"
+                                      title={locale === 'id' ? "Lakukan penyesuaian nilai valuasi dengan pencatatan mutasi stok" : "Adjust valuation with a recorded stock movement"}
                                     >
                                       Sesuaikan Valuasi
                                     </button>
@@ -3971,12 +3971,12 @@ export default function ProductsPage() {
                                   min="0"
                                   step="any"
                                   className="form-input"
-                                  placeholder="Rp 0 (Belum ada valuasi/mutasi aktual)"
+                                  placeholder={locale === 'id' ? "Rp 0 (Belum ada valuasi/mutasi aktual)" : "Rp 0 (No valuation/actual movement yet)"}
                                   value={op.valuationCost}
                                   onChange={(e) => updateCurrentOutletField('valuationCost', e.target.value === '' ? '' : parseFloat(e.target.value))}
                                 />
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                                  Nilai HPP unit persediaan aktual dari transaksi/penerimaan barang (tidak ada nilai default).
+                                  {locale === 'id' ? "Nilai HPP unit persediaan aktual dari transaksi/penerimaan barang (tidak ada nilai default)." : "Actual unit COGS from transactions/goods receipts (no default value)."}
                                 </span>
                               </div>
                             </div>
@@ -3991,43 +3991,43 @@ export default function ProductsPage() {
                               }}
                             >
                               <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                Kontrol Persediaan & Pajak Outlet
+                                {locale === 'id' ? "Kontrol Persediaan & Pajak Outlet" : "Outlet Inventory & Tax Control"}
                               </div>
 
                               <div className="grid-2" style={{ marginBottom: '16px' }}>
                                 {/* Min Stock */}
                                 <div className="form-group" style={{ margin: 0 }}>
                                   <label className="form-label" style={{ fontSize: '12px', marginBottom: '4px', fontWeight: 700, color: 'var(--text-main)' }}>
-                                    Min Stok / Batas Reorder Outlet
+                                    {locale === 'id' ? "Min Stok / Batas Reorder Outlet" : "Outlet Min Stock / Reorder Point"}
                                   </label>
                                   <input
                                     type="number"
                                     min="0"
                                     className="form-input"
-                                    placeholder="0 (Tanpa batas)"
+                                    placeholder={locale === 'id' ? "0 (Tanpa batas)" : "0 (No limit)"}
                                     value={op.minStock}
                                     onChange={(e) => updateCurrentOutletField('minStock', e.target.value === '' ? '' : parseFloat(e.target.value))}
                                   />
                                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                                    Peringatan saat saldo stok cabang berada di bawah batas ini.
+                                    {locale === 'id' ? "Peringatan saat saldo stok cabang berada di bawah batas ini." : "Warn when outlet stock falls below this limit."}
                                   </span>
                                 </div>
 
                                 {/* Max Stock */}
                                 <div className="form-group" style={{ margin: 0 }}>
                                   <label className="form-label" style={{ fontSize: '12px', marginBottom: '4px', fontWeight: 700, color: 'var(--text-main)' }}>
-                                    Max Kapasitas Stok Outlet
+                                    {locale === 'id' ? "Max Kapasitas Stok Outlet" : "Outlet Max Stock Capacity"}
                                   </label>
                                   <input
                                     type="number"
                                     min="0"
                                     className="form-input"
-                                    placeholder="0 (Tidak terbatas)"
+                                    placeholder={locale === 'id' ? "0 (Tidak terbatas)" : "0 (Unlimited)"}
                                     value={op.maxStock}
                                     onChange={(e) => updateCurrentOutletField('maxStock', e.target.value === '' ? '' : parseFloat(e.target.value))}
                                   />
                                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                                    Batas maksimal kapasitas penyimpanan persediaan di cabang ini.
+                                    {locale === 'id' ? "Batas maksimal kapasitas penyimpanan persediaan di cabang ini." : "Maximum inventory storage capacity at this outlet."}
                                   </span>
                                 </div>
                               </div>
@@ -4038,7 +4038,7 @@ export default function ProductsPage() {
                                 <div style={{ backgroundColor: 'var(--bg-surface)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                                     <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                      Pajak Penjualan Outlet
+                                      {locale === 'id' ? "Pajak Penjualan Outlet" : "Outlet Sales Tax"}
                                     </label>
                                     {op.salesTaxIds === null ? (
                                       <button
@@ -4162,10 +4162,10 @@ export default function ProductsPage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                         <div>
                           <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-main)' }}>
-                            Produk ini memiliki beberapa varian (Ukuran, Warna, dll.)
+                            {locale === 'id' ? "Produk ini memiliki beberapa varian (Ukuran, Warna, dll.)" : "This product has multiple variants (Size, Color, etc.)"}
                           </div>
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                            Aktifkan untuk memilih dimensi atribut dan menentukan penyesuaian harga (+/-). Sistem akan mengkalkulasi matriks kombinasi secara otomatis.
+                            {locale === 'id' ? "Aktifkan untuk memilih dimensi atribut dan menentukan penyesuaian harga (+/-). Sistem akan mengkalkulasi matriks kombinasi secara otomatis." : "Enable to choose attribute dimensions and set price adjustments (+/-). The system calculates the combination matrix automatically."}
                           </div>
                         </div>
                       </div>
@@ -4228,10 +4228,10 @@ export default function ProductsPage() {
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                             <div>
                               <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                Dimensi Atribut & Nilai Opsi
+                                {locale === 'id' ? "Dimensi Atribut & Nilai Opsi" : "Attribute Dimensions & Option Values"}
                               </h3>
                               <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-                                Pilih atribut master, klik nilai untuk memilihnya, dan masukkan (+/-) harga jika varian tersebut berbeda dari harga dasar.
+                                {locale === 'id' ? "Pilih atribut master, klik nilai untuk memilihnya, dan masukkan (+/-) harga jika varian tersebut berbeda dari harga dasar." : "Select a master attribute, click values to choose them, and enter a (+/-) price if that variant differs from the base price."}
                               </p>
                             </div>
                             <button
@@ -4240,13 +4240,13 @@ export default function ProductsPage() {
                               className="btn btn-secondary btn-sm"
                               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}
                             >
-                              <span>Tambah Dimensi Atribut</span>
+                              <span>{locale === 'id' ? "Tambah Dimensi Atribut" : "Add Attribute Dimension"}</span>
                             </button>
                           </div>
 
                           {formData.attributeLines.length === 0 ? (
                             <div style={{ padding: '24px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: '8px', border: '1px dashed var(--border-subtle)', color: 'var(--text-muted)', fontSize: '13px' }}>
-                              Belum ada atribut varian yang dipilih. Klik tombol <strong>+ Tambah Dimensi Atribut</strong> di atas untuk menambahkan (contoh: Ukuran atau Warna).
+                              Belum ada atribut varian yang dipilih. Klik tombol <strong>{locale === 'id' ? "+ Tambah Dimensi Atribut" : "+ Add Attribute Dimension"}</strong> di atas untuk menambahkan (contoh: Ukuran atau Warna).
                             </div>
                           ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -4265,7 +4265,7 @@ export default function ProductsPage() {
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '12px' }}>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 260px' }}>
                                         <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', whiteSpace: 'nowrap' }}>
-                                          Dimensi Atribut:
+                                          {locale === 'id' ? "Dimensi Atribut:" : "Attribute Dimension:"}
                                         </label>
                                         <select
                                           className="form-select"
@@ -4311,16 +4311,16 @@ export default function ProductsPage() {
                                         onClick={() => handleRemoveAttributeLine(lineIdx)}
                                         className="btn btn-ghost btn-sm"
                                         style={{ color: 'var(--color-danger)', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}
-                                        title="Hapus baris atribut"
+                                        title={locale === 'id' ? "Hapus baris atribut" : "Remove attribute row"}
                                       >
-                                        <span>Hapus Dimensi</span>
+                                        <span>{locale === 'id' ? "Hapus Dimensi" : "Remove Dimension"}</span>
                                       </button>
                                     </div>
 
                                     {/* Attribute Values Selection Chips */}
                                     <div style={{ marginTop: '8px' }}>
                                       <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '8px', textTransform: 'uppercase' }}>
-                                        Pilih Nilai yang Tersedia untuk Produk Ini:
+                                        {locale === 'id' ? "Pilih Nilai yang Tersedia untuk Produk Ini:" : "Select Values Available for This Product:"}
                                       </div>
 
                                       {selectedAttr?.values && selectedAttr.values.length > 0 ? (
@@ -4404,7 +4404,7 @@ export default function ProductsPage() {
                                                         fontWeight: 700,
                                                         color: (lineVal?.priceExtra || 0) > 0 ? 'var(--color-success)' : (lineVal?.priceExtra || 0) < 0 ? 'var(--color-danger)' : 'var(--text-main)',
                                                       }}
-                                                      title="Penambahan/Pengurangan Harga (contoh: 1000 atau -500)"
+                                                      title={locale === 'id' ? "Penambahan/Pengurangan Harga (contoh: 1000 atau -500)" : "Price Increase/Decrease (e.g. 1000 or -500)"}
                                                     />
                                                   </div>
                                                 )}
@@ -4414,7 +4414,7 @@ export default function ProductsPage() {
                                         </div>
                                       ) : (
                                         <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                                          Atribut ini belum memiliki nilai terdaftar. Buka Master Atribut untuk menambahkan nilai opsi.
+                                          {locale === 'id' ? "Atribut ini belum memiliki nilai terdaftar. Buka Master Atribut untuk menambahkan nilai opsi." : "This attribute has no values yet. Open Attribute Master to add option values."}
                                         </div>
                                       )}
                                     </div>
@@ -4451,14 +4451,14 @@ export default function ProductsPage() {
                                 className="btn btn-secondary btn-xs"
                                 style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
                               >
-                                <span>Buka Menu Varian Produk</span>
+                                <span>{locale === 'id' ? "Buka Menu Varian Produk" : "Open Product Variants Menu"}</span>
                               </Link>
                             )}
                           </div>
 
                           {matrixCombinations.length === 0 ? (
                             <div style={{ padding: '24px', textAlign: 'center', background: 'var(--bg-subtle)', borderRadius: '8px', color: 'var(--text-muted)', fontSize: '13px' }}>
-                              Belum ada kombinasi varian yang terbentuk. Pastikan setiap baris dimensi atribut memiliki minimal 1 nilai yang dicentang.
+                              {locale === 'id' ? "Belum ada kombinasi varian yang terbentuk. Pastikan setiap baris dimensi atribut memiliki minimal 1 nilai yang dicentang." : "No variant combinations yet. Make sure every attribute dimension row has at least 1 value checked."}
                             </div>
                           ) : (
                             <div style={{ overflowX: 'auto', border: '1px solid var(--border-subtle)', borderRadius: '8px' }}>
@@ -4571,7 +4571,7 @@ export default function ProductsPage() {
                       className="btn btn-secondary btn-sm"
                       style={{ fontSize: '13px' }}
                     >
-                      Lanjut ke Pengaturan Outlet →
+                      {locale === 'id' ? "Lanjut ke Pengaturan Outlet →" : "Continue to Outlet Settings →"}
                     </button>
                   )}
                   {activeModalTab === 'outlets' && (
@@ -4582,7 +4582,7 @@ export default function ProductsPage() {
                         className="btn btn-secondary btn-sm"
                         style={{ fontSize: '13px' }}
                       >
-                        ← Kembali ke Master
+                        {locale === 'id' ? "← Kembali ke Master" : "← Back to Master"}
                       </button>
                       <button
                         type="button"
@@ -4590,7 +4590,7 @@ export default function ProductsPage() {
                         className="btn btn-secondary btn-sm"
                         style={{ fontSize: '13px' }}
                       >
-                        Lanjut ke Atribut & Varian →
+                        {locale === 'id' ? "Lanjut ke Atribut & Varian →" : "Continue to Attributes & Variants →"}
                       </button>
                     </div>
                   )}
@@ -4601,7 +4601,7 @@ export default function ProductsPage() {
                       className="btn btn-secondary btn-sm"
                       style={{ fontSize: '13px' }}
                     >
-                      ← Kembali ke Pengaturan Outlet
+                      {locale === 'id' ? "← Kembali ke Pengaturan Outlet" : "← Back to Outlet Settings"}
                     </button>
                   )}
                 </div>
@@ -4616,7 +4616,7 @@ export default function ProductsPage() {
                     {t('common.cancel')}
                   </button>
                   <button type="submit" className="btn btn-primary" disabled={isSaving}>
-                    {isSaving ? t('common.loading') : (editingId ? 'Simpan Perubahan' : 'Buat Produk')}
+                    {isSaving ? t('common.loading') : (editingId ? (locale === 'id' ? "Simpan Perubahan" : "Save Changes") : (locale === 'id' ? "Buat Produk" : "Create Product"))}
                   </button>
                 </div>
               </div>
@@ -4629,10 +4629,10 @@ export default function ProductsPage() {
           <div className="card-header">
             <div>
               <h2 style={{ fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                Penyesuaian Nilai Valuasi (HPP)
+                {locale === 'id' ? "Penyesuaian Nilai Valuasi (HPP)" : "Valuation Adjustment (COGS)"}
               </h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Perubahan nilai valuasi akan memperbarui laporan valuasi persediaan dan mencatat mutasi penyesuaian stok.
+                {locale === 'id' ? "Perubahan nilai valuasi akan memperbarui laporan valuasi persediaan dan mencatat mutasi penyesuaian stok." : "Changing the valuation updates the inventory valuation report and records a stock adjustment movement."}
               </p>
             </div>
             <button
@@ -4647,7 +4647,7 @@ export default function ProductsPage() {
           <div style={{ padding: '16px 0' }}>
             <div className="form-group" style={{ marginBottom: '14px' }}>
               <label className="form-label" style={{ fontWeight: 600 }}>
-                Nilai Valuasi Baru per Unit (Rp) *
+                {locale === 'id' ? "Nilai Valuasi Baru per Unit (Rp) *" : "New Valuation per Unit (Rp) *"}
               </label>
               <input
                 type="number"
@@ -4662,12 +4662,12 @@ export default function ProductsPage() {
 
             <div className="form-group" style={{ marginBottom: '14px' }}>
               <label className="form-label" style={{ fontWeight: 600 }}>
-                Alasan Penyesuaian / Catatan
+                {locale === 'id' ? "Alasan Penyesuaian / Catatan" : "Adjustment Reason / Notes"}
               </label>
               <textarea
                 className="form-textarea"
                 rows={3}
-                placeholder="Contoh: Penyesuaian harga pasar / evaluasi biaya stok akhir periode..."
+                placeholder={locale === 'id' ? "Contoh: Penyesuaian harga pasar / evaluasi biaya stok akhir periode..." : "Example: Market price adjustment / end-of-period stock cost review..."}
                 value={valAdjustReason}
                 onChange={(e) => setValAdjustReason(e.target.value)}
               />
@@ -4684,7 +4684,7 @@ export default function ProductsPage() {
                 lineHeight: 1.5,
               }}
             >
-              <strong>Catatan Sistem:</strong> Sistem akan mencatat riwayat pergerakan stok (Stock Movement) dengan tipe <em>ADJUSTMENT_IN</em> dan referensi <em>VALUATION_ADJUSTMENT</em> agar laporan valuasi dan histori audit terlacak akurat.
+              <strong>{locale === 'id' ? "Catatan Sistem:" : "System Note:"}</strong> {locale === 'id' ? "Sistem akan mencatat riwayat pergerakan stok (Stock Movement) dengan tipe" : "The system will record a stock movement history of type"} <em>ADJUSTMENT_IN</em> {locale === 'id' ? "dan referensi" : "and reference"} <em>VALUATION_ADJUSTMENT</em> agar laporan valuasi dan histori audit terlacak akurat.
             </div>
           </div>
 
@@ -4695,7 +4695,7 @@ export default function ProductsPage() {
               className="btn btn-secondary"
               disabled={isAdjustingVal}
             >
-              Batal
+              {locale === 'id' ? "Batal" : "Cancel"}
             </button>
             <button
               type="button"
@@ -4703,7 +4703,7 @@ export default function ProductsPage() {
               className="btn btn-primary"
               disabled={isAdjustingVal || valAdjustCost <= 0}
             >
-              {isAdjustingVal ? 'Menyimpan...' : 'Terapkan Penyesuaian'}
+              {isAdjustingVal ? 'Menyimpan...' : (locale === 'id' ? 'Terapkan Penyesuaian' : 'Apply Adjustment')}
             </button>
           </div>
         </div>
@@ -4757,7 +4757,7 @@ export default function ProductsPage() {
             <div>
               <strong style={{ display: 'block', fontSize: '13px' }}>Template CSV Siap Pakai</strong>
               <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Unduh format kolom resmi RjPOS sebelum mengisi data.
+                {locale === 'id' ? "Unduh format kolom resmi RjPOS sebelum mengisi data." : "Download the official RjPOS column format before filling in data."}
               </span>
             </div>
             <button
@@ -4837,7 +4837,7 @@ export default function ProductsPage() {
                 {t('common.cancel')}
               </button>
               <button type="submit" className="btn btn-primary" disabled={isImporting || !importFile}>
-                {isImporting ? 'Memvalidasi & Mengimpor...' : 'Mulai Import Produk →'}
+                {isImporting ? 'Memvalidasi & Mengimpor...' : (locale === 'id' ? 'Mulai Import Produk →' : 'Start Product Import →')}
               </button>
             </div>
           </form>
@@ -4898,7 +4898,7 @@ export default function ProductsPage() {
               </div>
               <div>
                 <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                  Sebaran Stok per Gudang
+                  {locale === 'id' ? "Sebaran Stok per Gudang" : "Stock Distribution per Warehouse"}
                 </h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
                   {stockBreakdownData ? (
@@ -4939,7 +4939,7 @@ export default function ProductsPage() {
           >
             {stockBreakdownLoading ? (
               <div style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
-                Memuat sebaran stok gudang & outlet...
+                {locale === 'id' ? "Memuat sebaran stok gudang & outlet..." : "Loading warehouse & outlet stock distribution..."}
               </div>
             ) : stockBreakdownData ? (
               <>
@@ -4957,7 +4957,7 @@ export default function ProductsPage() {
                 >
                   <div>
                     <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', textTransform: 'uppercase' }}>
-                      Total Stok Fisik (On-Hand)
+                      {locale === 'id' ? "Total Stok Fisik (On-Hand)" : "Total Physical Stock (On-Hand)"}
                     </span>
                     <strong style={{ fontSize: '20px', color: stockBreakdownData.totals.qtyOnHand > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
                       {stockBreakdownData.totals.qtyOnHand.toLocaleString(currencyLocale)} {stockBreakdownData.product.uomName}
@@ -4984,7 +4984,7 @@ export default function ProductsPage() {
 
                   <div>
                     <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', textTransform: 'uppercase' }}>
-                      Total Nilai Valuasi HPP
+                      {locale === 'id' ? "Total Nilai Valuasi HPP" : "Total COGS Valuation"}
                     </span>
                     <strong style={{ fontSize: '20px', color: 'var(--brand-ocean)' }}>
                       Rp {Math.round(stockBreakdownData.totals.totalValuation).toLocaleString(currencyLocale)}
@@ -5001,7 +5001,7 @@ export default function ProductsPage() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                         <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          Rincian per Gudang ({displayedWarehouses.length} {stockModalOnlyWithStock ? 'Gudang Ada Stok' : 'Semua Gudang'})
+                          Rincian per Gudang ({displayedWarehouses.length} {stockModalOnlyWithStock ? (locale === 'id' ? 'Gudang Ada Stok' : 'Warehouses with Stock') : (locale === 'id' ? 'Semua Gudang' : 'All Warehouses')})
                         </div>
 
                         <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-main)', cursor: 'pointer' }}>
@@ -5033,7 +5033,7 @@ export default function ProductsPage() {
                                 <td colSpan={6} style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--text-muted)' }}>
                                   <div style={{ fontSize: '24px', marginBottom: '6px' }}>📦</div>
                                   <strong style={{ fontSize: '14px', color: 'var(--text-main)', display: 'block' }}>
-                                    Belum ada saldo stok fisik di gudang manapun
+                                    {locale === 'id' ? "Belum ada saldo stok fisik di gudang manapun" : "No physical stock in any warehouse yet"}
                                   </strong>
                                   <p style={{ fontSize: '12px', margin: '4px 0 12px', color: 'var(--text-muted)' }}>
                                     Semua {stockBreakdownData.warehouses.length} gudang saat ini memiliki saldo 0 {stockBreakdownData.product.uomName}.
@@ -5147,7 +5147,7 @@ export default function ProductsPage() {
                   className="btn btn-secondary btn-sm"
                   style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
-                  Lihat Riwayat Kartu Stok →
+                  {locale === 'id' ? "Lihat Riwayat Kartu Stok →" : "View Stock Card History →"}
                 </Link>
               )}
             </div>
@@ -5161,7 +5161,7 @@ export default function ProductsPage() {
                 }}
                 className="btn btn-secondary"
               >
-                Tutup
+                {locale === 'id' ? "Tutup" : "Close"}
               </button>
             </div>
           </div>
@@ -5409,8 +5409,8 @@ export default function ProductsPage() {
                   onChange={(e) => setLabelType(e.target.value as any)}
                   style={{ fontSize: '12px', padding: '6px 10px' }}
                 >
-                  <option value="barcode_thermal">Stiker Barcode Produk (40x30mm)</option>
-                  <option value="shelf_price_tag">Label Rak Toko (70x35mm)</option>
+                  <option value="barcode_thermal">{locale === 'id' ? "Stiker Barcode Produk (40x30mm)" : "Product Barcode Sticker (40x30mm)"}</option>
+                  <option value="shelf_price_tag">{locale === 'id' ? "Label Rak Toko (70x35mm)" : "Store Shelf Label (70x35mm)"}</option>
                 </select>
               </div>
 
@@ -5591,7 +5591,7 @@ export default function ProductsPage() {
                           </div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
-                          <div style={{ fontSize: '7.5px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Harga Satuan</div>
+                          <div style={{ fontSize: '7.5px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{locale === 'id' ? "Harga Satuan" : "Unit Price"}</div>
                           <div style={{ fontSize: '16px', fontWeight: 700, letterSpacing: '-0.5px' }}>
                             Rp {Number(displayPrice || 0).toLocaleString('id-ID')}
                           </div>
@@ -5616,7 +5616,7 @@ export default function ProductsPage() {
               }}
             >
               <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                Format thermal bersih otomatis tanpa latar belakang gelap.
+                {locale === 'id' ? "Format thermal bersih otomatis tanpa latar belakang gelap." : "Clean thermal format automatically, without dark background."}
               </div>
               <button
                 type="button"

@@ -105,7 +105,7 @@ export default function RestaurantWasteLogsPage() {
         setSummary({ totalRecords: 0, totalWasteQty: 0, totalWasteCost: 0 });
       }
     } catch (err: any) {
-      showToast(err?.message || 'Gagal memuat log limbah dapur', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal memuat log limbah dapur' : 'Failed to load kitchen waste logs'), 'error');
     } finally {
       setLoading(false);
     }
@@ -325,7 +325,7 @@ export default function RestaurantWasteLogsPage() {
                         </div>
                       </td>
                       <td>
-                        <div style={{ fontWeight: 700 }}>{log.loggedBy?.displayName || 'Staf Kasir/Koki'}</div>
+                        <div style={{ fontWeight: 700 }}>{log.loggedBy?.displayName || (locale === 'id' ? 'Staf Kasir/Koki' : 'Cashier/Cook Staff')}</div>
                         <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
                           {log.loggedBy?.email || ''}
                         </div>

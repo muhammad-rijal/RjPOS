@@ -93,7 +93,7 @@ export default function SalesCreditNotesPage() {
   const [issueCustomerId, setIssueCustomerId] = useState('');
   const [issueOutletId, setIssueOutletId] = useState('');
   const [issueSalesInvoiceId, setIssueSalesInvoiceId] = useState('');
-  const [issueReason, setIssueReason] = useState('Retur Barang / Koreksi Faktur');
+  const [issueReason, setIssueReason] = useState((locale === 'id' ? 'Retur Barang / Koreksi Faktur' : 'Goods Return / Invoice Correction'));
   const [issueNotes, setIssueNotes] = useState('');
   // Supervisor list for PIN authorization
   const [supervisors, setSupervisors] = useState<any[]>([]);
@@ -155,7 +155,7 @@ export default function SalesCreditNotesPage() {
           invoiceNumber: inv.invoiceNumber,
           invoiceDate: inv.invoiceDate,
           customerId: inv.customerId,
-          customerName: inv.customer?.name || inv.customerName || 'Pelanggan Umum',
+          customerName: inv.customer?.name || inv.customerName || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer'),
           outletId: inv.outletId,
           outletName: inv.outlet?.name,
           totalAmount: Number(inv.totalAmount || 0),
@@ -278,7 +278,7 @@ export default function SalesCreditNotesPage() {
       showToast(locale === 'id' ? 'Nota Kredit berhasil diterbitkan!' : 'Credit Note issued successfully!', 'success');
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal menyimpan Credit Note', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal menyimpan Credit Note' : 'Failed to save Credit Note'), 'error');
     } finally {
       setIsSubmittingIssue(false);
     }
@@ -300,7 +300,7 @@ export default function SalesCreditNotesPage() {
       showToast(locale === 'id' ? `Nota Kredit #${targetApproveCn.creditNoteNumber} disetujui (APPROVED)!` : 'Credit Note approved!', 'success');
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal menyetujui Nota Kredit', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal menyetujui Nota Kredit' : 'Failed to approve Credit Note'), 'error');
     } finally {
       setIsApproving(false);
     }
@@ -350,7 +350,7 @@ export default function SalesCreditNotesPage() {
       showToast(locale === 'id' ? 'Nota Kredit berhasil dipotongkan ke faktur penjualan!' : 'Credit Note applied to invoice successfully!', 'success');
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal memotongkan ke faktur', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memotongkan ke faktur' : 'Failed to apply to invoice'), 'error');
     } finally {
       setIsApplying(false);
     }
@@ -448,13 +448,13 @@ export default function SalesCreditNotesPage() {
             className="btn btn-primary"
             onClick={() => {
               if (activeOutlet && activeOutlet.id === 'ALL') {
-                showToast('Silakan pilih cabang outlet aktif spesifik pada Header sebelum menerbitkan Nota Kredit.', 'error');
+                showToast((locale === 'id' ? 'Silakan pilih cabang outlet aktif spesifik pada Header sebelum menerbitkan Nota Kredit.' : 'Please select a specific active outlet in the Header before issuing a Credit Note.'), 'error');
                 return;
               }
               setIssueOutletId(activeOutlet?.id || outlets[0]?.id || '');
               setIssueCustomerId('');
               setIssueSalesInvoiceId('');
-              setIssueReason('Retur Barang / Koreksi Faktur');
+              setIssueReason((locale === 'id' ? 'Retur Barang / Koreksi Faktur' : 'Goods Return / Invoice Correction'));
               setIssueNotes('');
               setIssueSupervisorPin('');
               setIssueLines([{ description: 'Kompensasi retur barang / koreksi harga faktur', quantity: 1, unitPrice: 50000, subtotal: 50000 }]);
@@ -521,20 +521,20 @@ export default function SalesCreditNotesPage() {
         }}
       >
         <div style={{ fontSize: '13px', lineHeight: '1.6', color: 'var(--text-main)' }}>
-          <strong>Panduan Sumber Dokumen:</strong>
+          <strong>{locale === 'id' ? "Panduan Sumber Dokumen:" : "Document Source Guide:"}</strong>
           <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
             <li>
-              <strong>Auto Kasir POS</strong>: Terbentuk otomatis saat kasir memproses retur penjualan pelanggan di Kasir POS.
+              <strong>{locale === 'id' ? "Auto Kasir POS" : "Auto POS Cashier"}</strong>: {(locale === 'id' ? "Terbentuk otomatis saat kasir memproses retur penjualan pelanggan di Kasir POS." : "Created automatically when the cashier processes a customer sales return at the POS.")}
             </li>
             <li>
-              <strong>Faktur TOP / Piutang</strong>: Terbit untuk pemotongan/koreksi atas faktur penjualan kredit (TOP).
+              <strong>{locale === 'id' ? "Faktur TOP / Piutang" : "TOP / Receivable Invoice"}</strong>: {(locale === 'id' ? "Terbit untuk pemotongan/koreksi atas faktur penjualan kredit (TOP)." : "Issued for deductions/corrections on credit (TOP) sales invoices.")}
             </li>
             <li>
-              <strong>Retur Pembelian PO</strong>: Untuk pengembalian barang PO ke Supplier, gunakan menu{' '}
+              <strong>{locale === 'id' ? "Retur Pembelian PO" : "PO Purchase Return"}</strong>: {(locale === 'id' ? "Untuk pengembalian barang PO ke Supplier, gunakan menu" : "To return PO goods to a Supplier, use the menu")}{' '}
               <Link href="/procurement/returns" style={{ color: 'var(--brand-ocean)', fontWeight: 700 }}>
-                Retur Pembelian (Procurement)
+                {locale === 'id' ? "Retur Pembelian (Procurement)" : "Purchase Returns (Procurement)"}
               </Link>{' '}
-              karena otomatis memotong tagihan hutang supplier (AP).
+              {locale === 'id' ? "karena otomatis memotong tagihan hutang supplier (AP)." : "because it automatically reduces the supplier payable (AP)."}
             </li>
           </ul>
         </div>
@@ -597,7 +597,7 @@ export default function SalesCreditNotesPage() {
             {[
               { id: 'ALL', label: locale === 'id' ? 'Semua Sumber' : 'All' },
               { id: 'POS', label: 'Auto POS' },
-              { id: 'TOP', label: 'Faktur TOP' },
+              { id: 'TOP', label: (locale === 'id' ? 'Faktur TOP' : 'TOP Invoice') },
               { id: 'MANUAL', label: 'Manual' },
             ].map((s) => (
               <button
@@ -687,18 +687,18 @@ export default function SalesCreditNotesPage() {
                           <span
                             className="badge badge-warning"
                             style={{ fontSize: '11px', padding: '4px 8px', borderRadius: '4px', fontWeight: 600 }}
-                            title="Terbentuk otomatis dari modul Retur Kasir POS"
+                            title={locale === 'id' ? "Terbentuk otomatis dari modul Retur Kasir POS" : "Created automatically from the POS Cashier Return module"}
                           >
-                            Auto Kasir POS
+                            {locale === 'id' ? "Auto Kasir POS" : "Auto POS Cashier"}
                           </span>
                         ) : src === 'TOP' ? (
                           <div>
                             <span
                               className="badge badge-info"
                               style={{ fontSize: '11px', padding: '4px 8px', borderRadius: '4px', fontWeight: 600 }}
-                              title="Terbit dari Faktur Penjualan TOP / Piutang AR"
+                              title={locale === 'id' ? "Terbit dari Faktur Penjualan TOP / Piutang AR" : "Issued from a TOP Sales Invoice / AR Receivable"}
                             >
-                              Faktur TOP
+                              {locale === 'id' ? "Faktur TOP" : "TOP Invoice"}
                             </span>
                             {cn.salesInvoice?.invoiceNumber && (
                               <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
@@ -710,14 +710,14 @@ export default function SalesCreditNotesPage() {
                           <span
                             className="badge badge-secondary"
                             style={{ fontSize: '11px', padding: '4px 8px', borderRadius: '4px', fontWeight: 600 }}
-                            title="Diterbitkan manual oleh Backoffice / Finance"
+                            title={locale === 'id' ? "Diterbitkan manual oleh Backoffice / Finance" : "Issued manually by Backoffice / Finance"}
                           >
                             Manual
                           </span>
                         )}
                       </td>
                       <td>
-                        <strong style={{ color: 'var(--text-main)' }}>{cn.customer?.name || 'Pelanggan Umum'}</strong>
+                        <strong style={{ color: 'var(--text-main)' }}>{cn.customer?.name || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}</strong>
                         {cn.customer?.code && (
                           <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{cn.customer.code}</div>
                         )}
@@ -756,7 +756,7 @@ export default function SalesCreditNotesPage() {
                         <ActionMenu
                           items={[
                             {
-                              label: 'Detail Rincian',
+                              label: (locale === 'id' ? 'Detail Rincian' : 'Details'),
                               icon: '🔍',
                               onClick: () => {
                                 setSelectedCN(cn);
@@ -779,7 +779,7 @@ export default function SalesCreditNotesPage() {
                             ...(cn.status === 'APPROVED' && cn.remainingAmount > 0
                               ? [
                                   {
-                                    label: 'Gunakan ke Faktur (Apply)',
+                                    label: (locale === 'id' ? 'Gunakan ke Faktur (Apply)' : 'Apply to Invoice'),
                                     icon: '⚡',
                                     onClick: () => {
                                       openApplyModal(cn);
@@ -884,7 +884,7 @@ export default function SalesCreditNotesPage() {
                   }}
                 >
                   <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    1. Informasi Outlet & Pelanggan
+                    {locale === 'id' ? "1. Informasi Outlet & Pelanggan" : "1. Outlet & Customer Information"}
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
@@ -908,7 +908,7 @@ export default function SalesCreditNotesPage() {
                           {outlets.find((o) => o.id === issueOutletId)?.name || activeOutlet?.name || 'Outlet'}
                         </span>
                         <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                          Otomatis
+                          {locale === 'id' ? "Otomatis" : "Automatic"}
                         </span>
                       </div>
                     </div>
@@ -934,8 +934,8 @@ export default function SalesCreditNotesPage() {
                             }
                           }
                         }}
-                        placeholder="Pilih Pelanggan Terdaftar"
-                        searchPlaceholder="Ketik nama atau kode pelanggan..."
+                        placeholder={locale === 'id' ? "Pilih Pelanggan Terdaftar" : "Select Registered Customer"}
+                        searchPlaceholder={locale === 'id' ? "Ketik nama atau kode pelanggan..." : 'Type customer name or code...'}
                       />
                     </div>
                   </div>
@@ -944,7 +944,7 @@ export default function SalesCreditNotesPage() {
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                       <label style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-main)', margin: 0 }}>
-                        Rujukan Faktur Penjualan (Opsional)
+                        {locale === 'id' ? "Rujukan Faktur Penjualan (Opsional)" : "Sales Invoice Reference (Optional)"}
                       </label>
                       <button
                         type="button"
@@ -976,7 +976,7 @@ export default function SalesCreditNotesPage() {
                           <strong style={{ color: 'var(--brand-ocean)', fontSize: '14px' }}>#{selectedInvoiceObj.invoiceNumber}</strong>
                           <span style={{ color: 'var(--text-muted)', marginLeft: '8px' }}>({fmtDate(selectedInvoiceObj.invoiceDate)})</span>
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                            Pelanggan: <strong>{selectedInvoiceObj.customerName}</strong> | Total: <strong>{fmtCurrency(selectedInvoiceObj.totalAmount)}</strong> | Sisa Tagihan (AR): <strong style={{ color: 'var(--color-danger)' }}>{fmtCurrency(selectedInvoiceObj.outstandingAmount)}</strong>
+                            Pelanggan: <strong>{selectedInvoiceObj.customerName}</strong> | Total: <strong>{fmtCurrency(selectedInvoiceObj.totalAmount)}</strong> {locale === 'id' ? "| Sisa Tagihan (AR):" : "| Outstanding (AR):"} <strong style={{ color: 'var(--color-danger)' }}>{fmtCurrency(selectedInvoiceObj.outstandingAmount)}</strong>
                           </div>
                         </div>
 
@@ -986,14 +986,14 @@ export default function SalesCreditNotesPage() {
                           style={{ color: 'var(--color-danger)', fontSize: '12px', fontWeight: 600 }}
                           onClick={() => setIssueSalesInvoiceId('')}
                         >
-                          ✕ Hapus Rujukan
+                          {locale === 'id' ? "✕ Hapus Rujukan" : "✕ Remove Reference"}
                         </button>
                       </div>
                     ) : (
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '8px', alignItems: 'center' }}>
                         <SearchableSelect
                           options={[
-                            { value: '', label: '-- Tanpa Rujukan Faktur Khusus (Manual CN) --' },
+                            { value: '', label: (locale === 'id' ? '-- Tanpa Rujukan Faktur Khusus (Manual CN) --' : '-- No Specific Invoice Reference (Manual CN) --') },
                             ...invoices
                               .filter((inv) => {
                                 const targetOutId = issueOutletId || (activeOutlet?.id && activeOutlet.id !== 'ALL' ? activeOutlet.id : '');
@@ -1018,8 +1018,8 @@ export default function SalesCreditNotesPage() {
                               setIssueOutletId(inv.outletId);
                             }
                           }}
-                          placeholder="Cari No. Faktur Penjualan..."
-                          searchPlaceholder="Ketik No. Faktur (misal: INV-2026...)"
+                          placeholder={locale === 'id' ? "Cari No. Faktur Penjualan..." : "Search Sales Invoice No..."}
+                          searchPlaceholder={locale === 'id' ? "Ketik No. Faktur (misal: INV-2026...)" : 'Type Invoice No. (e.g. INV-2026...)'}
                         />
 
                         <button
@@ -1031,7 +1031,7 @@ export default function SalesCreditNotesPage() {
                             setInvoicePickerOpen(true);
                           }}
                         >
-                          <span>Cari di Tabel</span>
+                          <span>{locale === 'id' ? "Cari di Tabel" : "Search in Table"}</span>
                         </button>
                       </div>
                     )}
@@ -1051,7 +1051,7 @@ export default function SalesCreditNotesPage() {
                   }}
                 >
                   <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    2. Alasan & Rincian Kompensasi
+                    {locale === 'id' ? "2. Alasan & Rincian Kompensasi" : "2. Reason & Compensation Details"}
                   </div>
 
                   <div>
@@ -1063,7 +1063,7 @@ export default function SalesCreditNotesPage() {
                       className="form-control"
                       value={issueReason}
                       onChange={(e) => setIssueReason(e.target.value)}
-                      placeholder="Contoh: Barang cacat / rusak fisik, koreksi harga faktur, potongan retur"
+                      placeholder={locale === 'id' ? "Contoh: Barang cacat / rusak fisik, koreksi harga faktur, potongan retur" : "Example: Defective / physically damaged goods, invoice price correction, return deduction"}
                       required
                       style={{ height: '38px', width: '100%' }}
                     />
@@ -1072,7 +1072,7 @@ export default function SalesCreditNotesPage() {
                   {/* Line Items Table */}
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-main)' }}>Rincian Item Baris & Nilai:</span>
+                      <span style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-main)' }}>{locale === 'id' ? "Rincian Item Baris & Nilai:" : "Line Items & Value:"}</span>
                       <button
                         type="button"
                         className="btn btn-sm btn-secondary"
@@ -1080,7 +1080,7 @@ export default function SalesCreditNotesPage() {
                           setIssueLines([...issueLines, { description: 'Item kompensasi tambahan', quantity: 1, unitPrice: 0, subtotal: 0 }])
                         }
                       >
-                        Tambah Baris Item
+                        {locale === 'id' ? "Tambah Baris Item" : "Add Item Row"}
                       </button>
                     </div>
 
@@ -1102,7 +1102,7 @@ export default function SalesCreditNotesPage() {
                                 <input
                                   type="text"
                                   className="form-control"
-                                  placeholder="Deskripsi barang / alasan kompensasi"
+                                  placeholder={locale === 'id' ? "Deskripsi barang / alasan kompensasi" : "Item description / compensation reason"}
                                   value={line.description}
                                   onChange={(e) => {
                                     const updated = [...issueLines];
@@ -1163,7 +1163,7 @@ export default function SalesCreditNotesPage() {
                                     className="btn btn-ghost"
                                     style={{ color: 'var(--color-danger)', padding: '4px 8px', fontSize: '14px' }}
                                     onClick={() => setIssueLines(issueLines.filter((_, i) => i !== idx))}
-                                    title="Hapus baris"
+                                    title={locale === 'id' ? "Hapus baris" : "Remove row"}
                                   >
                                     ✕
                                   </button>
@@ -1189,7 +1189,7 @@ export default function SalesCreditNotesPage() {
                         border: '1px solid var(--border-subtle)',
                       }}
                     >
-                      <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)' }}>Total Nilai Kredit Diterbitkan:</span>
+                      <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)' }}>{locale === 'id' ? "Total Nilai Kredit Diterbitkan:" : "Total Credit Issued:"}</span>
                       <strong style={{ fontSize: '18px', color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
                         {fmtCurrency(issueLines.reduce((s, l) => s + (l.quantity * l.unitPrice), 0))}
                       </strong>
@@ -1211,7 +1211,7 @@ export default function SalesCreditNotesPage() {
                 >
                   <div>
                     <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
-                      Supervisor / Otorisator (Persetujuan Langsung)
+                      {locale === 'id' ? "Supervisor / Otorisator (Persetujuan Langsung)" : "Supervisor / Authorizer (Direct Approval)"}
                     </label>
                     <select
                       className="form-control"
@@ -1219,7 +1219,7 @@ export default function SalesCreditNotesPage() {
                       onChange={(e) => setIssueSupervisorUserId(e.target.value)}
                       style={{ height: '38px', width: '100%', marginBottom: '8px' }}
                     >
-                      <option value="">-- Tanpa Persetujuan Instan (Status: DRAFT) --</option>
+                      <option value="">{locale === 'id' ? "-- Tanpa Persetujuan Instan (Status: DRAFT) --" : "-- No Instant Approval (Status: DRAFT) --"}</option>
                       {supervisors.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.displayName} ({s.roles?.join(', ') || 'Supervisor'})
@@ -1234,7 +1234,7 @@ export default function SalesCreditNotesPage() {
                       type="password"
                       maxLength={6}
                       className="form-control"
-                      placeholder="Masukkan 6 digit PIN (Opsional)"
+                      placeholder={locale === 'id' ? "Masukkan 6 digit PIN (Opsional)" : "Enter 6-digit PIN (Optional)"}
                       value={issueSupervisorPin}
                       onChange={(e) => setIssueSupervisorPin(e.target.value)}
                       style={{ height: '38px', width: '100%' }}
@@ -1246,12 +1246,12 @@ export default function SalesCreditNotesPage() {
 
                   <div>
                     <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
-                      Catatan / Memo Tambahan
+                      {locale === 'id' ? "Catatan / Memo Tambahan" : "Additional Notes / Memo"}
                     </label>
                     <input
                       type="text"
                       className="form-control"
-                      placeholder="Catatan internal audit / referensi"
+                      placeholder={locale === 'id' ? "Catatan internal audit / referensi" : "Internal audit notes / reference"}
                       value={issueNotes}
                       onChange={(e) => setIssueNotes(e.target.value)}
                       style={{ height: '38px', width: '100%' }}
@@ -1304,10 +1304,10 @@ export default function SalesCreditNotesPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>Pilih Faktur Penjualan (Invoice Search)</span>
+                  <span>{locale === 'id' ? "Pilih Faktur Penjualan (Invoice Search)" : "Select Sales Invoice (Invoice Search)"}</span>
                 </h3>
                 <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-                  Pilih faktur terbuka yang menjadi rujukan pemotongan atau retur nota kredit.
+                  {locale === 'id' ? "Pilih faktur terbuka yang menjadi rujukan pemotongan atau retur nota kredit." : "Select the open invoice referenced by this credit note deduction or return."}
                 </p>
               </div>
               <button
@@ -1323,7 +1323,7 @@ export default function SalesCreditNotesPage() {
               <input
                 type="text"
                 className="form-control"
-                placeholder="Ketik No. Faktur (misal: INV-2026...), Nama Pelanggan, atau Outlet..."
+                placeholder={locale === 'id' ? "Ketik No. Faktur (misal: INV-2026...), Nama Pelanggan, atau Outlet..." : "Type Invoice No. (e.g. INV-2026...), Customer Name, or Outlet..."}
                 value={invoiceSearchQuery}
                 onChange={(e) => setInvoiceSearchQuery(e.target.value)}
                 autoFocus
@@ -1334,7 +1334,7 @@ export default function SalesCreditNotesPage() {
             <div style={{ overflowY: 'auto', flex: 1, border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)' }}>
               {filteredPickerInvoices.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)', fontSize: '13px' }}>
-                  Tidak ada faktur yang sesuai dengan kata kunci pencarian.
+                  {locale === 'id' ? "Tidak ada faktur yang sesuai dengan kata kunci pencarian." : "No invoices match the search keyword."}
                 </div>
               ) : (
                 <table className="data-table" style={{ margin: 0 }}>
@@ -1376,7 +1376,7 @@ export default function SalesCreditNotesPage() {
                             className="btn btn-sm btn-primary"
                             onClick={() => handleSelectInvoice(inv)}
                           >
-                            Pilih Faktur
+                            {locale === 'id' ? "Pilih Faktur" : "Select Invoice"}
                           </button>
                         </td>
                       </tr>
@@ -1388,7 +1388,7 @@ export default function SalesCreditNotesPage() {
 
             <div style={{ padding: '14px 0 0', marginTop: '14px', borderTop: '1px solid var(--border-subtle)', display: 'flex', justifyContent: 'flex-end' }}>
               <button type="button" className="btn btn-secondary" onClick={() => setInvoicePickerOpen(false)}>
-                Tutup
+                {locale === 'id' ? "Tutup" : "Close"}
               </button>
             </div>
           </div>
@@ -1429,21 +1429,21 @@ export default function SalesCreditNotesPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', background: 'var(--bg-subtle)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pelanggan</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Pelanggan" : "Customer"}</div>
                     <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>{selectedCN.customer?.name || '-'}</div>
                   </div>
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Sumber Asal</div>
                     <div style={{ fontWeight: 700 }}>
-                      {detectSource(selectedCN) === 'POS' ? 'Auto Kasir POS' : detectSource(selectedCN) === 'TOP' ? 'Faktur TOP' : 'Manual'}
+                      {detectSource(selectedCN) === 'POS' ? (locale === 'id' ? 'Auto Kasir POS' : 'POS Auto') : detectSource(selectedCN) === 'TOP' ? (locale === 'id' ? 'Faktur TOP' : 'TOP Invoice') : 'Manual'}
                     </div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Nilai Kredit</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Total Nilai Kredit" : "Total Credit Value"}</div>
                     <div style={{ fontWeight: 700, color: 'var(--color-danger)' }}>{fmtCurrency(selectedCN.totalAmount)}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Sisa Saldo Belum Dipakai</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Sisa Saldo Belum Dipakai" : "Unused Remaining Balance"}</div>
                     <div style={{ fontWeight: 700, color: selectedCN.remainingAmount > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
                       {fmtCurrency(selectedCN.remainingAmount)}
                     </div>
@@ -1451,7 +1451,7 @@ export default function SalesCreditNotesPage() {
                 </div>
 
                 <div>
-                  <h4 style={{ fontSize: '14px', marginBottom: '8px', color: 'var(--text-main)' }}>Rincian Barang / Kompensasi</h4>
+                  <h4 style={{ fontSize: '14px', marginBottom: '8px', color: 'var(--text-main)' }}>{locale === 'id' ? "Rincian Barang / Kompensasi" : "Item / Compensation Details"}</h4>
                   <div style={{ border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
                     <table className="data-table" style={{ margin: 0 }}>
                       <thead>
@@ -1474,7 +1474,7 @@ export default function SalesCreditNotesPage() {
                           ))
                         ) : (
                           <tr>
-                            <td>{selectedCN.reason || 'Kompensasi Retur / Kredit'}</td>
+                            <td>{selectedCN.reason || (locale === 'id' ? 'Kompensasi Retur / Kredit' : 'Return / Credit Compensation')}</td>
                             <td style={{ textAlign: 'center' }}>1</td>
                             <td style={{ textAlign: 'right' }}>{fmtCurrency(selectedCN.totalAmount)}</td>
                             <td style={{ textAlign: 'right', fontWeight: 600 }}>{fmtCurrency(selectedCN.totalAmount)}</td>
@@ -1487,7 +1487,7 @@ export default function SalesCreditNotesPage() {
 
                 {selectedCN.notes && (
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Catatan / Memo:</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Catatan / Memo:" : "Notes / Memo:"}</div>
                     <div style={{ fontSize: '13px', background: 'var(--bg-subtle)', padding: '10px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                       {selectedCN.notes}
                     </div>
@@ -1540,7 +1540,7 @@ export default function SalesCreditNotesPage() {
 
                   <div>
                     <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
-                      Pilih Supervisor / Otorisator *
+                      {locale === 'id' ? "Pilih Supervisor / Otorisator *" : "Select Supervisor / Authorizer *"}
                     </label>
                     <select
                       className="form-control"
@@ -1549,7 +1549,7 @@ export default function SalesCreditNotesPage() {
                       required
                       style={{ height: '38px', width: '100%', marginBottom: '10px' }}
                     >
-                      <option value="">-- Pilih Supervisor yang Otorisasi --</option>
+                      <option value="">{locale === 'id' ? "-- Pilih Supervisor yang Otorisasi --" : "-- Select Authorizing Supervisor --"}</option>
                       {supervisors.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.displayName} ({s.roles?.join(', ') || 'Supervisor'})
@@ -1562,7 +1562,7 @@ export default function SalesCreditNotesPage() {
                       type="password"
                       maxLength={6}
                       className="form-control"
-                      placeholder="Masukkan 6 digit PIN"
+                      placeholder={locale === 'id' ? "Masukkan 6 digit PIN" : 'Enter 6-digit PIN'}
                       value={supervisorPin}
                       onChange={(e) => setSupervisorPin(e.target.value)}
                       required
@@ -1577,7 +1577,7 @@ export default function SalesCreditNotesPage() {
                     {t('common.cancel')}
                   </button>
                   <button type="submit" className="btn btn-success" disabled={isApproving}>
-                    {isApproving ? 'Memverifikasi...' : 'Setujui (Approve)'}
+                    {isApproving ? 'Memverifikasi...' : (locale === 'id' ? 'Setujui (Approve)' : 'Approve')}
                   </button>
                 </div>
               </form>
@@ -1602,7 +1602,7 @@ export default function SalesCreditNotesPage() {
             onClick={(e) => e.stopPropagation()}
           >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>Potongkan Saldo Kredit ke Faktur</h3>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>{locale === 'id' ? "Potongkan Saldo Kredit ke Faktur" : "Apply Credit Balance to Invoice"}</h3>
                 <button
                   type="button"
                   onClick={() => setApplyModalOpen(false)}
@@ -1615,15 +1615,15 @@ export default function SalesCreditNotesPage() {
               <form onSubmit={handleApplyCreditNote}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   <div style={{ background: 'var(--bg-subtle)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', fontSize: '13px' }}>
-                    <div>Pelanggan: <strong>{targetApplyCn.customer?.name}</strong></div>
-                    <div style={{ marginTop: '4px' }}>Sisa Saldo Kredit CN: <strong style={{ color: 'var(--color-success)' }}>{fmtCurrency(targetApplyCn.remainingAmount)}</strong></div>
+                    <div>{locale === 'id' ? "Pelanggan:" : "Customer:"} <strong>{targetApplyCn.customer?.name}</strong></div>
+                    <div style={{ marginTop: '4px' }}>{locale === 'id' ? "Sisa Saldo Kredit CN:" : "Remaining CN Credit Balance:"} <strong style={{ color: 'var(--color-success)' }}>{fmtCurrency(targetApplyCn.remainingAmount)}</strong></div>
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>Pilih Faktur Penjualan Terbuka (AR) *</label>
+                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>{locale === 'id' ? "Pilih Faktur Penjualan Terbuka (AR) *" : "Select Open Sales Invoice (AR) *"}</label>
                     {openInvoices.length === 0 ? (
                       <div style={{ color: 'var(--color-danger)', fontSize: '13px', padding: '10px', background: 'var(--color-danger-bg)', borderRadius: 'var(--radius-md)' }}>
-                        Pelanggan ini tidak memiliki faktur tagihan terbuka di outlet saat ini.
+                        {locale === 'id' ? "Pelanggan ini tidak memiliki faktur tagihan terbuka di outlet saat ini." : "This customer has no open invoices at the current outlet."}
                       </div>
                     ) : (
                       <select
@@ -1643,7 +1643,7 @@ export default function SalesCreditNotesPage() {
                   </div>
 
                   <div>
-                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>Nominal Saldo Kredit yang Digunakan *</label>
+                    <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>{locale === 'id' ? "Nominal Saldo Kredit yang Digunakan *" : "Credit Balance Amount to Use *"}</label>
                     <input
                       type="number"
                       className="form-control"
@@ -1666,7 +1666,7 @@ export default function SalesCreditNotesPage() {
                     className="btn btn-primary"
                     disabled={isApplying || openInvoices.length === 0}
                   >
-                    {isApplying ? 'Memproses...' : 'Potongkan ke Faktur'}
+                    {isApplying ? 'Memproses...' : (locale === 'id' ? 'Potongkan ke Faktur' : 'Apply to Invoice')}
                   </button>
                 </div>
               </form>

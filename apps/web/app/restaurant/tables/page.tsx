@@ -64,10 +64,10 @@ interface RestaurantTable {
 
 const STATUS_META: Record<
   TableStatus,
-  { label: string; bg: string; border: string; text: string; dot: string; icon: string }
+  { label: string; en: string; bg: string; border: string; text: string; dot: string; icon: string }
 > = {
   AVAILABLE: {
-    label: 'Tersedia',
+    label: 'Tersedia', en: 'Available',
     bg: 'var(--color-success-bg)',
     border: 'var(--color-success)',
     text: 'var(--color-success-text)',
@@ -75,7 +75,7 @@ const STATUS_META: Record<
     icon: '🟢',
   },
   OCCUPIED: {
-    label: 'Terisi / Makan',
+    label: 'Terisi / Makan', en: 'Occupied',
     bg: 'var(--color-danger-bg)',
     border: 'var(--color-danger)',
     text: 'var(--color-danger-text)',
@@ -83,7 +83,7 @@ const STATUS_META: Record<
     icon: '🍽️',
   },
   RESERVED: {
-    label: 'Reservasi',
+    label: 'Reservasi', en: 'Reserved',
     bg: 'var(--color-warning-bg)',
     border: 'var(--color-warning)',
     text: 'var(--color-warning-text)',
@@ -91,7 +91,7 @@ const STATUS_META: Record<
     icon: '📅',
   },
   CLEANING: {
-    label: 'Dibersihkan',
+    label: 'Dibersihkan', en: 'Cleaning',
     bg: 'var(--color-info-bg)',
     border: 'var(--brand-ocean)',
     text: 'var(--brand-ocean)',
@@ -99,7 +99,7 @@ const STATUS_META: Record<
     icon: '🧹',
   },
   BLOCKED: {
-    label: 'Ditutup / Nonaktif',
+    label: 'Ditutup / Nonaktif', en: 'Blocked',
     bg: 'rgba(107, 114, 128, 0.15)',
     border: '#6b7280',
     text: '#4b5563',
@@ -240,7 +240,7 @@ export default function RestaurantTablesPage() {
         setSelectedSectionId('');
       }
     } catch (err: any) {
-      showToast(err?.message || 'Gagal memuat data denah meja', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal memuat data denah meja' : 'Failed to load table layout'), 'error');
     } finally {
       setLoading(false);
     }
@@ -481,7 +481,7 @@ export default function RestaurantTablesPage() {
       };
     });
     setDirtyPositions(nextDirty);
-    showToast('Meja disusun otomatis ke dalam grid rapi. Klik "Simpan Denah" untuk menyimpan.', 'info');
+    showToast((locale === 'id' ? 'Meja disusun otomatis ke dalam grid rapi. Klik "Simpan Denah" untuk menyimpan.' : 'Tables auto-arranged into a neat grid. Click "Save Layout" to save.'), 'info');
   };
 
   const handleSaveLayoutBatch = async () => {
@@ -504,11 +504,11 @@ export default function RestaurantTablesPage() {
           shape: pos.shape,
         })),
       });
-      showToast(`Tata letak ${entries.length} meja berhasil disimpan`, 'success');
+      showToast((locale === 'id' ? `Tata letak ${entries.length} meja berhasil disimpan` : `Layout of ${entries.length} tables saved`), 'success');
       setIsLayoutEditMode(false);
       await fetchFloorData(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menyimpan tata letak meja', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menyimpan tata letak meja' : 'Failed to save table layout'), 'error');
     } finally {
       setSavingLayout(false);
     }
@@ -531,7 +531,7 @@ export default function RestaurantTablesPage() {
       );
       await fetchFloorData(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal membuat template denah meja', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal membuat template denah meja' : 'Failed to create table layout template'), 'error');
     }
   };
 
@@ -578,7 +578,7 @@ export default function RestaurantTablesPage() {
       setSectionModalOpen(false);
       await fetchFloorData(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menyimpan area', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menyimpan area' : 'Failed to save area'), 'error');
     } finally {
       setSavingSection(false);
     }
@@ -586,7 +586,7 @@ export default function RestaurantTablesPage() {
 
   const openCreateTableModal = () => {
     if (sections.length === 0) {
-      showToast('Buat minimal 1 Area / Lantai terlebih dahulu sebelum menambah meja', 'error');
+      showToast((locale === 'id' ? 'Buat minimal 1 Area / Lantai terlebih dahulu sebelum menambah meja' : 'Create at least 1 Area / Floor before adding tables'), 'error');
       openCreateSectionModal();
       return;
     }
@@ -636,7 +636,7 @@ export default function RestaurantTablesPage() {
   const handleSaveTable = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tableForm.code.trim() || !tableForm.sectionId) {
-      showToast('Kode meja dan Area wajib diisi', 'error');
+      showToast((locale === 'id' ? 'Kode meja dan Area wajib diisi' : 'Table code and Area are required'), 'error');
       return;
     }
 
@@ -653,7 +653,7 @@ export default function RestaurantTablesPage() {
     try {
       if (editingTable) {
         await api.put(`/restaurant/tables/${editingTable.id}`, payload);
-        showToast(`Meja ${payload.code} berhasil diperbarui`, 'success');
+        showToast((locale === 'id' ? `Meja ${payload.code} berhasil diperbarui` : `Table ${payload.code} updated successfully`), 'success');
         setDirtyPositions((prev) => {
           const next = { ...prev };
           delete next[editingTable.id];
@@ -664,12 +664,12 @@ export default function RestaurantTablesPage() {
           outletId: selectedOutletId,
           ...payload,
         });
-        showToast(`Meja ${payload.code} berhasil ditambahkan`, 'success');
+        showToast((locale === 'id' ? `Meja ${payload.code} berhasil ditambahkan` : `Table ${payload.code} added successfully`), 'success');
       }
       setTableModalOpen(false);
       await fetchFloorData(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menyimpan meja', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menyimpan meja' : 'Failed to save table'), 'error');
     } finally {
       setSavingTable(false);
     }
@@ -680,13 +680,13 @@ export default function RestaurantTablesPage() {
       const updated = await api.put<RestaurantTable>(`/restaurant/tables/${table.id}/status`, {
         status,
       });
-      showToast(`Status ${table.code} diubah menjadi ${STATUS_META[status].label}`, 'success');
+      showToast(locale === 'id' ? `Status ${table.code} diubah menjadi ${STATUS_META[status].label}` : `${table.code} status changed to ${STATUS_META[status].en}`, 'success');
       setTables((prev) => prev.map((t) => (t.id === table.id ? { ...t, ...updated } : t)));
       if (selectedTable?.id === table.id) {
         setSelectedTable((prev) => (prev ? { ...prev, ...updated } : null));
       }
     } catch (err: any) {
-      showToast(err?.message || 'Gagal mengubah status meja', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal mengubah status meja' : 'Failed to change table status'), 'error');
     }
   };
 
@@ -700,13 +700,13 @@ export default function RestaurantTablesPage() {
         const res = await api.delete<{ deleted: boolean; deactivated?: boolean; message?: string }>(
           `/restaurant/tables/${id}`,
         );
-        showToast(res.message || 'Meja berhasil dihapus', 'success');
+        showToast(res.message || (locale === 'id' ? 'Meja berhasil dihapus' : 'Table deleted'), 'success');
         if (selectedTable?.id === id) setSelectedTable(null);
       }
       setConfirmDelete({ open: false, type: 'TABLE', id: '', label: '' });
       await fetchFloorData(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menghapus data', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menghapus data' : 'Failed to delete data'), 'error');
     }
   };
 
@@ -1441,7 +1441,7 @@ export default function RestaurantTablesPage() {
                           textAlign: 'left',
                         }}
                       >
-                        {m.label}
+                        {locale === 'id' ? m.label : m.en}
                       </button>
                     );
                   })}
@@ -1765,7 +1765,7 @@ export default function RestaurantTablesPage() {
                               color: meta.text,
                             }}
                           >
-                            {meta.label}
+                            {locale === 'id' ? meta.label : meta.en}
                           </span>
                         </td>
                         <td style={{ textAlign: 'right' }}>

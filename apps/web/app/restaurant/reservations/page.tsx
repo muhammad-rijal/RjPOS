@@ -72,34 +72,34 @@ interface ReservationItem {
 
 const STATUS_META: Record<
   TableReservationStatus,
-  { label: string; bg: string; text: string; icon: string }
+  { label: string; en: string; bg: string; text: string; icon: string }
 > = {
   PENDING: {
-    label: 'Menunggu Konfirmasi',
+    label: 'Menunggu Konfirmasi', en: 'Awaiting Confirmation',
     bg: 'var(--color-warning-bg)',
     text: 'var(--color-warning-text)',
     icon: '⏳',
   },
   CONFIRMED: {
-    label: 'Dikonfirmasi',
+    label: 'Dikonfirmasi', en: 'Confirmed',
     bg: 'var(--color-info-bg)',
     text: 'var(--brand-ocean)',
     icon: '📅',
   },
   SEATED: {
-    label: 'Hadir / Duduk',
+    label: 'Hadir / Duduk', en: 'Seated',
     bg: 'var(--color-success-bg)',
     text: 'var(--color-success-text)',
     icon: '🍽️',
   },
   CANCELLED: {
-    label: 'Dibatalkan',
+    label: 'Dibatalkan', en: 'Cancelled',
     bg: 'var(--color-danger-bg)',
     text: 'var(--color-danger-text)',
     icon: '✕',
   },
   NO_SHOW: {
-    label: 'Tidak Hadir (No Show)',
+    label: 'Tidak Hadir (No Show)', en: 'No Show',
     bg: 'rgba(107, 114, 128, 0.18)',
     text: '#4b5563',
     icon: '⚠️',
@@ -231,7 +231,7 @@ export default function RestaurantReservationsPage() {
       setReservations(Array.isArray(rsvData) ? rsvData : []);
       setAvailableTables(Array.isArray(tableData) ? tableData : []);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal memuat daftar reservasi', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal memuat daftar reservasi' : 'Failed to load reservations'), 'error');
     } finally {
       setLoading(false);
     }
@@ -325,7 +325,7 @@ export default function RestaurantReservationsPage() {
   const handleSaveForm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.customerName || !form.customerPhone || !form.reservationTime) {
-      showToast('Lengkapi nama tamu, nomor telepon, dan jam reservasi', 'warning');
+      showToast((locale === 'id' ? 'Lengkapi nama tamu, nomor telepon, dan jam reservasi' : 'Complete the guest name, phone number, and reservation time'), 'warning');
       return;
     }
 
@@ -358,7 +358,7 @@ export default function RestaurantReservationsPage() {
       setFormModalOpen(false);
       await fetchReservations(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menyimpan data reservasi', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menyimpan data reservasi' : 'Failed to save reservation'), 'error');
     } finally {
       setSavingForm(false);
     }
@@ -367,11 +367,11 @@ export default function RestaurantReservationsPage() {
   const handleUpdateStatus = async (id: string, status: TableReservationStatus) => {
     try {
       await api.put(`/restaurant/reservations/${id}/status`, { status });
-      showToast(`Status reservasi diubah menjadi ${STATUS_META[status].label}`, 'success');
+      showToast(locale === 'id' ? `Status reservasi diubah menjadi ${STATUS_META[status].label}` : `Reservation status changed to ${STATUS_META[status].en}`, 'success');
       setConfirmStatus({ open: false, id: '', status: 'CANCELLED', title: '', message: '' });
       await fetchReservations(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal mengubah status reservasi', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal mengubah status reservasi' : 'Failed to change reservation status'), 'error');
     }
   };
 
@@ -395,7 +395,7 @@ export default function RestaurantReservationsPage() {
       setCheckInModal({ open: false, item: null, selectedTableId: '' });
       await fetchReservations(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal check-in tamu', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal check-in tamu' : 'Failed to check in guest'), 'error');
     } finally {
       setCheckingIn(false);
     }
@@ -450,7 +450,7 @@ export default function RestaurantReservationsPage() {
             type="button"
             className="btn btn-secondary"
             onClick={() => router.push('/restaurant/tables')}
-            title="Lihat Tata Letak Meja"
+            title={locale === 'id' ? "Lihat Tata Letak Meja" : "View Table Layout"}
           >
             {locale === 'id' ? 'Denah Meja' : 'Floor Plan'}
           </button>
@@ -523,7 +523,7 @@ export default function RestaurantReservationsPage() {
               style={{ fontWeight: 600 }}
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              title="Filter Tanggal Reservasi"
+              title={locale === 'id' ? "Filter Tanggal Reservasi" : "Filter Reservation Date"}
             />
           </div>
 
@@ -754,7 +754,7 @@ export default function RestaurantReservationsPage() {
                             gap: '4px',
                           }}
                         >
-                          {meta.label}
+                          {locale === 'id' ? meta.label : meta.en}
                         </span>
                       </td>
                       <td style={{ textAlign: 'center' }}>
@@ -771,7 +771,7 @@ export default function RestaurantReservationsPage() {
                             ...(rsv.status === 'PENDING'
                               ? [
                                   {
-                                    label: 'Konfirmasi Reservasi',
+                                    label: (locale === 'id' ? 'Konfirmasi Reservasi' : 'Confirm Reservation'),
                                     onClick: () => handleUpdateStatus(rsv.id, 'CONFIRMED'),
                                   },
                                 ]
@@ -789,7 +789,7 @@ export default function RestaurantReservationsPage() {
                                         open: true,
                                         id: rsv.id,
                                         status: 'NO_SHOW',
-                                        title: 'Tandai Tamu Tidak Hadir (No Show)?',
+                                        title: (locale === 'id' ? 'Tandai Tamu Tidak Hadir (No Show)?' : "Mark Guest as No Show?"),
                                         message: `Reservasi #${rsv.reservationNo} a/n ${rsv.customerName} akan ditandai Tidak Hadir. Meja yang dipesan akan otomatis dibebaskan kembali menjadi Tersedia (AVAILABLE).`,
                                       }),
                                   },
@@ -801,7 +801,7 @@ export default function RestaurantReservationsPage() {
                                         open: true,
                                         id: rsv.id,
                                         status: 'CANCELLED',
-                                        title: 'Batalkan Reservasi?',
+                                        title: (locale === 'id' ? 'Batalkan Reservasi?' : "Cancel Reservation?"),
                                         message: `Reservasi #${rsv.reservationNo} a/n ${rsv.customerName} akan dibatalkan. Meja yang dipesan akan otomatis dibebaskan kembali menjadi Tersedia (AVAILABLE).`,
                                       }),
                                   },
@@ -1050,7 +1050,7 @@ export default function RestaurantReservationsPage() {
                   <input
                     type="email"
                     className="form-input"
-                    placeholder="nama@email.com"
+                    placeholder={locale === 'id' ? "nama@email.com" : "name@email.com"}
                     value={form.customerEmail}
                     onChange={(e) => setForm({ ...form, customerEmail: e.target.value })}
                   />
@@ -1294,8 +1294,8 @@ export default function RestaurantReservationsPage() {
         isOpen={confirmStatus.open}
         title={confirmStatus.title}
         message={confirmStatus.message}
-        confirmLabel="Ya, Lanjutkan"
-        cancelLabel="Batal"
+        confirmLabel={locale === 'id' ? "Ya, Lanjutkan" : 'Yes, Continue'}
+        cancelLabel={locale === 'id' ? "Batal" : 'Cancel'}
         variant={confirmStatus.status === 'CANCELLED' ? 'danger' : 'warning'}
         onConfirm={() => handleUpdateStatus(confirmStatus.id, confirmStatus.status)}
         onCancel={() => setConfirmStatus({ open: false, id: '', status: 'CANCELLED', title: '', message: '' })}

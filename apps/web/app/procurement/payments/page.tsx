@@ -195,11 +195,11 @@ function ProcurementPaymentsContent() {
     e.preventDefault();
     if (!allocationToVoid) return;
     if (!voidSupervisorPin.trim() || !voidReason.trim()) {
-      showToast('PIN Supervisor dan Alasan Batal Bayar wajib diisi', 'error');
+      showToast((locale === 'id' ? 'PIN Supervisor dan Alasan Batal Bayar wajib diisi' : 'Supervisor PIN and Payment Cancellation Reason are required'), 'error');
       return;
     }
     if (supervisors.length > 0 && !voidSupervisorUserId) {
-      showToast('Pilih User Supervisor yang memberikan otorisasi', 'error');
+      showToast((locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select the authorizing Supervisor user'), 'error');
       return;
     }
 
@@ -215,7 +215,7 @@ function ProcurementPaymentsContent() {
       setAllocationToVoid(null);
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal membatalkan pembayaran hutang', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal membatalkan pembayaran hutang' : 'Failed to cancel payable payment'), 'error');
     } finally {
       setSubmittingVoid(false);
     }
@@ -237,12 +237,12 @@ function ProcurementPaymentsContent() {
   const handlePayBillSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedBillId) {
-      showToast('Silakan pilih tagihan faktur yang akan dibayar', 'error');
+      showToast((locale === 'id' ? 'Silakan pilih tagihan faktur yang akan dibayar' : 'Please select the bill invoices to pay'), 'error');
       return;
     }
     const numAmount = Number(payForm.amount);
     if (!numAmount || numAmount <= 0) {
-      showToast('Nominal pembayaran harus lebih dari 0', 'error');
+      showToast((locale === 'id' ? 'Nominal pembayaran harus lebih dari 0' : 'Payment amount must be greater than 0'), 'error');
       return;
     }
 
@@ -265,7 +265,7 @@ function ProcurementPaymentsContent() {
       setPayModalOpen(false);
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal mencatat pembayaran hutang', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal mencatat pembayaran hutang' : 'Failed to record payable payment'), 'error');
     } finally {
       setPaySubmitting(false);
     }
@@ -353,7 +353,7 @@ function ProcurementPaymentsContent() {
 
           value={<>{paymentMethods.length} {locale === 'id' ? 'Metode' : 'Methods'}</>}
 
-          hint={<>Bank Transfer, Giro, Kas Tunai</>}
+          hint={<>{locale === 'id' ? "Bank Transfer, Giro, Kas Tunai" : "Bank Transfer, Giro, Cash"}</>}
 
         />
       </div>
@@ -463,7 +463,7 @@ function ProcurementPaymentsContent() {
                         className="btn btn-danger btn-sm"
                         style={{ padding: '2px 8px', fontSize: '11px' }}
                         onClick={() => handleOpenVoidPayment(alloc)}
-                        title="Batalkan pembayaran ini dengan PIN Supervisor"
+                        title={locale === 'id' ? "Batalkan pembayaran ini dengan PIN Supervisor" : "Void this payment with Supervisor PIN"}
                       >
                         {locale === 'id' ? 'Batal Bayar' : 'Void'}
                       </button>
@@ -481,7 +481,7 @@ function ProcurementPaymentsContent() {
           pageSize={pageSize}
           onPageChange={setCurrentPage}
           onPageSizeChange={setPageSize}
-          itemLabel="pembayaran hutang"
+          itemLabel={locale === 'id' ? 'pembayaran hutang' : 'payable payments'}
         />
       </div>
 
@@ -506,8 +506,8 @@ function ProcurementPaymentsContent() {
             <form onSubmit={handlePayBillSubmit}>
               <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
-                  <span>Cabang / Outlet Transaksi: <strong>{activeOutlet?.name || '-'}</strong></span>
-                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
+                  <span>{locale === 'id' ? "Cabang / Outlet Transaksi:" : "Transaction Outlet:"} <strong>{activeOutlet?.name || '-'}</strong></span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Otomatis" : "Automatic"}</span>
                 </div>
 
                 <div>
@@ -543,7 +543,7 @@ function ProcurementPaymentsContent() {
                       <strong>{selectedBillObj.supplier?.name}</strong>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Sisa Hutang:</span>
+                      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Sisa Hutang:" : "Outstanding Payable:"}</span>
                       <strong style={{ color: 'var(--danger)', fontSize: '15px' }}>{fmtCurrency(selectedBillObj.outstandingAmount)}</strong>
                     </div>
                   </div>
@@ -711,7 +711,7 @@ function ProcurementPaymentsContent() {
                   <input
                     type="password"
                     maxLength={6}
-                    placeholder="Masukkan 6 digit PIN"
+                    placeholder={locale === 'id' ? "Masukkan 6 digit PIN" : 'Enter 6-digit PIN'}
                     className="form-control"
                     value={voidSupervisorPin}
                     onChange={(e) => setVoidSupervisorPin(e.target.value)}
@@ -760,7 +760,7 @@ function ProcurementPaymentsContent() {
 
 export default function ProcurementPaymentsPage() {
   return (
-    <Suspense fallback={<div style={{ padding: '20px' }}>Memuat riwayat pembayaran hutang...</div>}>
+    <Suspense fallback={<div style={{ padding: '20px' }}><span className="spinner spinner-sm" /></div>}>
       <ProcurementPaymentsContent />
     </Suspense>
   );

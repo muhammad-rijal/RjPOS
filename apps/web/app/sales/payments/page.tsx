@@ -148,7 +148,7 @@ function SalesPaymentsContent() {
 
   const handleOpenVoidModal = (payment: SalesPaymentItem) => {
     if (payment.status === 'VOIDED') {
-      showNotification('error', 'Pembayaran ini sudah berstatus VOIDED (Dibatalkan)');
+      showNotification('error', (locale === 'id' ? 'Pembayaran ini sudah berstatus VOIDED (Dibatalkan)' : 'This payment is already VOIDED'));
       return;
     }
     setPaymentToVoid(payment);
@@ -162,11 +162,11 @@ function SalesPaymentsContent() {
     e.preventDefault();
     if (!paymentToVoid) return;
     if (!voidSupervisorPin.trim() || !voidReason.trim()) {
-      showNotification('error', 'PIN Supervisor dan Alasan Batal Bayar wajib diisi');
+      showNotification('error', (locale === 'id' ? 'PIN Supervisor dan Alasan Batal Bayar wajib diisi' : 'Supervisor PIN and Payment Cancellation Reason are required'));
       return;
     }
     if (supervisors.length > 0 && !voidSupervisorUserId) {
-      showNotification('error', 'Pilih User Supervisor yang memberikan otorisasi');
+      showNotification('error', (locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select the authorizing Supervisor user'));
       return;
     }
 
@@ -177,12 +177,12 @@ function SalesPaymentsContent() {
         supervisorUserId: voidSupervisorUserId || undefined,
         reason: voidReason,
       });
-      showNotification('success', `Pembayaran #${paymentToVoid.paymentNumber} berhasil dibatalkan (VOID). Tagihan faktur telah dipulihkan.`);
+      showNotification('success', (locale === 'id' ? `Pembayaran #${paymentToVoid.paymentNumber} berhasil dibatalkan (VOID). Tagihan faktur telah dipulihkan.` : `Payment #${paymentToVoid.paymentNumber} voided (VOID). Invoice balance restored.`));
       setVoidModalOpen(false);
       setPaymentToVoid(null);
       await loadData();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal membatalkan pembayaran');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal membatalkan pembayaran' : 'Failed to cancel payment'));
     } finally {
       setSubmittingVoid(false);
     }
@@ -353,7 +353,7 @@ function SalesPaymentsContent() {
       return;
     }
     if (!selectedCustomerId) {
-      showNotification('error', 'Pilih pelanggan terlebih dahulu');
+      showNotification('error', (locale === 'id' ? 'Pilih pelanggan terlebih dahulu' : 'Select a customer first'));
       return;
     }
 
@@ -365,7 +365,7 @@ function SalesPaymentsContent() {
       }));
 
     if (selectedAllocations.length === 0 || receiveAmount <= 0) {
-      showNotification('error', 'Pilih minimal satu faktur yang akan dibayar dan masukkan nominal pembayaran');
+      showNotification('error', (locale === 'id' ? 'Pilih minimal satu faktur yang akan dibayar dan masukkan nominal pembayaran' : 'Select at least one invoice to pay and enter the payment amount'));
       return;
     }
 
@@ -380,7 +380,7 @@ function SalesPaymentsContent() {
         allocations: selectedAllocations,
       });
 
-      showNotification('success', `Pembayaran piutang sebesar ${fmtCurrency(receiveAmount)} berhasil dialokasikan ke faktur terpilih!`);
+      showNotification('success', (locale === 'id' ? `Pembayaran piutang sebesar ${fmtCurrency(receiveAmount)} berhasil dialokasikan ke faktur terpilih!` : `Receivable payment of ${fmtCurrency(receiveAmount)} allocated to the selected invoices!`));
       setReceiveModalOpen(false);
       setSelectedCustomerId('');
       setCustomerDebts([]);
@@ -390,7 +390,7 @@ function SalesPaymentsContent() {
       setReceiveNotes('');
       await loadData();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memproses alokasi pembayaran');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memproses alokasi pembayaran' : 'Failed to process payment allocation'));
     } finally {
       setSubmittingPayment(false);
     }
@@ -557,7 +557,7 @@ function SalesPaymentsContent() {
                         </td>
                         <td>{fmtDate(p.paymentDate)}</td>
                         <td>
-                          <strong>{p.salesInvoice?.customer?.name || p.salesOrder?.customer?.name || 'Pelanggan Umum'}</strong>
+                          <strong>{p.salesInvoice?.customer?.name || p.salesOrder?.customer?.name || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}</strong>
                         </td>
                         <td>
                           {p.salesInvoice?.invoiceNumber ? (
@@ -565,7 +565,7 @@ function SalesPaymentsContent() {
                           ) : p.salesOrder?.orderNumber ? (
                             <span style={{ fontFamily: 'var(--font-mono)' }}>{p.salesOrder.orderNumber}</span>
                           ) : (
-                            <span style={{ color: 'var(--text-muted)' }}>Alokasi Piutang AR</span>
+                            <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Alokasi Piutang AR" : "AR Receivable Allocation"}</span>
                           )}
                         </td>
                         <td>
@@ -588,7 +588,7 @@ function SalesPaymentsContent() {
                               type="button"
                               className="btn btn-ghost btn-sm"
                               style={{ fontSize: '12px' }}
-                              title="Lihat Detail Pembayaran"
+                              title={locale === 'id' ? "Lihat Detail Pembayaran" : "View Payment Details"}
                               onClick={() => handleOpenDetail(p)}
                             >
                               Detail
@@ -598,10 +598,10 @@ function SalesPaymentsContent() {
                                 type="button"
                                 className="btn btn-ghost btn-sm"
                                 style={{ color: 'var(--color-danger)', fontSize: '12px' }}
-                                title="Batal Bayar (Void Payment)"
+                                title={locale === 'id' ? "Batal Bayar (Void Payment)" : "Void Payment"}
                                 onClick={() => handleOpenVoidModal(p)}
                               >
-                                Batal Bayar
+                                {locale === 'id' ? "Batal Bayar" : "Void Payment"}
                               </button>
                             )}
                           </div>
@@ -621,7 +621,7 @@ function SalesPaymentsContent() {
             pageSize={pageSize}
             onPageChange={setCurrentPage}
             onPageSizeChange={setPageSize}
-            itemLabel="pembayaran"
+            itemLabel={locale === 'id' ? 'pembayaran' : 'payments'}
           />
         </div>
       )}
@@ -662,7 +662,7 @@ function SalesPaymentsContent() {
                 ) : filteredBillings.length === 0 ? (
                   <tr>
                     <td colSpan={7} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
-                      Belum ada rekap tagihan bulanan ditemukan.
+                      {locale === 'id' ? "Belum ada rekap tagihan bulanan ditemukan." : "No monthly billing statements found yet."}
                     </td>
                   </tr>
                 ) : (
@@ -709,9 +709,9 @@ function SalesPaymentsContent() {
           <div className="card" style={{ maxWidth: '850px', width: '96vw', maxHeight: '92vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 700 }}>Terima Pembayaran Piutang (AR Payment)</h3>
+                <h3 style={{ fontSize: '18px', fontWeight: 700 }}>{locale === 'id' ? "Terima Pembayaran Piutang (AR Payment)" : "Receive Receivable Payment (AR Payment)"}</h3>
                 <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                  Pilih faktur pelanggan yang akan dibayar dan tentukan alokasi pembayaran untuk setiap faktur (mirip pembayaran Bill/PO).
+                  {locale === 'id' ? "Pilih faktur pelanggan yang akan dibayar dan tentukan alokasi pembayaran untuk setiap faktur (mirip pembayaran Bill/PO)." : "Select the customer invoices to pay and set the payment allocation for each invoice (similar to Bill/PO payment)."}
                 </p>
               </div>
               <button className="btn btn-ghost" onClick={() => setReceiveModalOpen(false)}>✕</button>
@@ -720,7 +720,7 @@ function SalesPaymentsContent() {
             <form onSubmit={handleAllocatePayment} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                  Pilih Pelanggan TOP / Kredit <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  {locale === 'id' ? 'Pilih Pelanggan TOP / Kredit' : 'Select TOP / Credit Customer'} <span style={{ color: 'var(--color-danger)' }}>*</span>
                 </label>
                 <SearchableSelect
                   options={customers
@@ -734,12 +734,12 @@ function SalesPaymentsContent() {
                     }))}
                   value={selectedCustomerId}
                   onChange={(val) => loadCustomerDebts(val)}
-                  placeholder="-- Pilih Pelanggan (Hanya Pelanggan TOP) --"
-                  searchPlaceholder="Ketik nama atau kode pelanggan..."
+                  placeholder={locale === 'id' ? "-- Pilih Pelanggan (Hanya Pelanggan TOP) --" : "-- Select Customer (TOP Customers Only) --"}
+                  searchPlaceholder={locale === 'id' ? "Ketik nama atau kode pelanggan..." : 'Type customer name or code...'}
                   required
                 />
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Hanya menampilkan pelanggan yang memiliki izin fasilitas kredit/TOP (Allow Credit / TOP = Aktif).
+                  {(locale === 'id' ? "Hanya menampilkan pelanggan yang memiliki izin fasilitas kredit/TOP (Allow Credit / TOP = Aktif)." : "Only shows customers with credit/TOP facility enabled (Allow Credit / TOP = Active).")}
                 </div>
               </div>
 
@@ -758,7 +758,7 @@ function SalesPaymentsContent() {
                           onClick={() => handleSelectAllDebts(true)}
                           style={{ fontSize: '11px' }}
                         >
-                          ✓ Pilih & Lunasi Semua
+                          {locale === 'id' ? "✓ Pilih & Lunasi Semua" : "✓ Select & Settle All"}
                         </button>
                         <button
                           type="button"
@@ -774,11 +774,11 @@ function SalesPaymentsContent() {
 
                   {debtsLoading ? (
                     <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', border: '1px dashed var(--border-color)', borderRadius: '6px' }}>
-                      Memuat daftar faktur tagihan pelanggan...
+                      {locale === 'id' ? "Memuat daftar faktur tagihan pelanggan..." : "Loading customer invoices..."}
                     </div>
                   ) : customerDebts.length === 0 ? (
                     <div style={{ padding: '20px', textAlign: 'center', color: 'var(--color-success)', backgroundColor: 'var(--bg-secondary)', borderRadius: '6px', border: '1px solid var(--border-subtle)' }}>
-                      Pelanggan ini tidak memiliki piutang terbuka atau semua faktur di outlet aktif telah lunas.
+                      {locale === 'id' ? "Pelanggan ini tidak memiliki piutang terbuka atau semua faktur di outlet aktif telah lunas." : "This customer has no open receivables, or all invoices at the active outlet are paid."}
                     </div>
                   ) : (
                     <div style={{ border: '1px solid var(--border-color)', borderRadius: '8px', overflow: 'hidden', backgroundColor: 'var(--bg-card)' }}>
@@ -849,7 +849,7 @@ function SalesPaymentsContent() {
                                     <button
                                       type="button"
                                       className="btn btn-xs btn-outline"
-                                      title="Bayar Penuh Sisa Tagihan"
+                                      title={locale === 'id' ? "Bayar Penuh Sisa Tagihan" : "Pay Full Outstanding"}
                                       onClick={() => handleAllocationAmountChange(d.id, d.remainingAmount, d.remainingAmount)}
                                       style={{ padding: '2px 6px', fontSize: '10px' }}
                                     >
@@ -872,7 +872,7 @@ function SalesPaymentsContent() {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                      Metode Pembayaran <span style={{ color: 'var(--color-danger)' }}>*</span>
+                      {locale === 'id' ? 'Metode Pembayaran' : 'Payment Method'} <span style={{ color: 'var(--color-danger)' }}>*</span>
                     </label>
                     <select
                       className="form-control"
@@ -888,7 +888,7 @@ function SalesPaymentsContent() {
 
                   <div>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                      Total Pembayaran Diterima <span style={{ color: 'var(--color-danger)' }}>*</span>
+                      {(locale === 'id' ? "Total Pembayaran Diterima" : "Total Payment Received")} <span style={{ color: 'var(--color-danger)' }}>*</span>
                     </label>
                     <div style={{ position: 'relative' }}>
                       <input
@@ -900,7 +900,7 @@ function SalesPaymentsContent() {
                       />
                     </div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px' }}>
-                      Dihitung otomatis dari akumulasi alokasi faktur terpilih.
+                      {locale === 'id' ? "Dihitung otomatis dari akumulasi alokasi faktur terpilih." : "Calculated automatically from the selected invoice allocations."}
                     </div>
                   </div>
                 </div>
@@ -908,12 +908,12 @@ function SalesPaymentsContent() {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                      No. Bukti Transfer / Referensi Bank
+                      {locale === 'id' ? 'No. Bukti Transfer / Referensi Bank' : 'Transfer Proof / Bank Reference #'}
                     </label>
                     <input
                       type="text"
                       className="form-control"
-                      placeholder="Contoh: TRF-BCA-987214"
+                      placeholder={locale === 'id' ? "Contoh: TRF-BCA-987214" : "Example: TRF-BCA-987214"}
                       value={referenceNumber}
                       onChange={(e) => setReferenceNumber(e.target.value)}
                     />
@@ -921,12 +921,12 @@ function SalesPaymentsContent() {
 
                   <div>
                     <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                      Catatan Pembayaran
+                      {locale === 'id' ? "Catatan Pembayaran" : "Payment Notes"}
                     </label>
                     <input
                       type="text"
                       className="form-control"
-                      placeholder="Contoh: Pelunasan invoice batch Maret..."
+                      placeholder={locale === 'id' ? "Contoh: Pelunasan invoice batch Maret..." : "Example: March invoice batch settlement..."}
                       value={receiveNotes}
                       onChange={(e) => setReceiveNotes(e.target.value)}
                     />
@@ -936,14 +936,14 @@ function SalesPaymentsContent() {
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
                 <button type="button" className="btn btn-ghost" onClick={() => setReceiveModalOpen(false)}>
-                  Batal
+                  {locale === 'id' ? "Batal" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   className="btn btn-primary"
                   disabled={submittingPayment || customerDebts.length === 0 || receiveAmount <= 0}
                 >
-                  {submittingPayment ? 'Memproses Alokasi...' : `Simpan Pembayaran (${fmtCurrency(receiveAmount)})`}
+                  {submittingPayment ? (locale === 'id' ? "Memproses Alokasi..." : "Processing allocation...") : (locale === 'id' ? `Simpan Pembayaran (${fmtCurrency(receiveAmount)})` : `Save Payment (${fmtCurrency(receiveAmount)})`)}
                 </button>
               </div>
             </form>
@@ -956,7 +956,7 @@ function SalesPaymentsContent() {
         <div className="card modal-card" style={{ maxWidth: '500px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-danger)' }}>
-              Otorisasi Batal Bayar (Void Payment)
+              {locale === 'id' ? "Otorisasi Batal Bayar (Void Payment)" : "Void Payment Authorization"}
             </h3>
             <button className="btn btn-ghost" onClick={() => setVoidModalOpen(false)}>✕</button>
           </div>
@@ -967,10 +967,10 @@ function SalesPaymentsContent() {
                 <div style={{ fontWeight: 700, color: 'var(--color-danger)', marginBottom: '4px' }}>
                   Bukti Pembayaran #{paymentToVoid.paymentNumber}
                 </div>
-                <div>Pelanggan: <strong>{paymentToVoid.salesInvoice?.customer?.name || paymentToVoid.salesOrder?.customer?.name || 'Pelanggan Umum'}</strong></div>
+                <div>{locale === 'id' ? "Pelanggan:" : "Customer:"} <strong>{paymentToVoid.salesInvoice?.customer?.name || paymentToVoid.salesOrder?.customer?.name || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}</strong></div>
                 <div>Nominal: <strong>{fmtCurrency(paymentToVoid.amount)}</strong> ({paymentToVoid.paymentMethod?.name || 'Cash'})</div>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
-                  Pembatalan pembayaran akan membatalkan penerimaan uang dan mengembalikan sisa saldo tagihan piutang faktur terkait.
+                  {locale === 'id' ? "Pembatalan pembayaran akan membatalkan penerimaan uang dan mengembalikan sisa saldo tagihan piutang faktur terkait." : "Voiding the payment cancels the money received and restores the outstanding receivable of the related invoices."}
                 </div>
               </div>
 
@@ -982,7 +982,7 @@ function SalesPaymentsContent() {
                   className="form-control"
                   rows={2}
                   required
-                  placeholder="Contoh: Salah input nominal, pembayaran ganda, transfer dibatalkan bank..."
+                  placeholder={locale === 'id' ? "Contoh: Salah input nominal, pembayaran ganda, transfer dibatalkan bank..." : "Example: Wrong amount, duplicate payment, transfer cancelled by bank..."}
                   value={voidReason}
                   onChange={(e) => setVoidReason(e.target.value)}
                 />
@@ -998,7 +998,7 @@ function SalesPaymentsContent() {
                   onChange={(e) => setVoidSupervisorUserId(e.target.value)}
                   required
                 >
-                  <option value="">-- Pilih Supervisor yang Otorisasi --</option>
+                  <option value="">{locale === 'id' ? "-- Pilih Supervisor yang Otorisasi --" : "-- Select Authorizing Supervisor --"}</option>
                   {supervisors.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.displayName} ({s.roles?.join(', ') || 'Supervisor'})
@@ -1015,7 +1015,7 @@ function SalesPaymentsContent() {
                   type="password"
                   className="form-control"
                   required
-                  placeholder="Masukkan 6 digit PIN Supervisor..."
+                  placeholder={locale === 'id' ? "Masukkan 6 digit PIN Supervisor..." : 'Enter 6-digit Supervisor PIN...'}
                   value={voidSupervisorPin}
                   onChange={(e) => setVoidSupervisorPin(e.target.value)}
                   maxLength={10}
@@ -1024,10 +1024,10 @@ function SalesPaymentsContent() {
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
                 <button type="button" className="btn btn-ghost" onClick={() => setVoidModalOpen(false)}>
-                  Batal
+                  {locale === 'id' ? "Batal" : "Cancel"}
                 </button>
                 <button type="submit" className="btn btn-danger" disabled={submittingVoid}>
-                  {submittingVoid ? 'Memproses...' : 'Konfirmasi Batal Bayar (VOID)'}
+                  {submittingVoid ? 'Memproses...' : (locale === 'id' ? 'Konfirmasi Batal Bayar (VOID)' : 'Confirm Void Payment')}
                 </button>
               </div>
             </form>
@@ -1071,7 +1071,7 @@ function SalesPaymentsContent() {
 
               <div style={{ background: 'var(--color-info-bg)', border: '1px solid rgba(59, 130, 246, 0.2)', borderRadius: '8px', padding: '14px' }}>
                 <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  Metode Pembayaran
+                  {locale === 'id' ? "Metode Pembayaran" : "Payment Method"}
                 </div>
                 <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
                   {selectedPaymentDetail.paymentMethod?.name || 'Cash'}
@@ -1082,32 +1082,32 @@ function SalesPaymentsContent() {
             {/* Informational Details Grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', background: 'var(--bg-card)', border: '1px solid var(--border-color)', borderRadius: '8px', padding: '16px', fontSize: '13px' }}>
               <div>
-                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>Pelanggan</div>
-                <div style={{ fontWeight: 600 }}>{selectedPaymentDetail.salesInvoice?.customer?.name || selectedPaymentDetail.salesOrder?.customer?.name || 'Pelanggan Umum'}</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>{locale === 'id' ? "Pelanggan" : "Customer"}</div>
+                <div style={{ fontWeight: 600 }}>{selectedPaymentDetail.salesInvoice?.customer?.name || selectedPaymentDetail.salesOrder?.customer?.name || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}</div>
               </div>
               <div>
-                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>Outlet / Kasir</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>{locale === 'id' ? "Outlet / Kasir" : "Outlet / Cashier"}</div>
                 <div><strong>{selectedPaymentDetail.outlet?.name || '-'}</strong> &bull; {selectedPaymentDetail.cashier?.displayName || '-'}</div>
               </div>
               <div>
-                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>Dokumen Terkait</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>{locale === 'id' ? "Dokumen Terkait" : "Related Documents"}</div>
                 <div style={{ fontFamily: 'var(--font-mono)' }}>
                   {selectedPaymentDetail.salesInvoice?.invoiceNumber ? (
-                    <span>Faktur: <strong>{selectedPaymentDetail.salesInvoice.invoiceNumber}</strong></span>
+                    <span>{locale === 'id' ? "Faktur:" : "Invoice:"} <strong>{selectedPaymentDetail.salesInvoice.invoiceNumber}</strong></span>
                   ) : selectedPaymentDetail.salesOrder?.orderNumber ? (
-                    <span>Pesanan: <strong>{selectedPaymentDetail.salesOrder.orderNumber}</strong></span>
+                    <span>{locale === 'id' ? "Pesanan:" : "Order:"} <strong>{selectedPaymentDetail.salesOrder.orderNumber}</strong></span>
                   ) : (
-                    <span>Alokasi Piutang AR</span>
+                    <span>{locale === 'id' ? "Alokasi Piutang AR" : "AR Receivable Allocation"}</span>
                   )}
                 </div>
               </div>
               <div>
-                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>No. Referensi Transaksi</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>{locale === 'id' ? "No. Referensi Transaksi" : "Transaction Reference No."}</div>
                 <div style={{ fontFamily: 'var(--font-mono)' }}>{selectedPaymentDetail.referenceNumber || '-'}</div>
               </div>
               {selectedPaymentDetail.notes && (
                 <div style={{ gridColumn: '1 / -1' }}>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>Catatan Pembayaran</div>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginBottom: '2px' }}>{locale === 'id' ? "Catatan Pembayaran" : "Payment Notes"}</div>
                   <div style={{ background: 'var(--bg-secondary)', padding: '8px 12px', borderRadius: '6px' }}>{selectedPaymentDetail.notes}</div>
                 </div>
               )}
@@ -1115,7 +1115,7 @@ function SalesPaymentsContent() {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '20px' }}>
               <button type="button" className="btn btn-secondary" onClick={() => setDetailModalOpen(false)}>
-                Tutup
+                {locale === 'id' ? "Tutup" : "Close"}
               </button>
             </div>
           </div>

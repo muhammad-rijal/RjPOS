@@ -112,22 +112,22 @@ function getStationTypeMeta(type: KitchenStationType, locale: string) {
   switch (type) {
     case 'PRINT':
       return {
-        label: isEn ? 'PRINT (Kitchen Thermal Printer)' : 'PRINT (Thermal Printer Dapur)',
+        label: isEn ? 'PRINT (Kitchen Thermal Printer)' : (locale === 'id' ? 'PRINT (Thermal Printer Dapur)' : 'PRINT (Kitchen Thermal Printer)'),
         badgeBg: 'var(--color-info-bg)',
         badgeText: 'var(--brand-ocean)',
-        desc: isEn ? 'Only prints order slips to physical printer. Stock deducted upon order sent or payment.' : 'Hanya mencetak slip order ke printer fisik. Pemotongan stok saat kirim order atau saat bayar.',
+        desc: isEn ? 'Only prints order slips to physical printer. Stock deducted upon order sent or payment.' : (locale === 'id' ? 'Hanya mencetak slip order ke printer fisik. Pemotongan stok saat kirim order atau saat bayar.' : 'Only prints order slips to the physical printer. Stock is deducted when the order is sent or paid.'),
       };
     case 'KITCHEN_PRINT':
       return {
         label: isEn ? 'KITCHEN + PRINT (KDS + Auto Print)' : 'KITCHEN + PRINT (Layar KDS + Auto Print)',
         badgeBg: 'rgba(139, 92, 246, 0.14)',
         badgeText: '#7c3aed',
-        desc: isEn ? 'Cook KDS display + auto print slip. Items immediately marked DONE for expeditors.' : 'Layar KDS + print slip. Item langsung berstatus DONE (Siap Saji) untuk dicek dan diverifikasi oleh checker.',
+        desc: isEn ? 'Cook KDS display + auto print slip. Items immediately marked DONE for expeditors.' : (locale === 'id' ? 'Layar KDS + print slip. Item langsung berstatus DONE (Siap Saji) untuk dicek dan diverifikasi oleh checker.' : 'KDS screen + print slip. Items go straight to DONE (Ready to Serve) for the checker to verify.'),
       };
     case 'KITCHEN':
     default:
       return {
-        label: isEn ? 'KITCHEN (Kitchen KDS Display)' : 'KITCHEN (Layar KDS Dapur)',
+        label: isEn ? 'KITCHEN (Kitchen KDS Display)' : (locale === 'id' ? 'KITCHEN (Layar KDS Dapur)' : 'KITCHEN (Kitchen KDS Screen)'),
         badgeBg: 'var(--color-success-bg)',
         badgeText: 'var(--color-success-text)',
         desc: isEn ? 'Cook KDS screen. Raw ingredient deduction locked to Cook start.' : 'Layar KDS koki memasak. Waktu potong stok bahan baku (BoM) terkunci saat koki menekan "Mulai Masak".',
@@ -140,20 +140,20 @@ function getDeductTriggerMeta(trigger: StockDeductTrigger, locale: string) {
   switch (trigger) {
     case 'ON_SEND_ORDER':
       return {
-        label: isEn ? 'On Order Sent to Kitchen' : 'Saat Pesanan Dikirim ke Dapur (Send Order)',
-        shortLabel: isEn ? 'On Order Sent' : 'Saat Kirim Order',
+        label: isEn ? 'On Order Sent to Kitchen' : (locale === 'id' ? 'Saat Pesanan Dikirim ke Dapur (Send Order)' : 'When Order Is Sent to Kitchen (Send Order)'),
+        shortLabel: isEn ? 'On Order Sent' : (locale === 'id' ? 'Saat Kirim Order' : 'On Send Order'),
         color: 'var(--brand-ocean)',
       };
     case 'ON_PAYMENT':
       return {
-        label: isEn ? 'On Full Payment at Cashier' : 'Saat Pembayaran Lunas di Kasir',
-        shortLabel: isEn ? 'On Payment' : 'Saat Bayar Lunas',
+        label: isEn ? 'On Full Payment at Cashier' : (locale === 'id' ? 'Saat Pembayaran Lunas di Kasir' : 'When Payment Is Settled at Cashier'),
+        shortLabel: isEn ? 'On Payment' : (locale === 'id' ? 'Saat Bayar Lunas' : 'On Payment'),
         color: 'var(--color-success-text)',
       };
     case 'ON_START_COOKING':
     default:
       return {
-        label: isEn ? 'When Cook Starts Cooking on KDS' : 'Saat Koki Klik "Mulai Masak" di KDS',
+        label: isEn ? 'When Cook Starts Cooking on KDS' : (locale === 'id' ? 'Saat Koki Klik "Mulai Masak" di KDS' : 'When Cook Clicks "Start Cooking" in KDS'),
         shortLabel: isEn ? 'On Start Cooking' : 'Saat Mulai Masak',
         color: 'var(--color-warning-text)',
       };
@@ -302,7 +302,7 @@ export default function KitchenStationsPage() {
           if (restOutlet) setSelectedOutletId(restOutlet.id);
         }
       } catch (err: any) {
-        showToast(err?.message || 'Gagal memuat data master', 'error');
+        showToast(err?.message || (locale === 'id' ? 'Gagal memuat data master' : 'Failed to load master data'), 'error');
       }
     }
     loadMasters();
@@ -317,7 +317,7 @@ export default function KitchenStationsPage() {
       );
       setStations(Array.isArray(res) ? res : []);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal memuat daftar stasiun dapur', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal memuat daftar stasiun dapur' : 'Failed to load kitchen stations'), 'error');
     } finally {
       setLoading(false);
     }
@@ -332,7 +332,7 @@ export default function KitchenStationsPage() {
       );
       setPreviewItems(Array.isArray(res?.products) ? res.products : []);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal memuat simulasi routing menu', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal memuat simulasi routing menu' : 'Failed to load menu routing simulation'), 'error');
     } finally {
       setLoadingPreview(false);
     }
@@ -427,7 +427,7 @@ export default function KitchenStationsPage() {
       );
       await fetchStations(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal membuat stasiun standar', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal membuat stasiun standar' : 'Failed to create standard stations'), 'error');
     }
   };
 
@@ -448,7 +448,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan USB printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan USB printer' : 'Failed to connect USB printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi USB', 'error');
@@ -474,7 +474,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan Bluetooth printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan Bluetooth printer' : 'Failed to connect Bluetooth printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi Bluetooth', 'error');
@@ -500,7 +500,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan Serial COM printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan Serial COM printer' : 'Failed to connect Serial COM printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi Serial COM', 'error');
@@ -604,7 +604,7 @@ export default function KitchenStationsPage() {
           showToast(res.message || 'Uji cetak WiFi berhasil dikirim!', 'success');
         }
       } catch (err: any) {
-        showToast(err?.message || 'Gagal mengirim uji cetak ke IP printer', 'error');
+        showToast(err?.message || (locale === 'id' ? 'Gagal mengirim uji cetak ke IP printer' : 'Failed to send test print to IP printer'), 'error');
       } finally {
         setTestingPrintStationId(null);
       }
@@ -645,7 +645,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan USB printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan USB printer' : 'Failed to connect USB printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi USB', 'error');
@@ -668,7 +668,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan Bluetooth printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan Bluetooth printer' : 'Failed to connect Bluetooth printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi Bluetooth', 'error');
@@ -691,7 +691,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan Serial COM printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan Serial COM printer' : 'Failed to connect Serial COM printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi Serial COM', 'error');
@@ -867,7 +867,7 @@ export default function KitchenStationsPage() {
         ),
       );
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menyimpan pengaturan cabang', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menyimpan pengaturan cabang' : 'Failed to save branch settings'), 'error');
     } finally {
       setSavingOutletSettings(false);
     }
@@ -937,7 +937,7 @@ export default function KitchenStationsPage() {
   const handleSaveStation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.code.trim() || !form.name.trim()) {
-      showToast('Kode dan Nama Stasiun wajib diisi', 'error');
+      showToast((locale === 'id' ? 'Kode dan Nama Stasiun wajib diisi' : 'Station code and name are required'), 'error');
       return;
     }
 
@@ -952,13 +952,13 @@ export default function KitchenStationsPage() {
 
       if (editingStation) {
         await api.put(`/restaurant/stations/${editingStation.id}`, payload);
-        showToast(`Stasiun "${form.name}" berhasil diperbarui`, 'success');
+        showToast((locale === 'id' ? `Stasiun "${form.name}" berhasil diperbarui` : `Station "${form.name}" updated successfully`), 'success');
       } else {
         await api.post('/restaurant/stations', {
           outletId: selectedOutletId,
           ...payload,
         });
-        showToast(`Stasiun "${form.name}" berhasil ditambahkan`, 'success');
+        showToast((locale === 'id' ? `Stasiun "${form.name}" berhasil ditambahkan` : `Station "${form.name}" added successfully`), 'success');
       }
       setModalOpen(false);
       await fetchStations(selectedOutletId);
@@ -966,7 +966,7 @@ export default function KitchenStationsPage() {
         await fetchRoutingPreview(selectedOutletId);
       }
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menyimpan stasiun dapur', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menyimpan stasiun dapur' : 'Failed to save kitchen station'), 'error');
     } finally {
       setSaving(false);
     }
@@ -978,11 +978,11 @@ export default function KitchenStationsPage() {
       const res = await api.delete<{ deleted: boolean; message?: string }>(
         `/restaurant/stations/${deleteTarget.id}`,
       );
-      showToast(res.message || `Stasiun "${deleteTarget.name}" berhasil dihapus`, 'success');
+      showToast(res.message || (locale === 'id' ? `Stasiun "${deleteTarget.name}" berhasil dihapus` : `Station "${deleteTarget.name}" deleted successfully`), 'success');
       setDeleteTarget(null);
       await fetchStations(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menghapus stasiun dapur', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menghapus stasiun dapur' : 'Failed to delete kitchen station'), 'error');
     }
   };
 
@@ -1277,7 +1277,7 @@ export default function KitchenStationsPage() {
                       type="text"
                       className="form-input"
                       style={{ height: '34px', fontSize: '12.5px', fontFamily: 'monospace' }}
-                      placeholder="Contoh: 192.168.1.200"
+                      placeholder={locale === 'id' ? "Contoh: 192.168.1.200" : "Example: 192.168.1.200"}
                       value={tableRunnerIp}
                       onChange={(e) => setTableRunnerIp(e.target.value)}
                     />
@@ -1583,7 +1583,7 @@ export default function KitchenStationsPage() {
                             color: 'var(--color-danger-text)',
                           }}
                         >
-                          NONAKTIF
+                          {locale === 'id' ? "NONAKTIF" : "INACTIVE"}
                         </span>
                       )}
                     </div>
@@ -1882,7 +1882,7 @@ export default function KitchenStationsPage() {
                                   color: 'var(--color-warning-text)',
                                 }}
                               >
-                                Tidak Masuk ke Stasiun Dapur Mana Pun
+                                {locale === 'id' ? "Tidak Masuk ke Stasiun Dapur Mana Pun" : "Not Routed to Any Kitchen Station"}
                               </span>
                             ) : (
                               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -2276,7 +2276,7 @@ export default function KitchenStationsPage() {
                         <input
                           type="text"
                           className="form-input"
-                          placeholder="Contoh: 192.168.1.200"
+                          placeholder={locale === 'id' ? "Contoh: 192.168.1.200" : "Example: 192.168.1.200"}
                           value={form.printerIp}
                           onChange={(e) => setForm({ ...form, printerIp: e.target.value })}
                         />
@@ -2887,7 +2887,7 @@ export default function KitchenStationsPage() {
                     {locale === 'id' ? 'Uji Cetak Tiket Dapur (Data Sample)' : 'Kitchen Test Ticket (Sample Data)'}
                   </h4>
                   <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
-                    {sampleStationTicketModal.station.name || 'Stasiun Dapur'}
+                    {sampleStationTicketModal.station.name || (locale === 'id' ? 'Stasiun Dapur' : 'Kitchen Station')}
                   </p>
                 </div>
               </div>

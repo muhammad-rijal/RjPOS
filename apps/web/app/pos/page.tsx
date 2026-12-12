@@ -1070,7 +1070,7 @@ export default function PosPage() {
         setTablePickerModalOpen(false);
         loadRestaurantTablesForPos(false);
         refreshHeldCartsCount(activeSession.id);
-        showNotification('success', `Meja ${table.name} berhasil dipilih untuk pesanan ini!`);
+        showNotification('success', (locale === 'id' ? `Meja ${table.name} berhasil dipilih untuk pesanan ini!` : `Table ${table.name} selected for this order!`));
         return;
       }
     } catch (err: any) {
@@ -1169,7 +1169,7 @@ export default function PosPage() {
         }
       }
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal mengirim pesanan ke dapur');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengirim pesanan ke dapur' : 'Failed to send order to kitchen'));
     } finally {
       setSendingToKitchen(false);
     }
@@ -1185,7 +1185,7 @@ export default function PosPage() {
       setGuestCheckData(res);
       setGuestCheckModalOpen(true);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memuat Tagihan Sementara (Guest Check)');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memuat Tagihan Sementara (Guest Check)' : 'Failed to load Guest Check'));
     }
   };
 
@@ -1246,9 +1246,9 @@ export default function PosPage() {
       });
       setCart(res);
       syncToCustomerDisplay(res, 'SCANNING');
-      showNotification('success', `Add-on "${addonProd.name}" ditambahkan ke ${parentLine.productName || parentLine.product?.name}`);
+      showNotification('success', (locale === 'id' ? `Add-on "${addonProd.name}" ditambahkan ke ${parentLine.productName || parentLine.product?.name}` : `Add-on "${addonProd.name}" added to ${parentLine.productName || parentLine.product?.name}`));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menambahkan Add-on');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menambahkan Add-on' : 'Failed to add Add-on'));
     }
   };
 
@@ -1262,7 +1262,7 @@ export default function PosPage() {
       setAddonPickerLine(null);
       showNotification('success', 'Catatan dapur berhasil disimpan');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan catatan dapur');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan catatan dapur' : 'Failed to save kitchen notes'));
     }
   };
 
@@ -1461,7 +1461,7 @@ export default function PosPage() {
       const res = await api.post<PosSession>('/pos/sessions/open', payload);
       setActiveSession(res);
       setOpenSessionModal(false);
-      showNotification('success', `Sesi kasir #${res.sessionNumber} berhasil dibuka`);
+      showNotification('success', (locale === 'id' ? `Sesi kasir #${res.sessionNumber} berhasil dibuka` : `Cashier session #${res.sessionNumber} opened`));
       loadCart(res.id);
     } catch (err: any) {
       if (err.message && (err.message.includes('already has an active session') || err.message.includes('Cashier already has'))) {
@@ -1469,7 +1469,7 @@ export default function PosPage() {
         setOpenSessionModal(false);
         await loadActiveSession();
       } else {
-        showNotification('error', err.message || 'Gagal membuka sesi kasir');
+        showNotification('error', err.message || (locale === 'id' ? 'Gagal membuka sesi kasir' : 'Failed to open cashier session'));
       }
     } finally {
       setOpeningInProgress(false);
@@ -1535,7 +1535,7 @@ export default function PosPage() {
       setXReportData(summary);
       setXReportModalOpen(true);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memuat Laporan Shift (X-Report)');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memuat Laporan Shift (X-Report)' : 'Failed to load Shift Report (X-Report)'));
     } finally {
       setLoadingXReport(false);
     }
@@ -1562,7 +1562,7 @@ export default function PosPage() {
       }
       setCloseShiftModalOpen(true);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyiapkan data rekap shift');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyiapkan data rekap shift' : 'Failed to prepare shift recap data'));
     }
   };
 
@@ -1586,7 +1586,7 @@ export default function PosPage() {
       }
       await api.post(`/pos/sessions/${s.id}/close`, payload);
       setCloseShiftModalOpen(false);
-      showNotification('success', `Sesi #${s.sessionNumber} berhasil ditutup (Z-Report Diterbitkan).`);
+      showNotification('success', (locale === 'id' ? `Sesi #${s.sessionNumber} berhasil ditutup (Z-Report Diterbitkan).` : `Session #${s.sessionNumber} closed (Z-Report issued).`));
       setSessionBeingClosed(null);
       if (activeSession && activeSession.id === s.id) {
         setActiveSession(null);
@@ -1594,7 +1594,7 @@ export default function PosPage() {
       }
       await loadActiveSession();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menutup sesi shift kasir');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menutup sesi shift kasir' : 'Failed to close cashier shift session'));
     } finally {
       setClosingShiftProgress(false);
     }
@@ -1630,7 +1630,7 @@ export default function PosPage() {
       setActivePromotions(Array.isArray(updatedList) ? updatedList : []);
       showNotification('success', 'Promo otomatis berhasil dilepas');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal melepas promo');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal melepas promo' : 'Failed to release promo'));
     }
   };
 
@@ -1646,7 +1646,7 @@ export default function PosPage() {
       setActivePromotions(Array.isArray(updatedList) ? updatedList : []);
       showNotification('success', 'Promo berhasil dipasang kembali');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memasang promo');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memasang promo' : 'Failed to apply promo'));
     }
   };
 
@@ -1664,7 +1664,7 @@ export default function PosPage() {
       setActivePromotions(Array.isArray(updatedList) ? updatedList : []);
       showNotification('success', 'Promo berhasil diterapkan dan menggantikan promo bentrok');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menerapkan promo override');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menerapkan promo override' : 'Failed to apply promo override'));
     }
   };
 
@@ -1672,7 +1672,7 @@ export default function PosPage() {
   const handleAssignCustomer = async (cust?: Customer, customName?: string) => {
     if (!cart) return;
     if (cust && cust.status === 'BLOCKED') {
-      showNotification('error', `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Transaksi kasir tidak diizinkan.`);
+      showNotification('error', (locale === 'id' ? `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Transaksi kasir tidak diizinkan.` : `Customer "${cust.name}" is BLOCKED. Cashier transactions are not allowed.`));
       return;
     }
     try {
@@ -1694,7 +1694,7 @@ export default function PosPage() {
           : (locale === 'id' ? 'Pelanggan Walk-in diatur' : 'Walk-in Guest set')
       );
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menetapkan pelanggan');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menetapkan pelanggan' : 'Failed to assign customer'));
     }
   };
 
@@ -1710,7 +1710,7 @@ export default function PosPage() {
       setChannelModalOpen(false);
       showNotification('success', `Channel penjualan: ${channel.name}`);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal mengubah channel penjualan');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengubah channel penjualan' : 'Failed to change sales channel'));
     }
   };
 
@@ -1802,7 +1802,7 @@ export default function PosPage() {
       setCart(res);
       syncToCustomerDisplay(res, 'SCANNING');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menambahkan produk ke keranjang');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menambahkan produk ke keranjang' : 'Failed to add product to cart'));
     }
   };
 
@@ -1938,7 +1938,7 @@ export default function PosPage() {
         showNotification('success', 'Alokasi multi-lot fisik barang berhasil disimpan!');
         return;
       } catch (err: any) {
-        showNotification('error', err.message || 'Gagal menyimpan alokasi multi-lot');
+        showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan alokasi multi-lot' : 'Failed to save multi-lot allocation'));
         return;
       }
     }
@@ -1957,7 +1957,7 @@ export default function PosPage() {
       setEditingLine(null);
       showNotification('success', 'Rincian item keranjang berhasil diperbarui');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memperbarui rincian item');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memperbarui rincian item' : 'Failed to update item details'));
     }
   };
 
@@ -1970,9 +1970,9 @@ export default function PosPage() {
       });
       setCart(res);
       syncToCustomerDisplay(res, 'SCANNING');
-      showNotification('success', isTakeAway ? 'Item diset untuk dibungkus (Take-Away)' : 'Item diset untuk makan di meja (Dine-In)');
+      showNotification('success', isTakeAway ? (locale === 'id' ? 'Item diset untuk dibungkus (Take-Away)' : 'Item set for packing (Take-Away)') : (locale === 'id' ? 'Item diset untuk makan di meja (Dine-In)' : 'Item set for dine-in (Dine-In)'));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal mengubah status bungkus item');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengubah status bungkus item' : 'Failed to change item packing status'));
     }
   };
 
@@ -1993,9 +1993,9 @@ export default function PosPage() {
       setCart(res);
       syncToCustomerDisplay(res, 'SCANNING');
       setSplitTakeawayLine(null);
-      showNotification('success', `${splitTakeawayQty} porsi berhasil dipisahkan ke baris Bungkus (Take-Away)!`);
+      showNotification('success', (locale === 'id' ? `${splitTakeawayQty} porsi berhasil dipisahkan ke baris Bungkus (Take-Away)!` : `${splitTakeawayQty} portions split into a Take-Away row!`));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memecah porsi take-away');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memecah porsi take-away' : 'Failed to split take-away portion'));
     } finally {
       setSplittingInProgress(false);
     }
@@ -2011,7 +2011,7 @@ export default function PosPage() {
       setCart(res);
       syncToCustomerDisplay(res, 'SCANNING');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menghapus item');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus item' : 'Failed to remove item'));
     }
   };
 
@@ -2045,7 +2045,7 @@ export default function PosPage() {
           : 'Table order closed & saved. New cart is ready.',
       );
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menutup keranjang');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menutup keranjang' : 'Failed to close cart'));
     }
   };
 
@@ -2093,7 +2093,7 @@ export default function PosPage() {
       loadRestaurantTablesForPos(false);
       showNotification('success', locale === 'id' ? 'Meja berhasil dilepas dari keranjang ini' : 'Table detached from order');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal melepas meja');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal melepas meja' : 'Failed to release table'));
     }
   };
 
@@ -2122,7 +2122,7 @@ export default function PosPage() {
         }
       }
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menahan transaksi');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menahan transaksi' : 'Failed to hold transaction'));
     }
   };
 
@@ -2136,7 +2136,7 @@ export default function PosPage() {
       setHeldCartsCount(list.length);
       setHeldCartsModalOpen(true);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memuat antrean transaksi tertahan');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memuat antrean transaksi tertahan' : 'Failed to load held transactions queue'));
     }
   };
 
@@ -2148,13 +2148,13 @@ export default function PosPage() {
       setCustomerNameDraft(res.customerName || '');
       syncToCustomerDisplay(res, 'SCANNING');
       setHeldCartsModalOpen(false);
-      showNotification('success', res.table ? `Transaksi Meja ${res.table.name} berhasil dipulihkan!` : 'Transaksi tertahan berhasil dipulihkan!');
+      showNotification('success', res.table ? (locale === 'id' ? `Transaksi Meja ${res.table.name} berhasil dipulihkan!` : `Table ${res.table.name} transaction restored!`) : 'Transaksi tertahan berhasil dipulihkan!');
       if (activeSession) {
         refreshHeldCartsCount(activeSession.id);
         loadRestaurantTablesForPos(false);
       }
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memulihkan transaksi');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memulihkan transaksi' : 'Failed to restore transaction'));
     }
   };
 
@@ -2204,9 +2204,9 @@ export default function PosPage() {
       const res = await api.put<PosCart>(`/pos/carts/${cart.id}/redeem-points`, { points: pts });
       setCart(res);
       syncToCustomerDisplay(res, 'SCANNING');
-      showNotification('success', `${pts} poin berhasil ditukarkan!`);
+      showNotification('success', (locale === 'id' ? `${pts} poin berhasil ditukarkan!` : `${pts} points redeemed!`));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menukarkan poin');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menukarkan poin' : 'Failed to redeem points'));
     }
   };
 
@@ -2234,7 +2234,7 @@ export default function PosPage() {
       setManualDiscountReason('');
       showNotification('success', `Diskon manual ${formatCurrency(computedDiscount)} diterapkan`);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menerapkan diskon manual');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menerapkan diskon manual' : 'Failed to apply manual discount'));
     }
   };
 
@@ -2247,7 +2247,7 @@ export default function PosPage() {
       syncToCustomerDisplay(res, 'SCANNING');
       showNotification('success', 'Diskon manual berhasil dilepas');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menghapus diskon manual');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menghapus diskon manual' : 'Failed to remove manual discount'));
     }
   };
 
@@ -2271,7 +2271,7 @@ export default function PosPage() {
       setCashAdjustReason('');
       showNotification('success', `Mutasi kas ${cashAdjustType === 'IN' ? 'Masuk' : 'Keluar'} ${formatCurrency(amount)} tercatat`);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal mencatat mutasi kas');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal mencatat mutasi kas' : 'Failed to record cash movement'));
     }
   };
 
@@ -2552,7 +2552,7 @@ export default function PosPage() {
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                       <span title={locale === 'id' ? 'Gudang Sumber Stok' : 'Stock Source Warehouse'}>📦</span>
                       <select
-                        aria-label="Pilih Gudang Sesi Kasir"
+                        aria-label={locale === 'id' ? "Pilih Gudang Sesi Kasir" : "Select Cashier Session Warehouse"}
                         value={activeSession.warehouseId || activeSession.warehouse?.id || ''}
                         disabled={switchingWarehouse}
                         onChange={(e) => handleSwitchWarehouse(e.target.value)}
@@ -2642,7 +2642,7 @@ export default function PosPage() {
                   boxShadow: '0 2px 6px rgba(245, 158, 11, 0.25)',
                 }}
               >
-                <span>Buka Sesi Kasir</span>
+                <span>{locale === 'id' ? "Buka Sesi Kasir" : "Open Cashier Session"}</span>
               </button>
             )}
           </div>
@@ -2664,7 +2664,7 @@ export default function PosPage() {
               className="pos-btn-secondary"
               onClick={() => loadRestaurantTablesForPos(true)}
               disabled={!activeSession}
-              title="Buka Denah Meja & Pemantauan Open Bill Seluruh Meja"
+              title={locale === 'id' ? "Buka Denah Meja & Pemantauan Open Bill Seluruh Meja" : "Open Floor Plan & Monitor Open Bills for All Tables"}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -2675,7 +2675,7 @@ export default function PosPage() {
                 color: occupiedTablesCount > 0 ? 'var(--color-warning-text)' : 'var(--brand-ocean)',
               }}
             >
-              <span>Denah Meja</span>
+              <span>{locale === 'id' ? "Denah Meja" : "Floor Plan"}</span>
               {occupiedTablesCount > 0 && (
                 <span
                   style={{
@@ -2805,7 +2805,7 @@ export default function PosPage() {
                 >
                   <div>
                     <div style={{ fontWeight: 600 }}>{locale === 'id' ? 'Mutasi Kas (Cash In/Out)' : 'Cash In / Out'}</div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Catat kas masuk/keluar laci</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{locale === 'id' ? "Catat kas masuk/keluar laci" : "Record drawer cash in/out"}</div>
                   </div>
                 </button>
 
@@ -2825,7 +2825,7 @@ export default function PosPage() {
                 >
                   <div>
                     <div style={{ fontWeight: 600 }}>{locale === 'id' ? 'Layar Pelanggan (CFD)' : 'Customer Display'}</div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Buka di monitor pembeli</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{locale === 'id' ? "Buka di monitor pembeli" : "Open on customer display"}</div>
                   </div>
                 </button>
 
@@ -2840,7 +2840,7 @@ export default function PosPage() {
                 >
                   <div>
                     <div style={{ fontWeight: 600 }}>{locale === 'id' ? 'Pengaturan Hardware' : 'Hardware Settings'}</div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Printer, scanner & laci kasir</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{locale === 'id' ? "Printer, scanner & laci kasir" : "Printer, scanner & cash drawer"}</div>
                   </div>
                 </button>
 
@@ -2865,7 +2865,7 @@ export default function PosPage() {
                 >
                   <div>
                     <div style={{ fontWeight: 600 }}>{isKioskMode ? (locale === 'id' ? 'Keluar Mode Kios' : 'Exit Kiosk') : (locale === 'id' ? 'Mode Kios (Layar Penuh)' : 'Fullscreen Kiosk')}</div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Tampilan layar kasir penuh</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{locale === 'id' ? "Tampilan layar kasir penuh" : "Full-screen cashier view"}</div>
                   </div>
                 </button>
 
@@ -2885,7 +2885,7 @@ export default function PosPage() {
                 >
                   <div>
                     <div>{locale === 'id' ? 'Rekap & Tutup Shift (Z-Report)' : 'Close Shift (Z-Report)'}</div>
-                    <div style={{ fontSize: '0.72rem', opacity: 0.85, fontWeight: 400 }}>Selesaikan shift & cetak Z-Report</div>
+                    <div style={{ fontSize: '0.72rem', opacity: 0.85, fontWeight: 400 }}>{locale === 'id' ? "Selesaikan shift & cetak Z-Report" : "Finish shift & print Z-Report"}</div>
                   </div>
                 </button>
               </div>
@@ -2943,7 +2943,7 @@ export default function PosPage() {
                   ref={searchInputRef}
                   type="text"
                   className="pos-search-input"
-                  placeholder="Pindai barcode atau cari nama/SKU produk... [F2]"
+                  placeholder={locale === 'id' ? "Pindai barcode atau cari nama/SKU produk... [F2]" : "Scan barcode or search product name/SKU... [F2]"}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={async (e) => {
@@ -2987,7 +2987,7 @@ export default function PosPage() {
               className={`pos-category-chip ${selectedCategoryId === 'all' ? 'active' : ''}`}
               onClick={() => setSelectedCategoryId('all')}
             >
-              Semua Kategori
+              {locale === 'id' ? "Semua Kategori" : "All Categories"}
             </button>
             {categories.map((cat) => (
               <button
@@ -3006,11 +3006,11 @@ export default function PosPage() {
             {loadingProducts ? (
               <div className="pos-loading-state" style={{ gridColumn: '1 / -1', minHeight: '200px' }}>
                 <div className="spinner"></div>
-                <p>Memuat produk katalog...</p>
+                <p>{locale === 'id' ? "Memuat produk katalog..." : "Loading catalog products..."}</p>
               </div>
             ) : products.length === 0 ? (
               <div className="pos-empty-products" style={{ gridColumn: '1 / -1', minHeight: '200px' }}>
-                <p>Tidak ada produk ditemukan untuk pencarian ini.</p>
+                <p>{locale === 'id' ? "Tidak ada produk ditemukan untuk pencarian ini." : "No products found for this search."}</p>
               </div>
             ) : (
               <>
@@ -3080,19 +3080,19 @@ export default function PosPage() {
                               fontWeight: 700,
                             }}
                           >
-                            HABIS (86)
+                            {locale === 'id' ? "HABIS (86)" : "SOLD OUT (86)"}
                           </span>
                         ) : isRestaurantOutlet && prod.hasActiveKitBom ? (
                           <span
                             className="stock-pill"
                             style={{
-                              background: 'rgba(16, 185, 129, 0.82)',
+                              background: 'rgba(4, 120, 87, 0.92)',
                               color: '#fff',
                               borderColor: '#34d399',
                               fontWeight: 700,
                             }}
                           >
-                            Est: {prod.estimatedKitPortions ?? prod.availableStock ?? 0} Porsi
+                            Est: {prod.estimatedKitPortions ?? prod.availableStock ?? 0} {locale === 'id' ? 'Porsi' : 'Portions'}
                           </span>
                         ) : prod.hasVariants ? (
                           <span
@@ -3104,7 +3104,7 @@ export default function PosPage() {
                               fontWeight: 700,
                             }}
                           >
-                            Multi-Varian
+                            {locale === 'id' ? "Multi-Varian" : "Multi-Variant"}
                           </span>
                         ) : isCombo ? (
                           <span
@@ -3132,7 +3132,7 @@ export default function PosPage() {
                                 : undefined
                             }
                           >
-                            Stok: {prod.availableStock ?? prod.quantityOnHand ?? 0} {prod.baseUom?.code || prod.uom?.code || ''}
+                            {locale === 'id' ? 'Stok' : 'Stock'}: {prod.availableStock ?? prod.quantityOnHand ?? 0} {prod.baseUom?.code || prod.uom?.code || ''}
                           </span>
                         ) : (
                           <span
@@ -3186,14 +3186,14 @@ export default function PosPage() {
                 {loadingMoreProducts && (
                   <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '16px', gap: '8px', color: 'var(--text-muted)', fontSize: '13px' }}>
                     <div className="spinner" style={{ width: '18px', height: '18px', borderWidth: '2px' }}></div>
-                    <span>Memuat produk baris berikutnya...</span>
+                    <span>{locale === 'id' ? "Memuat produk baris berikutnya..." : "Loading more products..."}</span>
                   </div>
                 )}
 
                 {/* End of list Indicator */}
                 {!hasMoreProducts && products.length > 0 && (
                   <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '12px', color: 'var(--text-muted)', fontSize: '11px', opacity: 0.7 }}>
-                    ✓ Semua {products.length} {totalProductsCount > products.length ? `dari ${totalProductsCount}` : ''} produk telah dimuat
+                    {locale === 'id' ? `✓ Semua ${products.length}${totalProductsCount > products.length ? ` dari ${totalProductsCount}` : ''} produk telah dimuat` : `✓ All ${products.length}${totalProductsCount > products.length ? ` of ${totalProductsCount}` : ''} products loaded`}
                   </div>
                 )}
               </>
@@ -3223,7 +3223,7 @@ export default function PosPage() {
                       border: '1px solid rgba(37, 141, 203, 0.28)',
                       whiteSpace: 'nowrap',
                     }}
-                    title="Nomor Keranjang Aktif"
+                    title={locale === 'id' ? "Nomor Keranjang Aktif" : "Active Cart Number"}
                   >
                     #{cart.cartNumber}
                   </span>
@@ -3432,7 +3432,7 @@ export default function PosPage() {
                         cursor: 'pointer',
                         minWidth: 0,
                       }}
-                      title={hasTable ? 'Ganti Meja' : 'Pilih Meja Restoran'}
+                      title={hasTable ? (locale === 'id' ? 'Ganti Meja' : 'Change Table') : (locale === 'id' ? 'Pilih Meja Restoran' : 'Select Restaurant Table')}
                     >
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px' }}>
                         <span>{hasTable ? displayTableName : (locale === 'id' ? 'Pilih Meja... (Wajib)' : 'Select Table... (Req)')}</span>
@@ -3877,7 +3877,7 @@ export default function PosPage() {
                             type="button"
                             className="stepper-btn"
                             disabled={isLockedSent}
-                            title={isLockedSent ? 'Item sudah di-order' : undefined}
+                            title={isLockedSent ? (locale === 'id' ? 'Item sudah di-order' : 'Item already ordered') : undefined}
                             onClick={() => !isLockedSent && handleUpdateLineQty(line, line.quantity - 1)}
                             style={isLockedSent ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
                           >
@@ -3888,7 +3888,7 @@ export default function PosPage() {
                             type="button"
                             className="stepper-btn"
                             disabled={isLockedSent}
-                            title={isLockedSent ? 'Item sudah di-order (klik produk di katalog untuk tambah Round baru)' : undefined}
+                            title={isLockedSent ? (locale === 'id' ? 'Item sudah di-order (klik produk di katalog untuk tambah Round baru)' : 'Item already ordered (click a product in the catalog to add a new Round)') : undefined}
                             onClick={() => !isLockedSent && handleUpdateLineQty(line, line.quantity + 1)}
                             style={isLockedSent ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
                           >
@@ -3957,7 +3957,7 @@ export default function PosPage() {
                           fontSize: '11px',
                           fontWeight: 'bold',
                         }}
-                        title="Hapus promo"
+                        title={locale === 'id' ? "Hapus promo" : "Remove promo"}
                       >
                         ✕
                       </button>
@@ -4035,7 +4035,7 @@ export default function PosPage() {
                 </span>
                 <input
                   type="number"
-                  placeholder="Jml poin"
+                  placeholder={locale === 'id' ? "Jml poin" : "Points qty"}
                   value={pointsInput}
                   onChange={(e) => setPointsInput(e.target.value)}
                   className="form-control"
@@ -4089,14 +4089,14 @@ export default function PosPage() {
 
             {Boolean((cart?.discountTotal ?? 0) > 0) && (
               <div className="summary-row" style={{ background: 'var(--color-primary-subtle)', padding: '4px 8px', borderRadius: 'var(--radius-sm)', color: 'var(--color-success)', fontWeight: 700, margin: '4px 0' }}>
-                <span>✓ Total Semua Potongan</span>
+                <span>{locale === 'id' ? "✓ Total Semua Potongan" : "✓ Total All Deductions"}</span>
                 <span>-{formatCurrency(cart?.discountTotal || 0)}</span>
               </div>
             )}
 
             {isRestaurantOutlet && Boolean((cart?.packagingFeeTotal ?? 0) > 0) && (
               <div className="summary-row" style={{ color: 'var(--brand-ocean)' }}>
-                <span>Biaya Kemasan (Takeaway)</span>
+                <span>{locale === 'id' ? "Biaya Kemasan (Takeaway)" : "Packaging Fee (Takeaway)"}</span>
                 <span style={{ fontWeight: 700 }}>+{formatCurrency(cart?.packagingFeeTotal || 0)}</span>
               </div>
             )}
@@ -4110,7 +4110,7 @@ export default function PosPage() {
 
             {Boolean((cart?.taxTotal ?? 0) > 0) && (
               <div className="summary-row">
-                <span>Pajak (PPN)</span>
+                <span>{locale === 'id' ? "Pajak (PPN)" : "Tax (VAT)"}</span>
                 <span>{formatCurrency(cart?.taxTotal || 0)}</span>
               </div>
             )}
@@ -4172,17 +4172,17 @@ export default function PosPage() {
                       whiteSpace: 'nowrap',
                       transition: 'all 0.15s ease',
                     }}
-                    title={isDineInMissingTable ? 'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-in)!' : unsentCount > 0 ? 'Kirim pesanan baru (Order) ke stasiun dapur' : 'Semua pesanan saat ini sudah di-order'}
+                    title={isDineInMissingTable ? 'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-in)!' : unsentCount > 0 ? (locale === 'id' ? 'Kirim pesanan baru (Order) ke stasiun dapur' : 'Send new order to the kitchen station') : (locale === 'id' ? 'Semua pesanan saat ini sudah di-order' : 'All current items have been ordered')}
                   >
                     <span>
                       {sendingToKitchen
                         ? 'Memproses...'
                         : unsentCount > 0
                         ? 'Order'
-                        : '✓ Sudah Order'}
+                        : (locale === 'id' ? "✓ Sudah Order" : "✓ Ordered")}
                     </span>
                     {isDineInMissingTable && unsentCount > 0 ? (
-                      <span style={{ fontSize: '10px', background: 'rgba(217, 119, 6, 0.25)', padding: '1px 5px', borderRadius: '4px', fontWeight: 700 }}>Pilih Meja</span>
+                      <span style={{ fontSize: '10px', background: 'rgba(217, 119, 6, 0.25)', padding: '1px 5px', borderRadius: '4px', fontWeight: 700 }}>{locale === 'id' ? "Pilih Meja" : "Select Table"}</span>
                     ) : unsentCount > 0 ? (
                       <span style={{ fontSize: '10px', background: 'rgba(0, 0, 0, 0.25)', padding: '1px 5px', borderRadius: '99px', fontWeight: 700 }}>+{unsentCount}</span>
                     ) : null}
@@ -4211,9 +4211,9 @@ export default function PosPage() {
                   whiteSpace: 'nowrap',
                   transition: 'all 0.15s ease',
                 }}
-                title="Cetak Tagihan Sementara (Guest Check Bill) untuk meja"
+                title={locale === 'id' ? "Cetak Tagihan Sementara (Guest Check Bill) untuk meja" : "Print temporary guest check bill for table"}
               >
-                <span>Tagihan Sementara</span>
+                <span>{locale === 'id' ? "Tagihan Sementara" : "Guest Check"}</span>
               </button>
             </div>
           )}
@@ -4258,7 +4258,7 @@ export default function PosPage() {
                   disabled={isPayDisabled}
                   title={
                     isRestaurantOutlet && isWaiterOnly
-                      ? 'Role Waiter hanya dapat mengirim pesanan ke dapur & mencetak Tagihan Sementara. Pembayaran diselesaikan oleh Kasir.'
+                      ? (locale === 'id' ? 'Role Waiter hanya dapat mengirim pesanan ke dapur & mencetak Tagihan Sementara. Pembayaran diselesaikan oleh Kasir.' : 'Waiter role can only send orders to the kitchen & print the Guest Check. Payment is completed by the Cashier.')
                       : isDineInMissingTable
                       ? (locale === 'id'
                           ? 'Pilih Nomor Meja terlebih dahulu untuk pesanan Makan di Tempat (Dine-In) sebelum melakukan pembayaran!'
@@ -4298,7 +4298,7 @@ export default function PosPage() {
                 >
                   <span style={{ fontSize: '12.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
                     {isRestaurantOutlet && isWaiterOnly ? (
-                      'Kasir Only'
+                      (locale === 'id' ? 'Kasir Only' : 'Cashier Only')
                     ) : isDineInMissingTable ? (
                       <>
                         <span>{locale === 'id' ? 'Pilih Meja [F4]' : 'Select Table [F4]'}</span>
@@ -4359,7 +4359,7 @@ export default function PosPage() {
               ⚠️
             </div>
             <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '8px' }}>
-              Shift Aktif Berjalan di Outlet Lain
+              {locale === 'id' ? "Shift Aktif Berjalan di Outlet Lain" : "Active Shift Running at Another Outlet"}
             </h2>
             <p style={{ fontSize: '13.5px', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '24px' }}>
               Akun kasir Anda saat ini sedang memiliki sesi kasir aktif di <strong>{otherOutletActiveSession.outlet?.name || 'Outlet Lain'}</strong>. Satu akun kasir tidak dapat membuka dua shift bersamaan di outlet berbeda.
@@ -4379,11 +4379,11 @@ export default function PosPage() {
               }}
             >
               <div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Nomor Sesi</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>{locale === 'id' ? "Nomor Sesi" : "Session Number"}</div>
                 <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)' }}>#{otherOutletActiveSession.sessionNumber}</div>
               </div>
               <div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Outlet Aktif</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>{locale === 'id' ? "Outlet Aktif" : "Active Outlet"}</div>
                 <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>{otherOutletActiveSession.outlet?.name}</div>
               </div>
               <div>
@@ -4391,7 +4391,7 @@ export default function PosPage() {
                 <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)' }}>{otherOutletActiveSession.register?.name || '-'}</div>
               </div>
               <div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Gudang Stok</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>{locale === 'id' ? "Gudang Stok" : "Stock Warehouse"}</div>
                 <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)' }}>{otherOutletActiveSession.warehouse?.name || '-'}</div>
               </div>
             </div>
@@ -4417,7 +4417,7 @@ export default function PosPage() {
                 style={{ padding: '10px 22px', fontWeight: 700, fontSize: '14px' }}
                 onClick={() => handleOpenCloseShiftModal(otherOutletActiveSession)}
               >
-                Tutup Shift di Cabang Lama
+                {locale === 'id' ? "Tutup Shift di Cabang Lama" : "Close Shift at Previous Outlet"}
               </button>
             </div>
           </div>
@@ -4453,11 +4453,11 @@ export default function PosPage() {
             </div>
 
             <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '8px' }}>
-              Sesi Kasir Belum Dibuka
+              {locale === 'id' ? "Sesi Kasir Belum Dibuka" : "Cashier Session Not Open"}
             </h2>
 
             <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '20px' }}>
-              Silakan buka sesi kasir (shift) terlebih dahulu untuk memuat menu produk, memindai barcode, dan memproses transaksi di outlet:
+              {locale === 'id' ? "Silakan buka sesi kasir (shift) terlebih dahulu untuk memuat menu produk, memindai barcode, dan memproses transaksi di outlet:" : "Please open a cashier session (shift) first to load the product menu, scan barcodes, and process transactions at outlet:"}
             </p>
 
             <div
@@ -4473,7 +4473,7 @@ export default function PosPage() {
               }}
             >
               <span style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--text-main)' }}>
-                {activeOutlet?.name || 'Outlet Aktif'}
+                {activeOutlet?.name || (locale === 'id' ? 'Outlet Aktif' : 'Active Outlet')}
               </span>
               <span style={{ fontSize: '12px', color: 'var(--text-subtle)' }}>({activeOutlet?.code || '-'})</span>
             </div>
@@ -4490,7 +4490,7 @@ export default function PosPage() {
                 }}
                 onClick={() => setOpenSessionModal(true)}
               >
-                Buka Sesi Kasir Sekarang
+                {locale === 'id' ? "Buka Sesi Kasir Sekarang" : "Open Cashier Session Now"}
               </button>
               <Link
                 href="/pos/sessions"
@@ -4514,8 +4514,8 @@ export default function PosPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div style={{ fontSize: '24px', background: 'var(--color-info-bg)', padding: '6px 12px', borderRadius: '10px' }}>💳</div>
               <div>
-                <h3 style={{ fontSize: '20px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>Selesaikan Pembayaran Transaksi</h3>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>Pilih metode pembayaran dan masukkan nominal uang yang diterima</p>
+                <h3 style={{ fontSize: '20px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>{locale === 'id' ? "Selesaikan Pembayaran Transaksi" : "Complete Transaction Payment"}</h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>{locale === 'id' ? "Pilih metode pembayaran dan masukkan nominal uang yang diterima" : "Choose a payment method and enter the amount received"}</p>
               </div>
             </div>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCheckoutModalOpen(false)}>✕</button>
@@ -4525,7 +4525,7 @@ export default function PosPage() {
             {/* Left Pane: Payment Mode & Selection */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-canvas)', padding: '6px 12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>Skema Pembayaran:</span>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>{locale === 'id' ? "Skema Pembayaran:" : "Payment Scheme:"}</span>
                 <div style={{ display: 'flex', gap: '4px' }}>
                   <button
                     type="button"
@@ -4553,7 +4553,7 @@ export default function PosPage() {
                 <>
                   <div>
                     <label className="form-label" style={{ fontWeight: 700, fontSize: '12px', marginBottom: '8px', display: 'block' }}>
-                      Metode Pembayaran *
+                      {locale === 'id' ? "Metode Pembayaran *" : "Payment Method *"}
                     </label>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: '10px' }}>
                       {paymentMethods.map((pm) => {
@@ -4595,7 +4595,7 @@ export default function PosPage() {
 
                   <div className="form-group" style={{ margin: 0 }}>
                     <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px', display: 'block' }}>
-                      Nominal Diterima (Rp) *
+                      {locale === 'id' ? "Nominal Diterima (Rp) *" : "Amount Received (Rp) *"}
                     </label>
                     <input
                       type="number"
@@ -4633,9 +4633,9 @@ export default function PosPage() {
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                    <h4 style={{ fontWeight: 700, fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 8px' }}>Rincian Pembayaran Masuk:</h4>
+                    <h4 style={{ fontWeight: 700, fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 8px' }}>{locale === 'id' ? "Rincian Pembayaran Masuk:" : "Incoming Payment Details:"}</h4>
                     {splitPayments.length === 0 ? (
-                      <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>Belum ada entri alokasi bayar.</p>
+                      <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>{locale === 'id' ? "Belum ada entri alokasi bayar." : "No payment allocation entries yet."}</p>
                     ) : (
                       splitPayments.map((sp, idx) => (
                         <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px border-subtle' }}>
@@ -4700,7 +4700,7 @@ export default function PosPage() {
                         }
                       }}
                     >
-                      + Tambah Alokasi Bayar
+                      {locale === 'id' ? "+ Tambah Alokasi Bayar" : "+ Add Payment Allocation"}
                     </button>
                   </div>
                 </div>
@@ -4712,7 +4712,7 @@ export default function PosPage() {
               <div>
                 <div style={{ textAlign: 'center', padding: '16px', background: 'var(--bg-surface)', borderRadius: '10px', border: '1px solid var(--border-subtle)', marginBottom: '14px' }}>
                   <span style={{ fontSize: '12px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
-                    {isSplitMode ? 'Sisa Tagihan (Due)' : 'Kembalian (Change)'}
+                    {isSplitMode ? (locale === 'id' ? 'Sisa Tagihan (Due)' : 'Remaining Due') : 'Kembalian (Change)'}
                   </span>
                   <div style={{ fontSize: '28px', fontWeight: 700, marginTop: '4px', color: changeDue >= 0 ? 'var(--color-success)' : 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
                     {isSplitMode ? formatCurrency(remainingDue) : formatCurrency(changeDue)}
@@ -4726,7 +4726,7 @@ export default function PosPage() {
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Jumlah Line Item:</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Jumlah Line Item:" : "Line Items:"}</span>
                     <strong>{cart?.lines?.length || 0} item</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -4734,7 +4734,7 @@ export default function PosPage() {
                     <strong>{cart?.customer?.name || 'Walk-in Customer'}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed var(--border-subtle)', paddingTop: '8px', marginTop: '4px' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Total Tagihan Nota:</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Total Tagihan Nota:" : "Bill Total:"}</span>
                     <strong>{formatCurrency(totalDue)}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', fontWeight: 700 }}>
@@ -4779,7 +4779,7 @@ export default function PosPage() {
                 }
                 style={{ height: '52px', fontSize: '16px', fontWeight: 700, letterSpacing: '0.5px', textTransform: 'uppercase' }}
               >
-                {processingCheckout ? 'Memproses Transaksi...' : '✓ SELESAIKAN PEMBAYARAN'}
+                {processingCheckout ? (locale === 'id' ? 'Memproses Transaksi...' : 'Processing Transaction...') : '✓ SELESAIKAN PEMBAYARAN'}
               </button>
             </div>
           </div>
@@ -4844,11 +4844,11 @@ export default function PosPage() {
                     </h4>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'flex', gap: '12px' }}>
                       <span>SKU: <strong style={{ fontFamily: 'var(--font-mono)' }}>{editingLine.product?.sku || editingLine.sku || '-'}</strong></span>
-                      <span>Satuan: <strong className="text-info">{baseUomLabel}</strong></span>
+                      <span>{locale === 'id' ? "Satuan:" : "Unit:"} <strong className="text-info">{baseUomLabel}</strong></span>
                     </div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Harga Satuan</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Harga Satuan" : "Unit Price"}</div>
                     <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>
                       {formatCurrency(unitPriceToDisplay)} <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--text-muted)' }}>/{baseUomCode}</span>
                     </div>
@@ -4861,11 +4861,11 @@ export default function PosPage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                       <div>
                         <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', margin: 0, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span>Alokasi Lot & Tanggal Expired</span>
+                          <span>{locale === 'id' ? "Alokasi Lot & Tanggal Expired" : "Lot & Expiry Allocation"}</span>
                           <span className="badge badge-primary" style={{ fontSize: '10px' }}>Multi-Lot Support</span>
                         </label>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                          Sesuaikan kuantitas per lot sesuai fisik barang yang diserahkan pelanggan
+                          {locale === 'id' ? "Sesuaikan kuantitas per lot sesuai fisik barang yang diserahkan pelanggan" : "Adjust quantity per lot to match the physical goods handed to the customer"}
                         </p>
                       </div>
                       {availableLots.length > 1 && (
@@ -4896,7 +4896,7 @@ export default function PosPage() {
 
                     {loadingLots ? (
                       <div style={{ padding: '12px', textAlign: 'center', fontSize: '12px', color: 'var(--text-muted)' }}>
-                        Memuat data lot stok gudang...
+                        {locale === 'id' ? "Memuat data lot stok gudang..." : "Loading warehouse lot data..."}
                       </div>
                     ) : availableLots.length > 0 ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -4933,7 +4933,7 @@ export default function PosPage() {
                                     {lot.lotNumber}
                                   </strong>
                                   {isNearExp && <span className="badge badge-warning" style={{ fontSize: '9px', padding: '1px 5px' }}>Dekat Exp</span>}
-                                  {isOverAllocated && <span className="badge badge-danger" style={{ fontSize: '9px', padding: '1px 5px' }}>Melebihi stok!</span>}
+                                  {isOverAllocated && <span className="badge badge-danger" style={{ fontSize: '9px', padding: '1px 5px' }}>{locale === 'id' ? "Melebihi stok!" : "Exceeds stock!"}</span>}
                                 </div>
                                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '2px' }}>
                                   <span>Exp: <strong style={{ color: 'var(--text-main)' }}>{expDate}</strong></span>
@@ -5018,7 +5018,7 @@ export default function PosPage() {
 
                     ) : (
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                        Produk ini tidak memiliki batch lot khusus di gudang toko ini.
+                        {locale === 'id' ? "Produk ini tidak memiliki batch lot khusus di gudang toko ini." : "This product has no specific lot batches in this store warehouse."}
                       </div>
                     )}
                   </div>
@@ -5128,7 +5128,7 @@ export default function PosPage() {
                 <div className="form-group" style={{ margin: 0 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                     <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', margin: 0 }}>
-                      Diskon Item
+                      {locale === 'id' ? "Diskon Item" : "Item Discount"}
                     </label>
                     <div style={{ display: 'flex', gap: '4px' }}>
                       <button
@@ -5180,7 +5180,7 @@ export default function PosPage() {
                           className={`btn btn-xs ${parseFloat(editLineDiscount) === pct ? 'btn-primary' : 'btn-secondary'}`}
                           onClick={() => setEditLineDiscount(String(pct))}
                         >
-                          {pct === 0 ? 'Tanpa Diskon' : `${pct}%`}
+                          {pct === 0 ? (locale === 'id' ? 'Tanpa Diskon' : 'No Discount') : `${pct}%`}
                         </button>
                       ))
                     ) : (
@@ -5191,7 +5191,7 @@ export default function PosPage() {
                           className={`btn btn-xs ${parseFloat(editLineDiscount) === amt ? 'btn-primary' : 'btn-secondary'}`}
                           onClick={() => setEditLineDiscount(String(amt))}
                         >
-                          {amt === 0 ? 'Tanpa Diskon' : `Rp ${amt.toLocaleString('id-ID')}`}
+                          {amt === 0 ? (locale === 'id' ? 'Tanpa Diskon' : 'No Discount') : `Rp ${amt.toLocaleString('id-ID')}`}
                         </button>
                       ))
                     )}
@@ -5201,7 +5201,7 @@ export default function PosPage() {
                 {/* Item Notes */}
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px', display: 'block' }}>
-                    Catatan Khusus Item (Opsional)
+                    {locale === 'id' ? "Catatan Khusus Item (Opsional)" : "Item Special Notes (Optional)"}
                   </label>
                   <input
                     type="text"
@@ -5209,7 +5209,7 @@ export default function PosPage() {
                     style={{ height: '40px', fontSize: '13px' }}
                     value={editLineNotes}
                     onChange={(e) => setEditLineNotes(e.target.value)}
-                    placeholder="Contoh: Tanpa Pedas / Kemasan Box Dus / Warna Biru"
+                    placeholder={locale === 'id' ? "Contoh: Tanpa Pedas / Kemasan Box Dus / Warna Biru" : "Example: Not Spicy / Box Packaging / Blue Color"}
                   />
                 </div>
 
@@ -5672,21 +5672,21 @@ export default function PosPage() {
             {cart && (
               <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Nomor Keranjang:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Nomor Keranjang:" : "Cart Number:"}</span>
                   <strong style={{ fontFamily: 'var(--font-mono)' }}>#{cart.cartNumber}</strong>
                 </div>
                 {cart.table && (
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Meja Restoran:</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Meja Restoran:" : "Restaurant Table:"}</span>
                     <strong style={{ color: 'var(--color-success)' }}>Meja {cart.table.name}</strong>
                   </div>
                 )}
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Pelanggan / Tamu:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Pelanggan / Tamu:" : "Customer / Guest:"}</span>
                   <strong>{cart.customer?.name || cart.customerName || (locale === 'id' ? 'Tamu Umum' : 'Walk-in Guest')}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed var(--border-subtle)', paddingTop: '4px', marginTop: '2px' }}>
-                  <span style={{ color: 'var(--text-muted)' }}>Total Nilai:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Total Nilai:" : "Total Value:"}</span>
                   <strong style={{ color: 'var(--brand-ocean)' }}>{formatCurrency(cart.grandTotal || cart.subtotal || 0)}</strong>
                 </div>
               </div>
@@ -5734,8 +5734,8 @@ export default function PosPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{ fontSize: '22px', background: 'var(--color-info-bg)', padding: '6px 10px', borderRadius: '8px' }}>💵</div>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>Mutasi Kas Laci Shift</h3>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>Pencatatan kas masuk ekstra atau pengeluaran operasional toko</p>
+                <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>{locale === 'id' ? "Mutasi Kas Laci Shift" : "Shift Drawer Cash Movement"}</h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>{locale === 'id' ? "Pencatatan kas masuk ekstra atau pengeluaran operasional toko" : "Record extra cash in or store operating expenses"}</p>
               </div>
             </div>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCashAdjustModalOpen(false)}>✕</button>
@@ -5751,7 +5751,7 @@ export default function PosPage() {
                   style={{ height: '44px', fontWeight: 700 }}
                   onClick={() => setCashAdjustType('IN')}
                 >
-                  Kas Masuk (Cash IN)
+                  {locale === 'id' ? "Kas Masuk (Cash IN)" : "Cash In"}
                 </button>
                 <button
                   type="button"
@@ -5759,7 +5759,7 @@ export default function PosPage() {
                   style={{ height: '44px', fontWeight: 700 }}
                   onClick={() => setCashAdjustType('OUT')}
                 >
-                  Kas Keluar (Cash OUT)
+                  {locale === 'id' ? "Kas Keluar (Cash OUT)" : "Cash Out"}
                 </button>
               </div>
             </div>
@@ -5772,7 +5772,7 @@ export default function PosPage() {
                 style={{ height: '44px', fontSize: '16px', fontWeight: 700, fontFamily: 'var(--font-mono)' }}
                 value={cashAdjustAmount}
                 onChange={(e) => setCashAdjustAmount(e.target.value)}
-                placeholder="Contoh: 100000"
+                placeholder={locale === 'id' ? "Contoh: 100000" : "Example: 100000"}
                 required
                 min="1000"
               />
@@ -5792,24 +5792,24 @@ export default function PosPage() {
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label" style={{ fontWeight: 700, fontSize: '13px' }}>Alasan / Keterangan Mutasi *</label>
+              <label className="form-label" style={{ fontWeight: 700, fontSize: '13px' }}>{locale === 'id' ? "Alasan / Keterangan Mutasi *" : "Movement Reason / Notes *"}</label>
               <input
                 type="text"
                 className="form-control"
                 style={{ height: '40px', fontSize: '13px' }}
                 value={cashAdjustReason}
                 onChange={(e) => setCashAdjustReason(e.target.value)}
-                placeholder="Contoh: Tambah uang kembalian / Beli ATK / Pembayaran parkir"
+                placeholder={locale === 'id' ? "Contoh: Tambah uang kembalian / Beli ATK / Pembayaran parkir" : "Example: Add change money / Buy stationery / Parking payment"}
                 required
               />
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', marginTop: '6px' }}>
               <button type="button" className="btn btn-secondary" onClick={() => setCashAdjustModalOpen(false)}>
-                Batal
+                {locale === 'id' ? "Batal" : "Cancel"}
               </button>
               <button type="submit" className="btn btn-primary" style={{ fontWeight: 700 }}>
-                Simpan Mutasi Kas ✓
+                {locale === 'id' ? "Simpan Mutasi Kas ✓" : "Save Cash Movement ✓"}
               </button>
             </div>
           </form>
@@ -5823,8 +5823,8 @@ export default function PosPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{ fontSize: '22px', background: 'var(--color-info-bg)', padding: '6px 10px', borderRadius: '8px' }}>👤</div>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>Pilih Pelanggan / Member</h3>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>Tentukan profil pelanggan untuk akumulasi poin & diskon loyalitas</p>
+                <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>{locale === 'id' ? "Pilih Pelanggan / Member" : "Select Customer / Member"}</h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>{locale === 'id' ? "Tentukan profil pelanggan untuk akumulasi poin & diskon loyalitas" : "Set the customer profile for loyalty point accrual & discounts"}</p>
               </div>
             </div>
             <button
@@ -6013,7 +6013,7 @@ export default function PosPage() {
                         <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
                           {isBlocked ? (
                             <span style={{ color: 'var(--color-danger)', fontWeight: 600 }}>
-                              Akun pelanggan ditangguhkan (Kredit macet/masalah). Tidak dapat bertransaksi.
+                              {locale === 'id' ? "Akun pelanggan ditangguhkan (Kredit macet/masalah). Tidak dapat bertransaksi." : "Customer account suspended (bad credit/issue). Cannot transact."}
                             </span>
                           ) : (
                             <>{c.phone || '-'} • <strong style={{ color: 'var(--color-warning)' }}>{c.redeemablePoints || 0} pts</strong></>
@@ -6038,7 +6038,7 @@ export default function PosPage() {
                         </span>
                       ) : (
                         <span style={{ fontSize: '12px', color: 'var(--brand-ocean)', fontWeight: 600 }}>
-                          Pilih →
+                          {locale === 'id' ? "Pilih →" : "Select →"}
                         </span>
                       )}
                     </div>
@@ -6056,8 +6056,8 @@ export default function PosPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{ fontSize: '22px', background: 'rgba(234, 179, 8, 0.12)', padding: '6px 10px', borderRadius: '8px' }}>🏷️</div>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>Pilih Channel Penjualan</h3>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>Sesuaikan skema harga dan markup per platform/toko</p>
+                <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>{locale === 'id' ? "Pilih Channel Penjualan" : "Select Sales Channel"}</h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>{locale === 'id' ? "Sesuaikan skema harga dan markup per platform/toko" : "Adjust pricing scheme and markup per platform/store"}</p>
               </div>
             </div>
             <button
@@ -6114,7 +6114,7 @@ export default function PosPage() {
                         {sc.markupAmount ? ` +${formatCurrency(sc.markupAmount)}` : ''}
                       </span>
                     ) : (
-                      <span className="badge badge-subtle" style={{ fontSize: '11px' }}>Harga Reguler</span>
+                      <span className="badge badge-subtle" style={{ fontSize: '11px' }}>{locale === 'id' ? "Harga Reguler" : "Regular Price"}</span>
                     )}
                   </div>
                 </button>
@@ -6131,7 +6131,7 @@ export default function PosPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{ fontSize: '22px', background: 'rgba(234, 179, 8, 0.12)', padding: '6px 10px', borderRadius: '8px' }}>🏷️</div>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>Promo & Diskon</h3>
+                <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>{locale === 'id' ? "Promo & Diskon" : "Promos & Discounts"}</h3>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
                   <strong style={{ color: 'var(--color-success)' }}>Promo</strong> = otomatis dipotong per item &nbsp;|&nbsp;
                   <strong style={{ color: 'var(--brand-ocean)' }}>Voucher</strong> = kode diskon di total belanja
@@ -6164,7 +6164,7 @@ export default function PosPage() {
               style={{ fontSize: '13px' }}
               onClick={() => setPromoTab('MANUAL')}
             >
-              Diskon Manual Kasir
+              {locale === 'id' ? "Diskon Manual Kasir" : "Cashier Manual Discount"}
             </button>
           </div>
 
@@ -6173,9 +6173,9 @@ export default function PosPage() {
               {activePromotions.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--text-muted)' }}>
                   <div style={{ fontSize: '32px', marginBottom: '8px', opacity: 0.5 }}>🏷️</div>
-                  <p style={{ margin: 0, fontSize: '14px', fontWeight: 600 }}>Tidak ada promo yang memenuhi syarat keranjang saat ini.</p>
+                  <p style={{ margin: 0, fontSize: '14px', fontWeight: 600 }}>{locale === 'id' ? "Tidak ada promo yang memenuhi syarat keranjang saat ini." : "No promos match the current cart."}</p>
                   <p style={{ margin: '6px 0 0', fontSize: '12px' }}>
-                    Tambahkan produk ke keranjang agar promo otomatis terpilih. Untuk Voucher, masukkan kode pada kolom di bawah daftar produk.
+                    {locale === 'id' ? "Tambahkan produk ke keranjang agar promo otomatis terpilih. Untuk Voucher, masukkan kode pada kolom di bawah daftar produk." : "Add products to the cart so promos are selected automatically. For Vouchers, enter the code in the field below the product list."}
                   </p>
                 </div>
               ) : (() => {
@@ -6242,7 +6242,7 @@ export default function PosPage() {
                           </span>
                           {isApplied && (
                             <span style={{ fontSize: '10px', fontWeight: 700, padding: '1px 6px', borderRadius: '12px', background: accentColor, color: '#fff' }}>
-                              ✓ {isVoucherItem ? 'Voucher Aktif' : 'Terpasang Otomatis'}
+                              ✓ {isVoucherItem ? (locale === 'id' ? 'Voucher Aktif' : 'Voucher Active') : 'Terpasang Otomatis'}
                             </span>
                           )}
                           {isOverridden && (
@@ -6304,7 +6304,7 @@ export default function PosPage() {
                             className="btn btn-warning btn-sm"
                             style={{ fontSize: '11px', whiteSpace: 'nowrap', fontWeight: 700 }}
                             onClick={() => handleApplyPromoOverride(p.id)}
-                            title="Hanguskan promo lama di item ini dan pasang promo ini"
+                            title={locale === 'id' ? "Hanguskan promo lama di item ini dan pasang promo ini" : "Drop the old promo on this item and apply this promo"}
                           >
                             Gantikan
                           </button>
@@ -6350,7 +6350,7 @@ export default function PosPage() {
                     {promoItems.length > 0 && (
                       <>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: '4px 0 6px' }}>
-                          <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-success)', textTransform: 'uppercase' as const, letterSpacing: '0.06em' }}>Promo Otomatis (Per Item)</span>
+                          <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-success)', textTransform: 'uppercase' as const, letterSpacing: '0.06em' }}>{locale === 'id' ? "Promo Otomatis (Per Item)" : "Automatic Promos (Per Item)"}</span>
                           <div style={{ flex: 1, height: '1px', background: 'rgba(34, 197, 94, 0.25)' }} />
                         </div>
                         {promoItems.map(renderPromoCard)}
@@ -6361,7 +6361,7 @@ export default function PosPage() {
                     {voucherItems.length > 0 && (
                       <>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', margin: `${promoItems.length > 0 ? '14px' : '4px'} 0 6px` }}>
-                          <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)', textTransform: 'uppercase' as const, letterSpacing: '0.06em' }}>Voucher (Potongan Total Belanja)</span>
+                          <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)', textTransform: 'uppercase' as const, letterSpacing: '0.06em' }}>{locale === 'id' ? "Voucher (Potongan Total Belanja)" : "Vouchers (Order Total Deduction)"}</span>
                           <div style={{ flex: 1, height: '1px', background: 'rgba(56, 189, 248, 0.25)' }} />
                         </div>
                         {voucherItems.map(renderPromoCard)}
@@ -6385,11 +6385,11 @@ export default function PosPage() {
                               setActivePromotions(Array.isArray(updatedList) ? updatedList : []);
                               showNotification('success', 'Semua promo direset ke otomatis');
                             } catch (err: any) {
-                              showNotification('error', err.message || 'Gagal mereset promo');
+                              showNotification('error', err.message || (locale === 'id' ? 'Gagal mereset promo' : 'Failed to reset promos'));
                             }
                           }}
                         >
-                          ↺ Reset Semua Promo ke Otomatis
+                          {locale === 'id' ? "↺ Reset Semua Promo ke Otomatis" : "↺ Reset All Promos to Automatic"}
                         </button>
                       </div>
                     )}
@@ -6400,7 +6400,7 @@ export default function PosPage() {
           ) : (
             <form onSubmit={handleApplyManualDiscount} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '8px', display: 'block' }}>Tipe Diskon Kasir</label>
+                <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '8px', display: 'block' }}>{locale === 'id' ? "Tipe Diskon Kasir" : "Cashier Discount Type"}</label>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button
                     type="button"
@@ -6423,13 +6423,13 @@ export default function PosPage() {
 
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label" style={{ fontWeight: 700, fontSize: '13px' }}>
-                  {manualDiscountType === 'PERCENTAGE' ? 'Besaran Diskon (%) *' : 'Nominal Diskon (Rp) *'}
+                  {manualDiscountType === 'PERCENTAGE' ? (locale === 'id' ? 'Besaran Diskon (%) *' : 'Discount Rate (%) *') : (locale === 'id' ? 'Nominal Diskon (Rp) *' : 'Discount Amount (Rp) *')}
                 </label>
                 <input
                   type="number"
                   className="form-control"
                   style={{ height: '42px', fontSize: '16px', fontWeight: 700 }}
-                  placeholder={manualDiscountType === 'PERCENTAGE' ? 'Contoh: 10 untuk 10%' : 'Contoh: 15000'}
+                  placeholder={manualDiscountType === 'PERCENTAGE' ? (locale === 'id' ? 'Contoh: 10 untuk 10%' : 'Example: 10 for 10%') : 'Contoh: 15000'}
                   value={manualDiscountValue}
                   onChange={(e) => setManualDiscountValue(e.target.value)}
                   min="0"
@@ -6440,12 +6440,12 @@ export default function PosPage() {
               </div>
 
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label" style={{ fontWeight: 700, fontSize: '13px' }}>Alasan / Catatan Diskon *</label>
+                <label className="form-label" style={{ fontWeight: 700, fontSize: '13px' }}>{locale === 'id' ? "Alasan / Catatan Diskon *" : "Discount Reason / Notes *"}</label>
                 <input
                   type="text"
                   className="form-control"
                   style={{ height: '42px', fontSize: '14px' }}
-                  placeholder="Contoh: Diskon Ulang Tahun / Kemasan Penyok / Izin Manajer"
+                  placeholder={locale === 'id' ? "Contoh: Diskon Ulang Tahun / Kemasan Penyok / Izin Manajer" : "Example: Birthday Discount / Dented Packaging / Manager Approval"}
                   value={manualDiscountReason}
                   onChange={(e) => setManualDiscountReason(e.target.value)}
                   required
@@ -6458,10 +6458,10 @@ export default function PosPage() {
                   className="btn btn-secondary"
                   onClick={() => setPromoModalOpen(false)}
                 >
-                  Batal
+                  {locale === 'id' ? "Batal" : "Cancel"}
                 </button>
                 <button type="submit" className="btn btn-primary" style={{ fontWeight: 700 }}>
-                  Terapkan Diskon Manual ✓
+                  {locale === 'id' ? "Terapkan Diskon Manual ✓" : "Apply Manual Discount ✓"}
                 </button>
               </div>
             </form>
@@ -6477,7 +6477,7 @@ export default function PosPage() {
               <div style={{ fontSize: '22px', background: 'var(--color-info-bg)', padding: '6px 10px', borderRadius: '8px' }}>📋</div>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>Daftar Pesanan Tertahan ({heldCarts.length})</h3>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>Antrean transaksi yang disimpan sementara untuk dilanjutkan kembali</p>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>{locale === 'id' ? "Antrean transaksi yang disimpan sementara untuk dilanjutkan kembali" : "Transaction queue saved temporarily to resume later"}</p>
               </div>
             </div>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setHeldCartsModalOpen(false)}>✕</button>
@@ -6487,7 +6487,7 @@ export default function PosPage() {
             {heldCarts.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-muted)' }}>
                 <div style={{ fontSize: '32px', marginBottom: '8px', opacity: 0.5 }}>📋</div>
-                <p style={{ margin: 0, fontSize: '14px' }}>Tidak ada antrean transaksi tertahan saat ini.</p>
+                <p style={{ margin: 0, fontSize: '14px' }}>{locale === 'id' ? "Tidak ada antrean transaksi tertahan saat ini." : "No held transactions at the moment."}</p>
               </div>
             ) : (
               heldCarts.map((hc) => (
@@ -6572,7 +6572,7 @@ export default function PosPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{ fontSize: '22px', background: 'rgba(34, 197, 94, 0.12)', padding: '6px 10px', borderRadius: '8px' }}>📈</div>
                 <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>Laporan Shift Berjalan (X-Report)</h3>
+                  <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>{locale === 'id' ? "Laporan Shift Berjalan (X-Report)" : "Current Shift Report (X-Report)"}</h3>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>Ringkasan real-time omzet & arus kas laci shift #{xReportData.session?.sessionNumber || activeSession?.sessionNumber}</p>
                 </div>
               </div>
@@ -6581,49 +6581,49 @@ export default function PosPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '16px' }}>
               <div className="card" style={{ padding: '12px', background: 'var(--bg-canvas)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Modal Awal (Float)</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>{locale === 'id' ? "Modal Awal (Float)" : "Opening Float"}</div>
                 <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
                   {formatCurrency(xReportData.session?.openingCashFloat ?? xReportData.cashReconciliation?.openingCashFloat ?? 0)}
                 </div>
               </div>
               <div className="card" style={{ padding: '12px', background: 'var(--bg-canvas)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Total Transaksi Lunas</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>{locale === 'id' ? "Total Transaksi Lunas" : "Total Paid Transactions"}</div>
                 <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '2px' }}>
                   {xReportData.salesSummary?.orderCount ?? 0} Nota ({formatCurrency(xReportData.salesSummary?.totalNetSales ?? 0)})
                 </div>
               </div>
               <div className="card" style={{ padding: '12px', background: 'var(--bg-canvas)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Penjualan Tunai (Cash)</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>{locale === 'id' ? "Penjualan Tunai (Cash)" : "Cash Sales"}</div>
                 <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-success)', marginTop: '2px' }}>
                   {formatCurrency(xReportData.cashReconciliation?.cashSales ?? 0)}
                 </div>
               </div>
               <div className="card" style={{ padding: '12px', background: 'var(--bg-canvas)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Penjualan Non-Tunai</div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>{locale === 'id' ? "Penjualan Non-Tunai" : "Non-Cash Sales"}</div>
                 <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
                   {formatCurrency((xReportData.salesSummary?.totalNetSales || 0) - (xReportData.cashReconciliation?.cashSales || 0))}
                 </div>
               </div>
               <div className="card" style={{ padding: '12px', background: 'rgba(234,179,8,0.08)', border: '1px solid rgba(234,179,8,0.3)', gridColumn: '1 / -1' }}>
-                <div style={{ fontSize: '11px', color: 'var(--color-warning)', textTransform: 'uppercase', fontWeight: 700 }}>Transaksi Tertahan (Hold)</div>
+                <div style={{ fontSize: '11px', color: 'var(--color-warning)', textTransform: 'uppercase', fontWeight: 700 }}>{locale === 'id' ? "Transaksi Tertahan (Hold)" : "Held Transactions"}</div>
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '2px' }}>
                   <span style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-warning)' }}>{heldCartsCount}</span>
-                  <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>keranjang ditahan — belum diselesaikan dalam shift ini</span>
+                  <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{locale === 'id' ? "keranjang ditahan — belum diselesaikan dalam shift ini" : "carts held — not completed in this shift"}</span>
                 </div>
               </div>
             </div>
 
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: '8px', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '6px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Kas Masuk Ekstra (Cash IN):</span>
+                <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Kas Masuk Ekstra (Cash IN):" : "Extra Cash In:"}</span>
                 <strong>+{formatCurrency(xReportData.cashReconciliation?.cashIn || 0)}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '6px' }}>
-                <span style={{ color: 'var(--text-muted)' }}>Kas Keluar Operasional (Cash OUT):</span>
+                <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Kas Keluar Operasional (Cash OUT):" : "Operating Cash Out:"}</span>
                 <strong style={{ color: 'var(--color-danger)' }}>-{formatCurrency(xReportData.cashReconciliation?.cashOut || 0)}</strong>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', fontWeight: 700, borderTop: '1px dashed var(--border-subtle)', paddingTop: '8px', marginTop: '4px' }}>
-                <span>Estimasi Saldo Kas di Laci:</span>
+                <span>{locale === 'id' ? "Estimasi Saldo Kas di Laci:" : "Estimated Drawer Cash Balance:"}</span>
                 <span style={{ color: 'var(--brand-ocean)', fontSize: '16px' }}>
                   {formatCurrency(
                     (xReportData.session?.openingCashFloat || 0) +
@@ -6637,10 +6637,10 @@ export default function PosPage() {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-                Cetak X-Report
+                {locale === 'id' ? "Cetak X-Report" : "Print X-Report"}
               </button>
               <button type="button" className="btn btn-primary" onClick={() => setXReportModalOpen(false)}>
-                Tutup
+                {locale === 'id' ? "Tutup" : "Close"}
               </button>
             </div>
           </div>
@@ -6664,7 +6664,7 @@ export default function PosPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                   <div style={{ fontSize: '22px', background: 'var(--color-danger-bg)', padding: '6px 10px', borderRadius: '8px' }}>🔒</div>
                   <div>
-                    <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>Rekap & Tutup Shift (Z-Report)</h3>
+                    <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>{locale === 'id' ? "Rekap & Tutup Shift (Z-Report)" : "Recap & Close Shift (Z-Report)"}</h3>
                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>Rekonsiliasi fisik uang kas di laci dan penutupan shift #{closeShiftSummary.session?.sessionNumber || activeSession?.sessionNumber}</p>
                   </div>
                 </div>
@@ -6675,19 +6675,19 @@ export default function PosPage() {
                 {/* Shift Summary Breakdown */}
                 <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: '8px', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Modal Kas Awal:</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Modal Kas Awal:" : "Opening Cash:"}</span>
                     <strong>{formatCurrency(openingFloat)}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Penjualan Tunai:</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Penjualan Tunai:" : "Cash Sales:"}</span>
                     <strong style={{ color: 'var(--color-success)' }}>+{formatCurrency(cashSales)}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Kas Masuk (Cash IN):</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Kas Masuk (Cash IN):" : "Cash In:"}</span>
                     <strong>+{formatCurrency(cashIn)}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Kas Keluar (Cash OUT):</span>
+                    <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Kas Keluar (Cash OUT):" : "Cash Out:"}</span>
                     <strong style={{ color: 'var(--color-danger)' }}>-{formatCurrency(cashOut)}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700, borderTop: '1px dashed var(--border-subtle)', paddingTop: '6px', marginTop: '2px' }}>
@@ -6699,7 +6699,7 @@ export default function PosPage() {
                 {/* Physical Cash Input & Discrepancy Indicator */}
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '13px' }}>
-                    Hitungan Uang Fisik Aktual di Laci (Rp) *
+                    {locale === 'id' ? "Hitungan Uang Fisik Aktual di Laci (Rp) *" : "Actual Physical Cash Count in Drawer (Rp) *"}
                   </label>
                   <input
                     type="number"
@@ -6727,7 +6727,7 @@ export default function PosPage() {
                 >
                   <span style={{ fontSize: '13px', fontWeight: 700 }}>
                     {discrepancyClosing === 0 ? '✓ Saldo Kas Sesuai (Balance)' :
-                     discrepancyClosing > 0 ? '▲ Selisih Kas Lebih (Surplus)' : '▼ Selisih Kas Kurang (Shortage)'}
+                     discrepancyClosing > 0 ? (locale === 'id' ? '▲ Selisih Kas Lebih (Surplus)' : '▲ Cash Over (Surplus)') : (locale === 'id' ? '▼ Selisih Kas Kurang (Shortage)' : '▼ Cash Short (Shortage)')}
                   </span>
                   <span style={{ fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
                     {discrepancyClosing === 0 ? 'Rp 0' : `${discrepancyClosing > 0 ? '+' : ''}${formatCurrency(discrepancyClosing)}`}
@@ -6735,13 +6735,13 @@ export default function PosPage() {
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label" style={{ fontWeight: 700, fontSize: '13px' }}>Catatan Serah Terima Shift</label>
+                  <label className="form-label" style={{ fontWeight: 700, fontSize: '13px' }}>{locale === 'id' ? "Catatan Serah Terima Shift" : "Shift Handover Notes"}</label>
                   <textarea
                     className="form-control"
                     rows={2}
                     value={shiftClosingNotes}
                     onChange={(e) => setShiftClosingNotes(e.target.value)}
-                    placeholder="Catatan kondisi laci, selisih kas, atau serah terima shift..."
+                    placeholder={locale === 'id' ? "Catatan kondisi laci, selisih kas, atau serah terima shift..." : "Notes on drawer condition, cash variance, or shift handover..."}
                   />
                 </div>
 
@@ -6752,14 +6752,14 @@ export default function PosPage() {
                       Otorisasi Supervisor (PIN)
                     </span>
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      Wajib jika ada selisih kas, pesanan tertahan, atau kasir terakhir (BR-009)
+                      {locale === 'id' ? "Wajib jika ada selisih kas, pesanan tertahan, atau kasir terakhir (BR-009)" : "Required if there is a cash variance, held orders, or the last cashier (BR-009)"}
                     </span>
                   </div>
 
                   {supervisors.length > 0 && (
                     <div className="form-group" style={{ margin: 0 }}>
                       <label className="form-label" style={{ fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                        Pilih Supervisor / Otorisator
+                        {locale === 'id' ? "Pilih Supervisor / Otorisator" : "Select Supervisor / Authorizer"}
                       </label>
                       <select
                         className="form-control"
@@ -6767,7 +6767,7 @@ export default function PosPage() {
                         value={supervisorUserId}
                         onChange={(e) => setSupervisorUserId(e.target.value)}
                       >
-                        <option value="">-- Verifikasi Otomatis / Semua Supervisor --</option>
+                        <option value="">{locale === 'id' ? "-- Verifikasi Otomatis / Semua Supervisor --" : "-- Automatic Verification / All Supervisors --"}</option>
                         {supervisors.map((sp: any) => (
                           <option key={sp.id} value={sp.id}>
                             {sp.displayName} ({sp.roles?.join(', ') || 'Supervisor'})
@@ -6794,7 +6794,7 @@ export default function PosPage() {
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', marginTop: '6px' }}>
                   <button type="button" className="btn btn-secondary" onClick={() => setCloseShiftModalOpen(false)}>
-                    Batal
+                    {locale === 'id' ? "Batal" : "Cancel"}
                   </button>
                   <button type="submit" className="btn btn-primary" disabled={closingShiftProgress} style={{ fontWeight: 700 }}>
                     {closingShiftProgress ? 'Menutup Shift...' : 'Tutup Shift & Cetak Z-Report'}
@@ -6813,8 +6813,8 @@ export default function PosPage() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{ fontSize: '24px', background: 'rgba(234, 179, 8, 0.12)', padding: '6px 10px', borderRadius: '8px' }}>⚡</div>
               <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>Buka Sesi Kasir Baru (Open Shift)</h2>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>Mulai sesi shift kasir dengan menetapkan mesin register & modal kas awal.</p>
+                <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>{locale === 'id' ? "Buka Sesi Kasir Baru (Open Shift)" : "Open New Cashier Session (Open Shift)"}</h2>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>{locale === 'id' ? "Mulai sesi shift kasir dengan menetapkan mesin register & modal kas awal." : "Start a cashier shift by assigning a register & opening cash float."}</p>
               </div>
             </div>
             {activeSession && (
@@ -6860,10 +6860,10 @@ export default function PosPage() {
                 >
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>
-                      Outlet Toko Kasir (Sesuai Pilihan Header)
+                      {locale === 'id' ? "Outlet Toko Kasir (Sesuai Pilihan Header)" : "Cashier Store Outlet (Per Header Selection)"}
                     </div>
                     <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
-                      {currentOpenOutlet?.name || activeOutlet?.name || 'Outlet Aktif'}{' '}
+                      {currentOpenOutlet?.name || activeOutlet?.name || (locale === 'id' ? 'Outlet Aktif' : 'Active Outlet')}{' '}
                       <span style={{ fontSize: '12px', color: 'var(--text-subtle)', fontWeight: 500 }}>
                         ({currentOpenOutlet?.code || activeOutlet?.code || '-'})
                       </span>
@@ -6875,7 +6875,7 @@ export default function PosPage() {
                     </span>
                   ) : (
                     <span className="badge badge-primary" style={{ fontSize: '11px', padding: '3px 8px' }}>
-                      Otomatis Header
+                      {locale === 'id' ? "Otomatis Header" : "Automatic (Header)"}
                     </span>
                   )}
                 </div>
@@ -6942,10 +6942,10 @@ export default function PosPage() {
                       style={{ height: '40px' }}
                       disabled={isOutletNonActive}
                     >
-                      <option value="">-- Pilih Gudang Stok --</option>
+                      <option value="">{locale === 'id' ? "-- Pilih Gudang Stok --" : "-- Select Stock Warehouse --"}</option>
                       {selectableWarehouses.map((w: any) => (
                         <option key={w.id} value={w.id}>
-                          {w.name} {w.isSalesWarehouse ? '✓ (Gudang Sales)' : ''} {w.isDefault ? '⭐' : ''}
+                          {w.name} {w.isSalesWarehouse ? (locale === 'id' ? '✓ (Gudang Sales)' : '✓ (Sales Warehouse)') : ''} {w.isDefault ? '⭐' : ''}
                         </option>
                       ))}
                     </select>
@@ -6954,7 +6954,7 @@ export default function PosPage() {
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>
-                    Kasir yang Bertugas
+                    {locale === 'id' ? "Kasir yang Bertugas" : "Cashier on Duty"}
                   </label>
                   <input
                     type="text"
@@ -7004,22 +7004,22 @@ export default function PosPage() {
                 })}
               </div>
               <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '8px 0 0' }}>
-                Uang kembalian pecahan yang dimasukkan ke laci kas saat awal shift.
+                {locale === 'id' ? "Uang kembalian pecahan yang dimasukkan ke laci kas saat awal shift." : "Change money placed into the cash drawer at shift start."}
               </p>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', marginTop: '6px' }}>
               <Link href="/pos/sessions" className="btn btn-secondary btn-sm">
-                Lihat Riwayat Sesi
+                {locale === 'id' ? "Lihat Riwayat Sesi" : "View Session History"}
               </Link>
               <div style={{ display: 'flex', gap: '8px' }}>
                 {activeSession && (
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpenSessionModal(false)}>
-                    Batal
+                    {locale === 'id' ? "Batal" : "Cancel"}
                   </button>
                 )}
                 <button type="submit" className="btn btn-primary" disabled={openingInProgress || isOutletNonActive} style={{ padding: '8px 18px', fontWeight: 700 }}>
-                  {openingInProgress ? 'Membuka Sesi...' : isOutletNonActive ? 'Outlet Tidak Aktif' : 'Buka Sesi & Mulai Transaksi'}
+                  {openingInProgress ? 'Membuka Sesi...' : isOutletNonActive ? (locale === 'id' ? 'Outlet Tidak Aktif' : 'Outlet Inactive') : 'Buka Sesi & Mulai Transaksi'}
                 </button>
               </div>
             </div>
@@ -7184,9 +7184,9 @@ export default function PosPage() {
               setCart(res);
               syncToCustomerDisplay(res, 'SCANNING');
               setVariantModalOpen(false);
-              showNotification('success', `${variantModalProduct.name} - ${matchedVariant.name || matchedVariant.sku} (${variantQty}x) ditambahkan`);
+              showNotification('success', (locale === 'id' ? `${variantModalProduct.name} - ${matchedVariant.name || matchedVariant.sku} (${variantQty}x) ditambahkan` : `${variantModalProduct.name} - ${matchedVariant.name || matchedVariant.sku} (${variantQty}x) added`));
             } catch (err: any) {
-              showNotification('error', err.message || 'Gagal menambahkan varian ke keranjang');
+              showNotification('error', err.message || (locale === 'id' ? 'Gagal menambahkan varian ke keranjang' : 'Failed to add variant to cart'));
             } finally {
               setAddingVariantInProgress(false);
             }
@@ -7260,7 +7260,7 @@ export default function PosPage() {
                             gap: '4px',
                           }}
                         >
-                          Stok: {matchedVariantStock} pcs {matchedVariantStock > 0 ? 'Tersedia' : 'Habis'}
+                          {locale === 'id' ? 'Stok' : 'Stock'}: {matchedVariantStock} pcs {matchedVariantStock > 0 ? (locale === 'id' ? 'Tersedia' : 'Available') : (locale === 'id' ? 'Habis' : 'Out of stock')}
                         </span>
                       )}
                     </div>
@@ -7360,7 +7360,7 @@ export default function PosPage() {
 
                               return (
                                 <option key={val.id} value={val.id} disabled={isDisabled}>
-                                  {val.name}{extraText} — {isDisabled ? '[Tidak Tersedia / Non-Aktif]' : `[Stok: ${optStock} pcs${optStock === 0 ? ' - Habis' : ''}]`}
+                                  {val.name}{extraText} — {isDisabled ? (locale === 'id' ? '[Tidak Tersedia / Non-Aktif]' : '[Unavailable / Inactive]') : `[Stok: ${optStock} pcs${optStock === 0 ? (locale === 'id' ? ' - Habis' : ' - Sold Out') : ''}]`}
                                 </option>
                               );
                             })}
@@ -7427,7 +7427,7 @@ export default function PosPage() {
                                       color: isDisabled ? 'var(--text-muted)' : (optStock > 0 ? 'var(--color-success-text)' : 'var(--color-danger-text)'),
                                     }}
                                   >
-                                    {isDisabled ? 'Tidak Tersedia / Non-Aktif' : `Stok: ${optStock} pcs`}
+                                    {isDisabled ? (locale === 'id' ? 'Tidak Tersedia / Non-Aktif' : 'Unavailable / Inactive') : `Stok: ${optStock} pcs`}
                                   </span>
                                 </div>
                                 {valExtra !== 0 && !isDisabled && (
@@ -7497,7 +7497,7 @@ export default function PosPage() {
                                         fontWeight: 700,
                                       }}
                                     >
-                                      Non-Aktif
+                                      {locale === 'id' ? "Non-Aktif" : "Inactive"}
                                     </span>
                                   ) : (
                                     <span
@@ -7558,7 +7558,7 @@ export default function PosPage() {
                                       fontWeight: 700,
                                     }}
                                   >
-                                    Non-Aktif
+                                    {locale === 'id' ? "Non-Aktif" : "Inactive"}
                                   </span>
                                 ) : (
                                   <span
@@ -7592,7 +7592,7 @@ export default function PosPage() {
                 {lines.length === 0 && variants.length > 1 && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
-                      Pilih Varian:
+                      {locale === 'id' ? "Pilih Varian:" : "Select Variant:"}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '8px' }}>
                       {variants.map((v: any) => {
@@ -7634,11 +7634,11 @@ export default function PosPage() {
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                               <span style={{ fontSize: '13px', fontWeight: 700, textDecoration: isInactive ? 'line-through' : 'none' }}>{v.name || v.sku}</span>
                               {isInactive && (
-                                <span className="badge badge-neutral" style={{ fontSize: '9.5px', padding: '1px 5px' }}>Non-Aktif</span>
+                                <span className="badge badge-neutral" style={{ fontSize: '9.5px', padding: '1px 5px' }}>{locale === 'id' ? "Non-Aktif" : "Inactive"}</span>
                               )}
                             </div>
                             <span style={{ fontSize: '11px', color: isInactive ? 'var(--text-muted)' : (vStock > 0 ? 'var(--color-success-text)' : 'var(--color-danger-text)'), fontWeight: 600 }}>
-                              {isInactive ? 'Tidak dapat dipilih' : `Stok: ${vStock} pcs`}
+                              {isInactive ? (locale === 'id' ? 'Tidak dapat dipilih' : 'Not selectable') : `Stok: ${vStock} pcs`}
                             </span>
                           </button>
                         );
@@ -7662,14 +7662,14 @@ export default function PosPage() {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <div>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SKU Varian:</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "SKU Varian:" : "Variant SKU:"}</div>
                         <div style={{ fontSize: '13px', fontWeight: 700, fontFamily: 'monospace', color: 'var(--brand-ocean)' }}>
                           {matchedVariant.sku}
                         </div>
                       </div>
 
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Harga Satuan:</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Harga Satuan:" : "Unit Price:"}</div>
                         <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-main)' }}>
                           {formatCurrency(finalPrice)}
                           {extraPrice !== 0 && (
@@ -7696,7 +7696,7 @@ export default function PosPage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <div>
                           <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>
-                            Stok Tersedia (Available Quantity):
+                            {locale === 'id' ? "Stok Tersedia (Available Quantity):" : "Available Stock (Available Quantity):"}
                           </div>
                           <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                             Gudang: {getSessionWarehouseName(activeSession)}
@@ -7725,7 +7725,7 @@ export default function PosPage() {
                             textTransform: 'uppercase',
                           }}
                         >
-                          {matchedVariantStock > 0 ? 'Tersedia' : 'Habis'}
+                          {matchedVariantStock > 0 ? (locale === 'id' ? 'Tersedia' : 'Available') : (locale === 'id' ? 'Habis' : 'Sold Out')}
                         </span>
                       </div>
                     </div>
@@ -7754,7 +7754,7 @@ export default function PosPage() {
                       fontWeight: 600,
                     }}
                   >
-                    Kombinasi opsi ini tidak tersedia dalam katalog atau dinonaktifkan. Silakan pilih opsi lain.
+                    {locale === 'id' ? "Kombinasi opsi ini tidak tersedia dalam katalog atau dinonaktifkan. Silakan pilih opsi lain." : "This option combination is unavailable in the catalog or deactivated. Please choose another option."}
                   </div>
                 )}
 
@@ -7762,13 +7762,13 @@ export default function PosPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px', borderTop: '1px solid var(--border-subtle)' }}>
                   <div>
                     <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
-                      Jumlah Pembelian:
+                      {locale === 'id' ? "Jumlah Pembelian:" : "Purchase Quantity:"}
                     </div>
                     {matchedVariant && (
                       <div style={{ fontSize: '11px', color: matchedVariantStock > 0 ? 'var(--text-muted)' : 'var(--color-danger-text)', fontWeight: 600, marginTop: '2px' }}>
                         {matchedVariantStock > 0
                           ? `Tersedia ${matchedVariantStock} pcs di gudang aktif`
-                          : 'Stok varian ini habis (0 pcs)'}
+                          : (locale === 'id' ? 'Stok varian ini habis (0 pcs)' : 'This variant is out of stock (0 pcs)')}
                       </div>
                     )}
                   </div>
@@ -7822,7 +7822,7 @@ export default function PosPage() {
                     onClick={() => setVariantModalOpen(false)}
                     disabled={addingVariantInProgress}
                   >
-                    Batal
+                    {locale === 'id' ? "Batal" : "Cancel"}
                   </button>
                   <button
                     type="button"
@@ -7831,7 +7831,7 @@ export default function PosPage() {
                     onClick={handleAddVariantToCart}
                     style={{ fontWeight: 700, minWidth: '150px' }}
                   >
-                    {addingVariantInProgress ? 'Menambahkan...' : '+ Tambah ke Keranjang'}
+                    {addingVariantInProgress ? 'Menambahkan...' : (locale === 'id' ? '+ Tambah ke Keranjang' : '+ Add to Cart')}
                   </button>
                 </div>
               </div>
@@ -7873,7 +7873,7 @@ export default function PosPage() {
                 Denah Meja & Open Bill ({activeOutlet?.name || 'Restoran'})
               </h3>
               <p style={{ margin: '2px 0 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-                Pilih meja kosong untuk membuka pesanan baru, atau klik meja terisi (Occupied) untuk menambah pesanan / melihat tagihan.
+                {locale === 'id' ? "Pilih meja kosong untuk membuka pesanan baru, atau klik meja terisi (Occupied) untuk menambah pesanan / melihat tagihan." : "Select an empty table to open a new order, or click an occupied table to add orders / view the bill."}
               </p>
             </div>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
@@ -8030,7 +8030,7 @@ export default function PosPage() {
 
                 {cart?.table && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: 'var(--text-muted)', fontSize: '11px' }}>
-                    <span>Aktif di Keranjang:</span>
+                    <span>{locale === 'id' ? "Aktif di Keranjang:" : "Active in Cart:"}</span>
                     <span style={{ padding: '2px 7px', borderRadius: '4px', background: 'var(--color-success-bg)', color: 'var(--color-success-text)', fontWeight: 700 }}>
                       {cart.table.name}
                     </span>
@@ -8044,7 +8044,7 @@ export default function PosPage() {
           <div style={{ padding: '16px 20px', overflowY: 'auto', flex: 1 }}>
             {loadingRestaurantTables ? (
               <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                Memuat denah meja restoran...
+                {locale === 'id' ? "Memuat denah meja restoran..." : "Loading restaurant floor plan..."}
               </div>
             ) : (() => {
               const statusColors: Record<string, { bg: string; border: string; badgeBg: string; text: string; label: string }> = {
@@ -8231,7 +8231,7 @@ export default function PosPage() {
                                   opacity: 0.9,
                                 }}
                               >
-                                {table.status === 'AVAILABLE' ? 'Tersedia' : st.label}
+                                {table.status === 'AVAILABLE' ? (locale === 'id' ? 'Tersedia' : 'Available') : st.label}
                               </div>
                             )}
                           </div>
@@ -8267,7 +8267,7 @@ export default function PosPage() {
                                 e.stopPropagation();
                                 handleMarkTableAvailableFromPos(e, table);
                               }}
-                              title={table.status === 'CLEANING' ? 'Tandai meja sudah selesai dibersihkan' : 'Kosongkan meja ini karena tidak ada pesanan aktif'}
+                              title={table.status === 'CLEANING' ? (locale === 'id' ? 'Tandai meja sudah selesai dibersihkan' : 'Mark table as cleaned') : (locale === 'id' ? 'Kosongkan meja ini karena tidak ada pesanan aktif' : 'Clear this table since there is no active order')}
                               style={{
                                 padding: '1px 7px',
                                 borderRadius: '4px',
@@ -8294,7 +8294,7 @@ export default function PosPage() {
                                 fontWeight: 700,
                               }}
                             >
-                              ✓ Aktif
+                              {locale === 'id' ? "✓ Aktif" : "✓ Active"}
                             </div>
                           ) : (
                             <div style={{ height: '4px' }} />
@@ -8397,8 +8397,8 @@ export default function PosPage() {
                         ) : (
                           <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
                             {table.status === 'CLEANING'
-                              ? 'Meja selesai makan, menunggu dibersihkan.'
-                              : 'Siap digunakan untuk tamu baru.'}
+                              ? (locale === 'id' ? 'Meja selesai makan, menunggu dibersihkan.' : 'Guests finished, awaiting cleaning.')
+                              : (locale === 'id' ? 'Siap digunakan untuk tamu baru.' : 'Ready for new guests.')}
                           </div>
                         )}
 
@@ -8422,14 +8422,14 @@ export default function PosPage() {
                               }}
                               style={{ flex: 1, fontWeight: 700, padding: '6px' }}
                             >
-                              Buka Meja
+                              {locale === 'id' ? "Buka Meja" : "Open Table"}
                             </button>
                             <button
                               type="button"
                               className="btn btn-danger btn-xs"
                               onClick={(e) => handleMarkTableAvailableFromPos(e, table)}
                               style={{ fontWeight: 700, padding: '6px 10px' }}
-                              title="Kosongkan meja ini karena tidak ada pesanan menu aktif"
+                              title={locale === 'id' ? "Kosongkan meja ini karena tidak ada pesanan menu aktif" : "Clear this table because it has no active menu orders"}
                             >
                               Kosongkan
                             </button>
@@ -8445,10 +8445,10 @@ export default function PosPage() {
                             style={{ width: '100%', fontWeight: 700, padding: '6px' }}
                           >
                             {isCurrentTable
-                              ? '✓ Meja Sedang Terbuka di Keranjang'
+                              ? (locale === 'id' ? '✓ Meja Sedang Terbuka di Keranjang' : '✓ Table Currently Open in Cart')
                               : (table.activeCart || table.status === 'OCCUPIED')
-                                ? 'Buka / Pulihkan Pesanan Meja Ini →'
-                                : 'Pilih Meja / Mulai Pesanan'}
+                                ? (locale === 'id' ? 'Buka / Pulihkan Pesanan Meja Ini →' : 'Open / Restore This Table\'s Order →')
+                                : (locale === 'id' ? 'Pilih Meja / Mulai Pesanan' : 'Select Table / Start Order')}
                           </button>
                         )}
                       </div>
@@ -8488,7 +8488,7 @@ export default function PosPage() {
             >
               <div>
                 <h3 style={{ margin: 0, fontSize: '15px', fontWeight: 700 }}>
-                  Tambah Add-on / Topping & Catatan Dapur
+                  {locale === 'id' ? "Tambah Add-on / Topping & Catatan Dapur" : "Add Add-ons / Toppings & Kitchen Notes"}
                 </h3>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
                   Menu Utama: <strong>{addonPickerLine.product?.name || 'Produk'}</strong> (x{addonPickerLine.quantity})
@@ -8507,13 +8507,13 @@ export default function PosPage() {
               {/* Kitchen Notes Section */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>
-                  Instruksi / Catatan Khusus Dapur (Tampil di Layar KDS):
+                  {locale === 'id' ? "Instruksi / Catatan Khusus Dapur (Tampil di Layar KDS):" : "Special Kitchen Instructions / Notes (Shown on KDS):"}
                 </label>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <input
                     type="text"
                     className="form-control"
-                    placeholder="Contoh: Pedas Banget, Tanpa Bawang, Es Sedikit..."
+                    placeholder={locale === 'id' ? "Contoh: Pedas Banget, Tanpa Bawang, Es Sedikit..." : "Example: Extra Spicy, No Onion, Less Ice..."}
                     value={kitchenNoteInput}
                     onChange={(e) => setKitchenNoteInput(e.target.value)}
                     style={{ flex: 1, fontSize: '12.5px' }}
@@ -8524,7 +8524,7 @@ export default function PosPage() {
                     onClick={handleSaveKitchenNotesForLine}
                     style={{ fontWeight: 700 }}
                   >
-                    Simpan Catatan
+                    {locale === 'id' ? "Simpan Catatan" : "Save Notes"}
                   </button>
                 </div>
                 {/* Quick Preset Tags */}
@@ -8557,7 +8557,7 @@ export default function PosPage() {
               {/* Add-on Products Grid */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <div style={{ fontSize: '12.5px', fontWeight: 700, color: '#c084fc' }}>
-                  Pilih Produk Add-on / Topping (Otomatis Menginduk ke Menu Ini):
+                  {locale === 'id' ? "Pilih Produk Add-on / Topping (Otomatis Menginduk ke Menu Ini):" : "Select Add-on / Topping Products (Automatically Linked to This Menu):"}
                 </div>
                 {products.filter((p) => p.isAddon).length === 0 ? (
                   <div
@@ -8616,7 +8616,7 @@ export default function PosPage() {
                               }}
                             >
                               {addonProd.isSoldOut
-                                ? 'Habis'
+                                ? (locale === 'id' ? 'Habis' : 'Sold Out')
                                 : addonProd.hasActiveKitBom
                                 ? `Est: ${addonProd.estimatedKitPortions ?? addonProd.availableStock ?? 0}`
                                 : addonProd.hasVariants
@@ -8647,7 +8647,7 @@ export default function PosPage() {
                 className="btn btn-secondary btn-sm"
                 onClick={() => setAddonPickerLine(null)}
               >
-                Tutup
+                {locale === 'id' ? "Tutup" : "Close"}
               </button>
             </div>
           </div>

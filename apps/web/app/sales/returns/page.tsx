@@ -191,7 +191,7 @@ function SalesReturnsContent() {
 
       setReturnLines(lines);
     } catch (e: any) {
-      showToast(e.message || 'Gagal memuat rincian pesanan penjualan', 'error');
+      showToast(e.message || (locale === 'id' ? 'Gagal memuat rincian pesanan penjualan' : 'Failed to load sales order details'), 'error');
     }
   };
 
@@ -219,13 +219,13 @@ function SalesReturnsContent() {
   const handleProcessReturnSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedOrderId) {
-      showToast('Pilih Pesanan Penjualan yang akan diretur', 'error');
+      showToast((locale === 'id' ? 'Pilih Pesanan Penjualan yang akan diretur' : 'Select the Sales Order to return'), 'error');
       return;
     }
 
     const activeLines = returnLines.filter((l) => l.returnQty > 0);
     if (activeLines.length === 0) {
-      showToast('Tentukan jumlah retur minimal 1 unit untuk salah satu barang', 'error');
+      showToast((locale === 'id' ? 'Tentukan jumlah retur minimal 1 unit untuk salah satu barang' : 'Set a return quantity of at least 1 unit for one of the items'), 'error');
       return;
     }
 
@@ -237,12 +237,12 @@ function SalesReturnsContent() {
     }
 
     if (!supervisorPin.trim()) {
-      showToast('PIN Supervisor wajib dimasukkan untuk otorisasi retur barang', 'error');
+      showToast((locale === 'id' ? 'PIN Supervisor wajib dimasukkan untuk otorisasi retur barang' : 'Supervisor PIN is required to authorize the goods return'), 'error');
       return;
     }
 
     if (supervisors.length > 0 && !supervisorUserId) {
-      showToast('Pilih User Supervisor yang memberikan otorisasi', 'error');
+      showToast((locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select the authorizing Supervisor user'), 'error');
       return;
     }
 
@@ -269,7 +269,7 @@ function SalesReturnsContent() {
       setCreateModalOpen(false);
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal memproses retur penjualan', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memproses retur penjualan' : 'Failed to process sales return'), 'error');
     } finally {
       setSubmittingReturn(false);
     }
@@ -380,10 +380,10 @@ function SalesReturnsContent() {
           <div style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
             <div style={{ fontSize: '32px', marginBottom: '8px' }}>📦</div>
             <div style={{ fontWeight: 600, fontSize: '15px' }}>
-              {search ? 'Tidak ada retur penjualan yang cocok dengan pencarian' : 'Belum ada riwayat retur penjualan tercatat'}
+              {search ? (locale === 'id' ? "Tidak ada retur penjualan yang cocok dengan pencarian" : "No sales returns match the search") : (locale === 'id' ? "Belum ada riwayat retur penjualan tercatat" : "No sales returns recorded yet")}
             </div>
             <div style={{ fontSize: '13px', marginTop: '4px' }}>
-              Klik tombol &quot;Proses Retur Penjualan Baru&quot; di atas untuk mencatat pengembalian barang dari pelanggan.
+              {(locale === 'id' ? "Klik tombol \"Proses Retur Penjualan Baru\" di atas untuk mencatat pengembalian barang dari pelanggan." : "Click \"Process New Sales Return\" above to record goods returned by a customer.")}
             </div>
           </div>
         ) : (
@@ -422,7 +422,7 @@ function SalesReturnsContent() {
                         </Link>
                       </td>
                       <td>
-                        <strong>{ret.salesOrder?.customer?.name || 'Pelanggan Umum'}</strong>
+                        <strong>{ret.salesOrder?.customer?.name || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}</strong>
                         {ret.salesOrder?.customer?.phone && (
                           <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{ret.salesOrder.customer.phone}</div>
                         )}
@@ -508,22 +508,22 @@ function SalesReturnsContent() {
               <SearchableSelect
                 options={completedOrders.map((o) => ({
                   value: o.id,
-                  label: `#${o.orderNumber} - ${o.customer?.name || 'Pelanggan Umum'} (${fmtCurrency(o.totalAmount)})`,
+                  label: `#${o.orderNumber} - ${o.customer?.name || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')} (${fmtCurrency(o.totalAmount)})`,
                   subLabel: `${locale === 'id' ? 'Tgl' : 'Date'}: ${new Date(o.createdAt).toLocaleDateString()} • ${locale === 'id' ? 'Kasir' : 'Cashier'}: ${o.cashier?.displayName || '-'}`,
                 }))}
                 value={selectedOrderId}
                 onChange={handleSelectOrderForReturn}
-                placeholder="-- Pilih atau cari No. Pesanan Penjualan (SO) --"
-                searchPlaceholder="Ketik no pesanan atau pelanggan..."
+                placeholder={locale === 'id' ? "-- Pilih atau cari No. Pesanan Penjualan (SO) --" : "-- Select or search Sales Order No. (SO) --"}
+                searchPlaceholder={locale === 'id' ? "Ketik no pesanan atau pelanggan..." : 'Type order no. or customer...'}
               />
             </div>
 
             {selectedOrderDetails && (
               <div style={{ background: 'var(--bg-secondary)', padding: '12px', borderRadius: '8px', fontSize: '13px' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
-                  <div>Pelanggan: <strong>{selectedOrderDetails.customer?.name || 'Pelanggan Umum'}</strong></div>
+                  <div>{locale === 'id' ? "Pelanggan:" : "Customer:"} <strong>{selectedOrderDetails.customer?.name || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}</strong></div>
                   <div>Outlet: <strong>{selectedOrderDetails.outlet?.name || '-'}</strong></div>
-                  <div>Total Pesanan: <strong>{fmtCurrency(selectedOrderDetails.totalAmount)}</strong></div>
+                  <div>{locale === 'id' ? "Total Pesanan:" : "Order Total:"} <strong>{fmtCurrency(selectedOrderDetails.totalAmount)}</strong></div>
                   <div>Status: <span className="badge badge-success">{selectedOrderDetails.status}</span></div>
                 </div>
               </div>
@@ -532,7 +532,7 @@ function SalesReturnsContent() {
             {returnLines.length > 0 && (
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '8px' }}>
-                  Daftar Barang & Kuantitas yang Diretur:
+                  {locale === 'id' ? "Daftar Barang & Kuantitas yang Diretur:" : "Returned Items & Quantities:"}
                 </label>
                 <div style={{ border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden' }}>
                   <table className="data-table" style={{ margin: 0 }}>
@@ -586,7 +586,7 @@ function SalesReturnsContent() {
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
                   <div style={{ background: 'var(--color-danger-bg)', padding: '10px 16px', borderRadius: '8px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
-                    <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Total Nilai Refund: </span>
+                    <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Total Nilai Refund:" : "Total Refund Value:"} </span>
                     <strong style={{ fontSize: '18px', color: 'var(--color-danger)', marginLeft: '8px' }}>
                       {fmtCurrency(calculateTotalRefund())}
                     </strong>
@@ -606,11 +606,11 @@ function SalesReturnsContent() {
                   onChange={(e) => setReturnReason(e.target.value)}
                   required
                 >
-                  <option value="Barang Cacat / Rusak">Barang Cacat / Rusak</option>
-                  <option value="Salah Beli / Tidak Cocok">Salah Beli / Tidak Cocok</option>
+                  <option value="Barang Cacat / Rusak">{locale === 'id' ? "Barang Cacat / Rusak" : "Defective / Damaged Goods"}</option>
+                  <option value="Salah Beli / Tidak Cocok">{locale === 'id' ? "Salah Beli / Tidak Cocok" : "Wrong Purchase / Not Suitable"}</option>
                   <option value="Kadaluarsa / Expired">Kadaluarsa / Expired</option>
-                  <option value="Kelebihan Kirim / Batal">Kelebihan Kirim / Batal Sebagian</option>
-                  <option value="Lainnya">Alasan Lainnya</option>
+                  <option value="Kelebihan Kirim / Batal">{locale === 'id' ? "Kelebihan Kirim / Batal Sebagian" : "Over-Delivery / Partial Cancellation"}</option>
+                  <option value={locale === 'id' ? "Lainnya" : 'Others'}>Alasan Lainnya</option>
                 </select>
               </div>
 
@@ -623,7 +623,7 @@ function SalesReturnsContent() {
                   value={refundPaymentMethodId}
                   onChange={(e) => setRefundPaymentMethodId(e.target.value)}
                 >
-                  <option value="">-- Tanpa Refund Kas (Deposit / TOP) --</option>
+                  <option value="">{locale === 'id' ? "-- Tanpa Refund Kas (Deposit / TOP) --" : "-- No Cash Refund (Deposit / TOP) --"}</option>
                   {paymentMethods.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name} ({m.type})
@@ -635,12 +635,12 @@ function SalesReturnsContent() {
 
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                Catatan Retur Tambahan
+                {locale === 'id' ? "Catatan Retur Tambahan" : "Additional Return Notes"}
               </label>
               <textarea
                 className="form-control"
                 rows={2}
-                placeholder="Keterangan kondisi fisik barang, batch/lot yang ditarik, dsb..."
+                placeholder={locale === 'id' ? "Keterangan kondisi fisik barang, batch/lot yang ditarik, dsb..." : "Physical condition of goods, recalled batch/lot, etc..."}
                 value={returnNotes}
                 onChange={(e) => setReturnNotes(e.target.value)}
               />
@@ -657,7 +657,7 @@ function SalesReturnsContent() {
                   onChange={(e) => setSupervisorUserId(e.target.value)}
                   required
                 >
-                  <option value="">-- Pilih Supervisor yang Otorisasi --</option>
+                  <option value="">{locale === 'id' ? "-- Pilih Supervisor yang Otorisasi --" : "-- Select Authorizing Supervisor --"}</option>
                   {supervisors.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.displayName} ({s.roles?.join(', ') || 'Supervisor'})
@@ -674,27 +674,27 @@ function SalesReturnsContent() {
                   type="password"
                   className="form-control"
                   required
-                  placeholder="Masukkan 6 digit PIN Supervisor..."
+                  placeholder={locale === 'id' ? "Masukkan 6 digit PIN Supervisor..." : 'Enter 6-digit Supervisor PIN...'}
                   value={supervisorPin}
                   onChange={(e) => setSupervisorPin(e.target.value)}
                   maxLength={10}
                 />
               </div>
               <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                Otorisasi supervisor diperlukan untuk memvalidasi pemotongan penjualan dan restock inventori.
+                {locale === 'id' ? "Otorisasi supervisor diperlukan untuk memvalidasi pemotongan penjualan dan restock inventori." : "Supervisor authorization is required to validate the sales deduction and inventory restock."}
               </div>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
               <button type="button" className="btn btn-ghost" onClick={() => setCreateModalOpen(false)}>
-                Batal
+                {locale === 'id' ? "Batal" : "Cancel"}
               </button>
               <button
                 type="submit"
                 className="btn btn-primary"
                 disabled={submittingReturn || returnLines.every((l) => l.returnQty === 0)}
               >
-                {submittingReturn ? 'Memproses Retur...' : '✓ Konfirmasi & Restock Barang'}
+                {submittingReturn ? (locale === 'id' ? 'Memproses Retur...' : 'Processing Return...') : (locale === 'id' ? '✓ Konfirmasi & Restock Barang' : '✓ Confirm & Restock Goods')}
               </button>
             </div>
           </form>
@@ -728,12 +728,12 @@ function SalesReturnsContent() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '12px', marginBottom: '14px' }}>
                   <div>
-                    <div><strong>Customer:</strong> {selectedReturn.salesOrder?.customer?.name || 'Pelanggan Umum'}</div>
+                    <div><strong>Customer:</strong> {selectedReturn.salesOrder?.customer?.name || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}</div>
                     <div><strong>No. Order:</strong> #{selectedReturn.salesOrder?.orderNumber || '-'}</div>
                     <div><strong>Tgl Retur:</strong> {fmtDate(selectedReturn.returnDate || selectedReturn.createdAt)}</div>
                   </div>
                   <div>
-                    <div><strong>Alasan:</strong> {selectedReturn.reason || 'Klaim Retur'}</div>
+                    <div><strong>Alasan:</strong> {selectedReturn.reason || (locale === 'id' ? 'Klaim Retur' : 'Return Claim')}</div>
                     <div><strong>Status:</strong> {selectedReturn.status}</div>
                     <div><strong>Otorisator:</strong> {selectedReturn.authorizedBySupervisor?.displayName || selectedReturn.authorizedBySupervisor?.email || 'Supervisor'}</div>
                   </div>
@@ -775,23 +775,23 @@ function SalesReturnsContent() {
 
                 {selectedReturn.notes && (
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                    <strong>Catatan:</strong> {selectedReturn.notes}
+                    <strong>{locale === 'id' ? "Catatan:" : "Notes:"}</strong> {selectedReturn.notes}
                   </div>
                 )}
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', textAlign: 'center', marginTop: '24px', fontSize: '11px' }}>
                   <div>
-                    <div>Diserahkan Oleh,</div>
+                    <div>{locale === 'id' ? "Diserahkan Oleh," : "Handed Over By,"}</div>
                     <div style={{ height: '45px' }} />
-                    <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Pelanggan )</div>
+                    <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>{locale === 'id' ? "( Pelanggan )" : "( Customer )"}</div>
                   </div>
                   <div>
-                    <div>Diterima Petugas,</div>
+                    <div>{locale === 'id' ? "Diterima Petugas," : "Received by Staff,"}</div>
                     <div style={{ height: '45px' }} />
                     <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( {locale === 'id' ? 'Admin / Kasir' : 'Admin / Cashier'} )</div>
                   </div>
                   <div>
-                    <div>Disetujui Oleh,</div>
+                    <div>{locale === 'id' ? "Disetujui Oleh," : "Approved By,"}</div>
                     <div style={{ height: '45px' }} />
                     <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Supervisor )</div>
                   </div>
@@ -800,10 +800,10 @@ function SalesReturnsContent() {
 
               <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
                 <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-                  Cetak Bukti Retur
+                  {locale === 'id' ? "Cetak Bukti Retur" : "Print Return Receipt"}
                 </button>
                 <button type="button" className="btn btn-ghost" onClick={() => setDetailModalOpen(false)}>
-                  Tutup
+                  {locale === 'id' ? "Tutup" : "Close"}
                 </button>
               </div>
             </div>

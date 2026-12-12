@@ -160,7 +160,7 @@ export default function AuditLogsPage() {
       }
     } catch (err) {
       console.error('Failed to load audit logs:', err);
-      showToast('error', 'Gagal memuat jejak audit log');
+      showToast('error', (locale === 'id' ? 'Gagal memuat jejak audit log' : "Failed to load audit logs"));
     } finally {
       setLoading(false);
     }
@@ -225,7 +225,7 @@ export default function AuditLogsPage() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast('success', 'File CSV jejak audit berhasil diekspor');
+    showToast('success', (locale === 'id' ? 'File CSV jejak audit berhasil diekspor' : "Audit log CSV exported successfully"));
   };
 
   const handleCopyJson = () => {
@@ -233,7 +233,7 @@ export default function AuditLogsPage() {
     navigator.clipboard.writeText(JSON.stringify(activeLog.metadata, null, 2));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-    showToast('success', 'Metadata JSON berhasil disalin ke clipboard');
+    showToast('success', (locale === 'id' ? 'Metadata JSON berhasil disalin ke clipboard' : "Metadata JSON copied to clipboard"));
   };
 
   // Badge class helper
@@ -292,7 +292,7 @@ export default function AuditLogsPage() {
             type="button"
             onClick={handleOpenRetentionModal}
             className="btn btn-secondary"
-            title="Kelola masa retensi dan pembersihan data jejak audit"
+            title={locale === 'id' ? "Kelola masa retensi dan pembersihan data jejak audit" : "Manage audit trail retention and purge"}
           >
             {locale === 'id' ? 'Retensi & Pembersihan' : 'Retention & Purge'}
           </button>
@@ -374,7 +374,7 @@ export default function AuditLogsPage() {
                 className="form-input"
                 style={{ height: '36px', fontSize: '12px' }}
               >
-                <option value="">{t('audit.allActions')} (Semua Aksi)</option>
+                <option value="">{t('audit.allActions')}</option>
                 {filterOptions.actions.map((act) => (
                   <option key={act} value={act}>
                     {act}
@@ -394,7 +394,7 @@ export default function AuditLogsPage() {
                 className="form-input"
                 style={{ height: '36px', fontSize: '12px' }}
               >
-                <option value="">{t('audit.allEntities')} (Semua Entitas)</option>
+                <option value="">{t('audit.allEntities')}</option>
                 {filterOptions.entityTypes.map((ent) => (
                   <option key={ent} value={ent}>
                     {ent}
@@ -414,7 +414,7 @@ export default function AuditLogsPage() {
                 className="form-input"
                 style={{ height: '36px', fontSize: '12px' }}
               >
-                <option value="">{t('audit.allActors')} (Semua Operator)</option>
+                <option value="">{t('audit.allActors')}</option>
                 {filterOptions.actors.map((usr) => (
                   <option key={usr.id} value={usr.id}>
                     {usr.displayName} ({usr.email})
@@ -510,13 +510,13 @@ export default function AuditLogsPage() {
               {loading ? (
                 <tr>
                   <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Memuat catatan jejak audit...
+                    {locale === 'id' ? "Memuat catatan jejak audit..." : "Loading audit trail records..."}
                   </td>
                 </tr>
               ) : logs.length === 0 ? (
                 <tr>
                   <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Tidak ada catatan log aktivitas yang cocok dengan kriteria filter.
+                    {locale === 'id' ? "Tidak ada catatan log aktivitas yang cocok dengan kriteria filter." : "No activity logs match the filter criteria."}
                   </td>
                 </tr>
               ) : (
@@ -556,7 +556,7 @@ export default function AuditLogsPage() {
                           </div>
                         ) : (
                           <span style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                            Sistem / Auto
+                            {locale === 'id' ? "Sistem / Auto" : "System / Auto"}
                           </span>
                         )}
                       </td>
@@ -795,19 +795,19 @@ export default function AuditLogsPage() {
                   </strong>
                 </div>
                 <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>&gt; 30 Hari</span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>{locale === 'id' ? "> 30 Hari" : "> 30 Days"}</span>
                   <strong style={{ fontSize: '18px', color: 'var(--color-warning)', fontFamily: 'var(--font-mono)' }}>
                     {retentionStats ? retentionStats.breakdown.olderThan30Days.toLocaleString('id-ID') : '...'}
                   </strong>
                 </div>
                 <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>&gt; 90 Hari</span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>{locale === 'id' ? "> 90 Hari" : "> 90 Days"}</span>
                   <strong style={{ fontSize: '18px', color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>
                     {retentionStats ? retentionStats.breakdown.olderThan90Days.toLocaleString('id-ID') : '...'}
                   </strong>
                 </div>
                 <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>&gt; 180 Hari</span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>{locale === 'id' ? "> 180 Hari" : "> 180 Days"}</span>
                   <strong style={{ fontSize: '18px', color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
                     {retentionStats ? retentionStats.breakdown.olderThan180Days.toLocaleString('id-ID') : '...'}
                   </strong>
@@ -821,7 +821,7 @@ export default function AuditLogsPage() {
                 Bersihkan Data Log Lama
               </div>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
-                Pilih batasan umur log yang ingin dibersihkan secara permanen:
+                {locale === 'id' ? "Pilih batasan umur log yang ingin dibersihkan secara permanen:" : "Choose the log age limit to purge permanently:"}
               </p>
 
               <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -831,11 +831,11 @@ export default function AuditLogsPage() {
                   className="form-control"
                   style={{ width: 'auto', minWidth: '220px' }}
                 >
-                  <option value={30}>Lebih lama dari 30 Hari (~1 Bulan)</option>
-                  <option value={60}>Lebih lama dari 60 Hari (~2 Bulan)</option>
-                  <option value={90}>Lebih lama dari 90 Hari (~3 Bulan) [Direkomendasikan]</option>
-                  <option value={180}>Lebih lama dari 180 Hari (~6 Bulan)</option>
-                  <option value={365}>Lebih lama dari 365 Hari (~1 Tahun)</option>
+                  <option value={30}>{locale === 'id' ? "Lebih lama dari 30 Hari (~1 Bulan)" : "Older than 30 Days (~1 Month)"}</option>
+                  <option value={60}>{locale === 'id' ? "Lebih lama dari 60 Hari (~2 Bulan)" : "Older than 60 Days (~2 Months)"}</option>
+                  <option value={90}>{locale === 'id' ? "Lebih lama dari 90 Hari (~3 Bulan) [Direkomendasikan]" : "Older than 90 Days (~3 Months) [Recommended]"}</option>
+                  <option value={180}>{locale === 'id' ? "Lebih lama dari 180 Hari (~6 Bulan)" : "Older than 180 Days (~6 Months)"}</option>
+                  <option value={365}>{locale === 'id' ? "Lebih lama dari 365 Hari (~1 Tahun)" : "Older than 365 Days (~1 Year)"}</option>
                 </select>
 
                 <button

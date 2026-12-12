@@ -112,7 +112,7 @@ export const translations = {
     'nav.poweredBy': 'Powered by RjPOS',
 
     // Header
-    'header.outlet': 'Outlet:',
+    'header.outlet': 'Outlet',
     'header.online': 'Online',
     'header.signOut': 'Sign Out',
     'header.switchLang': 'Language / Bahasa',
@@ -845,7 +845,7 @@ export const translations = {
     'nav.poweredBy': 'Powered by RjPOS',
 
     // Header
-    'header.outlet': 'Outlet:',
+    'header.outlet': 'Outlet',
     'header.online': 'Online',
     'header.signOut': 'Keluar',
     'header.switchLang': 'Bahasa / Language',
@@ -1286,8 +1286,8 @@ export const translations = {
     'audit.title': 'Log Jejak Audit Sistem',
     'audit.subtitle': 'Rekam jejak kronologis aktivitas pengguna, otorisasi supervisor, mutasi data, dan keamanan sistem.',
     'audit.searchPlaceholder': 'Cari aksi, entitas, email pengguna...',
-    'audit.allActions': 'Semua Aksi (All Actions)',
-    'audit.allEntities': 'Semua Entitas (All Entities)',
+    'audit.allActions': 'Semua Aksi',
+    'audit.allEntities': 'Semua Entitas',
     'audit.allActors': 'Semua Staf / Pengguna',
     'audit.quickDateAll': 'Semua Waktu',
     'audit.quickDateToday': 'Hari Ini',

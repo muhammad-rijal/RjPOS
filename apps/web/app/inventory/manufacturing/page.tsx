@@ -93,7 +93,7 @@ export default function ManufacturingOrdersPage() {
       const res = await api.get<any[]>(`/bom/manufacturing-orders?${params.toString()}`);
       setOrders(res || []);
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal memuat daftar Produksi Dapur (MO)');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal memuat daftar Produksi Dapur (MO)' : 'Failed to load Kitchen Production (MO) list'));
     } finally {
       setLoading(false);
     }
@@ -213,7 +213,7 @@ export default function ManufacturingOrdersPage() {
   const handleCreateOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.bomId || !formData.sourceWarehouseId) {
-      showToast('error', 'Pilih Resep Produksi (BoM) dan Gudang Asal Bahan Baku terlebih dahulu');
+      showToast('error', (locale === 'id' ? 'Pilih Resep Produksi (BoM) dan Gudang Asal Bahan Baku terlebih dahulu' : "Select the Production Recipe (BoM) and Ingredient Source Warehouse first"));
       return;
     }
 
@@ -237,13 +237,13 @@ export default function ManufacturingOrdersPage() {
       showToast(
         'success',
         formData.executeImmediately
-          ? 'Produksi Dapur selesai dieksekusi! Bahan baku telah dipotong dari Gudang Asal & Hasil produksi telah disimpan di Gudang Tujuan.'
+          ? (locale === 'id' ? 'Produksi Dapur selesai dieksekusi! Bahan baku telah dipotong dari Gudang Asal & Hasil produksi telah disimpan di Gudang Tujuan.' : 'Kitchen production executed! Raw materials were deducted from the Source Warehouse & output stored in the Target Warehouse.')
           : 'Draft Manufacturing Order berhasil dibuat.',
       );
       setModalOpen(false);
       loadOrders();
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal memproses Produksi Dapur (MO)');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal memproses Produksi Dapur (MO)' : 'Failed to process Kitchen Production (MO)'));
     } finally {
       setIsSubmitting(false);
     }
@@ -261,7 +261,7 @@ export default function ManufacturingOrdersPage() {
       const { type, mo } = confirmAction;
       if (type === 'COMPLETE') {
         await api.post(`/bom/manufacturing-orders/${mo.id}/complete`, {});
-        showToast('success', `Produksi ${mo.moNumber} berhasil diselesaikan!`);
+        showToast('success', (locale === 'id' ? `Produksi ${mo.moNumber} berhasil diselesaikan!` : `Production ${mo.moNumber} completed successfully!`));
       } else {
         await api.post(`/bom/manufacturing-orders/${mo.id}/cancel`, {});
         showToast('success', `Produksi ${mo.moNumber} dibatalkan`);
@@ -269,7 +269,7 @@ export default function ManufacturingOrdersPage() {
       setConfirmAction(null);
       loadOrders();
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal memproses aksi produksi');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal memproses aksi produksi' : 'Failed to process production action'));
     } finally {
       setIsConfirmLoading(false);
     }
@@ -281,19 +281,19 @@ export default function ManufacturingOrdersPage() {
       <div className="page-header-container">
         <div>
           <h1 style={{ fontSize: '24px', marginBottom: '4px' }}>
-            Produksi Dapur & WIP (Manufacturing Orders)
+            {locale === 'id' ? "Produksi Dapur & WIP (Manufacturing Orders)" : "Kitchen Production & WIP (Manufacturing Orders)"}
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-            Eksekusi memasak bahan setengah jadi (WIP), dekonstruksi bahan multi-output, auto-generate nomor Lot kedaluwarsa, dan pencatatan bumbu meja gratis.
+            {locale === 'id' ? "Eksekusi memasak bahan setengah jadi (WIP), dekonstruksi bahan multi-output, auto-generate nomor Lot kedaluwarsa, dan pencatatan bumbu meja gratis." : "Cook semi-finished goods (WIP), deconstruct multi-output ingredients, auto-generate expiry Lot numbers, and record free table condiments."}
           </p>
         </div>
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '10px' }}>
           <Link href="/inventory/bom" className="btn btn-secondary">
-            Kelola Master Resep (BoM)
+            {locale === 'id' ? "Kelola Master Resep (BoM)" : "Manage Recipe Master (BoM)"}
           </Link>
           <button type="button" onClick={() => openCreateModal()} className="btn btn-primary">
-            + Buat Produksi Dapur (MO)
+            {locale === 'id' ? "+ Buat Produksi Dapur (MO)" : "+ New Kitchen Production (MO)"}
           </button>
         </div>
       </div>
@@ -303,10 +303,10 @@ export default function ManufacturingOrdersPage() {
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', gap: '8px' }}>
             {[
-              { value: '', label: 'Semua Status' },
-              { value: 'COMPLETED', label: 'Selesai (Completed)' },
+              { value: '', label: (locale === 'id' ? 'Semua Status' : 'All Status') },
+              { value: 'COMPLETED', label: (locale === 'id' ? "Selesai" : "Completed") },
               { value: 'DRAFT', label: 'Draft' },
-              { value: 'CANCELLED', label: 'Dibatalkan' },
+              { value: 'CANCELLED', label: (locale === 'id' ? 'Dibatalkan' : 'Cancelled') },
             ].map((st) => (
               <button
                 key={st.value}
@@ -323,7 +323,7 @@ export default function ManufacturingOrdersPage() {
             type="text"
             className="form-input"
             style={{ maxWidth: '340px' }}
-            placeholder="Cari nomor MO atau nama resep..."
+            placeholder={locale === 'id' ? "Cari nomor MO atau nama resep..." : "Search MO number or recipe name..."}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -349,13 +349,13 @@ export default function ManufacturingOrdersPage() {
             {loading ? (
               <tr>
                 <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                  Memuat riwayat Produksi Dapur (MO)...
+                  {locale === 'id' ? "Memuat riwayat Produksi Dapur (MO)..." : "Loading kitchen production (MO) history..."}
                 </td>
               </tr>
             ) : orders.length === 0 ? (
               <tr>
                 <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                  Belum ada catatan Produksi Dapur (Manufacturing Order). Klik <strong>+ Buat Produksi Dapur (MO)</strong> di kanan atas.
+                  Belum ada catatan Produksi Dapur (Manufacturing Order). Klik <strong>{locale === 'id' ? "+ Buat Produksi Dapur (MO)" : "+ New Kitchen Production (MO)"}</strong> di kanan atas.
                 </td>
               </tr>
             ) : (
@@ -378,7 +378,7 @@ export default function ManufacturingOrdersPage() {
                     {mo.expenseOnCompletion && (
                       <div>
                         <span className="badge badge-danger" style={{ fontSize: '10px', marginTop: '3px' }}>
-                          Habis Pakai di Meja (Expense)
+                          {locale === 'id' ? "Habis Pakai di Meja (Expense)" : "Table Consumable (Expense)"}
                         </span>
                       </div>
                     )}
@@ -392,7 +392,7 @@ export default function ManufacturingOrdersPage() {
                       </div>
                       {(mo.destinationWarehouse || mo.destinationWarehouseId) && (
                         <div style={{ fontSize: '11px', color: 'var(--brand-ocean)' }}>
-                          <span>↳ Hasil: </span>
+                          <span>{locale === 'id' ? "↳ Hasil:" : "↳ Output:"} </span>
                           <span>{mo.destinationWarehouse?.name || mo.warehouse?.name}</span>
                         </div>
                       )}
@@ -409,7 +409,7 @@ export default function ManufacturingOrdersPage() {
                   <td>
                     {mo.expenseOnCompletion ? (
                       <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                        Langsung Dibebankan (Tanpa Stok Jual)
+                        {locale === 'id' ? "Langsung Dibebankan (Tanpa Stok Jual)" : "Expensed Directly (No Sellable Stock)"}
                       </span>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -472,7 +472,7 @@ export default function ManufacturingOrdersPage() {
                             className="btn btn-ghost btn-sm"
                             style={{ fontSize: '12px', color: 'var(--color-danger)' }}
                           >
-                            ✕ Batal
+                            {locale === 'id' ? "✕ Batal" : "✕ Cancel"}
                           </button>
                         </>
                       )}
@@ -531,7 +531,7 @@ export default function ManufacturingOrdersPage() {
       <ModalPortal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
         <div className="modal-card" style={{ maxWidth: '840px', width: '96vw', margin: 'auto' }}>
           <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ fontSize: '18px', margin: 0 }}>Eksekusi Produksi Dapur (Manufacturing Order)</h2>
+            <h2 style={{ fontSize: '18px', margin: 0 }}>{locale === 'id' ? "Eksekusi Produksi Dapur (Manufacturing Order)" : "Run Kitchen Production (Manufacturing Order)"}</h2>
             <button type="button" onClick={() => setModalOpen(false)} className="btn btn-ghost btn-sm">
               ✕
             </button>
@@ -540,12 +540,12 @@ export default function ManufacturingOrdersPage() {
           <form onSubmit={handleCreateOrder} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="form-group" style={{ margin: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                <label className="form-label" style={{ margin: 0 }}>Pilih Resep Produksi (BoM Tipe MANUFACTURE) *</label>
+                <label className="form-label" style={{ margin: 0 }}>{locale === 'id' ? "Pilih Resep Produksi (BoM Tipe MANUFACTURE) *" : "Select Production Recipe (MANUFACTURE BoM) *"}</label>
                 <Link
                   href="/inventory/bom"
                   style={{ fontSize: '11px', color: 'var(--color-primary, #3b82f6)', fontWeight: 600, textDecoration: 'none' }}
                 >
-                  + Kelola / Buat Resep di Menu BoM
+                  {locale === 'id' ? "+ Kelola / Buat Resep di Menu BoM" : "+ Manage / Create Recipes in BoM Menu"}
                 </Link>
               </div>
               <select
@@ -557,12 +557,12 @@ export default function ManufacturingOrdersPage() {
               >
                 <option value="">
                   {boms.length === 0
-                    ? '-- Belum ada Resep BoM MANUFACTURE (Buat di menu BoM) --'
-                    : '-- Pilih Resep Produksi WIP --'}
+                    ? (locale === 'id' ? '-- Belum ada Resep BoM MANUFACTURE (Buat di menu BoM) --' : '-- No MANUFACTURE BoM recipe yet (create in BoM menu) --')
+                    : (locale === 'id' ? "-- Pilih Resep Produksi WIP --" : "-- Select WIP Production Recipe --")}
                 </option>
                 {boms.map((b) => (
                   <option key={b.id} value={b.id}>
-                    [{b.code}] {b.name} — Estimasi {formatCurrency(b.estimatedTotalBatchCost)}/batch
+                    [{b.code}] {b.name} — {locale === 'id' ? 'Estimasi' : 'Est.'} {formatCurrency(b.estimatedTotalBatchCost)}/batch
                   </option>
                 ))}
               </select>
@@ -583,7 +583,7 @@ export default function ManufacturingOrdersPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, color: 'var(--color-danger, #dc2626)' }}>
-                  <span>Belum Ada Resep Produksi (BoM Tipe MANUFACTURE)</span>
+                  <span>{locale === 'id' ? "Belum Ada Resep Produksi (BoM Tipe MANUFACTURE)" : "No Production Recipes Yet (MANUFACTURE BoM)"}</span>
                 </div>
                 <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '12px', lineHeight: 1.4 }}>
                   Pencatatan produksi (Manufacturing Orders) membutuhkan Resep BoM bertipe <strong>MANUFACTURE</strong> (bukan tipe KiT/Menu Langsung POS). Resep MANUFACTURE digunakan untuk mengolah bahan baku menjadi produk setengah jadi (WIP) atau produk jadi batch.
@@ -594,7 +594,7 @@ export default function ManufacturingOrdersPage() {
                     className="btn btn-sm btn-primary"
                     style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
-                    <span>Buka Menu Resep (BoM) untuk Membuat Resep MANUFACTURE</span>
+                    <span>{locale === 'id' ? "Buka Menu Resep (BoM) untuk Membuat Resep MANUFACTURE" : "Open Recipe Menu (BoM) to Create a MANUFACTURE Recipe"}</span>
                   </Link>
                 </div>
               </div>
@@ -604,17 +604,17 @@ export default function ManufacturingOrdersPage() {
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  ALOKASI GUDANG PRODUKSI
+                  {locale === 'id' ? "ALOKASI GUDANG PRODUKSI" : "PRODUCTION WAREHOUSE ALLOCATION"}
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
-                  <span>Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
-                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
+                  <span>{locale === 'id' ? "Outlet Aktif:" : "Active Outlet:"} <strong>{activeOutlet?.name || '-'}</strong></span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Otomatis" : "Automatic"}</span>
                 </div>
               </div>
               <div className="grid-2" style={{ gap: '14px', alignItems: 'start' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontSize: '12px', fontWeight: 600 }}>
-                    1. Gudang Asal Bahan Baku (Ambil Stok) *
+                    {locale === 'id' ? "1. Gudang Asal Bahan Baku (Ambil Stok) *" : "1. Ingredient Source Warehouse (Take Stock) *"}
                   </label>
                   <select
                     className="form-select"
@@ -629,7 +629,7 @@ export default function ManufacturingOrdersPage() {
                     }}
                     required
                   >
-                    <option value="">-- Pilih Gudang Sumber ({activeOutlet?.name || 'Outlet'}) --</option>
+                    <option value="">-- {locale === 'id' ? 'Pilih Gudang Sumber' : 'Select Source Warehouse'} ({activeOutlet?.name || 'Outlet'}) --</option>
                     {outletWarehouses.map((w: any) => (
                       <option key={w.id} value={w.id}>
                         {w.name} ({w.code})
@@ -637,13 +637,13 @@ export default function ManufacturingOrdersPage() {
                     ))}
                   </select>
                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
-                    Stok bahan baku akan dipotong dari gudang cabang <strong>{activeOutlet?.name || 'aktif'}</strong> ini.
+                    {(locale === 'id' ? "Stok bahan baku akan dipotong dari gudang cabang" : "Ingredient stock will be deducted from the warehouse of outlet")} <strong>{activeOutlet?.name || '-'}</strong>.
                   </span>
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontSize: '12px', fontWeight: 600 }}>
-                    2. Gudang Tujuan Hasil Produksi *
+                    {locale === 'id' ? "2. Gudang Tujuan Hasil Produksi *" : "2. Production Output Warehouse *"}
                   </label>
                   <select
                     className="form-select"
@@ -652,7 +652,7 @@ export default function ManufacturingOrdersPage() {
                     disabled={sameAsSource}
                     required
                   >
-                    <option value="">-- Pilih Gudang Hasil ({activeOutlet?.name || 'Outlet'}) --</option>
+                    <option value="">-- {locale === 'id' ? 'Pilih Gudang Hasil' : 'Select Output Warehouse'} ({activeOutlet?.name || 'Outlet'}) --</option>
                     {outletWarehouses.map((w: any) => (
                       <option key={w.id} value={w.id}>
                         {w.name} ({w.code})
@@ -671,7 +671,7 @@ export default function ManufacturingOrdersPage() {
                         }
                       }}
                     />
-                    <span>Sama dengan gudang sumber bahan baku</span>
+                    <span>{locale === 'id' ? "Sama dengan gudang sumber bahan baku" : "Same as ingredient source warehouse"}</span>
                   </label>
                 </div>
               </div>
@@ -680,7 +680,7 @@ export default function ManufacturingOrdersPage() {
             {/* Batch Count & Capacity Calculation */}
             <div className="grid-2" style={{ gap: '14px', alignItems: 'center' }}>
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label" style={{ fontWeight: 600 }}>Jumlah Batch Dimasak *</label>
+                <label className="form-label" style={{ fontWeight: 600 }}>{locale === 'id' ? "Jumlah Batch Dimasak *" : "Number of Batches to Cook *"}</label>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <input
                     type="number"
@@ -702,7 +702,7 @@ export default function ManufacturingOrdersPage() {
                       type="button"
                       className="btn btn-secondary btn-sm"
                       onClick={() => setFormData((prev) => ({ ...prev, batchCount: enrichedBom.maxBatchesAvailable }))}
-                      title="Setel ke jumlah batch maksimal yang dapat dibuat dari stok saat ini"
+                      title={locale === 'id' ? "Setel ke jumlah batch maksimal yang dapat dibuat dari stok saat ini" : "Set to the maximum batches possible from current stock"}
                       style={{ whiteSpace: 'nowrap', fontWeight: 600 }}
                     >
                       Max ({enrichedBom.maxBatchesAvailable})
@@ -724,13 +724,13 @@ export default function ManufacturingOrdersPage() {
                 >
                   <div style={{ fontWeight: 700, color: enrichedBom.maxBatchesAvailable > 0 ? 'var(--color-success, #059669)' : 'var(--color-danger, #dc2626)' }}>
                     {enrichedBom.maxBatchesAvailable > 0
-                      ? `Kapasitas: Maksimal ${enrichedBom.maxBatchesAvailable} Batch`
-                      : 'Stok Kurang untuk 1 Batch'}
+                      ? (locale === 'id' ? `Kapasitas: Maksimal ${enrichedBom.maxBatchesAvailable} Batch` : `Capacity: Max ${enrichedBom.maxBatchesAvailable} Batches`)
+                      : (locale === 'id' ? 'Stok Kurang untuk 1 Batch' : 'Insufficient Stock for 1 Batch')}
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
                     {enrichedBom.bottleneckItem
-                      ? `Dibatasi oleh: ${enrichedBom.bottleneckItem.product?.name || 'Bahan'} (sisa ${enrichedBom.bottleneckItem.availableStock ?? 0} ${enrichedBom.bottleneckItem.uom?.code || ''})`
-                      : 'Semua bahan baku tersedia dengan cukup.'}
+                      ? `${locale === 'id' ? 'Dibatasi oleh' : 'Limited by'}: ${enrichedBom.bottleneckItem.product?.name || (locale === 'id' ? 'Bahan' : 'Ingredient')} (${locale === 'id' ? 'sisa' : 'remaining'} ${enrichedBom.bottleneckItem.availableStock ?? 0} ${enrichedBom.bottleneckItem.uom?.code || ''})`
+                      : (locale === 'id' ? 'Semua bahan baku tersedia dengan cukup.' : 'All raw materials are sufficiently available.')}
                   </div>
                 </div>
               )}
@@ -741,11 +741,11 @@ export default function ManufacturingOrdersPage() {
               <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <div style={{ fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                    Ketersediaan Bahan Baku di Gudang Sumber ({formData.batchCount}x Batch):
+                    {locale === 'id' ? 'Ketersediaan Bahan Baku di Gudang Sumber' : 'Raw Material Availability in Source Warehouse'} ({formData.batchCount}x Batch):
                   </div>
                   {loadingBomDetail && (
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      Memeriksa saldo stok...
+                      {locale === 'id' ? "Memeriksa saldo stok..." : "Checking stock balance..."}
                     </span>
                   )}
                 </div>
@@ -754,11 +754,11 @@ export default function ManufacturingOrdersPage() {
                   <table className="data-table" style={{ fontSize: '12px' }}>
                     <thead>
                       <tr>
-                        <th>Bahan Baku</th>
-                        <th>Kebutuhan 1x</th>
-                        <th>Total Butuh ({formData.batchCount}x)</th>
-                        <th>Sisa Stok Tersedia</th>
-                        <th>Status Stok</th>
+                        <th>{locale === 'id' ? "Bahan Baku" : "Ingredient"}</th>
+                        <th>{locale === 'id' ? 'Kebutuhan 1x' : 'Per Batch'}</th>
+                        <th>{locale === 'id' ? 'Total Butuh' : 'Total Required'} ({formData.batchCount}x)</th>
+                        <th>{locale === 'id' ? "Sisa Stok Tersedia" : "Available Stock"}</th>
+                        <th>{locale === 'id' ? "Status Stok" : "Stock Status"}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -793,10 +793,10 @@ export default function ManufacturingOrdersPage() {
                               {hasEnough === null ? (
                                 <span className="badge badge-neutral">-</span>
                               ) : hasEnough ? (
-                                <span className="badge badge-success">Cukup</span>
+                                <span className="badge badge-success">{locale === 'id' ? 'Cukup' : 'Sufficient'}</span>
                               ) : (
                                 <span className="badge badge-danger">
-                                  Kurang: -{shortage.toFixed(2)} {uomCode}
+                                  {locale === 'id' ? 'Kurang' : 'Short'}: -{shortage.toFixed(2)} {uomCode}
                                 </span>
                               )}
                             </td>
@@ -809,10 +809,10 @@ export default function ManufacturingOrdersPage() {
 
                 {/* Expected Outputs */}
                 <div style={{ marginTop: '12px', borderTop: '1px solid var(--border-subtle)', paddingTop: '8px' }}>
-                  <strong>Hasil Produksi Masuk (MANUFACTURE_IN):</strong>
+                  <strong>{locale === 'id' ? "Hasil Produksi Masuk (MANUFACTURE_IN):" : "Production Output (MANUFACTURE_IN):"}</strong>
                   {selectedBom.expenseOnCompletion ? (
                     <div style={{ color: 'var(--color-warning, #B45309)', fontWeight: 600, marginTop: '2px' }}>
-                      Habis Pakai di Meja (Direct-to-Floor Expense — Tanpa menambah stok jualan)
+                      {locale === 'id' ? "Habis Pakai di Meja (Direct-to-Floor Expense — Tanpa menambah stok jualan)" : "Table Consumable (Direct-to-Floor Expense — does not add sellable stock)"}
                     </div>
                   ) : (
                     <ul style={{ margin: '4px 0 0 18px', padding: 0 }}>
@@ -836,15 +836,15 @@ export default function ManufacturingOrdersPage() {
                 checked={formData.executeImmediately}
                 onChange={(e) => setFormData((prev) => ({ ...prev, executeImmediately: e.target.checked }))}
               />
-              Langsung Selesaikan & Potong Stok Bahan Sekarang (1-Click Complete)
+              {locale === 'id' ? "Langsung Selesaikan & Potong Stok Bahan Sekarang (1-Click Complete)" : "Complete & Deduct Ingredient Stock Now (1-Click Complete)"}
             </label>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Catatan Dapur (Opsional)</label>
+              <label className="form-label">{locale === 'id' ? "Catatan Dapur (Opsional)" : "Kitchen Notes (Optional)"}</label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="Contoh: Batch persiapan shift pagi..."
+                placeholder={locale === 'id' ? "Contoh: Batch persiapan shift pagi..." : "Example: Morning shift prep batch..."}
                 value={formData.notes}
                 onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
               />
@@ -852,14 +852,14 @@ export default function ManufacturingOrdersPage() {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' }}>
               <button type="button" onClick={() => setModalOpen(false)} className="btn btn-secondary">
-                Batal
+                {locale === 'id' ? "Batal" : "Cancel"}
               </button>
               <button type="submit" disabled={isSubmitting} className="btn btn-primary">
                 {isSubmitting
-                  ? 'Memproses...'
+                  ? (locale === 'id' ? 'Memproses...' : 'Processing...')
                   : formData.executeImmediately
-                  ? 'Eksekusi & Selesaikan Produksi'
-                  : 'Simpan sebagai Draft MO'}
+                  ? (locale === 'id' ? 'Eksekusi & Selesaikan Produksi' : 'Execute & Complete Production')
+                  : (locale === 'id' ? 'Simpan sebagai Draft MO' : 'Save as Draft MO')}
               </button>
             </div>
           </form>
@@ -876,10 +876,10 @@ export default function ManufacturingOrdersPage() {
                   Detail Produksi: {selectedOrder.moNumber}
                 </h2>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0', display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-                  <span>Resep: <strong>{selectedOrder.bom?.name}</strong> ({selectedOrder.batchMultiplier}x Batch)</span>
+                  <span>{locale === 'id' ? "Resep:" : "Recipe:"} <strong>{selectedOrder.bom?.name}</strong> ({selectedOrder.batchMultiplier}x Batch)</span>
                   <span>Status: <strong className="badge badge-neutral">{selectedOrder.status}</strong></span>
-                  <span>Gudang Asal: <strong>{selectedOrder.sourceWarehouse?.name || selectedOrder.warehouse?.name}</strong></span>
-                  <span>Gudang Hasil: <strong>{selectedOrder.destinationWarehouse?.name || selectedOrder.warehouse?.name}</strong></span>
+                  <span>{locale === 'id' ? "Gudang Asal:" : "Source Warehouse:"} <strong>{selectedOrder.sourceWarehouse?.name || selectedOrder.warehouse?.name}</strong></span>
+                  <span>{locale === 'id' ? "Gudang Hasil:" : "Output Warehouse:"} <strong>{selectedOrder.destinationWarehouse?.name || selectedOrder.warehouse?.name}</strong></span>
                 </div>
               </div>
               <button type="button" onClick={() => setSelectedOrder(null)} className="btn btn-ghost btn-sm">
@@ -918,7 +918,7 @@ export default function ManufacturingOrdersPage() {
 
               <div>
                 <h4 style={{ fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}>
-                  Rincian Produk Hasil Produksi & Alokasi Biaya (Multi-Output)
+                  {locale === 'id' ? "Rincian Produk Hasil Produksi & Alokasi Biaya (Multi-Output)" : "Production Output Details & Cost Allocation (Multi-Output)"}
                 </h4>
                 <table className="data-table" style={{ fontSize: '12px' }}>
                   <thead>

@@ -210,7 +210,7 @@ export default function PromotionSimulatorPage() {
 
   const handleRunSimulation = async () => {
     if (cartLines.length === 0) {
-      setSimError('Tambahkan minimal 1 item ke keranjang belanja uji coba.');
+      setSimError((locale === 'id' ? 'Tambahkan minimal 1 item ke keranjang belanja uji coba.' : 'Add at least 1 item to the test cart.'));
       return;
     }
 
@@ -279,7 +279,7 @@ export default function PromotionSimulatorPage() {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Link href="/promotions" style={{ color: 'var(--text-muted)', fontSize: '13px', textDecoration: 'none' }}>
-              &larr; Kembali ke Daftar Promosi
+              ← {(locale === 'id' ? "Kembali ke Daftar Promosi" : "Back to Promotions")}
             </Link>
           </div>
           <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -313,7 +313,7 @@ export default function PromotionSimulatorPage() {
                   options={outlets.map((o) => ({ value: o.id, label: `${o.name}` }))}
                   value={outletId}
                   onChange={(val) => setOutletId(val)}
-                  placeholder="-- Pilih Outlet --"
+                  placeholder={locale === 'id' ? "-- Pilih Outlet --" : "-- Select Outlet --"}
                 />
               </div>
 
@@ -323,7 +323,7 @@ export default function PromotionSimulatorPage() {
                   options={salesChannels.map((c) => ({ value: c.id, label: `${c.name}` }))}
                   value={salesChannelId}
                   onChange={(val) => setSalesChannelId(val)}
-                  placeholder="-- Pilih Channel --"
+                  placeholder={locale === 'id' ? "-- Pilih Channel --" : "-- Select Channel --"}
                 />
               </div>
             </div>
@@ -345,7 +345,7 @@ export default function PromotionSimulatorPage() {
                       setMemberTierId(targetCust.memberLevelId);
                     }
                   }}
-                  placeholder="-- Pelanggan Walk-In / Tamu --"
+                  placeholder={locale === 'id' ? "-- Pelanggan Walk-In / Tamu --" : "-- Walk-In Customer / Guest --"}
                 />
               </div>
 

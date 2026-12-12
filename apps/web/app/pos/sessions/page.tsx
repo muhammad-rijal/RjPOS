@@ -1546,7 +1546,7 @@ export default function PosSessionsPage() {
 
                       <div className="report-scroll-container">
                         {(xReportData?.transactions || []).length === 0 ? (
-                          <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>Belum ada transaksi</div>
+                          <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Belum ada transaksi" : "No transactions yet"}</div>
                         ) : (
                           xReportData.transactions.map((tx: any, idx: number) => (
                             <div key={idx} style={{ borderBottom: idx < xReportData.transactions.length - 1 ? '2px solid #cbd5e1' : 'none', padding: '8px 10px', background: idx % 2 === 0 ? '#ffffff' : 'var(--bg-card-subtle)', pageBreakInside: 'avoid' }}>
@@ -1554,7 +1554,7 @@ export default function PosSessionsPage() {
                                 <div>
                                   <strong style={{ color: 'var(--text-main)', fontFamily: 'var(--font-mono)', fontSize: '11px' }}>#{idx + 1} {tx.orderNumber}</strong>
                                   <span style={{ color: 'var(--text-muted)', marginLeft: '8px' }}>• Waktu: <strong>{fmtDateTime(tx.createdAt)}</strong></span>
-                                  <span style={{ color: 'var(--text-muted)', marginLeft: '8px' }}>• Pelanggan: <strong>{tx.customerName || 'Umum'}</strong></span>
+                                  <span style={{ color: 'var(--text-muted)', marginLeft: '8px' }}>{locale === 'id' ? "• Pelanggan:" : "• Customer:"} <strong>{tx.customerName || 'Umum'}</strong></span>
                                 </div>
                                 <div style={{ textAlign: 'right' }}>
                                   <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '2px 6px', borderRadius: '4px', fontWeight: 700, fontSize: '9px' }}>
@@ -1612,14 +1612,14 @@ export default function PosSessionsPage() {
                   {/* Signatures */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', textAlign: 'center', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #e2e8f0', fontSize: '11px' }}>
                     <div>
-                      <div style={{ fontWeight: 600, color: 'var(--text-muted)' }}>Kasir / Petugas</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{locale === 'id' ? "Kasir / Petugas" : "Cashier / Staff"}</div>
                       <div style={{ height: '40px' }} />
                       <div style={{ borderTop: '1px solid #94a3b8', paddingTop: '2px', fontWeight: 700 }}>
                         {selectedSession.cashier?.displayName || 'Kasir'}
                       </div>
                     </div>
                     <div>
-                      <div style={{ fontWeight: 600, color: 'var(--text-muted)' }}>Supervisor Toko</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{locale === 'id' ? "Supervisor Toko" : "Store Supervisor"}</div>
                       <div style={{ height: '40px' }} />
                       <div style={{ borderTop: '1px solid #94a3b8', paddingTop: '2px', fontWeight: 700 }}>
                         {selectedSession.supervisorApprovedBy?.displayName || 'Supervisor'}
@@ -1880,7 +1880,7 @@ export default function PosSessionsPage() {
                           const occupiedName = activeSess?.cashier?.displayName || activeSess?.cashier?.email || (locale === 'id' ? 'Kasir Lain' : 'Other Cashier');
                           return (
                             <option key={r.id} value={r.id} disabled={isOccupied}>
-                              {r.name} ({r.code}) {isOccupied ? `— Sedang Digunakan (${occupiedName})` : `— ${locale === 'id' ? 'Tersedia' : 'Available'}`}
+                              {r.name} ({r.code}) {isOccupied ? (locale === 'id' ? `— Sedang Digunakan (${occupiedName})` : `— In Use (${occupiedName})`) : `— ${locale === 'id' ? 'Tersedia' : 'Available'}`}
                             </option>
                           );
                         })}
@@ -2168,7 +2168,7 @@ export default function PosSessionsPage() {
             {/* Modal Footer */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', marginTop: '14px' }}>
               <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Klik salah satu baris order untuk melihat atau menutup rincian item belanja.
+                {locale === 'id' ? "Klik salah satu baris order untuk melihat atau menutup rincian item belanja." : "Click an order row to view or collapse its item details."}
               </div>
               <button type="button" className="btn btn-secondary" onClick={() => setOrderDetailModalOpen(false)}>
                 {locale === 'id' ? 'Tutup Rincian' : 'Close'}

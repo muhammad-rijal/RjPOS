@@ -503,7 +503,7 @@ export default function SettingsPage() {
         setApprovalSettings((prev) => sanitizeApprovalSettings(appRes, prev));
       }
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memuat data pengaturan');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memuat data pengaturan' : 'Failed to load settings'));
     } finally {
       setLoading(false);
     }
@@ -569,7 +569,7 @@ export default function SettingsPage() {
       await api.put('/company/smtp-config', smtpForm);
       showNotification('success', 'Konfigurasi SMTP & Kebijakan 2FA berhasil disimpan!');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan konfigurasi SMTP');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan konfigurasi SMTP' : 'Failed to save SMTP configuration'));
     } finally {
       setIsSavingSmtp(false);
     }
@@ -577,7 +577,7 @@ export default function SettingsPage() {
 
   const handleTestSmtp = async () => {
     if (!testRecipientEmail || !testRecipientEmail.includes('@')) {
-      showNotification('error', 'Masukkan alamat email penerima uji coba yang valid');
+      showNotification('error', (locale === 'id' ? 'Masukkan alamat email penerima uji coba yang valid' : 'Enter a valid test recipient email address'));
       return;
     }
 
@@ -586,7 +586,7 @@ export default function SettingsPage() {
       const res = await api.post<any>('/company/smtp-config/test', { testRecipientEmail });
       showNotification('success', res?.message || 'Email uji coba berhasil dikirim!');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal mengirim email uji coba. Periksa host, port, dan kredensial.');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengirim email uji coba. Periksa host, port, dan kredensial.' : 'Failed to send test email. Check host, port, and credentials.'));
     } finally {
       setIsTestingSmtp(false);
     }
@@ -798,7 +798,7 @@ export default function SettingsPage() {
       setEditingTaxId(null);
       loadAllSettings();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan pajak');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan pajak' : 'Failed to save tax'));
     }
   };
 
@@ -863,7 +863,7 @@ export default function SettingsPage() {
       setEditingPmId(null);
       loadAllSettings();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan metode pembayaran');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan metode pembayaran' : 'Failed to save payment method'));
     }
   };
 
@@ -926,7 +926,7 @@ export default function SettingsPage() {
       setEditingTermId(null);
       loadAllSettings();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan syarat pembayaran');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan syarat pembayaran' : 'Failed to save payment term'));
     }
   };
 
@@ -993,7 +993,7 @@ export default function SettingsPage() {
       setEditingChannelId(null);
       loadAllSettings();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan channel penjualan');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan channel penjualan' : 'Failed to save sales channel'));
     }
   };
 
@@ -1129,13 +1129,13 @@ export default function SettingsPage() {
                   {locale === 'id' ? 'Hirarki Evaluasi Stok Minus:' : 'Evaluation Order:'}
                 </span>
                 <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '4px 8px' }}>
-                  1️⃣ Outlet Policy (Override)
+                  {locale === 'id' ? '1️⃣ Kebijakan Outlet (Override)' : '1️⃣ Outlet Policy (Override)'}
                 </span>
                 <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '4px 8px' }}>
-                  2️⃣ Product Policy (Override)
+                  {locale === 'id' ? '2️⃣ Kebijakan Produk (Override)' : '2️⃣ Product Policy (Override)'}
                 </span>
                 <span className="badge badge-primary" style={{ fontSize: '11px', padding: '4px 8px', fontWeight: 700 }}>
-                  3️⃣ Global Company Policy (Setting Ini)
+                  {locale === 'id' ? "3️⃣ Global Company Policy (Setting Ini)" : "3️⃣ Global Company Policy (This Setting)"}
                 </span>
               </div>
             </div>
@@ -1226,7 +1226,7 @@ export default function SettingsPage() {
                       rows={3}
                       value={companyProfile.address}
                       onChange={(e) => setCompanyProfile((p) => ({ ...p, address: e.target.value }))}
-                      placeholder="Alamat kantor pusat..."
+                      placeholder={locale === 'id' ? "Alamat kantor pusat..." : "Head office address..."}
                     />
                   </div>
                 </div>
@@ -1357,9 +1357,9 @@ export default function SettingsPage() {
                       value={companyProfile.allocationPolicy}
                       onChange={(e) => setCompanyProfile((p) => ({ ...p, allocationPolicy: e.target.value as any }))}
                     >
-                      <option value="FIFO">FIFO (First In First Out - Masuk Pertama Keluar Pertama)</option>
-                      <option value="FEFO">FEFO (First Expired First Out - Kedaluwarsa Terdekat Keluar Pertama)</option>
-                      <option value="LIFO">LIFO (Last In First Out - Masuk Terakhir Keluar Pertama)</option>
+                      <option value="FIFO">{locale === 'id' ? "FIFO (First In First Out - Masuk Pertama Keluar Pertama)" : "FIFO (First In First Out)"}</option>
+                      <option value="FEFO">{locale === 'id' ? "FEFO (First Expired First Out - Kedaluwarsa Terdekat Keluar Pertama)" : "FEFO (First Expired First Out)"}</option>
+                      <option value="LIFO">{locale === 'id' ? "LIFO (Last In First Out - Masuk Terakhir Keluar Pertama)" : "LIFO (Last In First Out)"}</option>
                     </select>
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
                       {locale === 'id'
@@ -1406,7 +1406,7 @@ export default function SettingsPage() {
               }}
               className="btn btn-primary btn-sm"
             >
-              + Tambah Pajak
+              {locale === 'id' ? "+ Tambah Pajak" : "+ Add Tax"}
             </button>
           </div>
 
@@ -1431,12 +1431,12 @@ export default function SettingsPage() {
                     <td>
                       {tx.scope === 'SALES' && (
                         <span className="badge" style={{ backgroundColor: '#E0F2FE', color: '#0369A1', fontWeight: 700 }}>
-                          Penjualan (Sales)
+                          {locale === 'id' ? "Penjualan (Sales)" : "Sales"}
                         </span>
                       )}
                       {tx.scope === 'PURCHASE' && (
                         <span className="badge" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', fontWeight: 700 }}>
-                          Pembelian (Purchase)
+                          {locale === 'id' ? "Pembelian (Purchase)" : "Purchase"}
                         </span>
                       )}
                       {(!tx.scope || tx.scope === 'BOTH') && (
@@ -1448,7 +1448,7 @@ export default function SettingsPage() {
                     <td><span className="badge badge-primary">{tx.rate}%</span></td>
                     <td>
                       <span className="badge badge-neutral">
-                        {tx.type === 'INCLUSIVE' ? 'Inclusive (Termasuk Harga)' : 'Exclusive (Di Luar Harga)'}
+                        {tx.type === 'INCLUSIVE' ? (locale === 'id' ? 'Inclusive (Termasuk Harga)' : 'Inclusive (Included in Price)') : (locale === 'id' ? 'Exclusive (Di Luar Harga)' : 'Exclusive (Added to Price)')}
                       </span>
                     </td>
                     <td>
@@ -1476,7 +1476,7 @@ export default function SettingsPage() {
                           onClick={() => handleDeleteTax(tx)}
                           title={locale === 'id' ? 'Hapus Pajak' : 'Delete Tax'}
                         >
-                          Hapus
+                          {locale === 'id' ? "Hapus" : "Delete"}
                         </button>
                       </div>
                     </td>
@@ -1503,9 +1503,9 @@ export default function SettingsPage() {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 style={{ fontSize: '18px' }}>Metode Pembayaran Kasir (Tender Types)</h2>
+              <h2 style={{ fontSize: '18px' }}>{locale === 'id' ? "Metode Pembayaran Kasir (Tender Types)" : "Cashier Payment Methods (Tender Types)"}</h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Aktifkan tender pembayaran multi-metode (Cash, EDC Card, QRIS Dinamis/Statis, Transfer Bank).
+                {locale === 'id' ? "Aktifkan tender pembayaran multi-metode (Cash, EDC Card, QRIS Dinamis/Statis, Transfer Bank)." : "Enable multi-method payment tenders (Cash, EDC Card, Dynamic/Static QRIS, Bank Transfer)."}
               </p>
             </div>
             <button
@@ -1517,7 +1517,7 @@ export default function SettingsPage() {
               }}
               className="btn btn-primary btn-sm"
             >
-              + Tambah Metode
+              {locale === 'id' ? "+ Tambah Metode" : "+ Add Method"}
             </button>
           </div>
 
@@ -1575,7 +1575,7 @@ export default function SettingsPage() {
                           onClick={() => handleDeletePaymentMethod(pm)}
                           title={locale === 'id' ? 'Hapus Metode' : 'Delete Method'}
                         >
-                          Hapus
+                          {locale === 'id' ? "Hapus" : "Delete"}
                         </button>
                       </div>
                     </td>
@@ -1602,9 +1602,9 @@ export default function SettingsPage() {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 style={{ fontSize: '18px' }}>Syarat Pembayaran & Jatuh Tempo (Payment Terms)</h2>
+              <h2 style={{ fontSize: '18px' }}>{locale === 'id' ? "Syarat Pembayaran & Jatuh Tempo (Payment Terms)" : "Payment Terms & Due Dates"}</h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Konfigurasi durasi termin kredit (Cash, NET 7 Hari, NET 30 Hari) untuk pelanggan kredit dan supplier.
+                {locale === 'id' ? "Konfigurasi durasi termin kredit (Cash, NET 7 Hari, NET 30 Hari) untuk pelanggan kredit dan supplier." : "Configure credit term durations (Cash, NET 7 Days, NET 30 Days) for credit customers and suppliers."}
               </p>
             </div>
             <button
@@ -1616,7 +1616,7 @@ export default function SettingsPage() {
               }}
               className="btn btn-primary btn-sm"
             >
-              + Tambah Syarat Bayar
+              {locale === 'id' ? "+ Tambah Syarat Bayar" : "+ Add Payment Term"}
             </button>
           </div>
 
@@ -1653,7 +1653,7 @@ export default function SettingsPage() {
                             className="btn btn-ghost btn-sm"
                             style={{ padding: '4px 8px', fontSize: '12px' }}
                             onClick={() => handleEditPaymentTerm(pt)}
-                            title="Edit Syarat Bayar"
+                            title={locale === 'id' ? "Edit Syarat Bayar" : "Edit Payment Term"}
                           >
                             Edit
                           </button>
@@ -1664,7 +1664,7 @@ export default function SettingsPage() {
                             onClick={() => handleDeletePaymentTerm(pt)}
                             title={locale === 'id' ? 'Hapus Syarat Bayar' : 'Delete Payment Term'}
                           >
-                            Hapus
+                            {locale === 'id' ? "Hapus" : "Delete"}
                           </button>
                         </div>
                       </td>
@@ -1692,9 +1692,9 @@ export default function SettingsPage() {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 style={{ fontSize: '18px' }}>Channel Penjualan & Markup Harga</h2>
+              <h2 style={{ fontSize: '18px' }}>{locale === 'id' ? "Channel Penjualan & Markup Harga" : "Sales Channels & Price Markup"}</h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Konfigurasi markup harga otomatis berdasarkan channel penjualan (Dine In, Take Away, ShopeeFood, GrabFood).
+                {locale === 'id' ? "Konfigurasi markup harga otomatis berdasarkan channel penjualan (Dine In, Take Away, ShopeeFood, GrabFood)." : "Configure automatic price markup per sales channel (Dine In, Take Away, ShopeeFood, GrabFood)."}
               </p>
             </div>
             <button
@@ -1706,7 +1706,7 @@ export default function SettingsPage() {
               }}
               className="btn btn-primary btn-sm"
             >
-              + Tambah Channel
+              {locale === 'id' ? "+ Tambah Channel" : "+ Add Channel"}
             </button>
           </div>
 
@@ -1777,7 +1777,7 @@ export default function SettingsPage() {
                             onClick={() => handleDeleteChannel(ot)}
                             title={locale === 'id' ? 'Hapus Channel' : 'Delete Channel'}
                           >
-                            Hapus
+                            {locale === 'id' ? "Hapus" : "Delete"}
                           </button>
                         </div>
                       </td>
@@ -3063,7 +3063,7 @@ export default function SettingsPage() {
                 </p>
               </div>
               <span className={`badge ${smtpForm.twoFactorMode === 'DISABLED' ? 'badge-neutral' : 'badge-success'}`}>
-                Status: {smtpForm.twoFactorMode === 'DISABLED' ? '2FA Nonaktif' : '2FA Aktif'}
+                Status: {smtpForm.twoFactorMode === 'DISABLED' ? (locale === 'id' ? '2FA Nonaktif' : '2FA Disabled') : (locale === 'id' ? '2FA Aktif' : '2FA Enabled')}
               </span>
             </div>
 
@@ -3083,16 +3083,16 @@ export default function SettingsPage() {
                   <option value="ENFORCED_ALL">{locale === 'id' ? 'ENFORCED_ALL (Wajib untuk Seluruh Pengguna Organisasi)' : 'ENFORCED_ALL (Enforced for All Organization Users)'}</option>
                 </select>
                 <p style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '6px', lineHeight: 1.4 }}>
-                  {smtpForm.twoFactorMode === 'DISABLED' && 'Pengguna masuk hanya dengan email dan password tanpa perlu verifikasi email.'}
-                  {smtpForm.twoFactorMode === 'OPTIONAL' && 'Admin dapat mengaktifkan 2FA per individu di menu Pengguna & Hak Akses.'}
+                  {smtpForm.twoFactorMode === 'DISABLED' && (locale === 'id' ? 'Pengguna masuk hanya dengan email dan password tanpa perlu verifikasi email.' : 'Users sign in with email and password only, without email verification.')}
+                  {smtpForm.twoFactorMode === 'OPTIONAL' && (locale === 'id' ? 'Admin dapat mengaktifkan 2FA per individu di menu Pengguna & Hak Akses.' : 'Admins can enable 2FA per user in Users & Access.')}
                   {smtpForm.twoFactorMode === 'ENFORCED_ADMIN' && 'Akun administratif wajib verifikasi OTP, sedangkan kasir/staff operasional login cepat.'}
-                  {smtpForm.twoFactorMode === 'ENFORCED_ALL' && 'Semua staf dan kasir wajib memasukkan kode OTP email pada setiap login baru.'}
+                  {smtpForm.twoFactorMode === 'ENFORCED_ALL' && (locale === 'id' ? 'Semua staf dan kasir wajib memasukkan kode OTP email pada setiap login baru.' : 'All staff and cashiers must enter an email OTP code on every new login.')}
                 </p>
               </div>
 
               <div className="form-group">
                 <label className="form-label" style={{ fontWeight: 700 }}>
-                  Masa Berlaku Kode OTP (Menit)
+                  {locale === 'id' ? "Masa Berlaku Kode OTP (Menit)" : "OTP Code Validity (Minutes)"}
                 </label>
                 <input
                   type="number"
@@ -3103,7 +3103,7 @@ export default function SettingsPage() {
                   onChange={(e) => setSmtpForm((p) => ({ ...p, otpExpiryMinutes: parseInt(e.target.value) || 10 }))}
                 />
                 <p style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Waktu kedaluwarsa kode 6-digit sebelum pengguna harus meminta kirim ulang (disarankan 5–15 menit).
+                  {locale === 'id' ? "Waktu kedaluwarsa kode 6-digit sebelum pengguna harus meminta kirim ulang (disarankan 5–15 menit)." : "Expiry time of the 6-digit code before the user must request a resend (5–15 minutes recommended)."}
                 </p>
               </div>
 
@@ -3136,7 +3136,7 @@ export default function SettingsPage() {
                     </span>
                   </div>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                    Jika diaktifkan, pembuatan faktur penjualan TOP / piutang wajib memverifikasi kode OTP yang dikirim ke email pelanggan. Jika dinonaktifkan (default), faktur TOP dapat langsung diproses tanpa meminta OTP.
+                    {locale === 'id' ? "Jika diaktifkan, pembuatan faktur penjualan TOP / piutang wajib memverifikasi kode OTP yang dikirim ke email pelanggan. Jika dinonaktifkan (default), faktur TOP dapat langsung diproses tanpa meminta OTP." : "When enabled, creating TOP / receivable sales invoices requires verifying an OTP sent to the customer's email. When disabled (default), TOP invoices are processed directly without OTP."}
                   </p>
                 </div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', flexShrink: 0 }}>
@@ -3147,7 +3147,7 @@ export default function SettingsPage() {
                     style={{ width: '18px', height: '18px', cursor: 'pointer' }}
                   />
                   <span style={{ fontSize: '13px', fontWeight: 600 }}>
-                    {smtpForm.topOtpEnabled ? 'Aktif' : 'Nonaktif'}
+                    {smtpForm.topOtpEnabled ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
                   </span>
                 </label>
               </div>
@@ -3160,7 +3160,7 @@ export default function SettingsPage() {
               <div>
                 <h2 style={{ fontSize: '18px', margin: 0 }}>{locale === 'id' ? 'Konfigurasi Server Email SMTP' : 'Email SMTP Server Configuration'}</h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Pengaturan koneksi SMTP server untuk pengiriman email OTP 2FA, otorisasi transaksi, dan notifikasi sistem.
+                  {locale === 'id' ? "Pengaturan koneksi SMTP server untuk pengiriman email OTP 2FA, otorisasi transaksi, dan notifikasi sistem." : "SMTP server connection settings for 2FA OTP emails, transaction authorization, and system notifications."}
                 </p>
               </div>
             </div>
@@ -3194,7 +3194,7 @@ export default function SettingsPage() {
                   <input
                     type="text"
                     className="form-input"
-                    placeholder="nama@domain.com"
+                    placeholder={locale === 'id' ? "nama@domain.com" : "name@domain.com"}
                     value={smtpForm.username}
                     onChange={(e) => setSmtpForm((p) => ({ ...p, username: e.target.value }))}
                   />
@@ -3223,7 +3223,7 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Nama Pengirim (Sender Display Name)</label>
+                  <label className="form-label">{locale === 'id' ? "Nama Pengirim (Sender Display Name)" : "Sender Display Name"}</label>
                   <input
                     type="text"
                     className="form-input"
@@ -3251,7 +3251,7 @@ export default function SettingsPage() {
                   className="btn btn-primary"
                   disabled={isSavingSmtp}
                 >
-                  {isSavingSmtp ? 'Menyimpan...' : 'Simpan Konfigurasi Keamanan & SMTP'}
+                  {isSavingSmtp ? 'Menyimpan...' : (locale === 'id' ? 'Simpan Konfigurasi Keamanan & SMTP' : 'Save Security & SMTP Configuration')}
                 </button>
               </div>
             </form>
@@ -3261,9 +3261,9 @@ export default function SettingsPage() {
           <div className="card" style={{ background: 'var(--bg-subtle)' }}>
             <div className="card-header">
               <div>
-                <h3 style={{ fontSize: '16px', margin: 0 }}>Uji Coba Pengiriman Email (Live SMTP Test)</h3>
+                <h3 style={{ fontSize: '16px', margin: 0 }}>{locale === 'id' ? "Uji Coba Pengiriman Email (Live SMTP Test)" : "Email Delivery Test (Live SMTP Test)"}</h3>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Kirimkan pesan uji coba untuk memverifikasi apakah server SMTP Anda dapat mengirimkan email dengan sukses.
+                  {locale === 'id' ? "Kirimkan pesan uji coba untuk memverifikasi apakah server SMTP Anda dapat mengirimkan email dengan sukses." : "Send a test message to verify that your SMTP server can deliver email successfully."}
                 </p>
               </div>
             </div>
@@ -3272,7 +3272,7 @@ export default function SettingsPage() {
               <input
                 type="email"
                 className="form-input"
-                placeholder="Masukkan email penerima uji coba (cth: admin@perusahaan.com)"
+                placeholder={locale === 'id' ? "Masukkan email penerima uji coba (cth: admin@perusahaan.com)" : "Enter test recipient email (e.g. admin@company.com)"}
                 style={{ maxWidth: '380px', flex: 1 }}
                 value={testRecipientEmail}
                 onChange={(e) => setTestRecipientEmail(e.target.value)}
@@ -3283,7 +3283,7 @@ export default function SettingsPage() {
                 disabled={isTestingSmtp}
                 className="btn btn-secondary"
               >
-                {isTestingSmtp ? 'Mengirim Email...' : 'Kirim Email Uji Coba'}
+                {isTestingSmtp ? 'Mengirim Email...' : (locale === 'id' ? 'Kirim Email Uji Coba' : 'Send Test Email')}
               </button>
             </div>
           </div>
@@ -3371,14 +3371,14 @@ export default function SettingsPage() {
                     }}
                   >
                     <option value="ALL">{locale === 'id' ? 'Semua Tipe Dokumen' : 'All Document Types'}</option>
-                    <option value="SALES_INVOICE">Faktur Penjualan (INV)</option>
-                    <option value="PURCHASE_ORDER">Pesanan Pembelian (PO)</option>
-                    <option value="STOCK_TRANSFER">Transfer Stok (TRF)</option>
-                    <option value="STOCK_ADJUSTMENT">Penyesuaian Stok (ADJ)</option>
-                    <option value="STOCK_OPNAME">Stock Opname (OPN)</option>
-                    <option value="STOCK_RECEIPT">Penerimaan Barang (GRN)</option>
-                    <option value="CREDIT_NOTE">Nota Kredit (CRN)</option>
-                    <option value="SALES_RETURN">Retur Penjualan (RET)</option>
+                    <option value="SALES_INVOICE">{locale === 'id' ? "Faktur Penjualan (INV)" : "Sales Invoice (INV)"}</option>
+                    <option value="PURCHASE_ORDER">{locale === 'id' ? "Pesanan Pembelian (PO)" : "Purchase Order (PO)"}</option>
+                    <option value="STOCK_TRANSFER">{locale === 'id' ? "Transfer Stok (TRF)" : "Stock Transfer (TRF)"}</option>
+                    <option value="STOCK_ADJUSTMENT">{locale === 'id' ? "Penyesuaian Stok (ADJ)" : "Stock Adjustment (ADJ)"}</option>
+                    <option value="STOCK_OPNAME">{locale === 'id' ? "Stock Opname (OPN)" : "Stock Opname (OPN)"}</option>
+                    <option value="STOCK_RECEIPT">{locale === 'id' ? "Penerimaan Barang (GRN)" : "Goods Receipt (GRN)"}</option>
+                    <option value="CREDIT_NOTE">{locale === 'id' ? "Nota Kredit (CRN)" : "Credit Note (CRN)"}</option>
+                    <option value="SALES_RETURN">{locale === 'id' ? "Retur Penjualan (RET)" : "Sales Return (RET)"}</option>
                   </select>
                 </div>
               </div>
@@ -3753,7 +3753,7 @@ export default function SettingsPage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder="NET 14 Hari"
+                placeholder={locale === 'id' ? "NET 14 Hari" : "NET 14 Days"}
                 value={termForm.name}
                 onChange={(e) => setTermForm((p) => ({ ...p, name: e.target.value }))}
                 required
@@ -3991,7 +3991,7 @@ export default function SettingsPage() {
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Contoh: -ID / -STORE"
+                  placeholder={locale === 'id' ? "Contoh: -ID / -STORE" : "Example: -ID / -STORE"}
                   value={sequenceForm.suffix}
                   onChange={(e) => setSequenceForm((p) => ({ ...p, suffix: e.target.value }))}
                 />

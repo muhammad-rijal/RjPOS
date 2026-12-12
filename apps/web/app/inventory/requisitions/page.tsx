@@ -174,7 +174,7 @@ export default function StockRequisitionsPage() {
         setCurrentOutletId(defaultOutlet.id);
       }
     } catch (err: any) {
-      showToast(err.message || 'Gagal memuat master data', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memuat master data' : 'Failed to load master data'), 'error');
     }
   }, [showToast, activeOutlet?.id]);
 
@@ -194,7 +194,7 @@ export default function StockRequisitionsPage() {
       setRequisitions(res.items || []);
       setTotal(res.total || 0);
     } catch (err: any) {
-      showToast(err.message || 'Gagal memuat daftar permintaan barang', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memuat daftar permintaan barang' : 'Failed to load stock requisitions'), 'error');
     } finally {
       setLoading(false);
     }
@@ -249,7 +249,7 @@ export default function StockRequisitionsPage() {
   // Open Create Form with defaults locked to activeOutlet
   const handleOpenCreate = () => {
     if (activeOutlet && activeOutlet.id === 'ALL') {
-      showToast('Silakan pilih cabang outlet aktif spesifik pada Header sebelum membuat Permintaan Barang.', 'error');
+      showToast((locale === 'id' ? 'Silakan pilih cabang outlet aktif spesifik pada Header sebelum membuat Permintaan Barang.' : 'Please select a specific active outlet in the Header before creating a Stock Requisition.'), 'error');
       return;
     }
     const initialTargetOutlet = activeOutlet?.id || currentOutletId || outlets[0]?.id || '';
@@ -303,7 +303,7 @@ export default function StockRequisitionsPage() {
   // Remove line
   const handleRemoveLine = (idx: number) => {
     if (formLines.length === 1) {
-      showToast('Permintaan minimal wajib berisi 1 baris item.', 'warning');
+      showToast((locale === 'id' ? 'Permintaan minimal wajib berisi 1 baris item.' : 'A requisition must contain at least 1 item row.'), 'warning');
       return;
     }
     setFormLines((prev) => prev.filter((_, i) => i !== idx));
@@ -342,25 +342,25 @@ export default function StockRequisitionsPage() {
   const handleSubmitRequisition = async (isDraft: boolean) => {
     setFormError('');
     if (!formSourceWhId) {
-      setFormError('Pilih gudang sumber (Distribution Center).');
-      showToast('Pilih gudang sumber (Distribution Center).', 'warning');
+      setFormError((locale === 'id' ? 'Pilih gudang sumber (Distribution Center).' : 'Select the source warehouse (Distribution Center).'));
+      showToast((locale === 'id' ? 'Pilih gudang sumber (Distribution Center).' : 'Select the source warehouse (Distribution Center).'), 'warning');
       return;
     }
     if (!formTargetWhId) {
-      setFormError('Gudang toko peminta tidak terdefinisi.');
-      showToast('Gudang toko peminta tidak terdefinisi.', 'warning');
+      setFormError((locale === 'id' ? 'Gudang toko peminta tidak terdefinisi.' : 'Requesting store warehouse is not defined.'));
+      showToast((locale === 'id' ? 'Gudang toko peminta tidak terdefinisi.' : 'Requesting store warehouse is not defined.'), 'warning');
       return;
     }
     if (formSourceWhId === formTargetWhId) {
-      setFormError('Gudang sumber dan gudang tujuan tidak boleh sama. Harap pilih gudang atau outlet yang berbeda.');
-      showToast('Gudang sumber dan gudang tujuan tidak boleh sama.', 'warning');
+      setFormError((locale === 'id' ? 'Gudang sumber dan gudang tujuan tidak boleh sama. Harap pilih gudang atau outlet yang berbeda.' : 'Source and target warehouses cannot be the same. Please choose a different warehouse or outlet.'));
+      showToast((locale === 'id' ? 'Gudang sumber dan gudang tujuan tidak boleh sama.' : 'Source and target warehouses cannot be the same.'), 'warning');
       return;
     }
 
     const validLines = formLines.filter((l) => l.productId && Number(l.qtyRequested) > 0);
     if (validLines.length === 0) {
-      setFormError('Wajib memilih produk dan kuantitas valid minimal 1 baris.');
-      showToast('Wajib memilih produk dan kuantitas valid minimal 1 baris.', 'warning');
+      setFormError((locale === 'id' ? 'Wajib memilih produk dan kuantitas valid minimal 1 baris.' : 'Select a product and valid quantity for at least 1 row.'));
+      showToast((locale === 'id' ? 'Wajib memilih produk dan kuantitas valid minimal 1 baris.' : 'Select a product and valid quantity for at least 1 row.'), 'warning');
       return;
     }
 
@@ -396,14 +396,14 @@ export default function StockRequisitionsPage() {
       showToast(
         isDraft
           ? 'Draft permintaan barang berhasil disimpan.'
-          : 'Pengajuan permintaan barang berhasil dikirim ke supervisor toko.',
+          : (locale === 'id' ? 'Pengajuan permintaan barang berhasil dikirim ke supervisor toko.' : 'Stock requisition submitted to the store supervisor.'),
         'success',
       );
       setIsCreateOpen(false);
       setFormError('');
       fetchRequisitions();
     } catch (err: any) {
-      const msg = err.message || 'Gagal membuat permintaan barang';
+      const msg = err.message || (locale === 'id' ? 'Gagal membuat permintaan barang' : 'Failed to create stock requisition');
       setFormError(msg);
       showToast(msg, 'error');
     } finally {
@@ -427,7 +427,7 @@ export default function StockRequisitionsPage() {
 
       setIsDetailOpen(true);
     } catch (err: any) {
-      showToast(err.message || 'Gagal memuat detail permintaan', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memuat detail permintaan' : 'Failed to load requisition details'), 'error');
     }
   };
 
@@ -442,7 +442,7 @@ export default function StockRequisitionsPage() {
         supervisorPin: apprRequesterPin.trim() || undefined,
       });
 
-      showToast(`Persetujuan Toko (Level 1) untuk ${detailItem.requisitionNumber} berhasil disetujui.`, 'success');
+      showToast((locale === 'id' ? `Persetujuan Toko (Level 1) untuk ${detailItem.requisitionNumber} berhasil disetujui.` : `Store approval (Level 1) for ${detailItem.requisitionNumber} approved.`), 'success');
       setIsApprRequesterModal(false);
       setApprRequesterPin('');
       setApprRequesterNotes('');
@@ -453,7 +453,7 @@ export default function StockRequisitionsPage() {
       setDetailItem(refreshed);
       fetchRequisitions();
     } catch (err: any) {
-      const msg = err.message || 'Gagal memproses persetujuan toko';
+      const msg = err.message || (locale === 'id' ? 'Gagal memproses persetujuan toko' : 'Failed to process store approval');
       setFormError(msg);
       showToast(msg, 'error');
     } finally {
@@ -477,7 +477,7 @@ export default function StockRequisitionsPage() {
         lines: linesPayload,
       });
 
-      showToast(res.message || 'Permintaan disetujui dan dokumen transfer OUT & IN berhasil diterbitkan!', 'success');
+      showToast(res.message || (locale === 'id' ? 'Permintaan disetujui dan dokumen transfer OUT & IN berhasil diterbitkan!' : 'Requisition approved and transfer OUT & IN documents issued!'), 'success');
       setIsApprSenderModal(false);
       setApprSenderNotes('');
       setFormError('');
@@ -486,7 +486,7 @@ export default function StockRequisitionsPage() {
       setDetailItem(refreshed);
       fetchRequisitions();
     } catch (err: any) {
-      const msg = err.message || 'Gagal memproses persetujuan pengirim DC';
+      const msg = err.message || (locale === 'id' ? 'Gagal memproses persetujuan pengirim DC' : 'Failed to process DC sender approval');
       setFormError(msg);
       showToast(msg, 'error');
     } finally {
@@ -497,8 +497,8 @@ export default function StockRequisitionsPage() {
   // Reject
   const handleReject = async () => {
     if (!detailItem || !rejectionReason.trim()) {
-      setFormError('Wajib mengisi alasan penolakan permintaan.');
-      showToast('Wajib mengisi alasan penolakan permintaan.', 'warning');
+      setFormError((locale === 'id' ? 'Wajib mengisi alasan penolakan permintaan.' : 'A rejection reason is required.'));
+      showToast((locale === 'id' ? 'Wajib mengisi alasan penolakan permintaan.' : 'A rejection reason is required.'), 'warning');
       return;
     }
     setFormError('');
@@ -517,7 +517,7 @@ export default function StockRequisitionsPage() {
       setDetailItem(refreshed);
       fetchRequisitions();
     } catch (err: any) {
-      const msg = err.message || 'Gagal menolak permintaan';
+      const msg = err.message || (locale === 'id' ? 'Gagal menolak permintaan' : 'Failed to reject requisition');
       setFormError(msg);
       showToast(msg, 'error');
     } finally {
@@ -531,19 +531,19 @@ export default function StockRequisitionsPage() {
       case 'DRAFT':
         return <span className="badge badge-secondary">Draft</span>;
       case 'WAITING_REQUESTER_APPROVAL':
-        return <span className="badge badge-warning">Menunggu Otorisasi Toko</span>;
+        return <span className="badge badge-warning">{locale === 'id' ? "Menunggu Otorisasi Toko" : "Awaiting Store Approval"}</span>;
       case 'WAITING_SENDER_APPROVAL':
-        return <span className="badge badge-info">Menunggu Persetujuan DC</span>;
+        return <span className="badge badge-info">{locale === 'id' ? "Menunggu Persetujuan DC" : "Awaiting DC Approval"}</span>;
       case 'APPROVED':
-        return <span className="badge badge-primary">✓ Disetujui (Dual Doc Terbit)</span>;
+        return <span className="badge badge-primary">{locale === 'id' ? "✓ Disetujui (Dual Doc Terbit)" : "✓ Approved (Dual Doc Issued)"}</span>;
       case 'PARTIALLY_FULFILLED':
-        return <span className="badge badge-warning">Sebagian Terpenuhi</span>;
+        return <span className="badge badge-warning">{locale === 'id' ? "Sebagian Terpenuhi" : "Partially Fulfilled"}</span>;
       case 'FULFILLED':
-        return <span className="badge badge-success">✓ Selesai Terpenuhi</span>;
+        return <span className="badge badge-success">{locale === 'id' ? "✓ Selesai Terpenuhi" : "✓ Fulfilled"}</span>;
       case 'REJECTED':
-        return <span className="badge badge-danger">Ditolak</span>;
+        return <span className="badge badge-danger">{locale === 'id' ? "Ditolak" : "Rejected"}</span>;
       case 'CANCELLED':
-        return <span className="badge badge-secondary">Dibatalkan</span>;
+        return <span className="badge badge-secondary">{locale === 'id' ? "Dibatalkan" : "Cancelled"}</span>;
       default:
         return <span className="badge badge-outline">{status}</span>;
     }
@@ -641,7 +641,7 @@ export default function StockRequisitionsPage() {
               <option value="APPROVED">{locale === 'id' ? 'Disetujui' : 'Approved'}</option>
               <option value="FULFILLED">{locale === 'id' ? 'Selesai Terpenuhi' : 'Fulfilled'}</option>
               <option value="DRAFT">Draft</option>
-              <option value="REJECTED">Ditolak</option>
+              <option value="REJECTED">{locale === 'id' ? "Ditolak" : "Rejected"}</option>
             </select>
           </div>
 
@@ -682,7 +682,7 @@ export default function StockRequisitionsPage() {
             {loading ? (
               <tr>
                 <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                  Memuat daftar permintaan barang...
+                  {locale === 'id' ? "Memuat daftar permintaan barang..." : "Loading requisitions..."}
                 </td>
               </tr>
             ) : requisitions.length === 0 ? (
@@ -757,7 +757,7 @@ export default function StockRequisitionsPage() {
                         align="right"
                         actions={[
                           {
-                            label: 'Detail Permintaan',
+                            label: (locale === 'id' ? 'Detail Permintaan' : 'Requisition Details'),
                             icon: <span>👁️</span>,
                             onClick: () => handleOpenDetail(reqItem),
                           },
@@ -785,7 +785,7 @@ export default function StockRequisitionsPage() {
                             },
                           }] : []),
                           ...(['WAITING_REQUESTER_APPROVAL', 'WAITING_SENDER_APPROVAL'].includes(reqItem.status) ? [{
-                            label: 'Tolak Permintaan',
+                            label: (locale === 'id' ? 'Tolak Permintaan' : 'Reject Requisition'),
                             icon: <span>❌</span>,
                             variant: 'danger' as const,
                             onClick: () => {
@@ -814,7 +814,7 @@ export default function StockRequisitionsPage() {
             setPage(1);
           }}
           pageSizeOptions={[10, 25, 50, 100]}
-          itemLabel="permintaan"
+          itemLabel={locale === 'id' ? 'permintaan' : 'requisitions'}
         />
       </div>
 
@@ -847,12 +847,12 @@ export default function StockRequisitionsPage() {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                  Formulir Permintaan Barang Toko ke DC
+                  {locale === 'id' ? "Formulir Permintaan Barang Toko ke DC" : "Store-to-DC Requisition Form"}
                 </h2>
                 <span className="badge badge-primary" style={{ fontSize: '11px' }}>SSoT Requisition</span>
               </div>
               <p style={{ fontSize: '12.5px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-                Pilih outlet toko peminta dan gudang penerima, serta outlet DC sumber dan gudang Distribution Center.
+                {locale === 'id' ? "Pilih outlet toko peminta dan gudang penerima, serta outlet DC sumber dan gudang Distribution Center." : "Select the requesting store outlet and receiving warehouse, plus the source DC outlet and Distribution Center warehouse."}
               </p>
             </div>
             <button
@@ -911,12 +911,12 @@ export default function StockRequisitionsPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)' }}>
-                  <span>Cabang & Gudang Peminta (Toko Penerima)</span>
+                  <span>{locale === 'id' ? "Cabang & Gudang Peminta (Toko Penerima)" : "Requesting Outlet & Warehouse (Receiving Store)"}</span>
                 </div>
 
                 <div>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
-                    Outlet Peminta (Toko Aktif Header) *
+                    {locale === 'id' ? "Outlet Peminta (Toko Aktif Header) *" : "Requesting Outlet (Active Header Store) *"}
                   </label>
                   <div
                     style={{
@@ -934,14 +934,14 @@ export default function StockRequisitionsPage() {
                       {outlets.find((o) => o.id === formTargetOutletId)?.name || activeOutlet?.name || 'Outlet'}
                     </span>
                     <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                      Otomatis
+                      {locale === 'id' ? "Otomatis" : "Automatic"}
                     </span>
                   </div>
                 </div>
 
                 <div>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
-                    Gudang Toko Penerima *
+                    {locale === 'id' ? "Gudang Toko Penerima *" : "Receiving Store Warehouse *"}
                   </label>
                   <select
                     value={formTargetWhId}
@@ -951,7 +951,7 @@ export default function StockRequisitionsPage() {
                     disabled={!formTargetOutletId}
                   >
                     {targetStoreWarehouses.length === 0 ? (
-                      <option value="">-- Belum ada gudang di outlet ini --</option>
+                      <option value="">{locale === 'id' ? "-- Belum ada gudang di outlet ini --" : "-- No warehouse in this outlet yet --"}</option>
                     ) : (
                       targetStoreWarehouses.map((wh) => (
                         <option key={wh.id} value={wh.id}>
@@ -962,7 +962,7 @@ export default function StockRequisitionsPage() {
                   </select>
                   {targetStoreWarehouses.length === 0 && (
                     <span style={{ fontSize: '11px', color: 'var(--color-danger-text)', marginTop: '4px', display: 'block' }}>
-                      Belum ada gudang terdaftar pada outlet peminta ini.
+                      {locale === 'id' ? "Belum ada gudang terdaftar pada outlet peminta ini." : "No warehouse registered for this requesting outlet yet."}
                     </span>
                   )}
                 </div>
@@ -981,7 +981,7 @@ export default function StockRequisitionsPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--brand-deep, var(--brand-ocean))' }}>
-                  <span>Cabang & Gudang Sumber (Pusat / DC)</span>
+                  <span>{locale === 'id' ? "Cabang & Gudang Sumber (Pusat / DC)" : "Source Outlet & Warehouse (Head Office / DC)"}</span>
                 </div>
 
                 <div>
@@ -1010,7 +1010,7 @@ export default function StockRequisitionsPage() {
 
                 <div>
                   <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
-                    Gudang Sumber (Distribution Center) *
+                    {locale === 'id' ? "Gudang Sumber (Distribution Center) *" : "Source Warehouse (Distribution Center) *"}
                   </label>
                   <select
                     value={formSourceWhId}
@@ -1020,7 +1020,7 @@ export default function StockRequisitionsPage() {
                     disabled={!formSourceOutletId}
                   >
                     {sourceDcWarehouses.length === 0 ? (
-                      <option value="">-- Tidak ada gudang DC di outlet ini --</option>
+                      <option value="">{locale === 'id' ? "-- Tidak ada gudang DC di outlet ini --" : "-- No DC warehouse in this outlet --"}</option>
                     ) : (
                       sourceDcWarehouses.map((wh) => (
                         <option key={wh.id} value={wh.id}>
@@ -1031,7 +1031,7 @@ export default function StockRequisitionsPage() {
                   </select>
                   {sourceDcWarehouses.length === 0 && (
                     <span style={{ fontSize: '11px', color: 'var(--color-danger-text)', marginTop: '4px', display: 'block' }}>
-                      Belum ada gudang DC pada outlet sumber ini.
+                      {locale === 'id' ? "Belum ada gudang DC pada outlet sumber ini." : "No DC warehouse at this source outlet yet."}
                     </span>
                   )}
                 </div>
@@ -1040,7 +1040,7 @@ export default function StockRequisitionsPage() {
 
             {formSourceWhId && formTargetWhId && formSourceWhId === formTargetWhId && (
               <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--color-danger-bg)', border: '1px solid rgba(239,68,68,0.25)', color: 'var(--color-danger-text)', fontSize: '12px', fontWeight: 600 }}>
-                Gudang sumber (DC) dan gudang toko penerima tidak boleh sama. Harap pilih gudang atau outlet yang berbeda.
+                {locale === 'id' ? "Gudang sumber (DC) dan gudang toko penerima tidak boleh sama. Harap pilih gudang atau outlet yang berbeda." : "The source (DC) warehouse and receiving store warehouse cannot be the same. Please select a different warehouse or outlet."}
               </div>
             )}
 
@@ -1058,7 +1058,7 @@ export default function StockRequisitionsPage() {
             >
               <div>
                 <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
-                  Estimasi Tanggal Kebutuhan
+                  {locale === 'id' ? "Estimasi Tanggal Kebutuhan" : "Estimated Need Date"}
                 </label>
                 <input
                   type="date"
@@ -1071,13 +1071,13 @@ export default function StockRequisitionsPage() {
 
               <div>
                 <label className="form-label" style={{ fontWeight: 600, fontSize: '12px' }}>
-                  Catatan Kebutuhan / Keterangan Toko
+                  {locale === 'id' ? "Catatan Kebutuhan / Keterangan Toko" : "Store Needs / Notes"}
                 </label>
                 <input
                   type="text"
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
-                  placeholder="Contoh: Stok menipis menjelang promo akhir pekan / etalase kosong..."
+                  placeholder={locale === 'id' ? "Contoh: Stok menipis menjelang promo akhir pekan / etalase kosong..." : "Example: Stock running low before the weekend promo / empty display..."}
                   className="form-input"
                   style={{ width: '100%', fontSize: '13px' }}
                 />
@@ -1088,7 +1088,7 @@ export default function StockRequisitionsPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>Rincian Barang yang Diminta</span>
+                  <span>{locale === 'id' ? "Rincian Barang yang Diminta" : "Requested Items"}</span>
                   <span className="badge badge-neutral" style={{ fontSize: '11px' }}>{formLines.length} Item</span>
                 </h3>
                 <button
@@ -1096,7 +1096,7 @@ export default function StockRequisitionsPage() {
                   onClick={handleAddLine}
                   className="btn btn-secondary btn-sm"
                 >
-                  + Tambah Baris Produk
+                  {locale === 'id' ? "+ Tambah Baris Produk" : "+ Add Product Row"}
                 </button>
               </div>
 
@@ -1129,7 +1129,7 @@ export default function StockRequisitionsPage() {
                               className="form-select"
                               style={{ fontSize: '12.5px' }}
                             >
-                              <option value="">-- Pilih Produk --</option>
+                              <option value="">{locale === 'id' ? "-- Pilih Produk --" : "-- Select Product --"}</option>
                               {products.map((p) => (
                                 <option key={p.id} value={p.id}>
                                   {p.name} ({p.sku || p.barcode || 'NO-SKU'})
@@ -1145,7 +1145,7 @@ export default function StockRequisitionsPage() {
                                 className="form-select"
                                 style={{ borderColor: 'var(--color-warning)', fontWeight: 600, fontSize: '12.5px' }}
                               >
-                                <option value="">-- Wajib Pilih Varian --</option>
+                                <option value="">{locale === 'id' ? "-- Wajib Pilih Varian --" : "-- Variant Required --"}</option>
                                 {selectedProd.variants.map((v: any) => (
                                   <option key={v.id} value={v.id}>
                                     {v.variantName} ({v.sku})
@@ -1154,7 +1154,7 @@ export default function StockRequisitionsPage() {
                               </select>
                             ) : (
                               <span style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '11.5px' }}>
-                                Bukan Produk Varian
+                                {locale === 'id' ? "Bukan Produk Varian" : "Not a Variant Product"}
                               </span>
                             )}
                           </td>
@@ -1175,7 +1175,7 @@ export default function StockRequisitionsPage() {
                               type="text"
                               value={line.notes}
                               onChange={(e) => handleLineChange(idx, 'notes', e.target.value)}
-                              placeholder="Catatan..."
+                              placeholder={locale === 'id' ? "Catatan..." : "Notes..."}
                               className="form-input"
                             />
                           </td>
@@ -1185,7 +1185,7 @@ export default function StockRequisitionsPage() {
                               onClick={() => handleRemoveLine(idx)}
                               className="btn btn-ghost btn-sm"
                               style={{ color: 'var(--color-danger)', padding: '4px 8px', fontWeight: 700 }}
-                              title="Hapus Baris"
+                              title={locale === 'id' ? "Hapus Baris" : "Remove Row"}
                             >
                               ✕
                             </button>
@@ -1217,7 +1217,7 @@ export default function StockRequisitionsPage() {
               onClick={() => setIsCreateOpen(false)}
               className="btn btn-secondary"
             >
-              Batal
+              {locale === 'id' ? "Batal" : "Cancel"}
             </button>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <button
@@ -1226,7 +1226,7 @@ export default function StockRequisitionsPage() {
                 onClick={() => handleSubmitRequisition(true)}
                 className="btn btn-secondary"
               >
-                Simpan Sebagai Draft
+                {locale === 'id' ? "Simpan Sebagai Draft" : "Save as Draft"}
               </button>
               <button
                 type="button"
@@ -1235,7 +1235,7 @@ export default function StockRequisitionsPage() {
                 className="btn btn-primary"
                 style={{ fontWeight: 700 }}
               >
-                {submitting ? 'Memproses...' : 'Kirim Permintaan ke Supervisor'}
+                {submitting ? 'Memproses...' : (locale === 'id' ? 'Kirim Permintaan ke Supervisor' : 'Send Requisition to Supervisor')}
               </button>
             </div>
           </div>
@@ -1352,7 +1352,7 @@ export default function StockRequisitionsPage() {
                   >
                     <div style={{ fontSize: '18px', marginBottom: '4px' }}>📝</div>
                     <div>1. Draf / Pengajuan</div>
-                    <div style={{ fontSize: '10.5px', opacity: 0.8, fontWeight: 500, marginTop: '2px' }}>Toko Peminta</div>
+                    <div style={{ fontSize: '10.5px', opacity: 0.8, fontWeight: 500, marginTop: '2px' }}>{locale === 'id' ? "Toko Peminta" : "Requesting Store"}</div>
                   </div>
 
                   {/* Step 2: Approval Toko */}
@@ -1379,7 +1379,7 @@ export default function StockRequisitionsPage() {
                     }}
                   >
                     <div style={{ fontSize: '18px', marginBottom: '4px' }}>🛡️</div>
-                    <div>2. Otorisasi Toko</div>
+                    <div>{locale === 'id' ? "2. Otorisasi Toko" : "2. Store Approval"}</div>
                     <div style={{ fontSize: '10.5px', opacity: 0.8, fontWeight: 500, marginTop: '2px' }}>
                       {detailItem.approvedRequesterBy ? `✓ ${detailItem.approvedRequesterBy.displayName}` : 'Supervisor Toko'}
                     </div>
@@ -1411,7 +1411,7 @@ export default function StockRequisitionsPage() {
                     <div style={{ fontSize: '18px', marginBottom: '4px' }}>🏢</div>
                     <div>3. Otorisasi DC</div>
                     <div style={{ fontSize: '10.5px', opacity: 0.8, fontWeight: 500, marginTop: '2px' }}>
-                      {detailItem.approvedSenderBy ? `✓ ${detailItem.approvedSenderBy.displayName}` : 'Kepala Gudang DC'}
+                      {detailItem.approvedSenderBy ? `✓ ${detailItem.approvedSenderBy.displayName}` : (locale === 'id' ? 'Kepala Gudang DC' : 'DC Warehouse Head')}
                     </div>
                   </div>
 
@@ -1466,7 +1466,7 @@ export default function StockRequisitionsPage() {
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{detailItem.toWarehouse?.name}</div>
                 </div>
                 <div>
-                  <div style={{ color: 'var(--text-muted)' }}>Gudang Sumber (DC)</div>
+                  <div style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Gudang Sumber (DC)" : "Source Warehouse (DC)"}</div>
                   <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)', marginTop: '2px' }}>
                     {detailItem.fromWarehouse?.name}
                   </div>
@@ -1504,9 +1504,9 @@ export default function StockRequisitionsPage() {
                   }}
                 >
                   <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span>Permintaan Ini Telah Ditolak</span>
+                    <span>{locale === 'id' ? "Permintaan Ini Telah Ditolak" : "This Request Has Been Rejected"}</span>
                   </div>
-                  <div>Alasan: {detailItem.rejectionReason || 'Tidak ada alasan terdata.'}</div>
+                  <div>Alasan: {detailItem.rejectionReason || (locale === 'id' ? 'Tidak ada alasan terdata.' : 'No reason recorded.')}</div>
                   {detailItem.rejectedBy && (
                     <div style={{ fontSize: '11px', opacity: 0.85, marginTop: '2px' }}>
                       Oleh: {detailItem.rejectedBy.displayName} pada {new Date(detailItem.rejectedAt || '').toLocaleString('id-ID')}
@@ -1523,7 +1523,7 @@ export default function StockRequisitionsPage() {
                   </h3>
                   {detailItem.status === 'WAITING_SENDER_APPROVAL' && (
                     <span style={{ fontSize: '12px', color: 'var(--color-warning-text)', fontWeight: 600 }}>
-                      Kepala Gudang DC dapat menyesuaikan kuantitas yang disetujui (Approved Qty) di bawah ini.
+                      {locale === 'id' ? "Kepala Gudang DC dapat menyesuaikan kuantitas yang disetujui (Approved Qty) di bawah ini." : "The DC Warehouse Head can adjust the approved quantity (Approved Qty) below."}
                     </span>
                   )}
                 </div>
@@ -1613,7 +1613,7 @@ export default function StockRequisitionsPage() {
                   }}
                 >
                   <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span>Dokumen Transfer Berpasangan (Dual Document) yang Diterbitkan</span>
+                    <span>{locale === 'id' ? "Dokumen Transfer Berpasangan (Dual Document) yang Diterbitkan" : "Issued Paired Transfer Documents (Dual Document)"}</span>
                   </h4>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
                     {detailItem.transfers.map((t) => (
@@ -1631,7 +1631,7 @@ export default function StockRequisitionsPage() {
                       >
                         <div>
                           <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                            {t.direction === 'OUT' ? 'Gudang DC Pengirim' : 'Outlet Toko Penerima'}
+                            {t.direction === 'OUT' ? (locale === 'id' ? 'Gudang DC Pengirim' : 'Sending DC Warehouse') : 'Outlet Toko Penerima'}
                           </div>
                           <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '14px', color: 'var(--brand-ocean)' }}>
                             {t.transferNumber}
@@ -1666,7 +1666,7 @@ export default function StockRequisitionsPage() {
                 onClick={() => setIsDetailOpen(false)}
                 className="btn btn-secondary"
               >
-                Tutup
+                {locale === 'id' ? "Tutup" : "Close"}
               </button>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -1681,7 +1681,7 @@ export default function StockRequisitionsPage() {
                     className="btn btn-primary"
                     style={{ fontWeight: 700 }}
                   >
-                    Setujui Permintaan (Otorisasi Toko)
+                    {locale === 'id' ? "Setujui Permintaan (Otorisasi Toko)" : "Approve Request (Store Approval)"}
                   </button>
                 )}
 
@@ -1757,8 +1757,8 @@ export default function StockRequisitionsPage() {
                 🛡️
               </div>
               <div>
-                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Otorisasi Permintaan (Toko)</h3>
-                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>Approval Level 1: Supervisor Toko</p>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>{locale === 'id' ? "Otorisasi Permintaan (Toko)" : "Approve Request (Store)"}</h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>{locale === 'id' ? "Approval Level 1: Supervisor Toko" : "Approval Level 1: Store Supervisor"}</p>
               </div>
             </div>
             <button
@@ -1792,28 +1792,28 @@ export default function StockRequisitionsPage() {
             )}
 
             <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: 0, lineHeight: 1.5 }}>
-              Pastikan kuantitas barang yang diminta telah sesuai dengan kapasitas rak toko dan proyeksi penjualan.
+              {locale === 'id' ? "Pastikan kuantitas barang yang diminta telah sesuai dengan kapasitas rak toko dan proyeksi penjualan." : "Make sure the requested quantities match store shelf capacity and sales projections."}
             </p>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Catatan Otorisasi (Opsional)</label>
+              <label className="form-label">{locale === 'id' ? "Catatan Otorisasi (Opsional)" : "Approval Notes (Optional)"}</label>
               <textarea
                 rows={2}
                 value={apprRequesterNotes}
                 onChange={(e) => setApprRequesterNotes(e.target.value)}
-                placeholder="Catatan supervisor toko..."
+                placeholder={locale === 'id' ? "Catatan supervisor toko..." : "Store supervisor notes..."}
                 className="form-textarea"
               />
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">PIN Otorisasi Supervisor (Opsional)</label>
+              <label className="form-label">{locale === 'id' ? "PIN Otorisasi Supervisor (Opsional)" : "Supervisor Authorization PIN (Optional)"}</label>
               <input
                 type="password"
                 maxLength={6}
                 value={apprRequesterPin}
                 onChange={(e) => setApprRequesterPin(e.target.value)}
-                placeholder="Masukkan 6-digit PIN..."
+                placeholder={locale === 'id' ? "Masukkan 6-digit PIN..." : 'Enter 6-digit PIN...'}
                 className="form-input"
                 style={{ fontFamily: 'var(--font-mono)', textAlign: 'center', letterSpacing: '4px' }}
               />
@@ -1837,7 +1837,7 @@ export default function StockRequisitionsPage() {
               onClick={() => setIsApprRequesterModal(false)}
               className="btn btn-secondary"
             >
-              Batal
+              {locale === 'id' ? "Batal" : "Cancel"}
             </button>
             <button
               type="button"
@@ -1846,7 +1846,7 @@ export default function StockRequisitionsPage() {
               className="btn btn-primary"
               style={{ fontWeight: 700 }}
             >
-              {submitting ? 'Memproses...' : 'Ya, Setujui Permintaan'}
+              {submitting ? 'Memproses...' : (locale === 'id' ? 'Ya, Setujui Permintaan' : 'Yes, Approve Requisition')}
             </button>
           </div>
         </div>
@@ -1937,19 +1937,19 @@ export default function StockRequisitionsPage() {
                 lineHeight: 1.5,
               }}
             >
-              <div style={{ fontWeight: 700, color: 'var(--text-main)', marginBottom: '4px' }}>Eksekusi Atomik Sistem:</div>
-              <div>• Dokumen <strong>Transfer OUT</strong> akan diterbitkan di Gudang DC.</div>
-              <div>• Dokumen <strong>Transfer IN</strong> akan diterbitkan di Outlet Toko.</div>
-              <div>• Keduanya otomatis berpasangan dan siap dialokasikan ke batch armada pengiriman.</div>
+              <div style={{ fontWeight: 700, color: 'var(--text-main)', marginBottom: '4px' }}>{locale === 'id' ? "Eksekusi Atomik Sistem:" : "Atomic System Execution:"}</div>
+              <div>{locale === 'id' ? "• Dokumen" : "• Document"} <strong>Transfer OUT</strong> {locale === 'id' ? "akan diterbitkan di Gudang DC." : "will be issued at the DC Warehouse."}</div>
+              <div>{locale === 'id' ? "• Dokumen" : "• Document"} <strong>Transfer IN</strong> {locale === 'id' ? "akan diterbitkan di Outlet Toko." : "will be issued at the Store Outlet."}</div>
+              <div>{locale === 'id' ? "• Keduanya otomatis berpasangan dan siap dialokasikan ke batch armada pengiriman." : "• Both are paired automatically and ready to be allocated to a fleet delivery batch."}</div>
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">Catatan Pengirim DC (Opsional)</label>
+              <label className="form-label">{locale === 'id' ? "Catatan Pengirim DC (Opsional)" : "DC Sender Notes (Optional)"}</label>
               <textarea
                 rows={2}
                 value={apprSenderNotes}
                 onChange={(e) => setApprSenderNotes(e.target.value)}
-                placeholder="Contoh: Disetujui sesuai ketersediaan stok fisik gudang pusat..."
+                placeholder={locale === 'id' ? "Contoh: Disetujui sesuai ketersediaan stok fisik gudang pusat..." : "Example: Approved based on head office physical stock availability..."}
                 className="form-textarea"
               />
             </div>
@@ -1972,7 +1972,7 @@ export default function StockRequisitionsPage() {
               onClick={() => setIsApprSenderModal(false)}
               className="btn btn-secondary"
             >
-              Batal
+              {locale === 'id' ? "Batal" : "Cancel"}
             </button>
             <button
               type="button"
@@ -1981,7 +1981,7 @@ export default function StockRequisitionsPage() {
               className="btn btn-success"
               style={{ fontWeight: 700 }}
             >
-              {submitting ? 'Menerbitkan...' : '✓ Setujui & Terbitkan Dokumen'}
+              {submitting ? 'Menerbitkan...' : (locale === 'id' ? '✓ Setujui & Terbitkan Dokumen' : '✓ Approve & Issue Documents')}
             </button>
           </div>
         </div>
@@ -2029,10 +2029,10 @@ export default function StockRequisitionsPage() {
               </div>
               <div>
                 <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: 'var(--color-danger)' }}>
-                  Tolak Permintaan Barang
+                  {locale === 'id' ? "Tolak Permintaan Barang" : "Reject Stock Request"}
                 </h3>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
-                  Pembatalan pengajuan stok dari toko
+                  {locale === 'id' ? "Pembatalan pengajuan stok dari toko" : "Cancellation of store stock request"}
                 </p>
               </div>
             </div>
@@ -2074,7 +2074,7 @@ export default function StockRequisitionsPage() {
                 rows={3}
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                placeholder="Tuliskan alasan penolakan secara jelas (contoh: stok fisik DC habis / jadwal rute armada ditutup)..."
+                placeholder={locale === 'id' ? "Tuliskan alasan penolakan secara jelas (contoh: stok fisik DC habis / jadwal rute armada ditutup)..." : "Write the rejection reason clearly (e.g. DC physical stock is out / fleet route schedule closed)..."}
                 className="form-textarea"
                 required
               />
@@ -2098,7 +2098,7 @@ export default function StockRequisitionsPage() {
               onClick={() => setIsRejectModal(false)}
               className="btn btn-secondary"
             >
-              Batal
+              {locale === 'id' ? "Batal" : "Cancel"}
             </button>
             <button
               type="button"
@@ -2107,7 +2107,7 @@ export default function StockRequisitionsPage() {
               className="btn btn-danger"
               style={{ fontWeight: 700 }}
             >
-              {submitting ? 'Menolak...' : 'Konfirmasi Tolak Permintaan'}
+              {submitting ? 'Menolak...' : (locale === 'id' ? 'Konfirmasi Tolak Permintaan' : 'Confirm Reject Requisition')}
             </button>
           </div>
         </div>

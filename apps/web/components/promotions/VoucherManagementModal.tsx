@@ -1241,7 +1241,7 @@ export function VoucherManagementModal({
                     {isId
                       ? (hasCap
                           ? `Jumlah generasi dibatasi sesuai sisa kuota penerbitan (${remainingCap} tiket tersisa).`
-                          : 'Plafon tidak terbatas: Anda dapat menerbitkan voucher sesuai kebutuhan kapan saja.')
+                          : (locale === 'id' ? 'Plafon tidak terbatas: Anda dapat menerbitkan voucher sesuai kebutuhan kapan saja.' : 'Unlimited quota: you can issue vouchers as needed at any time.'))
                       : (hasCap
                           ? `Generation is constrained by remaining issuance quota (${remainingCap} tickets remaining).`
                           : 'Unlimited cap: You can generate vouchers on-demand anytime.')}

@@ -303,7 +303,7 @@ export default function GoodsReceiptPage() {
         setFormLines(lines);
       }
     } catch (err: any) {
-      setFormError('Gagal memuat detail item Purchase Order');
+      setFormError((locale === 'id' ? 'Gagal memuat detail item Purchase Order' : 'Failed to load Purchase Order items'));
     }
   };
 
@@ -322,7 +322,7 @@ export default function GoodsReceiptPage() {
   // Open Create GRN Modal
   const openCreateModal = (poId?: string) => {
     if (activeOutlet && activeOutlet.id === 'ALL') {
-      showToast('Silakan pilih spesifik cabang outlet pada header (bukan Semua Outlet) sebelum membuat Penerimaan Barang.', 'error');
+      showToast((locale === 'id' ? 'Silakan pilih spesifik cabang outlet pada header (bukan Semua Outlet) sebelum membuat Penerimaan Barang.' : 'Please select a specific outlet in the header (not All Outlets) before creating a Goods Receipt.'), 'error');
       return;
     }
     const targetPoId = poId || '';
@@ -494,19 +494,19 @@ export default function GoodsReceiptPage() {
   const handleSaveGRN = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPoId) {
-      setFormError('Pilih Purchase Order terlebih dahulu.');
+      setFormError((locale === 'id' ? 'Pilih Purchase Order terlebih dahulu.' : 'Select a Purchase Order first.'));
       return;
     }
 
     if (!warehouseId) {
-      setFormError('Pilih Gudang Penerimaan terlebih dahulu.');
+      setFormError((locale === 'id' ? 'Pilih Gudang Penerimaan terlebih dahulu.' : 'Select the Receiving Warehouse first.'));
       return;
     }
 
     // Filter lines that have qtyReceived > 0
     const validLines = formLines.filter((l) => Number(l.qtyReceived) > 0);
     if (validLines.length === 0) {
-      setFormError('Harap masukkan jumlah penerimaan (Qty Diterima > 0) minimal untuk satu item.');
+      setFormError((locale === 'id' ? 'Harap masukkan jumlah penerimaan (Qty Diterima > 0) minimal untuk satu item.' : 'Please enter a received quantity (Qty Received > 0) for at least one item.'));
       return;
     }
 
@@ -546,11 +546,11 @@ export default function GoodsReceiptPage() {
       };
 
       const res = await api.post<any>('/procurement/purchase-receipts', payload);
-      showToast(`Penerimaan barang #${res.receiptNumber || 'GRN'} berhasil diposting ke stok gudang!`, 'success');
+      showToast((locale === 'id' ? `Penerimaan barang #${res.receiptNumber || 'GRN'} berhasil diposting ke stok gudang!` : `Goods receipt #${res.receiptNumber || 'GRN'} posted to warehouse stock!`), 'success');
       closeCreateModal();
       loadData();
     } catch (err: any) {
-      setFormError(err.message || 'Gagal mencatat penerimaan barang.');
+      setFormError(err.message || (locale === 'id' ? 'Gagal mencatat penerimaan barang.' : 'Failed to record goods receipt.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -632,7 +632,7 @@ export default function GoodsReceiptPage() {
         <div>
           <h1 style={{ fontSize: '24px', marginBottom: '4px' }}>{t('procurement.grnTitle')}</h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-            Penerimaan pengiriman barang dari vendor/supplier ke gudang penyimpanan fisik dengan assignment lot batch per-item dan tanggal expired berbeda.
+            {locale === 'id' ? "Penerimaan pengiriman barang dari vendor/supplier ke gudang penyimpanan fisik dengan assignment lot batch per-item dan tanggal expired berbeda." : "Receive vendor/supplier deliveries into physical storage warehouses with per-item lot batch assignment and different expiry dates."}
           </p>
         </div>
 
@@ -653,7 +653,7 @@ export default function GoodsReceiptPage() {
           <div>
             <h3 style={{ margin: 0, fontSize: '16px' }}>{locale === 'id' ? 'Riwayat Dokumen Penerimaan Barang (GRN)' : 'Goods Receipt Notes (GRN) History'}</h3>
             <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              Total: {filteredReceipts.length} dokumen GRN
+              Total: {filteredReceipts.length} {locale === 'id' ? 'dokumen GRN' : 'GRN documents'}
             </span>
           </div>
 
@@ -696,13 +696,13 @@ export default function GoodsReceiptPage() {
               {loading ? (
                 <tr>
                   <td colSpan={9} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Memuat data penerimaan barang...
+                    {locale === 'id' ? "Memuat data penerimaan barang..." : "Loading goods receipts..."}
                   </td>
                 </tr>
               ) : filteredReceipts.length === 0 ? (
                 <tr>
                   <td colSpan={9} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Belum ada penerimaan barang (GRN) tercatat. Klik 'Catat Penerimaan Barang' untuk memproses PO masuk.
+                    {locale === 'id' ? "Belum ada penerimaan barang (GRN) tercatat. Klik 'Catat Penerimaan Barang' untuk memproses PO masuk." : "No goods receipts (GRN) recorded yet. Click 'Record Goods Receipt' to process incoming POs."}
                   </td>
                 </tr>
               ) : (
@@ -724,7 +724,7 @@ export default function GoodsReceiptPage() {
                           </span>
                         ) : (
                           <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                            Non-PO (Penerimaan Langsung)
+                            {locale === 'id' ? "Non-PO (Penerimaan Langsung)" : "Non-PO (Direct Receipt)"}
                           </span>
                         )}
                       </td>
@@ -758,7 +758,7 @@ export default function GoodsReceiptPage() {
                         </span>
                       </td>
                       <td>
-                        <span className="badge badge-success">✓ Posted Stok</span>
+                        <span className="badge badge-success">{locale === 'id' ? "✓ Posted Stok" : "✓ Stock Posted"}</span>
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         <ActionMenu
@@ -804,7 +804,7 @@ export default function GoodsReceiptPage() {
             <div>
               <h2 style={{ fontSize: '18px', fontWeight: 700 }}>{locale === 'id' ? 'Penerimaan Barang (Goods Receipt / GRN)' : 'Goods Receipt (GRN)'}</h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Pilih referensi PO untuk memuat item pesanan dan alokasikan nomor lot serta tanggal kedaluwarsa.
+                {locale === 'id' ? "Pilih referensi PO untuk memuat item pesanan dan alokasikan nomor lot serta tanggal kedaluwarsa." : "Select a PO reference to load the ordered items and assign lot numbers and expiry dates."}
               </p>
             </div>
             <button type="button" onClick={closeCreateModal} className="btn btn-ghost btn-sm">
@@ -823,7 +823,7 @@ export default function GoodsReceiptPage() {
             <div className="grid-2" style={{ gap: '16px', marginBottom: '16px' }}>
               <div className="form-group">
                 <label className="form-label" style={{ fontWeight: 700 }}>
-                  1. Pilih Referensi Purchase Order (PO) *
+                  {locale === 'id' ? "1. Pilih Referensi Purchase Order (PO) *" : "1. Select Purchase Order (PO) Reference *"}
                 </label>
                 <SearchableSelect
                   options={purchaseOrders
@@ -848,8 +848,8 @@ export default function GoodsReceiptPage() {
                     })}
                   value={selectedPoId}
                   onChange={(val) => handlePoChange(val)}
-                  placeholder="-- Pilih Purchase Order --"
-                  searchPlaceholder="Cari No. PO atau Supplier..."
+                  placeholder={locale === 'id' ? "-- Pilih Purchase Order --" : "-- Select Purchase Order --"}
+                  searchPlaceholder={locale === 'id' ? "Cari No. PO atau Supplier..." : 'Search PO No. or Supplier...'}
                   required
                 />
               </div>
@@ -870,18 +870,18 @@ export default function GoodsReceiptPage() {
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Contoh: SJ-2026/09/0012"
+                  placeholder={locale === 'id' ? "Contoh: SJ-2026/09/0012" : "Example: SJ-2026/09/0012"}
                   value={deliveryOrderNumber}
                   onChange={(e) => setDeliveryOrderNumber(e.target.value)}
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">Catatan Tambahan Penerimaan</label>
+                <label className="form-label">{locale === 'id' ? "Catatan Tambahan Penerimaan" : "Additional Receipt Notes"}</label>
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Kondisi barang, nama kurir, atau keterangan..."
+                  placeholder={locale === 'id' ? "Kondisi barang, nama kurir, atau keterangan..." : "Goods condition, courier name, or remarks..."}
                   value={receiptNotes}
                   onChange={(e) => setReceiptNotes(e.target.value)}
                 />
@@ -935,19 +935,19 @@ export default function GoodsReceiptPage() {
 
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
-                      Gudang Tujuan PO
+                      {locale === 'id' ? "Gudang Tujuan PO" : "PO Destination Warehouse"}
                     </div>
                     <div style={{ fontWeight: 600, fontSize: '13px' }}>
-                      {targetWhName || 'Pilih di bawah'}
+                      {targetWhName || (locale === 'id' ? 'Pilih di bawah' : 'Select below')}
                     </div>
                     <div style={{ fontSize: '11px', color: targetWhName ? 'var(--color-success)' : 'var(--text-muted)', fontWeight: 600 }}>
-                      {targetWhName ? '✓ Otomatis terpilih di bawah' : 'Pilih gudang penerima'}
+                      {targetWhName ? (locale === 'id' ? '✓ Otomatis terpilih di bawah' : '✓ Auto-selected below') : (locale === 'id' ? 'Pilih gudang penerima' : 'Select receiving warehouse')}
                     </div>
                   </div>
 
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
-                      Rincian Pesanan
+                      {locale === 'id' ? "Rincian Pesanan" : "Order Details"}
                     </div>
                     <div style={{ fontWeight: 700, fontSize: '13px' }}>
                       {formLines.length} Item ({totalUnits} Unit)
@@ -963,12 +963,12 @@ export default function GoodsReceiptPage() {
             {/* Lokasi Gudang Penerima */}
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
               <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                LOKASI GUDANG PENERIMA
+                {locale === 'id' ? "LOKASI GUDANG PENERIMA" : "RECEIVING WAREHOUSE LOCATION"}
               </div>
               <div className="grid-2" style={{ gap: '16px', alignItems: 'center' }}>
                 <div>
                   <label className="form-label" style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
-                    1. Outlet / Cabang (Mengikuti Header)
+                    {locale === 'id' ? "1. Outlet / Cabang (Mengikuti Header)" : "1. Outlet (Follows Header)"}
                   </label>
                   <div style={{
                     display: 'flex',
@@ -983,13 +983,13 @@ export default function GoodsReceiptPage() {
                     <span style={{ fontWeight: 700, fontSize: '13px' }}>
                       {outlets.find((o) => o.id === outletId)?.name || activeOutlet?.name || 'Outlet'}
                     </span>
-                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Otomatis" : "Automatic"}</span>
                   </div>
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontSize: '11px', fontWeight: 600, marginBottom: '4px' }}>
-                    2. Gudang Penerima *
+                    {locale === 'id' ? "2. Gudang Penerima *" : "2. Receiving Warehouse *"}
                   </label>
                   <SearchableSelect
                     options={(outlets.find((o) => o.id === outletId)?.warehouses || []).map((w: any) => ({
@@ -999,7 +999,7 @@ export default function GoodsReceiptPage() {
                     }))}
                     value={warehouseId}
                     onChange={(whId) => setWarehouseId(whId)}
-                    placeholder="-- Pilih Gudang Penerima --"
+                    placeholder={locale === 'id' ? "-- Pilih Gudang Penerima --" : "-- Select Receiving Warehouse --"}
                     searchPlaceholder="Cari nama gudang..."
                     disabled={!outletId}
                     required
@@ -1021,7 +1021,7 @@ export default function GoodsReceiptPage() {
 
               {formLines.length === 0 ? (
                 <div style={{ padding: '24px', textAlign: 'center', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-md)', color: 'var(--text-muted)' }}>
-                  Pilih Purchase Order di atas untuk memuat daftar produk yang dipesan.
+                  {locale === 'id' ? "Pilih Purchase Order di atas untuk memuat daftar produk yang dipesan." : "Select a Purchase Order above to load the ordered products."}
                 </div>
               ) : (
                 <div className="table-responsive" style={{ maxHeight: '420px', overflowY: 'auto', overflowX: 'auto', width: '100%', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
@@ -1280,7 +1280,7 @@ export default function GoodsReceiptPage() {
                                         onClick={() => handleToggleLotTracked(idx)}
                                         title={locale === 'id' ? 'Nonaktifkan tracking lot untuk baris ini' : 'Disable lot tracking'}
                                       >
-                                        Tutup
+                                        {locale === 'id' ? "Tutup" : "Close"}
                                       </button>
                                     )}
                                   </div>
@@ -1313,14 +1313,14 @@ export default function GoodsReceiptPage() {
                 className="btn btn-secondary"
                 disabled={isSubmitting}
               >
-                Batal
+                {locale === 'id' ? "Batal" : "Cancel"}
               </button>
               <button
                 type="submit"
                 className="btn btn-primary"
                 disabled={isSubmitting || formLines.length === 0}
               >
-                {isSubmitting ? 'Memproses Posting Stok...' : '✓ Simpan & Posting Stok (GRN)'}
+                {isSubmitting ? (locale === 'id' ? "Memproses Posting Stok..." : "Posting stock...") : (locale === 'id' ? "✓ Simpan & Posting Stok (GRN)" : "✓ Save & Post Stock (GRN)")}
               </button>
             </div>
           </form>
@@ -1349,11 +1349,11 @@ export default function GoodsReceiptPage() {
               <div className="grid-2" style={{ gap: '8px', background: 'var(--bg-canvas)', padding: '12px', borderRadius: 'var(--radius-md)', marginBottom: '14px', fontSize: '13px' }}>
                 <div><strong>No PO:</strong> {selectedReceipt.purchaseOrder?.poNumber || purchaseOrders.find((p) => p.id === selectedReceipt.purchaseOrderId)?.poNumber || '-'}</div>
                 <div><strong>Tanggal Terima:</strong> {new Date(selectedReceipt.receivedDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')}</div>
-                <div><strong>Diterima Oleh:</strong> {selectedReceipt.receivedBy?.displayName || selectedReceipt.receivedBy?.email || 'Staff Gudang'}</div>
-                <div><strong>Catatan:</strong> {selectedReceipt.notes || '-'}</div>
+                <div><strong>{locale === 'id' ? "Diterima Oleh:" : "Received By:"}</strong> {selectedReceipt.receivedBy?.displayName || selectedReceipt.receivedBy?.email || 'Staff Gudang'}</div>
+                <div><strong>{locale === 'id' ? "Catatan:" : "Notes:"}</strong> {selectedReceipt.notes || '-'}</div>
               </div>
 
-              <h4 style={{ fontSize: '14px', marginBottom: '8px' }}>Rincian Item & Lot Batch yang Diterima:</h4>
+              <h4 style={{ fontSize: '14px', marginBottom: '8px' }}>{locale === 'id' ? "Rincian Item & Lot Batch yang Diterima:" : "Received Items & Lot Batch Details:"}</h4>
               <div className="table-responsive" style={{ overflowX: 'auto', width: '100%', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-sm)' }}>
                 <table className="data-table" style={{ fontSize: '12px', minWidth: '780px', width: '100%' }}>
                   <thead>
@@ -1461,7 +1461,7 @@ export default function GoodsReceiptPage() {
                 onClick={() => setDetailModalOpen(false)}
                 className="btn btn-secondary"
               >
-                Tutup
+                {locale === 'id' ? "Tutup" : "Close"}
               </button>
             </div>
           </div>

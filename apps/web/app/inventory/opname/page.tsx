@@ -349,7 +349,7 @@ export default function StockOpnamePage() {
                       id: `line-${p.productId}-parent-${lotId || 'lot'}-${lineCounter}`,
                       productId: p.productId,
                       variantId: undefined,
-                      variantName: 'Saldo Induk (Non-Varian)',
+                      variantName: (locale === 'id' ? 'Saldo Induk (Non-Varian)' : 'Parent Balance (Non-Variant)'),
                       lotId: lotId,
                       lotNumber: l.lotNumber,
                       expiryDate: l.expiryDate,
@@ -368,7 +368,7 @@ export default function StockOpnamePage() {
                   id: `line-${p.productId}-parent-${lineCounter}`,
                   productId: p.productId,
                   variantId: undefined,
-                  variantName: 'Saldo Induk (Non-Varian)',
+                  variantName: (locale === 'id' ? 'Saldo Induk (Non-Varian)' : 'Parent Balance (Non-Variant)'),
                   sku: `${p.sku} (Induk)`,
                   productName: `${p.name} [Saldo Induk Non-Varian]`,
                   expectedQty: Number(parentOnHand),
@@ -429,7 +429,7 @@ export default function StockOpnamePage() {
     try {
       setLoading(true);
       const detail = await api.get<any>(`/inventory/opnames/${session.id}`);
-      if (!detail) throw new Error('Data opname tidak ditemukan');
+      if (!detail) throw new Error((locale === 'id' ? 'Data opname tidak ditemukan' : "Opname data not found"));
 
       setEditingOpnameId(detail.id);
       setEditingOpnameNumber(detail.opnameNumber);
@@ -460,7 +460,7 @@ export default function StockOpnamePage() {
       setIsDetailModalOpen(false);
       setIsModalOpen(true);
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal memuat sesi opname');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal memuat sesi opname' : 'Failed to load opname sessions'));
     } finally {
       setLoading(false);
     }
@@ -540,17 +540,17 @@ export default function StockOpnamePage() {
 
   const handleSetAllToSystem = () => {
     setOpnameLines((prev) => prev.map((l) => ({ ...l, actualQty: l.expectedQty })));
-    showToast('success', 'Seluruh baris diatur sama dengan saldo sistem.');
+    showToast('success', (locale === 'id' ? 'Seluruh baris diatur sama dengan saldo sistem.' : "All rows set equal to system balance."));
   };
 
   const handleClearAllCounts = () => {
     setOpnameLines((prev) => prev.map((l) => ({ ...l, actualQty: 0 })));
-    showToast('success', 'Seluruh hasil hitung fisik dikosongkan (0) untuk mode hitung buta.');
+    showToast('success', (locale === 'id' ? 'Seluruh hasil hitung fisik dikosongkan (0) untuk mode hitung buta.' : "All physical counts cleared (0) for blind count mode."));
   };
 
   const handleRemoveManualLine = (lineId: string) => {
     setOpnameLines((prev) => prev.filter((l) => l.id !== lineId));
-    showToast('success', 'Baris hitung berhasil dihapus.');
+    showToast('success', (locale === 'id' ? 'Baris hitung berhasil dihapus.' : "Count row removed successfully."));
   };
 
   const handleAddProductSelect = async (productId: string) => {
@@ -629,19 +629,19 @@ export default function StockOpnamePage() {
 
   const handleConfirmAddLine = () => {
     if (!addSelectedProductId) {
-      showToast('error', 'Silakan pilih produk terlebih dahulu.');
+      showToast('error', (locale === 'id' ? 'Silakan pilih produk terlebih dahulu.' : "Please select a product first."));
       return;
     }
 
     const prod = catalogProducts.find((p) => p.id === addSelectedProductId);
     if (!prod) {
-      showToast('error', 'Produk tidak valid.');
+      showToast('error', (locale === 'id' ? 'Produk tidak valid.' : "Invalid product."));
       return;
     }
 
     const isParent = addSelectedVariantId === '__PARENT__';
     if (prod.hasVariants && selectedProductVariants.length > 0 && !addSelectedVariantId) {
-      showToast('error', 'Produk ini memiliki varian. Silakan pilih varian produk atau saldo induk.');
+      showToast('error', (locale === 'id' ? 'Produk ini memiliki varian. Silakan pilih varian produk atau saldo induk.' : "This product has variants. Please select a product variant or parent balance."));
       return;
     }
 
@@ -657,11 +657,11 @@ export default function StockOpnamePage() {
     if (isTracked) {
       if (addLotMode === 'NEW') {
         if (!addNewExpiryDate) {
-          showToast('error', 'Tanggal Kedaluwarsa Baru wajib dipilih untuk men-generate lot baru.');
+          showToast('error', (locale === 'id' ? 'Tanggal Kedaluwarsa Baru wajib dipilih untuk men-generate lot baru.' : "A new Expiry Date is required to generate a new lot."));
           return;
         }
         if (!addNewLotNumber.trim()) {
-          showToast('error', 'Nomor Lot Baru wajib diisi untuk produk dengan pelacakan batch/lot.');
+          showToast('error', (locale === 'id' ? 'Nomor Lot Baru wajib diisi untuk produk dengan pelacakan batch/lot.' : "New Lot Number is required for products with batch/lot tracking."));
           return;
         }
         resolvedNewLotNumber = addNewLotNumber.trim();
@@ -670,24 +670,24 @@ export default function StockOpnamePage() {
         resolvedExpiryDate = addNewExpiryDate;
       } else if (addLotMode === 'EXISTING') {
         if (!addSelectedLotId) {
-          showToast('error', 'Silakan pilih nomor lot terdaftar untuk produk ini.');
+          showToast('error', (locale === 'id' ? 'Silakan pilih nomor lot terdaftar untuk produk ini.' : "Please select a registered lot number for this product."));
           return;
         }
         const lot = selectedProductLots.find((l) => l.lotId === addSelectedLotId);
         if (!lot) {
-          showToast('error', 'Nomor lot yang dipilih tidak valid.');
+          showToast('error', (locale === 'id' ? 'Nomor lot yang dipilih tidak valid.' : "The selected lot number is invalid."));
           return;
         }
         resolvedLotId = lot.lotId;
         resolvedLotNumber = lot.lotNumber;
         resolvedExpiryDate = lot.expiryDate;
       } else {
-        showToast('error', 'Produk ini memiliki pelacakan lot. Silakan pilih lot terdaftar atau buat lot baru.');
+        showToast('error', (locale === 'id' ? 'Produk ini memiliki pelacakan lot. Silakan pilih lot terdaftar atau buat lot baru.' : "This product has lot tracking. Please select a registered lot or create a new lot."));
         return;
       }
 
       if (!resolvedLotId && !resolvedNewLotNumber) {
-        showToast('error', 'Nomor lot wajib diisi untuk produk dengan pelacakan batch/lot.');
+        showToast('error', (locale === 'id' ? 'Nomor lot wajib diisi untuk produk dengan pelacakan batch/lot.' : "Lot number is required for products with batch/lot tracking."));
         return;
       }
     }
@@ -732,7 +732,7 @@ export default function StockOpnamePage() {
         id: `line-manual-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
         productId: prod.id,
         variantId: isParent ? undefined : selectedVariant?.id,
-        variantName: isParent ? 'Saldo Induk (Non-Varian)' : selectedVariant?.variantName,
+        variantName: isParent ? (locale === 'id' ? 'Saldo Induk (Non-Varian)' : 'Parent Balance (Non-Variant)') : selectedVariant?.variantName,
         sku: isParent ? `${prod.sku} (Induk)` : (selectedVariant?.sku || prod.sku),
         productName: isParent ? `${prod.name} [Saldo Induk Non-Varian]` : (selectedVariant?.variantName ? `${prod.name} - ${selectedVariant.variantName}` : prod.name),
         lotId: resolvedLotId,
@@ -748,7 +748,7 @@ export default function StockOpnamePage() {
       };
 
       setOpnameLines((prev) => [newLine, ...prev]);
-      showToast('success', `Baris fisik ${newLine.productName} berhasil ditambahkan ke lembar hitung.`);
+      showToast('success', (locale === 'id' ? `Baris fisik ${newLine.productName} berhasil ditambahkan ke lembar hitung.` : `Physical row ${newLine.productName} added to the count sheet.`));
     }
 
     setIsAddLineModalOpen(false);
@@ -771,23 +771,23 @@ export default function StockOpnamePage() {
       const hasDiscrepancy = opnameLines.some((l) => l.actualQty !== l.expectedQty);
       if (hasDiscrepancy) {
         if (!supervisorUserId) {
-          showToast('error', 'Pilih Supervisor / Manager yang memberikan otorisasi rekonsiliasi.');
+          showToast('error', (locale === 'id' ? 'Pilih Supervisor / Manager yang memberikan otorisasi rekonsiliasi.' : "Select the Supervisor / Manager authorizing the reconciliation."));
           return;
         }
         if (!supervisorPin.trim()) {
-          showToast('error', 'PIN Supervisor wajib diisi untuk otorisasi rekonsiliasi opname (BR-009).');
+          showToast('error', (locale === 'id' ? 'PIN Supervisor wajib diisi untuk otorisasi rekonsiliasi opname (BR-009).' : "Supervisor PIN is required to authorize opname reconciliation (BR-009)."));
           return;
         }
       }
     }
 
     if (!targetWarehouseId) {
-      showToast('error', 'Gudang target belum dipilih.');
+      showToast('error', (locale === 'id' ? 'Gudang target belum dipilih.' : "Target warehouse not selected."));
       return;
     }
 
     if (opnameLines.length === 0) {
-      showToast('error', 'Tidak ada item produk untuk dihitung pada gudang ini.');
+      showToast('error', (locale === 'id' ? 'Tidak ada item produk untuk dihitung pada gudang ini.' : "No product items to count in this warehouse."));
       return;
     }
 
@@ -843,7 +843,7 @@ export default function StockOpnamePage() {
   const handleExportOpnames = (format: 'xlsx' | 'csv') => {
     try {
       if (sessions.length === 0) {
-        showToast('error', 'Tidak ada data sesi opname untuk diekspor.');
+        showToast('error', (locale === 'id' ? 'Tidak ada data sesi opname untuk diekspor.' : "No opname session data to export."));
         return;
       }
       const rows = sessions.map((s, idx) => ({
@@ -883,9 +883,9 @@ export default function StockOpnamePage() {
         XLSX.writeFile(wb, `Laporan_Stock_Opname_${dateStr}.csv`, { bookType: 'csv' });
       }
       setIsExportDropdownOpen(false);
-      showToast('success', `Laporan Stock Opname berhasil diekspor (${format.toUpperCase()})`);
+      showToast('success', (locale === 'id' ? `Laporan Stock Opname berhasil diekspor (${format.toUpperCase()})` : `Stock Opname report exported (${format.toUpperCase()})`));
     } catch (err: any) {
-      showToast('error', `Gagal mengekspor data: ${err.message}`);
+      showToast('error', (locale === 'id' ? `Gagal mengekspor data: ${err.message}` : `Failed to export data: ${err.message}`));
     }
   };
 
@@ -939,9 +939,9 @@ export default function StockOpnamePage() {
       } else {
         XLSX.writeFile(wb, 'Template_Import_Stock_Opname.csv', { bookType: 'csv' });
       }
-      showToast('success', `Template Stock Opname (${format.toUpperCase()}) berhasil diunduh.`);
+      showToast('success', (locale === 'id' ? `Template Stock Opname (${format.toUpperCase()}) berhasil diunduh.` : `Stock Opname template (${format.toUpperCase()}) downloaded.`));
     } catch (err: any) {
-      showToast('error', `Gagal mengunduh template: ${err.message}`);
+      showToast('error', (locale === 'id' ? `Gagal mengunduh template: ${err.message}` : `Failed to download template: ${err.message}`));
     }
   };
 
@@ -961,7 +961,7 @@ export default function StockOpnamePage() {
         const workbook = XLSX.read(data, { type: 'binary', cellDates: true });
         const sheetName = workbook.SheetNames[0];
         if (!sheetName) {
-          setImportErrors(['Sheet dalam file Excel tidak ditemukan.']);
+          setImportErrors([(locale === 'id' ? 'Sheet dalam file Excel tidak ditemukan.' : 'Sheet not found in the Excel file.')]);
           return;
         }
 
@@ -973,7 +973,7 @@ export default function StockOpnamePage() {
         const rawJson: any[] = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, dateNF: 'YYYY-MM-DD' });
 
         if (rawJson.length < 2) {
-          setImportErrors(['File kosong atau tidak memiliki baris data.']);
+          setImportErrors([(locale === 'id' ? 'File kosong atau tidak memiliki baris data.' : 'File is empty or has no data rows.')]);
           return;
         }
 
@@ -1000,7 +1000,7 @@ export default function StockOpnamePage() {
         }
 
         if (headerRowIndex === -1 || (colIndices.sku === undefined && colIndices.barcode === undefined)) {
-          setImportErrors(['Format header file tidak dikenali. Pastikan terdapat kolom SKU Produk dan Jumlah / Qty Fisik. Silakan gunakan template resmi.']);
+          setImportErrors([(locale === 'id' ? 'Format header file tidak dikenali. Pastikan terdapat kolom SKU Produk dan Jumlah / Qty Fisik. Silakan gunakan template resmi.' : 'Unrecognized file header format. Make sure the Product SKU and Physical Qty columns exist. Please use the official template.')]);
           return;
         }
 
@@ -1049,7 +1049,7 @@ export default function StockOpnamePage() {
           }
 
           if (isNaN(qty) || qty < 0) {
-            rowErrors.push('Jumlah fisik harus angka >= 0');
+            rowErrors.push((locale === 'id' ? 'Jumlah fisik harus angka >= 0' : 'Physical quantity must be a number >= 0'));
           }
 
           if (matchedProduct?.isLotTracked && !lotNum) {
@@ -1079,21 +1079,21 @@ export default function StockOpnamePage() {
             errors: rowErrors,
             sku: matchedProduct?.sku || sku,
             barcode: matchedProduct?.barcode || barcode,
-            productName: matchedProduct?.name || name || 'Produk Tidak Ditemukan',
+            productName: matchedProduct?.name || name || (locale === 'id' ? 'Produk Tidak Ditemukan' : 'Product Not Found'),
             productId: matchedProduct?.id || '',
             quantity: qty,
             countMode,
             adjustmentType,
             lotNumber: lotNum || undefined,
             expiryDate: expDate || undefined,
-            notes: notes || 'Import Hasil Hitung Fisik Opname',
+            notes: notes || (locale === 'id' ? 'Import Hasil Hitung Fisik Opname' : 'Import Opname Physical Count Results'),
           });
         }
 
         setImportParsedLines(parsed);
         setImportErrors(errList);
       } catch (err: any) {
-        setImportErrors([`Gagal membaca file: ${err.message || 'Format tidak valid'}`]);
+        setImportErrors([`Gagal membaca file: ${err.message || (locale === 'id' ? 'Format tidak valid' : 'Invalid format')}`]);
         setImportParsedLines([]);
       }
     };
@@ -1104,12 +1104,12 @@ export default function StockOpnamePage() {
   const handleExecuteImport = async () => {
     const validLines = importParsedLines.filter((l) => l.isValid);
     if (validLines.length === 0) {
-      showToast('error', 'Tidak ada baris data valid untuk di-import.');
+      showToast('error', (locale === 'id' ? 'Tidak ada baris data valid untuk di-import.' : "No valid data rows to import."));
       return;
     }
 
     if (!importWarehouseId) {
-      showToast('error', 'Silakan pilih gudang target.');
+      showToast('error', (locale === 'id' ? 'Silakan pilih gudang target.' : "Please select a target warehouse."));
       return;
     }
 
@@ -1117,7 +1117,7 @@ export default function StockOpnamePage() {
     try {
       const payload = {
         warehouseId: importWarehouseId,
-        notes: importNotes.trim() || 'Import Hasil Hitung Fisik / Penyesuaian Stok',
+        notes: importNotes.trim() || (locale === 'id' ? 'Import Hasil Hitung Fisik / Penyesuaian Stok' : 'Import Physical Count / Stock Adjustment'),
         items: validLines.map((l) => ({
           sku: l.sku,
           barcode: l.barcode,
@@ -1161,7 +1161,7 @@ export default function StockOpnamePage() {
         setIsDetailModalOpen(true);
       }
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal mengimpor data ke sesi stock opname.');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal mengimpor data ke sesi stock opname.' : 'Failed to import data into the stock opname session.'));
     } finally {
       setIsImporting(false);
     }
@@ -1235,7 +1235,7 @@ export default function StockOpnamePage() {
               onClick={() => setIsExportDropdownOpen(!isExportDropdownOpen)}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <span>Export Opname ▾</span>
+              <span>{locale === 'id' ? "Export Opname ▾" : "Export Opname ▾"}</span>
             </button>
             {isExportDropdownOpen && (
               <div
@@ -1311,7 +1311,7 @@ export default function StockOpnamePage() {
             }}
             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
           >
-            <span>Import Penyesuaian (Opname)</span>
+            <span>{locale === 'id' ? "Import Penyesuaian (Opname)" : "Import Adjustment (Opname)"}</span>
           </button>
 
           {/* Mulai Stock Opname */}
@@ -1358,7 +1358,7 @@ export default function StockOpnamePage() {
             <input
               type="text"
               className="form-input"
-              placeholder={`${t('common.search')} nomor opname, nama gudang...`}
+              placeholder={`${t('common.search')} ${locale === 'id' ? 'nomor opname, nama gudang' : 'opname number, warehouse name'}...`}
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -1548,7 +1548,7 @@ export default function StockOpnamePage() {
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>
                 {editingOpnameId
                   ? `Lanjutkan Stock Opname #${editingOpnameNumber}`
-                  : 'Pelaksanaan Stock Opname Fisik'}
+                  : (locale === 'id' ? 'Pelaksanaan Stock Opname Fisik' : 'Physical Stock Opname')}
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                 {editingOpnameId
@@ -1578,7 +1578,7 @@ export default function StockOpnamePage() {
           <div className="grid-3" style={{ marginBottom: '16px', alignItems: 'center' }}>
             <div>
               <label className="form-label" style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
-                1. Outlet Opname (Mengikuti Header)
+                {locale === 'id' ? "1. Outlet Opname (Mengikuti Header)" : "1. Opname Outlet (Follows Header)"}
               </label>
               <div style={{
                 display: 'flex',
@@ -1593,12 +1593,12 @@ export default function StockOpnamePage() {
                 <span style={{ fontWeight: 700, fontSize: '13px' }}>
                   {outlets.find((o) => o.id === targetOutletId)?.name || activeOutlet?.name || 'Outlet'}
                 </span>
-                <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
+                <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Otomatis" : "Automatic"}</span>
               </div>
             </div>
 
             <div className="form-group">
-              <label className="form-label">2. Gudang Opname *</label>
+              <label className="form-label">{locale === 'id' ? "2. Gudang Opname *" : "2. Opname Warehouse *"}</label>
               {editingOpnameId ? (
                 <div
                   style={{
@@ -1627,7 +1627,7 @@ export default function StockOpnamePage() {
                   value={targetWarehouseId}
                   onChange={(val) => handleTargetWarehouseChange(val)}
                   disabled={isSubmitting}
-                  placeholder="-- Pilih Gudang --"
+                  placeholder={locale === 'id' ? "-- Pilih Gudang --" : "-- Select Warehouse --"}
                   searchPlaceholder="Cari gudang..."
                   required
                 />
@@ -1635,11 +1635,11 @@ export default function StockOpnamePage() {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Catatan / Tujuan Audit</label>
+              <label className="form-label">{locale === 'id' ? "Catatan / Tujuan Audit" : "Notes / Audit Purpose"}</label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="cth: Audit Rutin Akhir Bulan Kosmetik"
+                placeholder={locale === 'id' ? "cth: Audit Rutin Akhir Bulan Kosmetik" : "e.g. Monthly Cosmetics Routine Audit"}
                 value={opnameNotes}
                 onChange={(e) => setOpnameNotes(e.target.value)}
                 disabled={isSubmitting}
@@ -1665,10 +1665,10 @@ export default function StockOpnamePage() {
               }}
             >
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
-                Total Item Lembar Hitung
+                {locale === 'id' ? "Total Item Lembar Hitung" : "Total Count Sheet Items"}
               </div>
               <div style={{ fontSize: '18px', fontWeight: 700, marginTop: '2px' }}>
-                {opnameLines.length} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>baris</span>
+                {opnameLines.length} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>{locale === 'id' ? "baris" : "rows"}</span>
               </div>
             </div>
 
@@ -1681,7 +1681,7 @@ export default function StockOpnamePage() {
               }}
             >
               <div style={{ fontSize: '11px', color: diffCount > 0 ? 'var(--color-danger)' : 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
-                Baris Ada Selisih
+                {locale === 'id' ? "Baris Ada Selisih" : "Rows with Variance"}
               </div>
               <div style={{ fontSize: '18px', fontWeight: 700, marginTop: '2px', color: diffCount > 0 ? 'var(--color-danger)' : 'var(--text-main)' }}>
                 {diffCount} <span style={{ fontSize: '12px', fontWeight: 500 }}>item</span>
@@ -1697,7 +1697,7 @@ export default function StockOpnamePage() {
               }}
             >
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
-                Net Selisih Qty Fisik
+                {locale === 'id' ? "Net Selisih Qty Fisik" : "Net Physical Qty Variance"}
               </div>
               <div
                 style={{
@@ -1733,7 +1733,7 @@ export default function StockOpnamePage() {
               >
                 Rp {Math.abs(totalModalVarianceVal).toLocaleString('id-ID')}
                 <span style={{ fontSize: '11px', marginLeft: '4px', fontWeight: 600, color: 'var(--text-muted)' }}>
-                  {totalModalVarianceVal < 0 ? '(Kurang)' : totalModalVarianceVal > 0 ? '(Lebih)' : ''}
+                  {totalModalVarianceVal < 0 ? (locale === 'id' ? '(Kurang)' : '(Short)') : totalModalVarianceVal > 0 ? (locale === 'id' ? '(Lebih)' : '(Over)') : ''}
                 </span>
               </div>
             </div>
@@ -1762,7 +1762,7 @@ export default function StockOpnamePage() {
                 onClick={() => setDiscrepancyFilter('ALL')}
                 style={{ padding: '5px 12px', fontSize: '12px' }}
               >
-                Semua ({opnameLines.length})
+                {locale === 'id' ? 'Semua' : 'All'} ({opnameLines.length})
               </button>
               <button
                 type="button"
@@ -1788,16 +1788,16 @@ export default function StockOpnamePage() {
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={handleSetAllToSystem}
-                title="Salin semua kuantitas sistem ke hitung fisik"
+                title={locale === 'id' ? "Salin semua kuantitas sistem ke hitung fisik" : "Copy all system quantities to physical count"}
                 style={{ fontSize: '12px' }}
               >
-                Set Semua = Sistem
+                {(locale === 'id' ? "Set Semua = Sistem" : "Set All = System")}
               </button>
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={handleClearAllCounts}
-                title="Kosongkan hitung fisik ke 0 untuk mode hitung buta"
+                title={locale === 'id' ? "Kosongkan hitung fisik ke 0 untuk mode hitung buta" : "Reset physical count to 0 for blind count mode"}
                 style={{ fontSize: '12px' }}
               >
                 Kosongkan
@@ -1808,7 +1808,7 @@ export default function StockOpnamePage() {
                 onClick={() => setIsAddLineModalOpen(true)}
                 style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 700 }}
               >
-                <span>Tambah Baris Hitung Fisik</span>
+                <span>{locale === 'id' ? "Tambah Baris Hitung Fisik" : "Add Physical Count Row"}</span>
               </button>
             </div>
           </div>
@@ -1819,13 +1819,13 @@ export default function StockOpnamePage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder="Cari baris produk, varian, SKU, atau nomor lot..."
+                placeholder={locale === 'id' ? "Cari baris produk, varian, SKU, atau nomor lot..." : "Search product row, variant, SKU, or lot number..."}
                 value={opnameProductSearch}
                 onChange={(e) => setOpnameProductSearch(e.target.value)}
               />
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-              Menampilkan {visibleOpnameLines.length} dari {opnameLines.length} baris lembar hitung
+              {locale === 'id' ? `Menampilkan ${visibleOpnameLines.length} dari ${opnameLines.length} baris lembar hitung` : `Showing ${visibleOpnameLines.length} of ${opnameLines.length} count sheet rows`}
             </div>
           </div>
 
@@ -1850,8 +1850,8 @@ export default function StockOpnamePage() {
                     <tr>
                       <td colSpan={8} style={{ textAlign: 'center', padding: '28px', color: 'var(--text-muted)' }}>
                         {opnameLines.length === 0
-                          ? 'Belum ada data stok di gudang yang dipilih. Gunakan tombol "+ Tambah Baris Hitung Fisik" untuk mulai memasukkan item.'
-                          : 'Tidak ada baris produk yang cocok dengan pencarian atau filter selisih saat ini.'}
+                          ? (locale === 'id' ? 'Belum ada data stok di gudang yang dipilih. Gunakan tombol "+ Tambah Baris Hitung Fisik" untuk mulai memasukkan item.' : 'No stock data in the selected warehouse yet. Use the "+ Add Physical Count Row" button to start entering items.')
+                          : (locale === 'id' ? 'Tidak ada baris produk yang cocok dengan pencarian atau filter selisih saat ini.' : 'No product rows match the current search or variance filter.')}
                       </td>
                     </tr>
                   ) : (
@@ -1968,7 +1968,7 @@ export default function StockOpnamePage() {
                                 className="btn btn-ghost btn-sm"
                                 style={{ color: 'var(--color-danger)', padding: '2px 6px' }}
                                 onClick={() => handleRemoveManualLine(line.id)}
-                                title="Hapus baris hitung ini"
+                                title={locale === 'id' ? "Hapus baris hitung ini" : "Remove this count row"}
                               >
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                               </button>
@@ -1995,7 +1995,7 @@ export default function StockOpnamePage() {
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
               <label className="form-label" style={{ color: 'var(--color-warning)', fontWeight: 700, margin: 0 }}>
-                Otorisasi Supervisor / Manager (Wajib untuk Rekonsiliasi) *
+                {locale === 'id' ? "Otorisasi Supervisor / Manager (Wajib untuk Rekonsiliasi) *" : "Supervisor / Manager Authorization (Required for Reconciliation) *"}
               </label>
               <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Audit Trail Discrepancy (BR-009)</span>
             </div>
@@ -2013,7 +2013,7 @@ export default function StockOpnamePage() {
                   }))}
                   value={supervisorUserId}
                   onChange={(val) => setSupervisorUserId(val)}
-                  placeholder="-- Pilih Supervisor / Manager --"
+                  placeholder={locale === 'id' ? "-- Pilih Supervisor / Manager --" : "-- Select Supervisor / Manager --"}
                 />
               </div>
 
@@ -2025,7 +2025,7 @@ export default function StockOpnamePage() {
                   type="password"
                   inputMode="numeric"
                   className="form-input"
-                  placeholder="Masukkan 4-6 digit PIN..."
+                  placeholder={locale === 'id' ? "Masukkan 4-6 digit PIN..." : 'Enter 4-6 digit PIN...'}
                   value={supervisorPin}
                   onChange={(e) => setSupervisorPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   maxLength={6}
@@ -2033,7 +2033,7 @@ export default function StockOpnamePage() {
               </div>
             </div>
             <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px', display: 'block' }}>
-              Rekonsiliasi opname yang menghasilkan selisih akan membukukan mutasi penyesuaian inventori atas otorisasi manajer yang dipilih.
+              {locale === 'id' ? "Rekonsiliasi opname yang menghasilkan selisih akan membukukan mutasi penyesuaian inventori atas otorisasi manajer yang dipilih." : "Reconciling an opname with variances posts inventory adjustment movements under the selected manager's authorization."}
             </span>
           </div>
 
@@ -2079,10 +2079,10 @@ export default function StockOpnamePage() {
           <div className="card-header">
             <div>
               <h3 style={{ fontSize: '17px', fontWeight: 700 }}>
-                Tambah Baris Hitung Fisik (Physical Count)
+                {locale === 'id' ? "Tambah Baris Hitung Fisik (Physical Count)" : "Add Physical Count Row"}
               </h3>
               <p style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
-                Tambahkan produk atau varian yang ditemukan di rak fisik gudang ke dalam lembar opname.
+                {locale === 'id' ? "Tambahkan produk atau varian yang ditemukan di rak fisik gudang ke dalam lembar opname." : "Add products or variants found on the warehouse shelves to the opname sheet."}
               </p>
             </div>
             <button
@@ -2098,24 +2098,24 @@ export default function StockOpnamePage() {
             {/* 1. Pilih Produk */}
             <div className="form-group" style={{ margin: 0 }}>
               <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
-                1. Pilih Produk *
+                {locale === 'id' ? "1. Pilih Produk *" : "1. Select Product *"}
               </label>
               <SearchableSelect
                 options={catalogProducts.map((p) => ({
                   value: p.id,
                   label: p.name,
-                  subLabel: `SKU: ${p.sku} | ${p.category?.name || 'Katalog'}${p.hasVariants ? ' (Memiliki Varian)' : ''}${p.isLotTracked ? ' (Lot Tracked)' : ''}`,
+                  subLabel: `SKU: ${p.sku} | ${p.category?.name || 'Katalog'}${p.hasVariants ? (locale === 'id' ? ' (Memiliki Varian)' : ' (Has Variants)') : ''}${p.isLotTracked ? ' (Lot Tracked)' : ''}`,
                 }))}
                 value={addSelectedProductId}
                 onChange={handleAddProductSelect}
-                placeholder="-- Pilih Produk --"
-                searchPlaceholder="Ketik nama produk atau SKU..."
+                placeholder={locale === 'id' ? "-- Pilih Produk --" : "-- Select Product --"}
+                searchPlaceholder={locale === 'id' ? "Ketik nama produk atau SKU..." : 'Type product name or SKU...'}
               />
             </div>
 
             {loadingProductMeta && (
               <div style={{ fontSize: '12px', color: 'var(--brand-ocean)', padding: '4px 0' }}>
-                Memuat varian & data lot gudang...
+                {locale === 'id' ? "Memuat varian & data lot gudang..." : "Loading variants & warehouse lot data..."}
               </div>
             )}
 
@@ -2124,7 +2124,7 @@ export default function StockOpnamePage() {
               <div className="form-group" style={{ margin: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                   <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', margin: 0 }}>
-                    2. Pilih Varian Produk *
+                    {locale === 'id' ? "2. Pilih Varian Produk *" : "2. Select Product Variant *"}
                   </label>
                   {addSelectedVariantId && (
                     <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
@@ -2172,7 +2172,7 @@ export default function StockOpnamePage() {
                   }}
                   style={{ fontWeight: 600 }}
                 >
-                  <option value="">-- Pilih Spesifik Varian Produk --</option>
+                  <option value="">{locale === 'id' ? "-- Pilih Spesifik Varian Produk --" : "-- Select Specific Product Variant --"}</option>
                   {(() => {
                     const parentStock = selectedVariantStockMap['__PARENT__'] ?? 0;
                     return (
@@ -2187,7 +2187,7 @@ export default function StockOpnamePage() {
                           const vStock = selectedVariantStockMap[v.id] ?? Number(v.availableStock ?? v.quantityOnHand ?? 0);
                           return (
                             <option key={v.id} value={v.id}>
-                              {combo} ({v.sku}){v.isActive === false ? ' [Non-Aktif]' : ''} • Stok Buku: {vStock} pcs {v.costPrice ? `• HPP: Rp ${Number(v.costPrice).toLocaleString('id-ID')}` : ''}
+                              {combo} ({v.sku}){v.isActive === false ? (locale === 'id' ? ' [Non-Aktif]' : ' [Inactive]') : ''} • Stok Buku: {vStock} pcs {v.costPrice ? `• HPP: Rp ${Number(v.costPrice).toLocaleString('id-ID')}` : ''}
                             </option>
                           );
                         })}
@@ -2213,11 +2213,11 @@ export default function StockOpnamePage() {
                   </div>
                 ) : (selectedVariantStockMap['__PARENT__'] ?? 0) > 0 ? (
                   <div style={{ fontSize: '11px', color: 'var(--color-warning-text)', marginTop: '6px', fontWeight: 600, padding: '6px 10px', backgroundColor: 'var(--color-warning-bg)', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-                    <strong>Perhatian:</strong> Produk ini masih memiliki sisa saldo stok induk non-varian sebesar <strong>{selectedVariantStockMap['__PARENT__']} pcs</strong>. Anda dapat memilih <em>[Saldo Induk Non-Varian]</em> di atas untuk menghitung fisik saldo tersebut.
+                    <strong>Perhatian:</strong> {locale === 'id' ? "Produk ini masih memiliki sisa saldo stok induk non-varian sebesar" : "This product still has a non-variant parent stock balance of"} <strong>{selectedVariantStockMap['__PARENT__']} pcs</strong>{locale === 'id' ? ". Anda dapat memilih" : ". You can choose"} <em>{locale === 'id' ? "[Saldo Induk Non-Varian]" : "[Non-Variant Parent Balance]"}</em> di atas untuk menghitung fisik saldo tersebut.
                   </div>
                 ) : (
                   <span style={{ fontSize: '11px', color: 'var(--color-warning-text)', marginTop: '4px', display: 'block', fontWeight: 600 }}>
-                    Produk ini memiliki varian. Pastikan memilih varian untuk melihat stok sistem dan mencatat hasil fisik.
+                    {locale === 'id' ? "Produk ini memiliki varian. Pastikan memilih varian untuk melihat stok sistem dan mencatat hasil fisik." : "This product has variants. Make sure to select a variant to see system stock and record the physical result."}
                   </span>
                 )}
               </div>
@@ -2238,7 +2238,7 @@ export default function StockOpnamePage() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, margin: 0 }}>
-                    3. Nomor Lot / Batch & Tanggal Kedaluwarsa *
+                    {locale === 'id' ? "3. Nomor Lot / Batch & Tanggal Kedaluwarsa *" : "3. Lot / Batch Number & Expiry Date *"}
                   </label>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button
@@ -2252,7 +2252,7 @@ export default function StockOpnamePage() {
                       }}
                       style={{ fontSize: '11px', padding: '3px 8px' }}
                     >
-                      Pilih Lot Terdaftar
+                      {locale === 'id' ? "Pilih Lot Terdaftar" : "Select Registered Lot"}
                     </button>
                     <button
                       type="button"
@@ -2274,7 +2274,7 @@ export default function StockOpnamePage() {
                       }}
                       style={{ fontSize: '11px', padding: '3px 8px' }}
                     >
-                      + Buat Lot Baru
+                      {locale === 'id' ? "+ Buat Lot Baru" : "+ Create New Lot"}
                     </button>
                   </div>
                 </div>
@@ -2283,12 +2283,12 @@ export default function StockOpnamePage() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     {selectedProductLots.length === 0 ? (
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)', padding: '6px 0' }}>
-                        Belum ada lot terdaftar untuk produk ini di gudang target. Silakan gunakan mode <strong>&quot;+ Buat Lot Baru&quot;</strong>.
+                        Belum ada lot terdaftar untuk produk ini di gudang target. Silakan gunakan mode <strong>{locale === 'id' ? "\"+ Buat Lot Baru\"" : "\"+ Create New Lot\""}</strong>.
                       </div>
                     ) : (
                       <div>
                         <label className="form-label" style={{ fontSize: '11.5px', fontWeight: 600 }}>
-                          Pilih Lot Terdaftar di Gudang *
+                          {locale === 'id' ? "Pilih Lot Terdaftar di Gudang *" : "Select Registered Lot in Warehouse *"}
                         </label>
                         <select
                           className="form-input"
@@ -2301,7 +2301,7 @@ export default function StockOpnamePage() {
                             }
                           }}
                         >
-                          <option value="">-- Pilih Nomor Lot --</option>
+                          <option value="">{locale === 'id' ? "-- Pilih Nomor Lot --" : "-- Select Lot Number --"}</option>
                           {(addSelectedVariantId && addSelectedVariantId !== '__PARENT__'
                             ? selectedProductLots.filter((l) => !l.variantId || l.variantId === addSelectedVariantId)
                             : selectedProductLots
@@ -2312,7 +2312,7 @@ export default function StockOpnamePage() {
                           ))}
                         </select>
                         <div style={{ marginTop: '8px', padding: '8px 12px', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', fontSize: '11.5px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
-                          <strong>Konsep Adjustment:</strong> Tanggal kedaluwarsa lot eksisting bersifat permanen. Jika fisik barang memiliki tanggal kedaluwarsa baru, sesuaikan kuantitas lot ini ke bawah, lalu gunakan tombol <strong>&quot;+ Buat Lot Baru&quot;</strong> di atas untuk menambahkan baris dengan tanggal kedaluwarsa baru.
+                          <strong>Konsep Adjustment:</strong> {locale === 'id' ? "Tanggal kedaluwarsa lot eksisting bersifat permanen. Jika fisik barang memiliki tanggal kedaluwarsa baru, sesuaikan kuantitas lot ini ke bawah, lalu gunakan tombol" : "An existing lot's expiry date is permanent. If the physical goods have a new expiry date, reduce this lot's quantity, then use the button"} <strong>{locale === 'id' ? "\"+ Buat Lot Baru\"" : "\"+ Create New Lot\""}</strong> di atas untuk menambahkan baris dengan tanggal kedaluwarsa baru.
                         </div>
                       </div>
                     )}
@@ -2322,7 +2322,7 @@ export default function StockOpnamePage() {
                     <div className="grid-2" style={{ gap: '10px' }}>
                       <div>
                         <label className="form-label" style={{ fontSize: '11.5px', fontWeight: 700 }}>
-                          Tanggal Kedaluwarsa (Expired Date) *
+                          {locale === 'id' ? "Tanggal Kedaluwarsa (Expired Date) *" : "Expiry Date *"}
                         </label>
                         <input
                           type="date"
@@ -2339,13 +2339,13 @@ export default function StockOpnamePage() {
                           }}
                         />
                         <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px', display: 'block' }}>
-                          Pilih tanggal expired untuk men-generate otomatis nomor lot.
+                          {locale === 'id' ? "Pilih tanggal expired untuk men-generate otomatis nomor lot." : "Pick an expiry date to auto-generate the lot number."}
                         </span>
                       </div>
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                           <label className="form-label" style={{ fontSize: '11.5px', fontWeight: 700 }}>
-                            Nomor Lot Baru (Auto-Generated) *
+                            {locale === 'id' ? "Nomor Lot Baru (Auto-Generated) *" : "New Lot Number (Auto-Generated) *"}
                           </label>
                           <button
                             type="button"
@@ -2359,13 +2359,13 @@ export default function StockOpnamePage() {
                               setAddNewLotNumber(generateLotNumber(activeSku, addNewExpiryDate, countExisting + 1));
                             }}
                           >
-                            Generate Ulang
+                            {locale === 'id' ? "Generate Ulang" : "Regenerate"}
                           </button>
                         </div>
                         <input
                           type="text"
                           className="form-input"
-                          placeholder="cth: SKU-YYYYMMDD-01"
+                          placeholder={locale === 'id' ? "cth: SKU-YYYYMMDD-01" : "e.g. SKU-YYYYMMDD-01"}
                           style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}
                           value={addNewLotNumber}
                           onChange={(e) => setAddNewLotNumber(e.target.value)}
@@ -2384,7 +2384,7 @@ export default function StockOpnamePage() {
             <div className="grid-2" style={{ gap: '12px' }}>
               <div>
                 <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
-                  4. Kuantitas Fisik Dihitung (Actual Qty) & Satuan *
+                  {locale === 'id' ? "4. Kuantitas Fisik Dihitung (Actual Qty) & Satuan *" : "4. Physical Counted Quantity (Actual Qty) & Unit *"}
                 </label>
                 <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                   <input
@@ -2429,12 +2429,12 @@ export default function StockOpnamePage() {
 
               <div>
                 <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
-                  Catatan Baris (Opsional)
+                  {locale === 'id' ? "Catatan Baris (Opsional)" : "Row Notes (Optional)"}
                 </label>
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="cth: Ditemukan di rak display..."
+                  placeholder={locale === 'id' ? "cth: Ditemukan di rak display..." : "e.g. Found on the display shelf..."}
                   value={addNotes}
                   onChange={(e) => setAddNotes(e.target.value)}
                 />
@@ -2457,7 +2457,7 @@ export default function StockOpnamePage() {
               disabled={!addSelectedProductId}
               style={{ fontWeight: 700 }}
             >
-              Tambahkan ke Lembar Opname
+              {locale === 'id' ? "Tambahkan ke Lembar Opname" : "Add to Opname Sheet"}
             </button>
           </div>
         </div>
@@ -2595,7 +2595,7 @@ export default function StockOpnamePage() {
           <div className="card-header">
             <div>
               <h3 style={{ fontSize: '18px', fontWeight: 700 }}>
-                Import Penyesuaian Stok ke Stock Opname
+                {locale === 'id' ? "Import Penyesuaian Stok ke Stock Opname" : "Import Stock Adjustment into Stock Opname"}
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                 File yang di-import akan otomatis membuat sesi Stock Opname baru dengan status <strong>IN_PROGRESS</strong>.
@@ -2631,14 +2631,14 @@ export default function StockOpnamePage() {
                 color: 'var(--text-main)',
               }}
             >
-              <strong>Status Sesi IN-PROGRESS:</strong> Penyesuaian stok dari file Excel/CSV tidak langsung memotong atau menambah ledger mutasi stok secara instan. Hasil import akan dimasukkan ke sesi <strong>Stock Opname</strong> berstatus <strong>IN_PROGRESS</strong> agar selisih stok (variance) dapat ditinjau terlebih dahulu dan disetujui (rekonsiliasi) oleh Supervisor.
+              <strong>{locale === 'id' ? "Status Sesi IN-PROGRESS:" : "IN-PROGRESS Session Status:"}</strong> {locale === 'id' ? "Penyesuaian stok dari file Excel/CSV tidak langsung memotong atau menambah ledger mutasi stok secara instan. Hasil import akan dimasukkan ke sesi" : "Stock adjustments from Excel/CSV do not instantly change the stock movement ledger. The import result is placed into the session"} <strong>{locale === 'id' ? "Stock Opname" : "Stock Opname"}</strong> berstatus <strong>IN_PROGRESS</strong> agar selisih stok (variance) dapat ditinjau terlebih dahulu dan disetujui (rekonsiliasi) oleh Supervisor.
             </div>
 
             {/* Warehouse selection & Notes */}
             <div className="grid-3" style={{ gap: '14px', alignItems: 'center' }}>
               <div>
                 <label className="form-label" style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
-                  1. Outlet Opname (Mengikuti Header)
+                  {locale === 'id' ? "1. Outlet Opname (Mengikuti Header)" : "1. Opname Outlet (Follows Header)"}
                 </label>
                 <div style={{
                   display: 'flex',
@@ -2653,7 +2653,7 @@ export default function StockOpnamePage() {
                   <span style={{ fontWeight: 700, fontSize: '13px' }}>
                     {outlets.find((o) => o.id === targetOutletId)?.name || activeOutlet?.name || 'Outlet'}
                   </span>
-                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Otomatis" : "Automatic"}</span>
                 </div>
               </div>
 
@@ -2667,7 +2667,7 @@ export default function StockOpnamePage() {
                   onChange={(e) => setImportWarehouseId(e.target.value)}
                   disabled={isImporting}
                 >
-                  <option value="">-- Pilih Gudang Target --</option>
+                  <option value="">{locale === 'id' ? "-- Pilih Gudang Target --" : "-- Select Target Warehouse --"}</option>
                   {modalTargetWarehouses.map((w) => (
                     <option key={w.id} value={w.id}>
                       {w.code} - {w.name}
@@ -2678,12 +2678,12 @@ export default function StockOpnamePage() {
 
               <div>
                 <label className="form-label" style={{ fontSize: '12px' }}>
-                  3. Catatan Sesi Opname
+                  {locale === 'id' ? "3. Catatan Sesi Opname" : "3. Opname Session Notes"}
                 </label>
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Contoh: Hasil Opname Fisik Akhir Bulan / Penyesuaian Stok"
+                  placeholder={locale === 'id' ? "Contoh: Hasil Opname Fisik Akhir Bulan / Penyesuaian Stok" : "Example: End-of-Month Physical Opname / Stock Adjustment"}
                   value={importNotes}
                   onChange={(e) => setImportNotes(e.target.value)}
                   disabled={isImporting}
@@ -2732,7 +2732,7 @@ export default function StockOpnamePage() {
             {/* File Upload Input */}
             <div>
               <label className="form-label" style={{ fontSize: '12px' }}>
-                Pilih File Penyesuaian / Hasil Opname (.xlsx, .xls, .csv) *
+                {locale === 'id' ? "Pilih File Penyesuaian / Hasil Opname (.xlsx, .xls, .csv) *" : "Select Adjustment / Opname Result File (.xlsx, .xls, .csv) *"}
               </label>
               <input
                 type="file"
@@ -2875,7 +2875,7 @@ export default function StockOpnamePage() {
                 className="btn btn-secondary"
                 disabled={isImporting}
               >
-                Batal
+                {locale === 'id' ? "Batal" : "Cancel"}
               </button>
               <button
                 type="button"
@@ -2884,7 +2884,7 @@ export default function StockOpnamePage() {
                 disabled={isImporting || importParsedLines.filter((l) => l.isValid).length === 0 || !importWarehouseId}
               >
                 {isImporting
-                  ? 'Menyimpan Opname In-Progress...'
+                  ? (locale === 'id' ? 'Menyimpan Opname In-Progress...' : 'Saving In-Progress Opname...')
                   : `✓ Simpan Sebagai Opname In-Progress (${importParsedLines.filter((l) => l.isValid).length} Baris Valid)`}
               </button>
             </div>

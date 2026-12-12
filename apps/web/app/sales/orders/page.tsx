@@ -502,7 +502,7 @@ function SalesOrdersContent() {
       if (formCustomerId) {
         const cust = customers.find((c) => c.id === formCustomerId);
         if (cust?.status === 'BLOCKED') {
-          showNotification('error', `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Tidak dapat membuat transaksi pesanan penjualan.`);
+          showNotification('error', (locale === 'id' ? `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Tidak dapat membuat transaksi pesanan penjualan.` : `Customer "${cust.name}" is BLOCKED. Cannot create a sales order transaction.`));
           setSubmittingDirectOrder(false);
           return;
         }
@@ -602,7 +602,7 @@ function SalesOrdersContent() {
       setSelectedOrder(full);
       setVoidModalOpen(true);
     } catch {
-      showNotification('error', 'Gagal memuat detail transaksi untuk void');
+      showNotification('error', (locale === 'id' ? 'Gagal memuat detail transaksi untuk void' : 'Failed to load transaction details for void'));
     }
   };
 
@@ -623,7 +623,7 @@ function SalesOrdersContent() {
     e.preventDefault();
     if (!selectedOrder) return;
     if (!voidSupervisorPin.trim() || !voidReason.trim()) {
-      showNotification('error', 'PIN Supervisor dan Alasan Void wajib diisi');
+      showNotification('error', (locale === 'id' ? 'PIN Supervisor dan Alasan Void wajib diisi' : 'Supervisor PIN and Void Reason are required'));
       return;
     }
     if (supervisors.length > 0 && !voidSupervisorUserId) {
@@ -638,13 +638,13 @@ function SalesOrdersContent() {
         supervisorPin: voidSupervisorPin,
         supervisorUserId: voidSupervisorUserId || undefined,
       });
-      showNotification('success', `Transaksi #${selectedOrder.orderNumber} berhasil dibatalkan (VOID). Stok telah dikembalikan.`);
+      showNotification('success', (locale === 'id' ? `Transaksi #${selectedOrder.orderNumber} berhasil dibatalkan (VOID). Stok telah dikembalikan.` : `Transaction #${selectedOrder.orderNumber} voided (VOID). Stock has been returned.`));
       setVoidModalOpen(false);
       setDetailModalOpen(false);
       setSelectedOrder(null);
       await Promise.all([loadOrders(), loadReturns()]);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal melakukan pembatalan transaksi');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal melakukan pembatalan transaksi' : 'Failed to void transaction'));
     } finally {
       setVoiding(false);
     }
@@ -1124,7 +1124,7 @@ function SalesOrdersContent() {
           pageSize={pageSize}
           onPageChange={setCurrentPage}
           onPageSizeChange={setPageSize}
-          itemLabel="transaksi"
+          itemLabel={locale === 'id' ? 'transaksi' : 'transactions'}
         />
       </div>
 
@@ -1142,7 +1142,7 @@ function SalesOrdersContent() {
                       </span>
                     ) : (
                       <span className="badge badge-neutral" style={{ fontSize: '11px', fontWeight: 600 }}>
-                        POS Kasir (Direct)
+                        {locale === 'id' ? "POS Kasir (Direct)" : "POS Cashier (Direct)"}
                       </span>
                     )
                   )}
@@ -1279,8 +1279,8 @@ function SalesOrdersContent() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', padding: '12px', backgroundColor: 'var(--bg-secondary)', borderRadius: '6px' }}>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pelanggan</div>
-                    <strong>{selectedOrder.customer?.name || 'Pelanggan Umum'}</strong>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Pelanggan" : "Customer"}</div>
+                    <strong>{selectedOrder.customer?.name || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}</strong>
                   </div>
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Waktu Transaksi' : 'Transaction Time'}</div>
@@ -1294,7 +1294,7 @@ function SalesOrdersContent() {
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Status Transaksi' : 'Transaction Status'}</div>
                     {selectedOrder.status === 'VOIDED' ? (
-                      <span className="badge badge-danger">VOIDED (Dibatalkan)</span>
+                      <span className="badge badge-danger">{locale === 'id' ? "VOIDED (Dibatalkan)" : "VOIDED (Cancelled)"}</span>
                     ) : isFullyReturned ? (
                       <span className="badge badge-warning" style={{ background: 'var(--color-danger-bg)', color: 'var(--color-danger)', border: '1px solid rgba(239, 68, 68, 0.3)' }}>
                         REFUNDED (Retur Penuh)
@@ -1338,7 +1338,7 @@ function SalesOrdersContent() {
                           </div>
                         )}
                         <span className="badge badge-neutral" style={{ fontSize: '11px', color: 'var(--color-danger)', fontWeight: 600 }}>
-                          Dibatalkan / Tidak Berlaku
+                          {locale === 'id' ? "Dibatalkan / Tidak Berlaku" : "Voided / Not Valid"}
                         </span>
                       </div>
                     ) : (
@@ -1360,7 +1360,7 @@ function SalesOrdersContent() {
                     )}
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pajak (PPN / PB1)</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Pajak (PPN / PB1)" : "Tax (VAT / PB1)"}</div>
                     <div style={{ fontWeight: 700, fontSize: '14px', color: (selectedOrder.taxAmount || 0) > 0 ? 'var(--brand-ocean)' : 'var(--text-main)', fontFamily: 'var(--font-mono)' }}>
                       {(selectedOrder.taxAmount || 0) > 0 ? `+${fmtCurrency(selectedOrder.taxAmount || 0)}` : '-'}
                     </div>
@@ -1375,7 +1375,7 @@ function SalesOrdersContent() {
                     </div>
                   )}
                   <div style={{ borderLeft: '2px solid var(--brand-ocean)', paddingLeft: '12px' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Grand Total Tagihan</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Grand Total Tagihan" : "Grand Total"}</div>
                     <strong style={{ fontSize: '16px', color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(selectedOrder.totalAmount)}</strong>
                     {totalOrderRefund > 0 && (
                       <div>
@@ -1385,7 +1385,7 @@ function SalesOrdersContent() {
                     )}
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Dibayar (Net)</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Total Dibayar (Net)" : "Total Paid (Net)"}</div>
                     <strong style={{ fontSize: '14px', color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(netPaidAmount)}</strong>
                     {totalOrderRefund > 0 && (
                       <div style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>Semula: {fmtCurrency(selectedOrder.paidAmount)} (Refund: -{fmtCurrency(totalOrderRefund)})</div>
@@ -1487,7 +1487,7 @@ function SalesOrdersContent() {
 
                 {/* Line Items */}
                 <div>
-                  <h4 style={{ fontSize: '14px', marginBottom: '8px' }}>Rincian Barang</h4>
+                  <h4 style={{ fontSize: '14px', marginBottom: '8px' }}>{locale === 'id' ? "Rincian Barang" : "Item Details"}</h4>
                   <table className="data-table">
                     <thead>
                       <tr>
@@ -1551,7 +1551,7 @@ function SalesOrdersContent() {
                                       -{fmtCurrency(lineDisc)}
                                     </div>
                                     <div style={{ color: 'var(--color-danger)', fontSize: '11px', fontWeight: 600 }}>
-                                      Batal (Rp 0)
+                                      {locale === 'id' ? "Batal (Rp 0)" : "Voided (Rp 0)"}
                                     </div>
                                   </div>
                                 ) : '-'
@@ -1596,7 +1596,7 @@ function SalesOrdersContent() {
 
                 {/* Payments */}
                 <div>
-                  <h4 style={{ fontSize: '14px', marginBottom: '8px' }}>Rincian Pembayaran (Multi-Tender)</h4>
+                  <h4 style={{ fontSize: '14px', marginBottom: '8px' }}>{locale === 'id' ? "Rincian Pembayaran (Multi-Tender)" : "Payment Details (Multi-Tender)"}</h4>
                   <table className="data-table">
                     <thead>
                       <tr>
@@ -1619,7 +1619,7 @@ function SalesOrdersContent() {
                           ))}
                           {totalOrderRefund > 0 && !selectedOrder.payments.some((p) => p.amount < 0) && (
                             <tr style={{ background: 'var(--color-danger-bg)' }}>
-                              <td><strong style={{ color: 'var(--color-danger)' }}>Pengembalian Dana (Refund Kasir)</strong></td>
+                              <td><strong style={{ color: 'var(--color-danger)' }}>{locale === 'id' ? "Pengembalian Dana (Refund Kasir)" : "Refund (Cashier Refund)"}</strong></td>
                               <td>-</td>
                               <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-danger)' }}>
                                 -{fmtCurrency(totalOrderRefund)}
@@ -1638,7 +1638,7 @@ function SalesOrdersContent() {
                   </table>
                   {totalOrderRefund > 0 && (
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', background: 'var(--bg-canvas)', borderRadius: '6px', marginTop: '6px', border: '1px solid var(--border-subtle)', fontSize: '13px' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Total Pembayaran Bersih (Net Settle):</span>
+                      <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Total Pembayaran Bersih (Net Settle):" : "Net Payment Total (Net Settle):"}</span>
                       <strong style={{ fontSize: '15px', color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(netPaidAmount)}</strong>
                     </div>
                   )}
@@ -1713,7 +1713,7 @@ function SalesOrdersContent() {
                                 {isVoided ? (
                                   <div>
                                     <span>Rp 0</span>
-                                    <div style={{ fontSize: '10px', color: 'var(--color-danger)' }}>Dibatalkan (VOID)</div>
+                                    <div style={{ fontSize: '10px', color: 'var(--color-danger)' }}>{locale === 'id' ? "Dibatalkan (VOID)" : "Voided (VOID)"}</div>
                                   </div>
                                 ) : (
                                   fmtCurrency(inv.outstandingAmount)
@@ -1802,13 +1802,13 @@ function SalesOrdersContent() {
                                 onClick={() => setVoidModalOpen(true)}
                                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                               >
-                                <span>Batalkan Transaksi (Void Penuh)</span>
+                                <span>{locale === 'id' ? "Batalkan Transaksi (Void Penuh)" : "Void Transaction (Full Void)"}</span>
                               </button>
                             )}
                           </div>
                           {isPosDirect && selectedOrder.status !== 'VOIDED' && selectedOrder.status !== 'REFUNDED' && (
                             <div style={{ fontSize: '11px', color: 'var(--text-muted)', maxWidth: '500px' }}>
-                              <strong>Aturan Transaksi Kasir POS</strong>: Pembatalan dilakukan secara <strong>Void Penuh</strong>. Jika pelanggan hanya mengembalikan sebagian barang, lakukan Void lalu kasir membuat transaksi baru di POS untuk barang yang dipertahankan agar aturan diskon & promo terhitung ulang secara akurat.
+                              <strong>{locale === 'id' ? "Aturan Transaksi Kasir POS" : "POS Cashier Transaction Rules"}</strong>: Pembatalan dilakukan secara <strong>Void Penuh</strong>. Jika pelanggan hanya mengembalikan sebagian barang, lakukan Void lalu kasir membuat transaksi baru di POS untuk barang yang dipertahankan agar aturan diskon & promo terhitung ulang secara akurat.
                             </div>
                           )}
                         </div>
@@ -1865,7 +1865,7 @@ function SalesOrdersContent() {
                       onClick={() => setDetailModalOpen(false)}
                       style={{ minWidth: '70px' }}
                     >
-                      Tutup
+                      {locale === 'id' ? "Tutup" : "Close"}
                     </button>
                   </div>
                 </div>
@@ -1881,12 +1881,12 @@ function SalesOrdersContent() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                  {formOrderMode === 'TOP_ORDER' ? 'Buat Pesanan Penjualan (Sales Order TOP)' : 'Form Penjualan Direct Tunai'}
+                  {formOrderMode === 'TOP_ORDER' ? (locale === 'id' ? 'Buat Pesanan Penjualan (Sales Order TOP)' : 'Create Sales Order (TOP)') : (locale === 'id' ? 'Form Penjualan Direct Tunai' : 'Direct Cash Sale Form')}
                 </h3>
                 <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                   {formOrderMode === 'TOP_ORDER'
-                    ? 'Pesanan pelanggan dengan Term of Payment (TOP). Dapat dibuat berulang kali sebelum digabungkan ke Faktur Penjualan.'
-                    : 'Terbitkan penjualan langsung tunai tanpa kasir POS.'}
+                    ? (locale === 'id' ? 'Pesanan pelanggan dengan Term of Payment (TOP). Dapat dibuat berulang kali sebelum digabungkan ke Faktur Penjualan.' : 'Customer orders with Term of Payment (TOP). Can be created repeatedly before consolidating into a Sales Invoice.')
+                    : (locale === 'id' ? 'Terbitkan penjualan langsung tunai tanpa kasir POS.' : 'Issue a direct cash sale without the POS cashier.')}
                 </p>
               </div>
               <button className="btn btn-ghost" onClick={() => setCreateModalOpen(false)}>✕</button>
@@ -1908,7 +1908,7 @@ function SalesOrdersContent() {
                   }
                 }}
               >
-                Pesanan Penjualan TOP (B2B Multi-Order)
+                {locale === 'id' ? "Pesanan Penjualan TOP (B2B Multi-Order)" : "TOP Sales Order (B2B Multi-Order)"}
               </button>
               <button
                 type="button"
@@ -1919,7 +1919,7 @@ function SalesOrdersContent() {
                   setFormTOP('CASH');
                 }}
               >
-                Penjualan Langsung Tunai (Lunas Instan)
+                {locale === 'id' ? "Penjualan Langsung Tunai (Lunas Instan)" : "Direct Cash Sale (Paid Instantly)"}
               </button>
             </div>
 
@@ -1927,7 +1927,7 @@ function SalesOrdersContent() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', alignItems: 'center' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px', color: 'var(--text-muted)' }}>
-                    Cabang Outlet (Mengikuti Header)
+                    {locale === 'id' ? "Cabang Outlet (Mengikuti Header)" : "Outlet (Follows Header)"}
                   </label>
                   <div style={{
                     display: 'flex',
@@ -1942,7 +1942,7 @@ function SalesOrdersContent() {
                     <span style={{ fontWeight: 700, fontSize: '13px' }}>
                       {outlets.find((o) => o.id === formOutletId)?.name || activeOutlet?.name || 'Outlet'}
                     </span>
-                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Otomatis" : "Automatic"}</span>
                   </div>
                 </div>
                 <div>
@@ -1965,7 +1965,7 @@ function SalesOrdersContent() {
                       const outletWhs = warehouses.filter((w) => !formOutletId || (w.outletId || w.outlet?.id) === formOutletId);
                       return outletWhs.map((w) => (
                         <option key={w.id} value={w.id}>
-                          {w.name} {w.isDefault ? '(Gudang Utama)' : ''}
+                          {w.name} {w.isDefault ? (locale === 'id' ? '(Gudang Utama)' : '(Main Warehouse)') : ''}
                         </option>
                       ));
                     })()}
@@ -1994,7 +1994,7 @@ function SalesOrdersContent() {
                                 label: `${isBlocked ? '[DIBLOKIR] ' : ''}${c.name} (${c.code || 'NO-CODE'})`,
                                 subLabel: isBlocked
                                   ? 'AKUN DIBLOKIR / DITANGGUHKAN'
-                                  : `${c.phone ? `${c.phone}` : 'Member'}${c.allowTop ? ' • ✓ TOP/Kredit Aktif' : ''}${c.paymentTerm ? ` • ${c.paymentTerm.name}` : ''}`,
+                                  : `${c.phone ? `${c.phone}` : 'Member'}${c.allowTop ? (locale === 'id' ? ' • ✓ TOP/Kredit Aktif' : ' • ✓ TOP/Credit Active') : ''}${c.paymentTerm ? ` • ${c.paymentTerm.name}` : ''}`,
                                 badge: isBlocked ? 'BLOCKED' : undefined,
                                 badgeColor: isBlocked ? 'var(--color-danger)' : undefined,
                                 disabled: isBlocked,
@@ -2005,7 +2005,7 @@ function SalesOrdersContent() {
                           onChange={(val) => {
                             const cust = customers.find((c) => c.id === val);
                             if (cust?.status === 'BLOCKED') {
-                              showNotification('error', `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Transaksi tidak diizinkan.`);
+                              showNotification('error', (locale === 'id' ? `Pelanggan "${cust.name}" sedang DIBLOKIR (BLOCKED). Transaksi tidak diizinkan.` : `Customer "${cust.name}" is BLOCKED. Transaction not allowed.`));
                               return;
                             }
                             setFormCustomerId(val);
@@ -2016,7 +2016,7 @@ function SalesOrdersContent() {
                               else if (cust.paymentTerm.dueDays === 60) setFormTOP('NET_60');
                             }
                           }}
-                          placeholder={formOrderMode === 'TOP_ORDER' ? (topCustomers.length > 0 ? '-- Pilih Pelanggan TOP Berizin Kredit --' : '-- Tidak ada pelanggan dengan izin TOP --') : '-- Pelanggan Umum / Pilih Pelanggan --'}
+                          placeholder={formOrderMode === 'TOP_ORDER' ? (topCustomers.length > 0 ? (locale === 'id' ? '-- Pilih Pelanggan TOP Berizin Kredit --' : '-- Select Credit-Approved TOP Customer --') : (locale === 'id' ? '-- Tidak ada pelanggan dengan izin TOP --' : '-- No customers with TOP permission --')) : (locale === 'id' ? '-- Pelanggan Umum / Pilih Pelanggan --' : '-- Walk-in Customer / Select Customer --')}
                           searchPlaceholder={locale === 'id' ? "Cari nama atau no. telepon pelanggan..." : "Search customer name or phone..."}
                         />
                         {formCustomerId && (() => {
@@ -2024,7 +2024,7 @@ function SalesOrdersContent() {
                           if (chosen?.status === 'BLOCKED') {
                             return (
                               <div style={{ fontSize: '11px', color: 'var(--color-danger)', fontWeight: 600, marginTop: '4px' }}>
-                                Pelanggan ini sedang DIBLOKIR. Anda tidak dapat membuat transaksi untuk pelanggan ini.
+                                {locale === 'id' ? "Pelanggan ini sedang DIBLOKIR. Anda tidak dapat membuat transaksi untuk pelanggan ini." : "This customer is BLOCKED. You cannot create transactions for this customer."}
                               </div>
                             );
                           }
@@ -2034,7 +2034,7 @@ function SalesOrdersContent() {
                           <div style={{ fontSize: '11px', color: topCustomers.length > 0 ? 'var(--text-muted)' : 'var(--color-warning)', marginTop: '4px' }}>
                             {topCustomers.length > 0
                               ? `Menampilkan ${topCustomers.length} pelanggan yang memiliki izin fasilitas kredit/TOP.`
-                              : 'Belum ada pelanggan berizin kredit (Allow Credit/TOP). Aktifkan di Master Kontak Pelanggan.'}
+                              : (locale === 'id' ? 'Belum ada pelanggan berizin kredit (Allow Credit/TOP). Aktifkan di Master Kontak Pelanggan.' : 'No credit-approved customers yet (Allow Credit/TOP). Enable it in Customer Contacts.')}
                           </div>
                         )}
                       </>
@@ -2043,7 +2043,7 @@ function SalesOrdersContent() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                    Syarat Pembayaran (TOP)
+                    {locale === 'id' ? "Syarat Pembayaran (TOP)" : "Payment Terms (TOP)"}
                   </label>
                   {formOrderMode === 'TOP_ORDER' ? (
                     <select
@@ -2051,25 +2051,25 @@ function SalesOrdersContent() {
                       value={formTOP}
                       onChange={(e) => setFormTOP(e.target.value)}
                     >
-                      <option value="NET_7">NET 7 (Tempo 7 Hari)</option>
-                      <option value="NET_14">NET 14 (Tempo 14 Hari)</option>
-                      <option value="NET_30">NET 30 (Tempo 30 Hari)</option>
-                      <option value="NET_60">NET 60 (Tempo 60 Hari)</option>
-                      <option value="MONTHLY_RECAP">Rekap Bulanan (Akhir Bulan)</option>
+                      <option value="NET_7">{locale === 'id' ? "NET 7 (Tempo 7 Hari)" : "NET 7 (7-Day Terms)"}</option>
+                      <option value="NET_14">{locale === 'id' ? "NET 14 (Tempo 14 Hari)" : "NET 14 (14-Day Terms)"}</option>
+                      <option value="NET_30">{locale === 'id' ? "NET 30 (Tempo 30 Hari)" : "NET 30 (30-Day Terms)"}</option>
+                      <option value="NET_60">{locale === 'id' ? "NET 60 (Tempo 60 Hari)" : "NET 60 (60-Day Terms)"}</option>
+                      <option value="MONTHLY_RECAP">{locale === 'id' ? "Rekap Bulanan (Akhir Bulan)" : "Monthly Recap (Month End)"}</option>
                       <option value="COD">Cash On Delivery (COD)</option>
                     </select>
                   ) : (
                     <input
                       type="text"
                       className="form-control"
-                      value="Tunai / Lunas Langsung (CASH)"
+                      value={locale === 'id' ? "Tunai / Lunas Langsung (CASH)" : 'Cash / Paid Immediately (CASH)'}
                       disabled
                     />
                   )}
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
                     {formOrderMode === 'TOP_ORDER'
-                      ? 'Pesanan ini berstatus "Belum Difakturkan". Faktur gabungan diterbitkan di menu Faktur Penjualan.'
-                      : 'Penjualan langsung lunas tanpa termin kredit.'}
+                      ? (locale === 'id' ? 'Pesanan ini berstatus "Belum Difakturkan". Faktur gabungan diterbitkan di menu Faktur Penjualan.' : 'This order is "Not Invoiced". Consolidated invoices are issued in the Sales Invoices menu.')
+                      : (locale === 'id' ? 'Penjualan langsung lunas tanpa termin kredit.' : 'Direct sale paid in full without credit terms.')}
                   </div>
                 </div>
               </div>
@@ -2083,7 +2083,7 @@ function SalesOrdersContent() {
                       Item Barang Penjualan ({formLines.length} Item)
                     </label>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      Pilih produk dengan pencarian nama/SKU, tentukan kuantitas, harga satuan, pajak, dan diskon.
+                      {locale === 'id' ? "Pilih produk dengan pencarian nama/SKU, tentukan kuantitas, harga satuan, pajak, dan diskon." : "Search products by name/SKU, then set quantity, unit price, tax, and discount."}
                     </div>
                   </div>
                   <button
@@ -2103,7 +2103,7 @@ function SalesOrdersContent() {
                       ])
                     }
                   >
-                    Tambah Baris Barang
+                    {locale === 'id' ? "Tambah Baris Barang" : "Add Item Row"}
                   </button>
                 </div>
 
@@ -2139,7 +2139,7 @@ function SalesOrdersContent() {
                                   return {
                                     value: p.id,
                                     label: `${p.name}`,
-                                    subLabel: `${p.sku || '-'} • ${fmtCurrency(prodPrice)}${uom ? ` / ${uom}` : ''}${p.hasVariants ? ' • Varian' : ''}`,
+                                    subLabel: `${p.sku || '-'} • ${fmtCurrency(prodPrice)}${uom ? ` / ${uom}` : ''}${p.hasVariants ? (locale === 'id' ? ' • Varian' : ' • Variant') : ''}`,
                                   };
                                 })}
                                 value={line.productId}
@@ -2154,7 +2154,7 @@ function SalesOrdersContent() {
                                 return (
                                   <div style={{ marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                      <span style={{ fontSize: '11px', color: 'var(--brand-ocean)', whiteSpace: 'nowrap', fontWeight: 700 }}>Varian:</span>
+                                      <span style={{ fontSize: '11px', color: 'var(--brand-ocean)', whiteSpace: 'nowrap', fontWeight: 700 }}>{locale === 'id' ? "Varian:" : "Variant:"}</span>
                                       <select
                                         className="form-control form-control-sm"
                                         value={line.variantId || ''}
@@ -2209,7 +2209,7 @@ function SalesOrdersContent() {
                                     })()}
                                     {!line.variantId && (
                                       <span style={{ fontSize: '10px', color: 'var(--color-danger, #ef4444)', fontWeight: 600 }}>
-                                        Produk memiliki varian, wajib memilih salah satu varian sebelum disimpan.
+                                        {locale === 'id' ? "Produk memiliki varian, wajib memilih salah satu varian sebelum disimpan." : "This product has variants; select one before saving."}
                                       </span>
                                     )}
                                   </div>
@@ -2307,7 +2307,7 @@ function SalesOrdersContent() {
                                 }}
                                 style={{ fontSize: '11px' }}
                               >
-                                <option value="0">Bebas Pajak (0%)</option>
+                                <option value="0">{locale === 'id' ? "Bebas Pajak (0%)" : "Tax Exempt (0%)"}</option>
                                 {salesTaxes.map((t) => (
                                   <option key={t.id} value={t.rate}>
                                     {t.name} ({t.rate}%)
@@ -2375,7 +2375,7 @@ function SalesOrdersContent() {
                         </div>
                       </div>
                       <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '8px 12px' }}>
-                        <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700 }}>TOTAL PAJAK (PPN)</div>
+                        <div style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 700 }}>{locale === 'id' ? "TOTAL PAJAK (PPN)" : "TOTAL TAX (VAT)"}</div>
                         <div style={{ fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-mono)', color: 'var(--brand-ocean)', marginTop: '2px' }}>
                           {totals.totalTax > 0 ? `+${fmtCurrency(totals.totalTax)}` : 'Rp 0'}
                         </div>
@@ -2399,10 +2399,10 @@ function SalesOrdersContent() {
 
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button type="button" className="btn btn-ghost" onClick={() => setCreateModalOpen(false)}>
-                    Batal
+                    {locale === 'id' ? "Batal" : "Cancel"}
                   </button>
                   <button type="submit" className="btn btn-success" disabled={submittingDirectOrder}>
-                    {submittingDirectOrder ? 'Memproses Penjualan...' : 'Terbitkan Penjualan'}
+                    {submittingDirectOrder ? (locale === 'id' ? 'Memproses Penjualan...' : 'Processing Sale...') : 'Terbitkan Penjualan'}
                   </button>
                 </div>
               </div>
@@ -2417,7 +2417,7 @@ function SalesOrdersContent() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-warning)' }}>
-                  Form Retur Penjualan (Sales Return)
+                  {locale === 'id' ? "Form Retur Penjualan (Sales Return)" : "Sales Return Form"}
                 </h3>
                 <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                   Order #{selectedOrder.orderNumber} &bull; Pelanggan: {selectedOrder.customer?.name || 'Umum'}
@@ -2439,7 +2439,7 @@ function SalesOrdersContent() {
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
                   <label style={{ fontSize: '13px', fontWeight: 600 }}>
-                    Pilih Barang yang Dikembalikan & Jumlah:
+                    {locale === 'id' ? "Pilih Barang yang Dikembalikan & Jumlah:" : "Select Returned Items & Quantity:"}
                   </label>
                   <div style={{ display: 'flex', gap: '6px' }}>
                     <button
@@ -2468,7 +2468,7 @@ function SalesOrdersContent() {
                         setReturnLines(newLines);
                       }}
                     >
-                      Retur Semua (Full Refund)
+                      {locale === 'id' ? "Retur Semua (Full Refund)" : "Return All (Full Refund)"}
                     </button>
                     <button
                       type="button"
@@ -2596,7 +2596,7 @@ function SalesOrdersContent() {
                             </div>
                           ) : (
                             <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '4px 8px' }}>
-                              Lunas Retur
+                              {locale === 'id' ? "Lunas Retur" : "Fully Returned"}
                             </span>
                           )}
 
@@ -2649,7 +2649,7 @@ function SalesOrdersContent() {
                   onChange={(e: any) => setRefundMethod(e.target.value)}
                   required
                 >
-                  <optgroup label="Metode Pembayaran (Master Data)">
+                  <optgroup label={locale === 'id' ? "Metode Pembayaran (Master Data)" : "Payment Method (Master Data)"}>
                     {paymentMethods.map((pm) => (
                       <option key={pm.id} value={pm.id}>
                         {pm.name} ({pm.type})
@@ -2657,18 +2657,18 @@ function SalesOrdersContent() {
                     ))}
                     {paymentMethods.length === 0 && (
                       <>
-                        <option value="CASH">Tunai Langsung (Kas Laci Kasir)</option>
+                        <option value="CASH">{locale === 'id' ? "Tunai Langsung (Kas Laci Kasir)" : "Direct Cash (Cashier Drawer)"}</option>
                         <option value="TRANSFER">Transfer Bank</option>
                       </>
                     )}
                   </optgroup>
                   <optgroup label={locale === 'id' ? "Saldo Kredit Pelanggan" : "Customer Credit Balance"}>
-                    <option value="CREDIT_NOTE">Nota Kredit / Deposit Pelanggan (Credit Note)</option>
+                    <option value="CREDIT_NOTE">{locale === 'id' ? "Nota Kredit / Deposit Pelanggan (Credit Note)" : "Customer Credit Note / Deposit (Credit Note)"}</option>
                   </optgroup>
                 </select>
                 {refundMethod === 'CREDIT_NOTE' && (
                   <div style={{ fontSize: '12px', color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                    Saldo akan diterbitkan sebagai Nota Kredit resmi dan otomatis tercatat di modul Nota Kredit Penjualan.
+                    {locale === 'id' ? "Saldo akan diterbitkan sebagai Nota Kredit resmi dan otomatis tercatat di modul Nota Kredit Penjualan." : "The balance will be issued as an official Credit Note and recorded automatically in the Sales Credit Notes module."}
                   </div>
                 )}
               </div>
@@ -2682,7 +2682,7 @@ function SalesOrdersContent() {
                   className="form-control"
                   value={returnReason}
                   onChange={(e) => setReturnReason(e.target.value)}
-                  placeholder="Contoh: Barang cacat fisik / rusak saat diterima / salah ukuran..."
+                  placeholder={locale === 'id' ? "Contoh: Barang cacat fisik / rusak saat diterima / salah ukuran..." : "Example: Physically defective / damaged on arrival / wrong size..."}
                   required
                 />
               </div>
@@ -2715,17 +2715,17 @@ function SalesOrdersContent() {
                   className="form-control"
                   value={returnSupervisorPin}
                   onChange={(e) => setReturnSupervisorPin(e.target.value)}
-                  placeholder="Masukkan 4-6 digit PIN Supervisor..."
+                  placeholder={locale === 'id' ? "Masukkan 4-6 digit PIN Supervisor..." : 'Enter 4-6 digit Supervisor PIN...'}
                   required
                 />
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px' }}>
                 <button type="button" className="btn btn-ghost" onClick={() => setReturnModalOpen(false)}>
-                  Batal
+                  {locale === 'id' ? "Batal" : "Cancel"}
                 </button>
                 <button type="submit" className="btn btn-warning" disabled={returning}>
-                  {returning ? 'Memproses Retur...' : 'Konfirmasi Retur & Restok'}
+                  {returning ? (locale === 'id' ? 'Memproses Retur...' : 'Processing Return...') : (locale === 'id' ? 'Konfirmasi Retur & Restok' : 'Confirm Return & Restock')}
                 </button>
               </div>
             </form>
@@ -2871,7 +2871,7 @@ function SalesOrdersContent() {
                       }}>
                         Tidak Ada Item Aktif Tersisa<br />
                         <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', fontWeight: 400 }}>
-                          Seluruh barang pada transaksi ini telah diretur / dibatalkan (VOID).
+                          {locale === 'id' ? "Seluruh barang pada transaksi ini telah diretur / dibatalkan (VOID)." : "All items in this transaction have been returned / voided (VOID)."}
                         </span>
                       </div>
                     );
@@ -3088,7 +3088,7 @@ function SalesOrdersContent() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
                 <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-warning)' }}>
-                  Detail Retur & Refund Penjualan
+                  {locale === 'id' ? "Detail Retur & Refund Penjualan" : "Sales Return & Refund Details"}
                 </h2>
                 <span className="badge badge-warning" style={{ fontFamily: 'var(--font-mono)' }}>
                   {selectedReturn.returnNumber || `#RET-${selectedReturn.id?.slice(-6)}`}
@@ -3116,8 +3116,8 @@ function SalesOrdersContent() {
                   <strong>{fmtDate(selectedReturn.createdAt)}</strong>
                 </div>
                 <div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pelanggan</div>
-                  <strong>{selectedReturn.salesOrder?.customer?.name || 'Pelanggan Umum'}</strong>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Pelanggan" : "Customer"}</div>
+                  <strong>{selectedReturn.salesOrder?.customer?.name || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}</strong>
                 </div>
                 <div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Metode Refund</div>
@@ -3126,7 +3126,7 @@ function SalesOrdersContent() {
                       ? 'Nota Kredit (Credit Note)'
                       : selectedReturn.refundMethod === 'TRANSFER'
                       ? 'Transfer Bank'
-                      : selectedReturn.refundPaymentMethod?.name || 'Tunai (Kas Kasir)'}
+                      : selectedReturn.refundPaymentMethod?.name || (locale === 'id' ? 'Tunai (Kas Kasir)' : 'Cash (Cashier Drawer)')}
                   </strong>
                   {selectedReturn.creditNoteNumber && (
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
@@ -3144,13 +3144,13 @@ function SalesOrdersContent() {
                 </div>
                 <div style={{ gridColumn: '1 / -1' }}>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Alasan Retur' : 'Return Reason'}</div>
-                  <strong style={{ color: 'var(--text-main)' }}>{selectedReturn.reason || 'Tidak ada alasan dicatat'}</strong>
+                  <strong style={{ color: 'var(--text-main)' }}>{selectedReturn.reason || (locale === 'id' ? 'Tidak ada alasan dicatat' : 'No reason recorded')}</strong>
                 </div>
               </div>
 
               {/* Returned Items Table */}
               <div>
-                <h4 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '8px' }}>Rincian Barang yang Dikembalikan</h4>
+                <h4 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '8px' }}>{locale === 'id' ? "Rincian Barang yang Dikembalikan" : "Returned Item Details"}</h4>
                 <div style={{ border: '1px solid var(--border-color)', borderRadius: '6px', overflow: 'hidden' }}>
                   <table className="data-table">
                     <thead>
@@ -3183,7 +3183,7 @@ function SalesOrdersContent() {
                       ) : (
                         <tr>
                           <td colSpan={4} style={{ textAlign: 'center', padding: '16px', color: 'var(--text-muted)' }}>
-                            Tidak ada detail rincian barang.
+                            {locale === 'id' ? "Tidak ada detail rincian barang." : "No item details."}
                           </td>
                         </tr>
                       )}
@@ -3200,7 +3200,7 @@ function SalesOrdersContent() {
               }}>
                 <div>
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Total Nominal Refund</div>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Jumlah dana yang dikembalikan ke pelanggan</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Jumlah dana yang dikembalikan ke pelanggan" : "Amount refunded to the customer"}</div>
                 </div>
                 <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-danger)' }}>
                   {fmtCurrency(selectedReturn.refundAmount || selectedReturn.totalAmount || (selectedReturn.lines ? selectedReturn.lines.reduce((s: number, l: any) => s + (l.subtotal || (l.unitPrice * l.quantity) || 0), 0) : 0))}
@@ -3209,7 +3209,7 @@ function SalesOrdersContent() {
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '12px' }}>
                 <button type="button" className="btn btn-ghost" onClick={() => setReturnDetailModalOpen(false)}>
-                  Tutup
+                  {locale === 'id' ? "Tutup" : "Close"}
                 </button>
               </div>
             </div>

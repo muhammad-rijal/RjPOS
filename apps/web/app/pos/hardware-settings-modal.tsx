@@ -58,7 +58,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
           'success'
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan USB printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan USB printer' : 'Failed to connect USB printer'), 'error');
       }
     } catch (e: any) {
       if (!hardwareManager.isWebUsbSupported()) {
@@ -82,7 +82,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
           'success'
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan Bluetooth printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan Bluetooth printer' : 'Failed to connect Bluetooth printer'), 'error');
       }
     } catch (e: any) {
       if (!hardwareManager.isWebBluetoothSupported()) {
@@ -106,7 +106,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
           'success'
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan Serial COM printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan Serial COM printer' : 'Failed to connect Serial COM printer'), 'error');
       }
     } catch (e: any) {
       if (!hardwareManager.isWebSerialSupported()) {
@@ -163,7 +163,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
             'success'
           );
         } else {
-          showToast(res.error || 'Gagal mengirim uji cetak ke printer fisik', 'error');
+          showToast(res.error || (locale === 'id' ? 'Gagal mengirim uji cetak ke printer fisik' : 'Failed to send test print to physical printer'), 'error');
         }
       } catch (e: any) {
         showToast(e.message || 'Error uji cetak', 'error');
@@ -183,7 +183,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
           'success'
         );
       } else {
-        showToast(res.error || 'Gagal membuka laci kasir', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal membuka laci kasir' : 'Failed to open cash drawer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error sinyal laci kasir', 'error');
@@ -319,7 +319,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
               {settings.connectionType === 'WEB_USB' && `USB: ${settings.pairedDeviceName || 'Connected'}`}
               {settings.connectionType === 'WEB_BLUETOOTH' && `Bluetooth: ${settings.pairedDeviceName || 'Connected'}`}
               {settings.connectionType === 'WEB_SERIAL' && `Serial: ${settings.pairedDeviceName || 'Connected'}`}
-              {settings.connectionType === 'NETWORK_WIFI' && `WiFi/LAN: ${settings.networkPrinterIp || 'Belum diisi'}`}
+              {settings.connectionType === 'NETWORK_WIFI' && `WiFi/LAN: ${settings.networkPrinterIp || (locale === 'id' ? 'Belum diisi' : 'Not set')}`}
               {settings.connectionType === 'SYSTEM_DIALOG' && (locale === 'id' ? 'Dialog Sistem Browser' : 'Browser Dialog')}
             </span>
           </div>
@@ -338,7 +338,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 style={{ padding: '10px 8px', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
               >
                 <span style={{ fontWeight: 600 }}>WebUSB (Kabel)</span>
-                <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>{isUsbSupported ? 'Siap (Chrome/Edge)' : 'Tidak Didukung'}</span>
+                <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>{isUsbSupported ? 'Siap (Chrome/Edge)' : (locale === 'id' ? 'Tidak Didukung' : 'Not Supported')}</span>
               </button>
 
               <button
@@ -349,7 +349,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 style={{ padding: '10px 8px', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
               >
                 <span style={{ fontWeight: 600 }}>Bluetooth (BLE)</span>
-                <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>{isBtSupported ? 'Panda/Iware/PT210' : 'Tidak Didukung'}</span>
+                <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>{isBtSupported ? 'Panda/Iware/PT210' : (locale === 'id' ? 'Tidak Didukung' : 'Not Supported')}</span>
               </button>
 
               <button
@@ -360,7 +360,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 style={{ padding: '10px 8px', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
               >
                 <span style={{ fontWeight: 600 }}>Serial COM</span>
-                <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>{isSerialSupported ? 'Virtual COM' : 'Tidak Didukung'}</span>
+                <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>{isSerialSupported ? 'Virtual COM' : (locale === 'id' ? 'Tidak Didukung' : 'Not Supported')}</span>
               </button>
 
               <button
@@ -404,13 +404,13 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '8px' }}>
                   <div>
                     <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>
-                      Alamat IP Printer WiFi / LAN
+                      {locale === 'id' ? "Alamat IP Printer WiFi / LAN" : "WiFi / LAN Printer IP Address"}
                     </label>
                     <input
                       type="text"
                       className="form-input"
                       style={{ fontSize: '0.85rem', padding: '6px 10px' }}
-                      placeholder="Contoh: 192.168.1.200"
+                      placeholder={locale === 'id' ? "Contoh: 192.168.1.200" : "Example: 192.168.1.200"}
                       value={settings.networkPrinterIp || ''}
                       onChange={(e) =>
                         handleUpdate({
@@ -439,14 +439,14 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                   </div>
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  Pastikan tablet/komputer kasir berada pada jaringan WiFi atau switch LAN yang sama dengan printer thermal.
+                  {locale === 'id' ? "Pastikan tablet/komputer kasir berada pada jaringan WiFi atau switch LAN yang sama dengan printer thermal." : "Make sure the cashier tablet/computer is on the same WiFi network or LAN switch as the thermal printer."}
                 </div>
               </div>
             )}
 
             {/* Helper Action for Unbranded / Custom Named Bluetooth Printers */}
             <div style={{ marginTop: '8px', fontSize: '0.75rem', color: 'var(--text-muted, #64748b)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
-              <span>Filter pintar aktif untuk printer thermal standar.</span>
+              <span>{locale === 'id' ? "Filter pintar aktif untuk printer thermal standar." : "Smart filter active for standard thermal printers."}</span>
               <button
                 type="button"
                 onClick={() => handleConnectBluetooth(true)}

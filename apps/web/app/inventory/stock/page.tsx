@@ -203,7 +203,7 @@ export default function StockOverviewPage() {
       const res = await api.get<any[]>(url);
       setReservationsList(res || []);
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal memuat rincian reservasi stok');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal memuat rincian reservasi stok' : 'Failed to load stock reservation details'));
     } finally {
       setLoadingReservations(false);
     }
@@ -216,7 +216,7 @@ export default function StockOverviewPage() {
       setExportDropdownOpen(false);
 
       if (stockList.length === 0) {
-        showToast('error', 'Tidak ada data stok untuk di-export.');
+        showToast('error', (locale === 'id' ? 'Tidak ada data stok untuk di-export.' : "No stock data to export."));
         return;
       }
 
@@ -295,12 +295,12 @@ export default function StockOverviewPage() {
       ];
 
       const currentWhName = selectedWarehouseId
-        ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || 'Semua Gudang'
-        : 'Semua Gudang';
+        ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || (locale === 'id' ? 'Semua Gudang' : 'All Warehouses')
+        : (locale === 'id' ? 'Semua Gudang' : 'All Warehouses');
 
       const meta = {
         reportTitle: 'LAPORAN SALDO & VALUASI STOK (STOCK VALUATION OVERVIEW)',
-        outletName: activeOutlet?.name || 'Semua Outlet',
+        outletName: activeOutlet?.name || (locale === 'id' ? 'Semua Outlet' : 'All Outlets'),
         periodLabel: `Gudang: ${currentWhName}`,
         printedBy: 'Staff',
       };
@@ -327,9 +327,9 @@ export default function StockOverviewPage() {
         exportReportToCsv(filename, headers, [...rows, totalsRow], meta);
       }
 
-      showToast('success', `Export ${format.toUpperCase()} berhasil diunduh (${stockList.length} produk).`);
+      showToast('success', locale === 'id' ? `Export ${format.toUpperCase()} berhasil diunduh (${stockList.length} produk).` : `${format.toUpperCase()} export downloaded (${stockList.length} products).`);
     } catch (err: any) {
-      showToast('error', `Gagal export data: ${err.message || 'Terjadi kesalahan'}`);
+      showToast('error', (locale === 'id' ? `Gagal export data: ${err.message || 'Terjadi kesalahan'}` : `Failed to export data: ${err.message || 'An error occurred'}`));
     } finally {
       setIsExporting(false);
     }
@@ -339,11 +339,11 @@ export default function StockOverviewPage() {
     setReleasingResId(reservationId);
     try {
       await api.post(`/inventory/reservations/${reservationId}/release`, {});
-      showToast('success', 'Reservasi stok berhasil dilepas!');
+      showToast('success', (locale === 'id' ? 'Reservasi stok berhasil dilepas!' : "Stock reservation released successfully!"));
       setReservationsList((prev) => prev.filter((r) => r.id !== reservationId));
       await loadStockData();
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal melepas reservasi stok');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal melepas reservasi stok' : 'Failed to release stock reservation'));
     } finally {
       setReleasingResId(null);
     }
@@ -519,7 +519,7 @@ export default function StockOverviewPage() {
           qtyAvailable: lot.qtyAvailable,
           avgCost,
           totalValuation: lotValuation,
-          warehouseName: lot.warehouseName || (selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || 'Semua Gudang' : 'Gudang Utama'),
+          warehouseName: lot.warehouseName || (selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || (locale === 'id' ? 'Semua Gudang' : 'All Warehouses') : 'Gudang Utama'),
           outletName: lot.outletName || (selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.outlet?.name || '-' : '-'),
         };
       });
@@ -545,7 +545,7 @@ export default function StockOverviewPage() {
           qtyAvailable: item.currentAvailable,
           avgCost: item.avgCost,
           totalValuation: item.totalValuation,
-          warehouseName: selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || 'Semua Gudang' : 'Semua Gudang',
+          warehouseName: selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || (locale === 'id' ? 'Semua Gudang' : 'All Warehouses') : (locale === 'id' ? 'Semua Gudang' : 'All Warehouses'),
           outletName: selectedWarehouseId ? warehouses.find((w) => w.id === selectedWarehouseId)?.outlet?.name || '-' : '-',
         },
       ];
@@ -593,7 +593,7 @@ export default function StockOverviewPage() {
               onClick={() => setExportDropdownOpen((prev) => !prev)}
               disabled={isExporting}
               className="btn btn-secondary"
-              title="Export saldo dan valuasi stok ke Excel / CSV"
+              title={locale === 'id' ? "Export saldo dan valuasi stok ke Excel / CSV" : "Export stock balances and valuation to Excel / CSV"}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -675,16 +675,16 @@ export default function StockOverviewPage() {
             type="button"
             onClick={() => openReservationModal()}
             className="btn btn-warning"
-            title="Lihat seluruh stok yang sedang ditahan/direservasi oleh keranjang aktif kasir"
+            title={locale === 'id' ? "Lihat seluruh stok yang sedang ditahan/direservasi oleh keranjang aktif kasir" : "View all stock currently held/reserved by active cashier carts"}
           >
-            <span>Cek Stok Reserved</span>
+            <span>{locale === 'id' ? "Cek Stok Reserved" : "Check Reserved Stock"}</span>
           </button>
           <button
             type="button"
             onClick={handleRecalculateAll}
             disabled={recalculating}
             className="btn btn-primary"
-            title="Sinkronisasi & Rekalkulasi Saldo Stok dari Buku Besar Ledger Mutasi (Single Source of Truth)"
+            title={locale === 'id' ? "Sinkronisasi & Rekalkulasi Saldo Stok dari Buku Besar Ledger Mutasi (Single Source of Truth)" : "Sync & Recalculate Stock Balances from the Movement Ledger (Single Source of Truth)"}
           >
             <span>{recalculating ? 'Menyinkronkan...' : 'Sinkronisasi Saldo'}</span>
           </button>
@@ -692,7 +692,7 @@ export default function StockOverviewPage() {
             type="button"
             onClick={loadStockData}
             className="btn btn-secondary"
-            title="Refresh Data Stok"
+            title={locale === 'id' ? "Refresh Data Stok" : "Refresh Stock Data"}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M23 4v6h-6M1 20v-6h6" />
@@ -773,7 +773,7 @@ export default function StockOverviewPage() {
           <div>
             <SearchableSelect
               options={[
-                { value: '', label: '-- Semua Gudang --' },
+                { value: '', label: (locale === 'id' ? '-- Semua Gudang --' : '-- All Warehouses --') },
                 ...warehouses
                   .filter((w) => !activeOutlet?.id || activeOutlet.id === 'ALL' || (!w.outletId && !w.outlet?.id) || (w.outletId || w.outlet?.id) === activeOutlet.id)
                   .map((w: any) => ({
@@ -831,10 +831,10 @@ export default function StockOverviewPage() {
                 }}
               >
                 <option value="ALL">{locale === 'id' ? 'Semua Status Expired' : 'All Expiry Statuses'}</option>
-                <option value="EXPIRING_SOON">Hampir Expired (&lt; 30 Hari)</option>
-                <option value="EXPIRED">Sudah Expired</option>
-                <option value="SAFE">Masih Aman (&gt; 30 Hari)</option>
-                <option value="NON_LOT">Non-Lot / Tanpa Expired</option>
+                <option value="EXPIRING_SOON">{locale === 'id' ? "Hampir Expired (< 30 Hari)" : "Expiring Soon (< 30 Days)"}</option>
+                <option value="EXPIRED">{locale === 'id' ? "Sudah Expired" : "Expired"}</option>
+                <option value="SAFE">{locale === 'id' ? "Masih Aman (> 30 Hari)" : "Safe (> 30 Days)"}</option>
+                <option value="NON_LOT">{locale === 'id' ? "Non-Lot / Tanpa Expired" : "Non-Lot / No Expiry"}</option>
               </select>
             </div>
           )}
@@ -879,12 +879,12 @@ export default function StockOverviewPage() {
             <input
               type="text"
               className="form-input"
-              placeholder={viewMode === 'BY_LOT' ? 'Cari SKU, Nama, atau No Lot...' : 'Cari SKU, Barcode, Nama Produk...'}
+              placeholder={viewMode === 'BY_LOT' ? (locale === 'id' ? "Cari SKU, Nama, atau No Lot..." : "Search SKU, Name, or Lot No...") : (locale === 'id' ? "Cari SKU, Barcode, Nama Produk..." : "Search SKU, Barcode, Product Name...")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
             <button type="submit" className="btn btn-secondary">
-              Cari
+              {locale === 'id' ? "Cari" : "Search"}
             </button>
           </div>
         </form>
@@ -922,7 +922,7 @@ export default function StockOverviewPage() {
                 ) : stockList.length === 0 ? (
                   <tr>
                     <td colSpan={10} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                      Tidak ada data stok ditemukan.
+                      {locale === 'id' ? "Tidak ada data stok ditemukan." : "No stock data found."}
                     </td>
                   </tr>
                 ) : (
@@ -940,7 +940,7 @@ export default function StockOverviewPage() {
                                 onClick={() => toggleLotExpansion(item.productId)}
                                 className="btn btn-ghost btn-xs"
                                 style={{ width: '26px', height: '26px', padding: 0, fontSize: '12px' }}
-                                title={item.hasVariants ? 'Tampilkan / Sembunyikan Rincian Varian' : 'Tampilkan / Sembunyikan Rincian Lot'}
+                                title={item.hasVariants ? (locale === 'id' ? 'Tampilkan / Sembunyikan Rincian Varian' : 'Show / Hide Variant Details') : (locale === 'id' ? 'Tampilkan / Sembunyikan Rincian Lot' : 'Show / Hide Lot Details')}
                               >
                                 {isExpanded ? '▼' : '►'}
                               </button>
@@ -987,7 +987,7 @@ export default function StockOverviewPage() {
                                 onClick={() => openReservationModal(item.productId, item.name, item.sku)}
                                 className="badge badge-warning"
                                 style={{ cursor: 'pointer', border: 'none', padding: '3px 7px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '3px', fontWeight: 700 }}
-                                title="Klik untuk melihat rincian kasir/cart yang menahan stok ini"
+                                title={locale === 'id' ? "Klik untuk melihat rincian kasir/cart yang menahan stok ini" : "Click to view the cashiers/carts holding this stock"}
                               >
                                 {item.currentReserved.toLocaleString(currencyLocale)} (Detail)
                               </button>
@@ -1015,9 +1015,9 @@ export default function StockOverviewPage() {
                                 type="button"
                                 onClick={() => openBreakdownModal(item.productId)}
                                 className="btn btn-secondary btn-xs"
-                                title="Lihat sebaran stok produk ini di seluruh gudang"
+                                title={locale === 'id' ? "Lihat sebaran stok produk ini di seluruh gudang" : "View this product's stock distribution across all warehouses"}
                               >
-                                Sebaran Gudang
+                                {locale === 'id' ? "Sebaran Gudang" : "Warehouse Distribution"}
                               </button>
                             </div>
                           </td>
@@ -1108,7 +1108,7 @@ export default function StockOverviewPage() {
                                                     onClick={() => toggleVariantCollapse(`${item.productId}-parent`)}
                                                     className="btn btn-ghost btn-xs"
                                                     style={{ width: '22px', height: '22px', padding: 0, fontSize: '10px', color: 'var(--color-warning-text)' }}
-                                                    title="Buka / Tutup Lot Saldo Induk"
+                                                    title={locale === 'id' ? "Buka / Tutup Lot Saldo Induk" : "Expand / Collapse Parent Balance Lots"}
                                                   >
                                                     {isParentOpen ? '▼' : '►'}
                                                   </button>
@@ -1116,10 +1116,10 @@ export default function StockOverviewPage() {
                                                 <div>
                                                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                                     <span style={{ fontWeight: 700, color: 'var(--color-warning-text)', fontSize: '13px' }}>
-                                                      Saldo Induk (Non-Varian)
+                                                      {locale === 'id' ? "Saldo Induk (Non-Varian)" : "Parent Balance (Non-Variant)"}
                                                     </span>
                                                     <span className="badge" style={{ fontSize: '10px', padding: '1px 6px', backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', border: '1px solid rgba(217, 119, 6, 0.3)', fontWeight: 600 }}>
-                                                      Belum Dipecah
+                                                      {locale === 'id' ? "Belum Dipecah" : "Not Split"}
                                                     </span>
                                                     {item.isLotTracked && (
                                                       <span className="badge badge-primary" style={{ fontSize: '10px', padding: '1px 6px' }}>
@@ -1136,13 +1136,13 @@ export default function StockOverviewPage() {
                                               {/* Quantities & Valuations */}
                                               <div style={{ display: 'flex', gap: '16px', alignItems: 'center', fontSize: '12px' }}>
                                                 <div>
-                                                  <span style={{ color: 'var(--text-muted)' }}>Fisik (On-Hand): </span>
+                                                  <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Fisik (On-Hand):" : "Physical (On-Hand):"} </span>
                                                   <strong style={{ color: 'var(--color-warning-text)', fontSize: '13px' }}>
                                                     {unallocatedOnHand.toLocaleString(currencyLocale)} {item.uomName}
                                                   </strong>
                                                 </div>
                                                 <div>
-                                                  <span style={{ color: 'var(--text-muted)' }}>Tersedia: </span>
+                                                  <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Tersedia:" : "Available:"} </span>
                                                   <strong style={{ color: 'var(--color-warning-text)', fontSize: '13px' }}>
                                                     {unallocatedAvail.toLocaleString(currencyLocale)} {item.uomName}
                                                   </strong>
@@ -1166,7 +1166,7 @@ export default function StockOverviewPage() {
                                                 {parentLots.length > 0 ? (
                                                   <div style={{ background: 'var(--bg-canvas)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '6px', overflow: 'hidden' }}>
                                                     <div style={{ padding: '6px 10px', backgroundColor: 'var(--color-warning-bg)', fontSize: '11px', fontWeight: 700, color: 'var(--color-warning-text)', display: 'flex', justifyContent: 'space-between' }}>
-                                                      <span>Rincian Lot Saldo Induk:</span>
+                                                      <span>{locale === 'id' ? "Rincian Lot Saldo Induk:" : "Parent Balance Lot Details:"}</span>
                                                       <span>{parentLots.length} lot fisik</span>
                                                     </div>
                                                     <table style={{ width: '100%', fontSize: '11.5px', borderCollapse: 'collapse' }}>
@@ -1232,7 +1232,7 @@ export default function StockOverviewPage() {
                                                   </div>
                                                 ) : (
                                                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic', padding: '4px 0' }}>
-                                                    Saldo stok induk ini belum memiliki alokasi batch/lot khusus.
+                                                    {locale === 'id' ? "Saldo stok induk ini belum memiliki alokasi batch/lot khusus." : "This parent stock balance has no specific batch/lot allocation yet."}
                                                   </div>
                                                 )}
                                               </div>
@@ -1281,7 +1281,7 @@ export default function StockOverviewPage() {
                                                   onClick={() => toggleVariantCollapse(vId)}
                                                   className="btn btn-ghost btn-xs"
                                                   style={{ width: '22px', height: '22px', padding: 0, fontSize: '10px' }}
-                                                  title="Buka / Tutup Lot Varian Ini"
+                                                  title={locale === 'id' ? "Buka / Tutup Lot Varian Ini" : "Expand / Collapse This Variant's Lots"}
                                                 >
                                                   {isVarOpen ? '▼' : '►'}
                                                 </button>
@@ -1299,9 +1299,9 @@ export default function StockOverviewPage() {
                                                         color: 'var(--text-muted)',
                                                         border: '1px solid rgba(100, 116, 139, 0.3)',
                                                       }}
-                                                      title="Varian dinonaktifkan, tetap ditampilkan karena memiliki riwayat mutasi / saldo stok"
+                                                      title={locale === 'id' ? "Varian dinonaktifkan, tetap ditampilkan karena memiliki riwayat mutasi / saldo stok" : "Variant deactivated, still shown because it has movement history / stock balance"}
                                                     >
-                                                      Non-Aktif
+                                                      {locale === 'id' ? "Non-Aktif" : "Inactive"}
                                                     </span>
                                                   )}
                                                   {item.isLotTracked && (
@@ -1322,7 +1322,7 @@ export default function StockOverviewPage() {
                                             {/* Variant Quantities & Valuation */}
                                             <div style={{ display: 'flex', gap: '16px', alignItems: 'center', fontSize: '12px' }}>
                                               <div>
-                                                <span style={{ color: 'var(--text-muted)' }}>Fisik (On-Hand): </span>
+                                                <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Fisik (On-Hand):" : "Physical (On-Hand):"} </span>
                                                 <strong style={{ color: v.currentOnHand > 0 ? 'var(--text-main)' : 'var(--color-danger)', fontSize: '13px' }}>
                                                   {v.currentOnHand.toLocaleString(currencyLocale)} {item.uomName}
                                                 </strong>
@@ -1334,7 +1334,7 @@ export default function StockOverviewPage() {
                                                 </strong>
                                               </div>
                                               <div>
-                                                <span style={{ color: 'var(--text-muted)' }}>Tersedia: </span>
+                                                <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Tersedia:" : "Available:"} </span>
                                                 <strong style={{ color: v.currentAvailable > 0 ? 'var(--color-success)' : 'var(--color-danger)', fontSize: '13px' }}>
                                                   {v.currentAvailable.toLocaleString(currencyLocale)} {item.uomName}
                                                 </strong>
@@ -1358,7 +1358,7 @@ export default function StockOverviewPage() {
                                               {vLots.length > 0 ? (
                                                 <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '6px', overflow: 'hidden' }}>
                                                   <div style={{ padding: '6px 10px', backgroundColor: 'var(--bg-subtle)', fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                    <span>Daftar Lot / Batch Terhubung untuk Varian <em>{v.variantName}</em>:</span>
+                                                    <span>{locale === 'id' ? "Daftar Lot / Batch Terhubung untuk Varian" : "Linked Lots / Batches for Variant"} <em>{v.variantName}</em>:</span>
                                                     <span style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>{vLots.length} lot fisik</span>
                                                   </div>
                                                   <table style={{ width: '100%', fontSize: '11.5px', borderCollapse: 'collapse' }}>
@@ -1430,7 +1430,7 @@ export default function StockOverviewPage() {
                                                 </div>
                                               ) : (
                                                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic', padding: '4px 0' }}>
-                                                  Varian ini belum memiliki saldo batch/lot terdaftar.
+                                                  {locale === 'id' ? "Varian ini belum memiliki saldo batch/lot terdaftar." : "This variant has no registered batch/lot balance yet."}
                                                 </div>
                                               )}
                                             </div>
@@ -1545,7 +1545,7 @@ export default function StockOverviewPage() {
                 ) : filteredFlatLotRows.length === 0 ? (
                   <tr>
                     <td colSpan={10} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                      Tidak ada baris lot atau item yang sesuai dengan filter.
+                      {locale === 'id' ? "Tidak ada baris lot atau item yang sesuai dengan filter." : "No lot rows or items match the filter."}
                     </td>
                   </tr>
                 ) : (
@@ -1567,7 +1567,7 @@ export default function StockOverviewPage() {
                                 fontWeight: row.isParentStock ? 700 : 500,
                               }}
                             >
-                              {row.isParentStock ? '' : 'Varian: '}{row.variantName}
+                              {row.isParentStock ? '' : (locale === 'id' ? 'Varian: ' : 'Variant: ')}{row.variantName}
                             </span>
                           )}
                         </div>
@@ -1644,7 +1644,7 @@ export default function StockOverviewPage() {
                           type="button"
                           onClick={() => openBreakdownModal(row.productId)}
                           className="btn btn-secondary btn-xs"
-                          title="Lihat sebaran produk di seluruh gudang"
+                          title={locale === 'id' ? "Lihat sebaran produk di seluruh gudang" : "View product distribution across all warehouses"}
                         >
                           Sebaran
                         </button>
@@ -1715,11 +1715,11 @@ export default function StockOverviewPage() {
                   <strong style={{ fontSize: '18px', color: 'var(--color-warning)' }}>{breakdownData.totals.qtyReserved}</strong>
                 </div>
                 <div>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>TOTAL TERSEDIA</span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>{locale === 'id' ? "TOTAL TERSEDIA" : "TOTAL AVAILABLE"}</span>
                   <strong style={{ fontSize: '18px', color: 'var(--color-success)' }}>{breakdownData.totals.qtyAvailable}</strong>
                 </div>
                 <div>
-                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>TOTAL NILAI STOK</span>
+                  <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>{locale === 'id' ? "TOTAL NILAI STOK" : "TOTAL STOCK VALUE"}</span>
                   <strong style={{ fontSize: '18px', color: 'var(--brand-ocean)' }}>
                     Rp {Math.round(breakdownData.totals.totalValuation).toLocaleString(currencyLocale)}
                   </strong>
@@ -1735,7 +1735,7 @@ export default function StockOverviewPage() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                       <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        Rincian per Gudang ({displayedWarehouses.length} {breakdownOnlyWithStock ? 'Gudang Ada Stok' : 'Semua Gudang'})
+                        Rincian per Gudang ({displayedWarehouses.length} {breakdownOnlyWithStock ? (locale === 'id' ? 'Gudang Ada Stok' : 'Warehouses with Stock') : (locale === 'id' ? 'Semua Gudang' : 'All Warehouses')})
                       </div>
 
                       <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-main)', cursor: 'pointer' }}>
@@ -1767,7 +1767,7 @@ export default function StockOverviewPage() {
                               <td colSpan={6} style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--text-muted)' }}>
                                 <div style={{ fontSize: '24px', marginBottom: '6px' }}>📦</div>
                                 <strong style={{ fontSize: '14px', color: 'var(--text-main)', display: 'block' }}>
-                                  Belum ada saldo stok fisik di gudang manapun
+                                  {locale === 'id' ? "Belum ada saldo stok fisik di gudang manapun" : "No physical stock in any warehouse yet"}
                                 </strong>
                                 <p style={{ fontSize: '12px', margin: '4px 0 12px', color: 'var(--text-muted)' }}>
                                   Semua {breakdownData.warehouses.length} gudang saat ini memiliki saldo 0 {breakdownData.product.uomName}.
@@ -1795,7 +1795,7 @@ export default function StockOverviewPage() {
                                   </td>
                                   <td>
                                     <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-                                      {wh.isSalesWarehouse && <span className="badge badge-success">Gudang Sales</span>}
+                                      {wh.isSalesWarehouse && <span className="badge badge-success">{locale === 'id' ? "Gudang Sales" : "Sales Warehouse"}</span>}
                                       {wh.isDefault && <span className="badge badge-primary">Default</span>}
                                     </div>
                                   </td>
@@ -1849,7 +1849,7 @@ export default function StockOverviewPage() {
                   }}
                   className="btn btn-secondary"
                 >
-                  Tutup
+                  {locale === 'id' ? "Tutup" : "Close"}
                 </button>
               </div>
             </div>
@@ -1862,12 +1862,12 @@ export default function StockOverviewPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '14px', marginBottom: '14px' }}>
             <div>
               <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>Rincian Alokasi Stok Reserved (Hold Kasir)</span>
+                <span>{locale === 'id' ? "Rincian Alokasi Stok Reserved (Hold Kasir)" : "Reserved Stock Allocation Details (Cashier Hold)"}</span>
               </h2>
               <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
                 {selectedResProduct
                   ? `Daftar keranjang kasir yang sedang menahan stok produk "${selectedResProduct.name}" (${selectedResProduct.sku})`
-                  : 'Daftar seluruh alokasi keranjang kasir (multi-cashier) yang sedang menahan stok produk secara real-time.'}
+                  : (locale === 'id' ? 'Daftar seluruh alokasi keranjang kasir (multi-cashier) yang sedang menahan stok produk secara real-time.' : 'All cashier cart allocations (multi-cashier) currently holding product stock in real time.')}
               </p>
             </div>
             <button
@@ -1883,16 +1883,16 @@ export default function StockOverviewPage() {
           <div style={{ flex: 1, overflowY: 'auto', marginBottom: '14px' }}>
             {loadingReservations ? (
               <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                Memuat rincian alokasi reservasi...
+                {locale === 'id' ? "Memuat rincian alokasi reservasi..." : "Loading reservation allocation details..."}
               </div>
             ) : reservationsList.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
                 <div style={{ fontSize: '32px', marginBottom: '8px' }}>✨</div>
                 <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text-main)', marginBottom: '4px' }}>
-                  Tidak Ada Stok yang Sedang Di-Reserve
+                  {locale === 'id' ? "Tidak Ada Stok yang Sedang Di-Reserve" : "No Stock Currently Reserved"}
                 </div>
                 <div style={{ fontSize: '13px' }}>
-                  Semua stok fisik berstatus On-Hand 100% tersedia (Available) dan siap untuk dijual atau ditransfer.
+                  {locale === 'id' ? "Semua stok fisik berstatus On-Hand 100% tersedia (Available) dan siap untuk dijual atau ditransfer." : "All physical stock is On-Hand and 100% Available, ready to sell or transfer."}
                 </div>
               </div>
             ) : (
@@ -1948,7 +1948,7 @@ export default function StockOverviewPage() {
                         <td>
                           <div style={{ fontSize: '11px' }}>Dibuat: {new Date(res.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</div>
                           <div style={{ fontSize: '10px', color: isExp ? 'var(--color-danger)' : 'var(--text-muted)' }}>
-                            {isExp ? 'Sudah Expired' : `Exp: ${new Date(res.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`}
+                            {isExp ? (locale === 'id' ? 'Sudah Expired' : 'Expired') : `Exp: ${new Date(res.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`}
                           </div>
                         </td>
                         <td style={{ textAlign: 'center' }}>
@@ -1957,7 +1957,7 @@ export default function StockOverviewPage() {
                             onClick={() => handleForceReleaseReservation(res.id)}
                             disabled={releasingResId === res.id}
                             className="btn btn-danger btn-xs"
-                            title="Lepas reservasi ini agar stok kembali berstatus Available"
+                            title={locale === 'id' ? "Lepas reservasi ini agar stok kembali berstatus Available" : "Release this reservation so the stock becomes Available again"}
                           >
                             {releasingResId === res.id ? 'Melepas...' : 'Lepas'}
                           </button>
@@ -1979,7 +1979,7 @@ export default function StockOverviewPage() {
               onClick={() => setReservationModalOpen(false)}
               className="btn btn-secondary btn-sm"
             >
-              Tutup
+              {locale === 'id' ? "Tutup" : "Close"}
             </button>
           </div>
         </div>

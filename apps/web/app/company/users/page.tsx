@@ -110,7 +110,7 @@ export default function UsersPage() {
     title: '',
     message: null,
     confirmLabel: 'Konfirmasi',
-    cancelLabel: 'Batal',
+    cancelLabel: (locale === 'id' ? 'Batal' : 'Cancel'),
     variant: 'warning',
     onConfirm: async () => {},
   });
@@ -303,15 +303,15 @@ export default function UsersPage() {
                 }}
               >
                 <div><strong>Email (Login ID):</strong> {formData.email}</div>
-                <div><strong>Peran (Role):</strong> {assignedRoleNames || 'Kasir'}</div>
-                <div><strong>Penugasan Cabang:</strong> {assignedOutletNames || 'Outlet Terpilih'}</div>
+                <div><strong>{locale === 'id' ? "Peran (Role):" : "Role:"}</strong> {assignedRoleNames || 'Kasir'}</div>
+                <div><strong>{locale === 'id' ? "Penugasan Cabang:" : "Outlet Assignment:"}</strong> {assignedOutletNames || 'Outlet Terpilih'}</div>
                 {formData.pin && (
                   <div>
-                    <strong>PIN Otorisasi Kasir:</strong> •••••• ({formData.pin.length} Digit - Aktif)
+                    <strong>{locale === 'id' ? "PIN Otorisasi Kasir:" : "Cashier Authorization PIN:"}</strong> •••••• ({formData.pin.length} Digit - Aktif)
                   </div>
                 )}
                 <div>
-                  <strong>Status Akun:</strong> <span className="badge badge-success">AKTIF</span>
+                  <strong>Status Akun:</strong> <span className="badge badge-success">{locale === 'id' ? "AKTIF" : "ACTIVE"}</span>
                 </div>
               </div>
               <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.4 }}>
@@ -447,28 +447,10 @@ export default function UsersPage() {
   });
 
   const getRoleBadgeStyle = (code: string) => {
-    switch (code) {
-      case 'ADMIN':
-        return { backgroundColor: '#EDE9FE', color: '#6D28D9', border: '1px solid #C4B5FD' };
-      case 'ADMIN_HEAD':
-        return { backgroundColor: '#E0E7FF', color: '#3730A3', border: '1px solid #A5B4FC' };
-      case 'ADMIN_OUTLET':
-        return { backgroundColor: '#DBEAFE', color: '#1E40AF', border: '1px solid #93C5FD' };
-      case 'CASHIER':
-        return { backgroundColor: '#DCFCE7', color: '#166534', border: '1px solid #86EFAC' };
-      case 'WAREHOUSE':
-        return { backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', border: '1px solid #FCD34D' };
-      case 'PROCUREMENT':
-        return { backgroundColor: '#FFEDD5', color: '#9A3412', border: '1px solid #FDBA74' };
-      case 'FINANCE':
-        return { backgroundColor: '#ECFCCB', color: '#3F6212', border: '1px solid #BEF264' };
-      case 'ACCOUNTING':
-        return { backgroundColor: '#CCFBF1', color: '#115E59', border: '1px solid #5EEAD4' };
-      case 'SUPERVISOR':
-        return { backgroundColor: '#FCE7F3', color: '#9D174D', border: '1px solid #F472B6' };
-      default:
-        return { backgroundColor: 'var(--bg-subtle)', color: 'var(--text-main)', border: '1px solid var(--border-subtle)' };
+    if (code === 'ADMIN') {
+      return { backgroundColor: 'var(--color-info-bg)', color: 'var(--color-info-text)', border: '1px solid var(--border-subtle)' };
     }
+    return { backgroundColor: 'var(--bg-subtle)', color: 'var(--text-main)', border: '1px solid var(--border-subtle)' };
   };
 
   return (

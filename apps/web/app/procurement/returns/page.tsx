@@ -179,7 +179,7 @@ function PurchaseReturnsContent() {
         })),
       );
     } catch (err: any) {
-      showToast(err.message || 'Gagal memuat rincian penerimaan barang (GRN)', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memuat rincian penerimaan barang (GRN)' : 'Failed to load goods receipt (GRN) details'), 'error');
       setReturnableInfo(null);
     } finally {
       setLoadingReceiptInfo(false);
@@ -218,13 +218,13 @@ function PurchaseReturnsContent() {
   const handleSubmitReturn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!returnableInfo) {
-      showToast('Silakan pilih Surat Penerimaan Barang (GRN) terlebih dahulu.', 'error');
+      showToast((locale === 'id' ? 'Silakan pilih Surat Penerimaan Barang (GRN) terlebih dahulu.' : 'Please select a Goods Receipt (GRN) first.'), 'error');
       return;
     }
 
     const activeLines = returnLines.filter((l) => l.qty > 0);
     if (activeLines.length === 0) {
-      showToast('Isi kuantitas retur minimal untuk satu barang.', 'error');
+      showToast((locale === 'id' ? 'Isi kuantitas retur minimal untuk satu barang.' : 'Enter a return quantity for at least one item.'), 'error');
       return;
     }
 
@@ -279,7 +279,7 @@ function PurchaseReturnsContent() {
       setModalOpen(false);
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal memproses retur pembelian', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memproses retur pembelian' : 'Failed to process purchase return'), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -322,17 +322,17 @@ function PurchaseReturnsContent() {
               Pengadaan & Inventori
             </Link>
             <span>/</span>
-            <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>Retur Pembelian</span>
+            <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{locale === 'id' ? "Retur Pembelian" : "Purchase Returns"}</span>
           </div>
-          <h1 style={{ fontSize: '24px', marginBottom: '6px' }}>Retur Pembelian (Purchase Returns)</h1>
+          <h1 style={{ fontSize: '24px', marginBottom: '6px' }}>{locale === 'id' ? "Retur Pembelian (Purchase Returns)" : "Purchase Returns"}</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
-            Pengembalian barang ke supplier berdasarkan No. Penerimaan (GRN) & PO, dengan validasi stok fisik dan penjagaan faktur hutang (AP).
+            {locale === 'id' ? "Pengembalian barang ke supplier berdasarkan No. Penerimaan (GRN) & PO, dengan validasi stok fisik dan penjagaan faktur hutang (AP)." : "Return goods to suppliers based on the Goods Receipt No. (GRN) & PO, with physical stock validation and payable (AP) invoice safeguards."}
           </p>
         </div>
 
         <div style={{ display: 'flex', gap: '8px' }}>
           <button type="button" onClick={handleOpenModal} className="btn btn-primary">
-            + Buat Retur Pembelian
+            {locale === 'id' ? "+ Buat Retur Pembelian" : "+ New Purchase Return"}
           </button>
         </div>
       </div>
@@ -343,7 +343,7 @@ function PurchaseReturnsContent() {
           <div style={{ flex: '1 1 280px', maxWidth: '450px' }}>
             <input
               type="text"
-              placeholder="Cari nomor retur, nomor PO, nomor GRN, supplier, gudang..."
+              placeholder={locale === 'id' ? "Cari nomor retur, nomor PO, nomor GRN, supplier, gudang..." : "Search return number, PO number, GRN number, supplier, warehouse..."}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -352,7 +352,7 @@ function PurchaseReturnsContent() {
               className="form-control"
             />
           </div>
-          <button type="button" onClick={loadData} className="btn btn-secondary btn-sm" title="Muat ulang">
+          <button type="button" onClick={loadData} className="btn btn-secondary btn-sm" title={locale === 'id' ? "Muat ulang" : "Reload"}>
             Refresh
           </button>
         </div>
@@ -379,13 +379,13 @@ function PurchaseReturnsContent() {
               {loading ? (
                 <tr>
                   <td colSpan={9} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Memuat data retur pembelian...
+                    {locale === 'id' ? "Memuat data retur pembelian..." : "Loading purchase returns..."}
                   </td>
                 </tr>
               ) : filteredReturns.length === 0 ? (
                 <tr>
                   <td colSpan={9} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Belum ada data retur pembelian. Klik "Buat Retur Pembelian" untuk memulai.
+                    {locale === 'id' ? "Belum ada data retur pembelian. Klik \"Buat Retur Pembelian\" untuk memulai." : "No purchase returns yet. Click \"New Purchase Return\" to start."}
                   </td>
                 </tr>
               ) : (
@@ -439,7 +439,7 @@ function PurchaseReturnsContent() {
                         align="right"
                         actions={[
                           {
-                            label: 'Detail Retur',
+                            label: (locale === 'id' ? 'Detail Retur' : 'Return Details'),
                             onClick: () => setDetailModalItem(item),
                             icon: (
                               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -465,7 +465,7 @@ function PurchaseReturnsContent() {
           pageSize={pageSize}
           onPageChange={setCurrentPage}
           onPageSizeChange={setPageSize}
-          itemLabel="retur pembelian"
+          itemLabel={locale === 'id' ? 'retur pembelian' : 'purchase returns'}
         />
       </div>
 
@@ -474,7 +474,7 @@ function PurchaseReturnsContent() {
         <ModalPortal isOpen={!!detailModalItem} onClose={() => setDetailModalItem(null)}>
           <div className="card" style={{ maxWidth: '680px', width: '96vw', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
             <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>Dokumen Retur Pembelian</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>{locale === 'id' ? "Dokumen Retur Pembelian" : "Purchase Return Document"}</h3>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
@@ -499,8 +499,8 @@ function PurchaseReturnsContent() {
                   <div><strong>No. GRN:</strong> #{detailModalItem.receiptNumber || '-'}</div>
                 </div>
                 <div>
-                  <div><strong>Gudang Asal:</strong> {detailModalItem.warehouse?.name || '-'}</div>
-                  <div><strong>Tanggal Retur:</strong> {fmtDate(detailModalItem.createdAt)}</div>
+                  <div><strong>{locale === 'id' ? "Gudang Asal:" : "Origin Warehouse:"}</strong> {detailModalItem.warehouse?.name || '-'}</div>
+                  <div><strong>{locale === 'id' ? "Tanggal Retur:" : "Return Date:"}</strong> {fmtDate(detailModalItem.createdAt)}</div>
                   <div><strong>Status:</strong> {detailModalItem.status}</div>
                 </div>
               </div>
@@ -535,7 +535,7 @@ function PurchaseReturnsContent() {
                   </tbody>
                   <tfoot>
                     <tr style={{ borderTop: '2px solid #000', fontWeight: 700 }}>
-                      <td colSpan={5} style={{ padding: '8px', textAlign: 'right' }}>Total Nilai Retur:</td>
+                      <td colSpan={5} style={{ padding: '8px', textAlign: 'right' }}>{locale === 'id' ? "Total Nilai Retur:" : "Total Return Value:"}</td>
                       <td style={{ padding: '8px', textAlign: 'right', fontSize: '13px', color: 'var(--color-danger-text)' }}>
                         {fmtCurrency(detailModalItem.totalAmount)}
                       </td>
@@ -546,15 +546,15 @@ function PurchaseReturnsContent() {
 
               {detailModalItem.notes && (
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '16px' }}>
-                  <strong>Catatan / Alasan Retur:</strong> {detailModalItem.notes}
+                  <strong>{locale === 'id' ? "Catatan / Alasan Retur:" : "Return Notes / Reason:"}</strong> {detailModalItem.notes}
                 </div>
               )}
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', textAlign: 'center', marginTop: '24px', fontSize: '11px' }}>
                 <div>
-                  <div>Petugas Gudang Pengirim,</div>
+                  <div>{locale === 'id' ? "Petugas Gudang Pengirim," : "Sending Warehouse Staff,"}</div>
                   <div style={{ height: '45px' }} />
-                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Bagian Gudang )</div>
+                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>{locale === 'id' ? "( Bagian Gudang )" : "( Warehouse )"}</div>
                 </div>
                 <div>
                   <div>Kurir / Ekspedisi,</div>
@@ -562,7 +562,7 @@ function PurchaseReturnsContent() {
                   <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Driver / Pengantar )</div>
                 </div>
                 <div>
-                  <div>Diterima Supplier,</div>
+                  <div>{locale === 'id' ? "Diterima Supplier," : "Received by Supplier,"}</div>
                   <div style={{ height: '45px' }} />
                   <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( {detailModalItem.supplier?.name || 'Supplier'} )</div>
                 </div>
@@ -575,14 +575,14 @@ function PurchaseReturnsContent() {
                 className="btn btn-secondary btn-sm"
                 onClick={() => window.print()}
               >
-                Cetak Dokumen
+                {locale === 'id' ? "Cetak Dokumen" : "Print Document"}
               </button>
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
                 onClick={() => setDetailModalItem(null)}
               >
-                Tutup
+                {locale === 'id' ? "Tutup" : "Close"}
               </button>
             </div>
           </div>
@@ -594,7 +594,7 @@ function PurchaseReturnsContent() {
         <ModalPortal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
           <div className="card" style={{ maxWidth: '850px', width: '96vw', padding: '24px', boxShadow: 'var(--shadow-xl)', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>Buat Retur Pembelian ke Supplier</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>{locale === 'id' ? "Buat Retur Pembelian ke Supplier" : "Create Purchase Return to Supplier"}</h3>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
@@ -610,15 +610,15 @@ function PurchaseReturnsContent() {
               <div style={{ padding: '14px', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
                   <label className="form-label" style={{ margin: 0 }}>
-                    1. Pilih Nomor Surat Penerimaan Barang (GRN) *
+                    {locale === 'id' ? "1. Pilih Nomor Surat Penerimaan Barang (GRN) *" : "1. Select Goods Receipt Number (GRN) *"}
                   </label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
-                    <span>Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
-                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
+                    <span>{locale === 'id' ? "Outlet Aktif:" : "Active Outlet:"} <strong>{activeOutlet?.name || '-'}</strong></span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Otomatis" : "Automatic"}</span>
                   </div>
                 </div>
                 <SearchableSelect
-                  placeholder="-- Cari / Pilih Nomor GRN, Supplier, atau No. PO --"
+                  placeholder={locale === 'id' ? "-- Cari / Pilih Nomor GRN, Supplier, atau No. PO --" : "-- Search / Select GRN Number, Supplier, or PO No. --"}
                   value={selectedReceiptId}
                   onChange={(val) => setSelectedReceiptId(val)}
                   options={receipts
@@ -633,13 +633,13 @@ function PurchaseReturnsContent() {
                     }))}
                 />
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                  Retur wajib merujuk pada bukti penerimaan fisik barang (GRN) untuk memastikan validitas kuantitas dan harga perolehan.
+                  {locale === 'id' ? "Retur wajib merujuk pada bukti penerimaan fisik barang (GRN) untuk memastikan validitas kuantitas dan harga perolehan." : "Returns must refer to a physical goods receipt (GRN) to validate quantity and acquisition cost."}
                 </span>
               </div>
 
               {loadingReceiptInfo && (
                 <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)' }}>
-                  Memuat rincian barang dari GRN...
+                  {locale === 'id' ? "Memuat rincian barang dari GRN..." : "Loading goods details from GRN..."}
                 </div>
               )}
 
@@ -652,7 +652,7 @@ function PurchaseReturnsContent() {
                       <strong>{returnableInfo.receipt.supplier.name}</strong>
                     </div>
                     <div style={{ padding: '12px', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Gudang Penyimpanan</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Gudang Penyimpanan" : "Storage Warehouse"}</div>
                       <strong>{returnableInfo.receipt.warehouse.name}</strong>
                     </div>
                     <div style={{ padding: '12px', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)' }}>
@@ -666,18 +666,18 @@ function PurchaseReturnsContent() {
                   {/* AP Billing Guard Alert */}
                   {returnableInfo.isBilled ? (
                     <div className="alert alert-warning" style={{ fontSize: '12px' }}>
-                      <strong>Perhatian Penjagaan Faktur & Hutang (AP):</strong> GRN ini sudah terbit Faktur Pembelian (No. Faktur: {returnableInfo.billingInfo?.invoiceNumber}). Retur ini akan otomatis memotong sisa hutang dagang pada faktur tersebut (Sisa Hutang: {fmtCurrency(returnableInfo.billingInfo?.debtRemaining || 0)}).
+                      <strong>{locale === 'id' ? "Perhatian Penjagaan Faktur & Hutang (AP):" : "Invoice & Payable (AP) Safeguard Notice:"}</strong> GRN ini sudah terbit Faktur Pembelian (No. Faktur: {returnableInfo.billingInfo?.invoiceNumber}). Retur ini akan otomatis memotong sisa hutang dagang pada faktur tersebut (Sisa Hutang: {fmtCurrency(returnableInfo.billingInfo?.debtRemaining || 0)}).
                     </div>
                   ) : (
                     <div className="alert alert-info" style={{ fontSize: '12px' }}>
-                      GRN ini belum difakturkan. Pengembalian barang akan langsung memotong sisa barang yang dapat difakturkan di masa mendatang.
+                      {locale === 'id' ? "GRN ini belum difakturkan. Pengembalian barang akan langsung memotong sisa barang yang dapat difakturkan di masa mendatang." : "This GRN has not been invoiced. Returning goods will immediately reduce the quantity that can be invoiced later."}
                     </div>
                   )}
 
                   {/* Step 3: Return Lines Table */}
                   <div>
                     <label className="form-label" style={{ marginBottom: '8px' }}>
-                      2. Rincian Barang yang Diretur (Isi kuantitas retur)
+                      {locale === 'id' ? "2. Rincian Barang yang Diretur (Isi kuantitas retur)" : "2. Returned Items (Enter return quantity)"}
                     </label>
 
                     <table className="data-table" style={{ width: '100%' }}>
@@ -763,18 +763,18 @@ function PurchaseReturnsContent() {
                   {/* Step 4: Notes and Summary */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px', alignItems: 'end' }}>
                     <div className="form-group" style={{ margin: 0 }}>
-                      <label className="form-label">Catatan Tambahan Retur</label>
+                      <label className="form-label">{locale === 'id' ? "Catatan Tambahan Retur" : "Additional Return Notes"}</label>
                       <textarea
                         rows={2}
                         className="form-control"
-                        placeholder="Catatan untuk surat jalan retur / tanda terima pengembalian supplier..."
+                        placeholder={locale === 'id' ? "Catatan untuk surat jalan retur / tanda terima pengembalian supplier..." : "Notes for the return delivery note / supplier return receipt..."}
                         value={generalNotes}
                         onChange={(e) => setGeneralNotes(e.target.value)}
                       />
                     </div>
 
                     <div style={{ padding: '14px', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)', textAlign: 'right' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Nilai Retur</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Total Nilai Retur" : "Total Return Value"}</div>
                       <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
                         {fmtCurrency(totalCalculatedReturn)}
                       </div>
@@ -793,14 +793,14 @@ function PurchaseReturnsContent() {
                   onClick={() => setModalOpen(false)}
                   disabled={submitting}
                 >
-                  Batal
+                  {locale === 'id' ? "Batal" : "Cancel"}
                 </button>
                 <button
                   type="submit"
                   className="btn btn-primary btn-sm"
                   disabled={submitting || !returnableInfo || totalCalculatedReturn <= 0}
                 >
-                  {submitting ? 'Memproses Retur...' : 'Konfirmasi Retur & Potong Stok'}
+                  {submitting ? (locale === 'id' ? "Memproses Retur..." : "Processing return...") : (locale === 'id' ? "Konfirmasi Retur & Potong Stok" : "Confirm Return & Deduct Stock")}
                 </button>
               </div>
             </form>
@@ -813,7 +813,7 @@ function PurchaseReturnsContent() {
 
 export default function PurchaseReturnsPage() {
   return (
-    <Suspense fallback={<div style={{ padding: '24px' }}>Memuat halaman retur...</div>}>
+    <Suspense fallback={<div style={{ padding: '24px' }}><span className="spinner spinner-sm" /></div>}>
       <PurchaseReturnsContent />
     </Suspense>
   );

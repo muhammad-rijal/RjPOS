@@ -216,7 +216,7 @@ export default function StockMovementsPage() {
       setMovements(res.items || []);
       setTotal(res.total || 0);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memuat daftar mutasi inventori');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memuat daftar mutasi inventori' : 'Failed to load inventory movements'));
     } finally {
       setLoading(false);
     }
@@ -288,7 +288,7 @@ export default function StockMovementsPage() {
       const itemsToExport = res.items || [];
 
       if (itemsToExport.length === 0) {
-        showNotification('error', 'Tidak ada data mutasi/penyesuaian untuk di-export.');
+        showNotification('error', (locale === 'id' ? 'Tidak ada data mutasi/penyesuaian untuk di-export.' : 'No movement/adjustment data to export.'));
         return;
       }
 
@@ -382,13 +382,13 @@ export default function StockMovementsPage() {
       ];
 
       const currentWhName = selectedWarehouseId
-        ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || 'Semua Gudang'
-        : 'Semua Gudang';
+        ? warehouses.find((w) => w.id === selectedWarehouseId)?.name || (locale === 'id' ? 'Semua Gudang' : 'All Warehouses')
+        : (locale === 'id' ? 'Semua Gudang' : 'All Warehouses');
 
       const meta = {
         reportTitle: 'LAPORAN MUTASI & PENYESUAIAN STOK (INVENTORY ADJUSTMENT)',
-        outletName: activeOutlet?.name || 'Semua Outlet',
-        periodLabel: `${startDate || 'Awal'} s/d ${endDate || 'Hari Ini'} (Gudang: ${currentWhName})`,
+        outletName: activeOutlet?.name || (locale === 'id' ? 'Semua Outlet' : 'All Outlets'),
+        periodLabel: `${startDate || 'Awal'} s/d ${endDate || (locale === 'id' ? 'Hari Ini' : 'Today')} (Gudang: ${currentWhName})`,
         printedBy: users.find((u) => u.email === 'admin@rjpos.local')?.displayName || 'Staff',
       };
 
@@ -400,9 +400,9 @@ export default function StockMovementsPage() {
           filename,
           [
             {
-              name: 'Mutasi & Penyesuaian',
+              name: (locale === 'id' ? 'Mutasi & Penyesuaian' : 'Movements & Adjustments'),
               title: 'LAPORAN MUTASI & PENYESUAIAN STOK',
-              subtitle: `Gudang: ${currentWhName} | Filter: ${selectedType || 'Semua Tipe'}`,
+              subtitle: `Gudang: ${currentWhName} | Filter: ${selectedType || (locale === 'id' ? 'Semua Tipe' : 'All Types')}`,
               headers,
               rows,
               totals: totalsRow,
@@ -414,9 +414,9 @@ export default function StockMovementsPage() {
         exportReportToCsv(filename, headers, [...rows, totalsRow], meta);
       }
 
-      showNotification('success', `Export ${format.toUpperCase()} berhasil diunduh (${itemsToExport.length} baris data).`);
+      showNotification('success', (locale === 'id' ? `Export ${format.toUpperCase()} berhasil diunduh (${itemsToExport.length} baris data).` : `${format.toUpperCase()} export downloaded (${itemsToExport.length} data rows).`));
     } catch (err: any) {
-      showNotification('error', `Gagal export data: ${err.message || 'Terjadi kesalahan'}`);
+      showNotification('error', (locale === 'id' ? `Gagal export data: ${err.message || 'Terjadi kesalahan'}` : `Failed to export data: ${err.message || 'An error occurred'}`));
     } finally {
       setIsExporting(false);
     }
@@ -518,14 +518,14 @@ export default function StockMovementsPage() {
   const handleSaveMovement = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.warehouseId || !formData.productId || !formData.quantity) {
-      setFormError('Harap lengkapi gudang, produk, dan jumlah unit mutasi.');
+      setFormError((locale === 'id' ? 'Harap lengkapi gudang, produk, dan jumlah unit mutasi.' : 'Please complete warehouse, product, and movement quantity.'));
       return;
     }
 
     const selectedProduct = products.find((p) => p.id === formData.productId);
 
     if (selectedProduct?.hasVariants && selectedProduct?.variants && selectedProduct.variants.length > 0 && !formData.variantId) {
-      setFormError('Produk memiliki varian. Harap pilih varian spesifik atau opsi Saldo Induk Non-Varian untuk penyesuaian stok.');
+      setFormError((locale === 'id' ? 'Produk memiliki varian. Harap pilih varian spesifik atau opsi Saldo Induk Non-Varian untuk penyesuaian stok.' : 'Product has variants. Please select a specific variant or the Non-Variant Parent Balance option for stock adjustment.'));
       return;
     }
 
@@ -533,16 +533,16 @@ export default function StockMovementsPage() {
     const isLotRequired = Boolean(selectedProduct?.isLotTracked || selectedProduct?.isExpiryTracked);
     if (isLotRequired) {
       if (lotSelectionMode === 'EXISTING' && !formData.lotId) {
-        setFormError('Harap pilih lot yang ada atau buat lot baru untuk produk yang memiliki pelacakan lot/kedaluwarsa.');
+        setFormError((locale === 'id' ? 'Harap pilih lot yang ada atau buat lot baru untuk produk yang memiliki pelacakan lot/kedaluwarsa.' : 'Please select an existing lot or create a new lot for products with lot/expiry tracking.'));
         return;
       }
       if (lotSelectionMode === 'NEW') {
         if (!formData.newLotNumber.trim()) {
-          setFormError('Nomor lot baru wajib diisi untuk produk ini.');
+          setFormError((locale === 'id' ? 'Nomor lot baru wajib diisi untuk produk ini.' : 'A new lot number is required for this product.'));
           return;
         }
         if (!formData.newLotExpiryDate) {
-          setFormError('Tanggal kedaluwarsa (Expired Date) wajib diisi untuk produk ini.');
+          setFormError((locale === 'id' ? 'Tanggal kedaluwarsa (Expired Date) wajib diisi untuk produk ini.' : 'Expiry date is required for this product.'));
           return;
         }
       }
@@ -551,11 +551,11 @@ export default function StockMovementsPage() {
     // Require Supervisor & PIN if adjustment
     if (formData.movementType.includes('ADJUSTMENT')) {
       if (!formData.supervisorUserId) {
-        setFormError('Harap pilih Supervisor / Manager yang memberikan otorisasi penyesuaian.');
+        setFormError((locale === 'id' ? 'Harap pilih Supervisor / Manager yang memberikan otorisasi penyesuaian.' : 'Please select the Supervisor / Manager authorizing the adjustment.'));
         return;
       }
       if (!formData.supervisorPin) {
-        setFormError('PIN Supervisor wajib diisi untuk otorisasi penyesuaian stok (Adjustment).');
+        setFormError((locale === 'id' ? 'PIN Supervisor wajib diisi untuk otorisasi penyesuaian stok (Adjustment).' : 'Supervisor PIN is required to authorize the stock adjustment.'));
         return;
       }
     }
@@ -575,8 +575,8 @@ export default function StockMovementsPage() {
       const supervisor = users.find((u) => u.id === formData.supervisorUserId);
       const supervisorName = supervisor ? supervisor.displayName : '';
       const notesWithAuth = formData.supervisorUserId
-        ? `${formData.notes || 'Penyesuaian Manual'} (Otorisasi: ${supervisorName})`
-        : (formData.notes || 'Penyesuaian Manual');
+        ? `${formData.notes || (locale === 'id' ? 'Penyesuaian Manual' : 'Manual Adjustment')} (Otorisasi: ${supervisorName})`
+        : (formData.notes || (locale === 'id' ? 'Penyesuaian Manual' : 'Manual Adjustment'));
 
       const payload: any = {
         warehouseId: formData.warehouseId,
@@ -603,11 +603,11 @@ export default function StockMovementsPage() {
       }
 
       await api.post('/inventory/movements', payload);
-      showNotification('success', 'Mutasi stok berhasil dicatat ke buku besar inventori!');
+      showNotification('success', (locale === 'id' ? 'Mutasi stok berhasil dicatat ke buku besar inventori!' : 'Stock movement recorded to the inventory ledger!'));
       setModalOpen(false);
       loadMovements();
     } catch (err: any) {
-      setFormError(err.message || 'Gagal mencatat mutasi stok.');
+      setFormError(err.message || (locale === 'id' ? 'Gagal mencatat mutasi stok.' : 'Failed to record stock movement.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -655,7 +655,7 @@ export default function StockMovementsPage() {
               onClick={() => setExportDropdownOpen((prev) => !prev)}
               disabled={isExporting}
               className="btn btn-secondary"
-              title="Export riwayat mutasi & penyesuaian stok ke Excel / CSV"
+              title={locale === 'id' ? "Export riwayat mutasi & penyesuaian stok ke Excel / CSV" : "Export stock movement & adjustment history to Excel / CSV"}
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -753,7 +753,7 @@ export default function StockMovementsPage() {
           <div>
             <SearchableSelect
               options={[
-                { value: '', label: '-- Semua Gudang --' },
+                { value: '', label: (locale === 'id' ? '-- Semua Gudang --' : '-- All Warehouses --') },
                 ...warehouses
                   .filter((w: any) => {
                     const wOutId = w.outletId || w.outlet?.id;
@@ -782,7 +782,7 @@ export default function StockMovementsPage() {
           <div>
             <SearchableSelect
               options={[
-                { value: '', label: '-- Semua Produk --' },
+                { value: '', label: (locale === 'id' ? "-- Semua Produk --" : "-- All Products --") },
                 ...products.map((p) => ({
                   value: p.id,
                   label: p.name,
@@ -814,12 +814,12 @@ export default function StockMovementsPage() {
                     setPage(1);
                   }}
                 >
-                  <option value="">-- Semua Varian --</option>
+                  <option value="">{locale === 'id' ? "-- Semua Varian --" : "-- All Variants --"}</option>
                   {prod.variants.map((v: any) => {
                     const combo = v.combinations?.map((c: any) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.variantName || v.sku;
                     return (
                       <option key={v.id} value={v.id}>
-                        {combo} ({v.sku}){v.isActive === false ? ' (Non-Aktif)' : ''}
+                        {combo} ({v.sku}){v.isActive === false ? (locale === 'id' ? ' (Non-Aktif)' : ' (Inactive)') : ''}
                       </option>
                     );
                   })}
@@ -839,16 +839,16 @@ export default function StockMovementsPage() {
               }}
             >
               <option value="">{locale === 'id' ? '-- Semua Tipe Mutasi --' : '-- All Movement Types --'}</option>
-              <option value="IN">IN (Penerimaan Barang)</option>
+              <option value="IN">{locale === 'id' ? "IN (Penerimaan Barang)" : "IN (Goods Receipt)"}</option>
               <option value="OUT">OUT (Pengeluaran)</option>
-              <option value="PO_RECEIPT">PO_RECEIPT (Penerimaan PO)</option>
-              <option value="POS_SALE">POS_SALE (Penjualan Kasir)</option>
-              <option value="POS_RETURN">POS_RETURN (Retur Penjualan)</option>
-              <option value="TRANSFER_IN">TRANSFER_IN (Transfer Masuk)</option>
-              <option value="TRANSFER_OUT">TRANSFER_OUT (Transfer Keluar)</option>
-              <option value="ADJUSTMENT_IN">ADJUSTMENT_IN (Penyesuaian Masuk)</option>
-              <option value="ADJUSTMENT_OUT">ADJUSTMENT_OUT (Penyesuaian Keluar)</option>
-              <option value="OPNAME_ADJUSTMENT">OPNAME_ADJUSTMENT (Hasil Opname)</option>
+              <option value="PO_RECEIPT">{locale === 'id' ? "PO_RECEIPT (Penerimaan PO)" : "PO_RECEIPT (PO Receipt)"}</option>
+              <option value="POS_SALE">{locale === 'id' ? "POS_SALE (Penjualan Kasir)" : "POS_SALE (Cashier Sale)"}</option>
+              <option value="POS_RETURN">{locale === 'id' ? "POS_RETURN (Retur Penjualan)" : "POS_RETURN (Sales Return)"}</option>
+              <option value="TRANSFER_IN">{locale === 'id' ? "TRANSFER_IN (Transfer Masuk)" : "TRANSFER_IN (Transfer In)"}</option>
+              <option value="TRANSFER_OUT">{locale === 'id' ? "TRANSFER_OUT (Transfer Keluar)" : "TRANSFER_OUT (Transfer Out)"}</option>
+              <option value="ADJUSTMENT_IN">{locale === 'id' ? "ADJUSTMENT_IN (Penyesuaian Masuk)" : "ADJUSTMENT_IN (Adjustment In)"}</option>
+              <option value="ADJUSTMENT_OUT">{locale === 'id' ? "ADJUSTMENT_OUT (Penyesuaian Keluar)" : "ADJUSTMENT_OUT (Adjustment Out)"}</option>
+              <option value="OPNAME_ADJUSTMENT">{locale === 'id' ? "OPNAME_ADJUSTMENT (Hasil Opname)" : "OPNAME_ADJUSTMENT (Opname Result)"}</option>
             </select>
           </div>
 
@@ -908,7 +908,7 @@ export default function StockMovementsPage() {
               ) : movements.length === 0 ? (
                 <tr>
                   <td colSpan={10} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Belum ada riwayat mutasi stok.
+                    {locale === 'id' ? "Belum ada riwayat mutasi stok." : "No stock movement history yet."}
                   </td>
                 </tr>
               ) : (
@@ -1001,7 +1001,7 @@ export default function StockMovementsPage() {
           pageSize={limit}
           onPageChange={setPage}
           onPageSizeChange={setLimit}
-          itemLabel="mutasi"
+          itemLabel={locale === 'id' ? 'mutasi' : 'movements'}
         />
       </div>
 
@@ -1040,7 +1040,7 @@ export default function StockMovementsPage() {
                 <span style={{ fontWeight: 700, fontSize: '13px' }}>
                   {outlets.find((o) => o.id === modalOutletId)?.name || activeOutlet?.name || 'Outlet'}
                 </span>
-                <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
+                <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Otomatis" : "Automatic"}</span>
               </div>
             </div>
 
@@ -1070,7 +1070,7 @@ export default function StockMovementsPage() {
                 options={products.map((p) => ({
                   value: p.id,
                   label: p.name,
-                  subLabel: `SKU: ${p.sku} | HPP: Rp ${(p.basePurchasePrice || 0).toLocaleString(currencyLocale)}${p.isLotTracked ? ' | Lot Tracked' : ''}${p.hasVariants ? ' | Varian' : ''}`,
+                  subLabel: `SKU: ${p.sku} | HPP: Rp ${(p.basePurchasePrice || 0).toLocaleString(currencyLocale)}${p.isLotTracked ? ' | Lot Tracked' : ''}${p.hasVariants ? (locale === 'id' ? ' | Varian' : ' | Variant') : ''}`,
                 }))}
                 value={formData.productId}
                 onChange={(pId) => handleSelectProduct(pId)}
@@ -1095,8 +1095,8 @@ export default function StockMovementsPage() {
                 <div className="form-group" style={{ marginBottom: '14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                     <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
-                      <span>Pilih Varian / Saldo Induk *</span>
-                      <span className="badge badge-warning" style={{ fontSize: '10px', padding: '2px 6px' }}>Wajib</span>
+                      <span>{locale === 'id' ? "Pilih Varian / Saldo Induk *" : "Select Variant / Parent Balance *"}</span>
+                      <span className="badge badge-warning" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Wajib" : "Required"}</span>
                     </label>
                     {formData.variantId && (
                       <span style={{ fontSize: '11px', fontWeight: 700, color: selVariantStock > 0 ? 'var(--color-success-text)' : 'var(--color-danger-text)' }}>
@@ -1132,7 +1132,7 @@ export default function StockMovementsPage() {
                     }}
                     required
                   >
-                    <option value="">-- Pilih Varian Produk atau Saldo Induk --</option>
+                    <option value="">{locale === 'id' ? "-- Pilih Varian Produk atau Saldo Induk --" : "-- Select Product Variant or Parent Balance --"}</option>
                     {parentStock > 0 && (
                       <option value="__PARENT__" style={{ fontWeight: 'bold', color: 'var(--color-warning-text)' }}>
                         [Saldo Induk Non-Varian / Sebelum Dipecah] • Stok: {parentStock} pcs (Siap Direklasifikasi)
@@ -1143,7 +1143,7 @@ export default function StockMovementsPage() {
                       const vStock = variantStockMap[v.id] ?? Number(v.availableStock ?? v.quantityOnHand ?? 0);
                       return (
                         <option key={v.id} value={v.id}>
-                          {combo} ({v.sku}){v.isActive === false ? ' [Non-Aktif]' : ''} • Stok: {vStock} pcs {v.costPrice ? `- HPP: Rp ${Number(v.costPrice).toLocaleString(currencyLocale)}` : ''}
+                          {combo} ({v.sku}){v.isActive === false ? (locale === 'id' ? ' [Non-Aktif]' : ' [Inactive]') : ''} • Stok: {vStock} pcs {v.costPrice ? `- HPP: Rp ${Number(v.costPrice).toLocaleString(currencyLocale)}` : ''}
                         </option>
                       );
                     })}
@@ -1162,22 +1162,22 @@ export default function StockMovementsPage() {
                             border: `1px solid ${selVariantStock > 0 ? 'rgba(5, 150, 105, 0.3)' : 'rgba(220, 38, 38, 0.3)'}`,
                           }}
                         >
-                          {isParentSelected ? 'Stok Tersedia Induk Non-Varian' : 'Stok Tersedia Varian'}: {selVariantStock} pcs
+                          {isParentSelected ? (locale === 'id' ? 'Stok Tersedia Induk Non-Varian' : 'Non-Variant Parent Available Stock') : (locale === 'id' ? 'Stok Tersedia Varian' : 'Variant Available Stock')}: {selVariantStock} pcs
                         </span>
                       </div>
                       {isParentSelected && selVariantStock > 0 && (
                         <span style={{ fontSize: '11px', color: 'var(--color-warning-text)', fontWeight: 600 }}>
-                          Tips Reklasifikasi: Pilih jenis mutasi <strong>ADJUSTMENT_OUT</strong> untuk mengurangi saldo induk ini, kemudian buat mutasi <strong>ADJUSTMENT_IN</strong> ke varian-varian baru.
+                          Tips Reklasifikasi: Pilih jenis mutasi <strong>ADJUSTMENT_OUT</strong> {locale === 'id' ? "untuk mengurangi saldo induk ini, kemudian buat mutasi" : "to reduce this parent balance, then create a movement"} <strong>ADJUSTMENT_IN</strong> ke varian-varian baru.
                         </span>
                       )}
                     </div>
                   ) : parentStock > 0 ? (
                     <div style={{ fontSize: '11px', color: 'var(--color-warning-text)', marginTop: '6px', fontWeight: 600, padding: '6px 10px', backgroundColor: 'var(--color-warning-bg)', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-                      <strong>Perhatian Reklasifikasi:</strong> Produk ini masih memiliki saldo <strong>{parentStock} pcs</strong> pada level Induk Non-Varian. Pilih opsi <em>[Saldo Induk Non-Varian]</em> di atas jika Anda ingin melakukan reklasifikasi stok ke varian.
+                      <strong>Perhatian Reklasifikasi:</strong> {locale === 'id' ? "Produk ini masih memiliki saldo" : "This product still has a balance"} <strong>{parentStock} pcs</strong> {locale === 'id' ? "pada level Induk Non-Varian. Pilih opsi" : "at the Non-Variant Parent level. Choose option"} <em>{locale === 'id' ? "[Saldo Induk Non-Varian]" : "[Non-Variant Parent Balance]"}</em> di atas jika Anda ingin melakukan reklasifikasi stok ke varian.
                     </div>
                   ) : (
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                      Pilih salah satu varian untuk melihat saldo stok dan mencatat mutasi.
+                      {locale === 'id' ? "Pilih salah satu varian untuk melihat saldo stok dan mencatat mutasi." : "Select a variant to view its stock balance and record a movement."}
                     </div>
                   )}
                 </div>
@@ -1210,12 +1210,12 @@ export default function StockMovementsPage() {
                       <span>Informasi Lot / Batch & Kedaluwarsa</span>
                       {selectedProduct.isLotTracked && (
                         <span className="badge badge-warning" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                          Wajib Lot
+                          {locale === 'id' ? "Wajib Lot" : "Lot Required"}
                         </span>
                       )}
                       {selectedProduct.isExpiryTracked && (
                         <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                          Wajib Expired
+                          {locale === 'id' ? "Wajib Expired" : "Expiry Required"}
                         </span>
                       )}
                     </label>
@@ -1238,7 +1238,7 @@ export default function StockMovementsPage() {
                       className={`btn btn-sm ${lotSelectionMode === 'NEW' ? 'btn-primary' : 'btn-secondary'}`}
                       style={{ flex: 1, justifyContent: 'center' }}
                     >
-                      <span>Tambah Lot Baru</span>
+                      <span>{locale === 'id' ? "Tambah Lot Baru" : "Add New Lot"}</span>
                     </button>
                   </div>
 
@@ -1246,21 +1246,21 @@ export default function StockMovementsPage() {
                     <div>
                       {filteredLots.length === 0 ? (
                         <div style={{ padding: '12px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '13px' }}>
-                          Belum ada lot terdaftar untuk produk / varian ini di gudang terpilih.
+                          {locale === 'id' ? "Belum ada lot terdaftar untuk produk / varian ini di gudang terpilih." : "No lots registered for this product / variant in the selected warehouse."}
                           <div style={{ marginTop: '8px' }}>
                             <button
                               type="button"
                               className="btn btn-sm btn-outline-primary"
                               onClick={() => setLotSelectionMode('NEW')}
                             >
-                              + Buat Lot Baru Sekarang
+                              {locale === 'id' ? "+ Buat Lot Baru Sekarang" : "+ Create New Lot Now"}
                             </button>
                           </div>
                         </div>
                       ) : (
                         <div>
                           <label className="form-label" style={{ fontSize: '12px' }}>
-                            Pilih Nomor Lot / Batch {selectedProduct.isLotTracked ? '*' : '(Opsional)'}
+                            Pilih Nomor Lot / Batch {selectedProduct.isLotTracked ? '*' : (locale === 'id' ? '(Opsional)' : '(Optional)')}
                           </label>
                           <select
                             className="form-select"
@@ -1268,7 +1268,7 @@ export default function StockMovementsPage() {
                             onChange={(e) => setFormData((prev) => ({ ...prev, lotId: e.target.value }))}
                             required={selectedProduct.isLotTracked}
                           >
-                            <option value="">{selectedProduct.isLotTracked ? '-- Pilih Nomor Lot (Wajib) --' : '-- Pilih Lot (Opsional) --'}</option>
+                            <option value="">{selectedProduct.isLotTracked ? (locale === 'id' ? '-- Pilih Nomor Lot (Wajib) --' : '-- Select Lot Number (Required) --') : (locale === 'id' ? '-- Pilih Lot (Opsional) --' : '-- Select Lot (Optional) --')}</option>
                             {filteredLots.map((lot) => {
                               const expStr = lot.expiryDate
                                 ? ` | Exp: ${formatDateDisplay(lot.expiryDate)}`
@@ -1304,12 +1304,12 @@ export default function StockMovementsPage() {
                                     <div>
                                       <div><strong>No. Lot:</strong> <code style={{ color: 'var(--brand-ocean)' }}>{selLot.lotNumber}</code></div>
                                       <div style={{ color: 'var(--text-muted)', marginTop: '2px' }}>
-                                        <strong>Expired:</strong> {selLot.expiryDate ? formatDateDisplay(selLot.expiryDate) : 'Tidak ada'}
+                                        <strong>Expired:</strong> {selLot.expiryDate ? formatDateDisplay(selLot.expiryDate) : (locale === 'id' ? 'Tidak ada' : 'None')}
                                         {isExpired && <span className="badge badge-danger" style={{ marginLeft: '6px' }}>KEDALUWARSA</span>}
                                       </div>
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
-                                      <div style={{ color: 'var(--text-muted)' }}>Stok Saat Ini:</div>
+                                      <div style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Stok Saat Ini:" : "Current Stock:"}</div>
                                       <strong style={{ fontSize: '14px', color: selLot.qtyOnHand > 0 ? 'var(--color-success)' : 'var(--text-muted)' }}>
                                         {selLot.qtyOnHand}
                                       </strong>
@@ -1333,7 +1333,7 @@ export default function StockMovementsPage() {
                           <input
                             type="text"
                             className="form-input"
-                            placeholder="Contoh: LOT-2026-X1"
+                            placeholder={locale === 'id' ? "Contoh: LOT-2026-X1" : "Example: LOT-2026-X1"}
                             value={formData.newLotNumber}
                             onChange={(e) => setFormData((prev) => ({ ...prev, newLotNumber: e.target.value }))}
                             required={selectedProduct.isLotTracked}
@@ -1354,7 +1354,7 @@ export default function StockMovementsPage() {
                         </div>
                       </div>
                       <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                        Lot baru ini akan otomatis dibuat di sistem dan dicatat pada buku besar mutasi inventori.
+                        {locale === 'id' ? "Lot baru ini akan otomatis dibuat di sistem dan dicatat pada buku besar mutasi inventori." : "This new lot will be created automatically and recorded in the inventory movement ledger."}
                       </span>
                     </div>
                   )}
@@ -1371,15 +1371,15 @@ export default function StockMovementsPage() {
                   onChange={(e) => setFormData((prev) => ({ ...prev, movementType: e.target.value }))}
                   required
                 >
-                  <option value="ADJUSTMENT_IN">ADJUSTMENT IN (+ Menambah Stok)</option>
-                  <option value="ADJUSTMENT_OUT">ADJUSTMENT OUT (- Mengurangi Stok)</option>
-                  <option value="IN">IN (+ Barang Masuk)</option>
-                  <option value="OUT">OUT (- Barang Keluar)</option>
+                  <option value="ADJUSTMENT_IN">{locale === 'id' ? "ADJUSTMENT IN (+ Menambah Stok)" : "ADJUSTMENT IN (+ Increase Stock)"}</option>
+                  <option value="ADJUSTMENT_OUT">{locale === 'id' ? "ADJUSTMENT OUT (- Mengurangi Stok)" : "ADJUSTMENT OUT (- Decrease Stock)"}</option>
+                  <option value="IN">{locale === 'id' ? "IN (+ Barang Masuk)" : "IN (+ Goods In)"}</option>
+                  <option value="OUT">{locale === 'id' ? "OUT (- Barang Keluar)" : "OUT (- Goods Out)"}</option>
                 </select>
               </div>
 
               <div className="form-group">
-                <label className="form-label">Jumlah Unit & Satuan (Qty & UoM) *</label>
+                <label className="form-label">{locale === 'id' ? "Jumlah Unit & Satuan (Qty & UoM) *" : "Quantity & Unit (Qty & UoM) *"}</label>
                 <QuantityWithUomInput
                   productId={formData.productId}
                   products={products}
@@ -1396,7 +1396,7 @@ export default function StockMovementsPage() {
 
             <div className="grid-2" style={{ gap: '14px', marginBottom: '14px' }}>
               <div className="form-group">
-                <label className="form-label">HPP / Biaya Satuan (Unit Cost Rp)</label>
+                <label className="form-label">{locale === 'id' ? "HPP / Biaya Satuan (Unit Cost Rp)" : "COGS / Unit Cost (Rp)"}</label>
                 <input
                   type="number"
                   min="0"
@@ -1411,7 +1411,7 @@ export default function StockMovementsPage() {
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Contoh: ADJ-20260920"
+                  placeholder={locale === 'id' ? "Contoh: ADJ-20260920" : "Example: ADJ-20260920"}
                   value={formData.referenceId}
                   onChange={(e) => setFormData((prev) => ({ ...prev, referenceId: e.target.value }))}
                 />
@@ -1419,11 +1419,11 @@ export default function StockMovementsPage() {
             </div>
 
             <div className="form-group" style={{ marginBottom: '14px' }}>
-              <label className="form-label">Alasan / Catatan Penyesuaian</label>
+              <label className="form-label">{locale === 'id' ? "Alasan / Catatan Penyesuaian" : "Adjustment Reason / Notes"}</label>
               <input
                 type="text"
                 className="form-input"
-                placeholder="Barang rusak, selisih fisik, sampling, retur, dll..."
+                placeholder={locale === 'id' ? "Barang rusak, selisih fisik, sampling, retur, dll..." : "Damaged goods, physical variance, sampling, return, etc..."}
                 value={formData.notes}
                 onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
                 required
@@ -1436,7 +1436,7 @@ export default function StockMovementsPage() {
                 <label className="form-label" style={{ color: 'var(--color-warning)', fontWeight: 700, margin: 0 }}>
                   Otorisasi Supervisor / Manager *
                 </label>
-                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Wajib untuk Penyesuaian Stok (BR-009)</span>
+                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Wajib untuk Penyesuaian Stok (BR-009)" : "Required for Stock Adjustment (BR-009)"}</span>
               </div>
 
               <div className="grid-2" style={{ gap: '12px' }}>
@@ -1452,7 +1452,7 @@ export default function StockMovementsPage() {
                     }))}
                     value={formData.supervisorUserId}
                     onChange={(val) => setFormData((prev) => ({ ...prev, supervisorUserId: val }))}
-                    placeholder="-- Pilih Supervisor / Manager --"
+                    placeholder={locale === 'id' ? "-- Pilih Supervisor / Manager --" : "-- Select Supervisor / Manager --"}
                   />
                 </div>
 
@@ -1464,7 +1464,7 @@ export default function StockMovementsPage() {
                     type="password"
                     inputMode="numeric"
                     className="form-input"
-                    placeholder="Masukkan 4-6 digit PIN..."
+                    placeholder={locale === 'id' ? "Masukkan 4-6 digit PIN..." : 'Enter 4-6 digit PIN...'}
                     value={formData.supervisorPin}
                     onChange={(e) => setFormData((prev) => ({ ...prev, supervisorPin: e.target.value.replace(/\D/g, '').slice(0, 6) }))}
                     maxLength={6}
@@ -1473,7 +1473,7 @@ export default function StockMovementsPage() {
                 </div>
               </div>
               <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px', display: 'block' }}>
-                Penyesuaian saldo inventori memerlukan otorisasi Supervisor untuk memastikan akuntabilitas audit trail (BR-009).
+                {locale === 'id' ? "Penyesuaian saldo inventori memerlukan otorisasi Supervisor untuk memastikan akuntabilitas audit trail (BR-009)." : "Inventory balance adjustments require Supervisor authorization to ensure audit trail accountability (BR-009)."}
               </span>
             </div>
 
@@ -1484,14 +1484,14 @@ export default function StockMovementsPage() {
                 className="btn btn-secondary"
                 disabled={isSubmitting}
               >
-                Batal
+                {locale === 'id' ? "Batal" : "Cancel"}
               </button>
               <button
                 type="submit"
                 className="btn btn-primary"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Menyimpan...' : '✓ Simpan Mutasi'}
+                {isSubmitting ? 'Menyimpan...' : (locale === 'id' ? '✓ Simpan Mutasi' : '✓ Save Movement')}
               </button>
             </div>
           </form>

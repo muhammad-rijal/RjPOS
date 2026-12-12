@@ -204,7 +204,7 @@ export default function LoginPage() {
     if (e) e.preventDefault();
     const fullOtp = otpDigits.join('');
     if (fullOtp.length !== 6) {
-      setError('Silakan masukkan 6-digit kode OTP lengkap.');
+      setError((locale === 'id' ? 'Silakan masukkan 6-digit kode OTP lengkap.' : "Please enter the complete 6-digit OTP code."));
       return;
     }
 
@@ -238,13 +238,13 @@ export default function LoginPage() {
 
     try {
       const res = await resendLoginOtp(tempToken);
-      setInfoMessage(res.message || 'Kode OTP baru telah dikirimkan ke email Anda.');
+      setInfoMessage(res.message || (locale === 'id' ? 'Kode OTP baru telah dikirimkan ke email Anda.' : 'A new OTP code has been sent to your email.'));
       setResendCooldown(45);
       setCountdown(300);
       setOtpDigits(['', '', '', '', '', '']);
       otpInputsRef.current[0]?.focus();
     } catch (err: any) {
-      setError(err.message || 'Gagal mengirim ulang OTP.');
+      setError(err.message || (locale === 'id' ? 'Gagal mengirim ulang OTP.' : 'Failed to resend OTP.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -701,7 +701,7 @@ export default function LoginPage() {
                       fontSize: '12.5px',
                     }}
                   >
-                    {resendCooldown > 0 ? `Kirim Ulang (${resendCooldown}s)` : 'Kirim Ulang OTP'}
+                    {resendCooldown > 0 ? `Kirim Ulang (${resendCooldown}s)` : (locale === 'id' ? 'Kirim Ulang OTP' : 'Resend OTP')}
                   </button>
                 </div>
 

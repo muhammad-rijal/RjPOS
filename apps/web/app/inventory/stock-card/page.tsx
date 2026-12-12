@@ -304,7 +304,7 @@ export default function StockCardPage() {
             onClick={() => setConfirmSyncOpen(true)}
             disabled={recalculating}
             className="btn btn-primary"
-            title="Sinkronisasi & Rekalkulasi Saldo Stok dari Buku Besar Ledger Mutasi (Single Source of Truth)"
+            title={locale === 'id' ? "Sinkronisasi & Rekalkulasi Saldo Stok dari Buku Besar Ledger Mutasi (Single Source of Truth)" : "Sync & Recalculate Stock Balances from the Movement Ledger (Single Source of Truth)"}
           >
             <span>{recalculating ? (locale === 'id' ? 'Menyinkronkan...' : 'Syncing...') : (locale === 'id' ? 'Sinkronisasi Saldo' : 'Sync Balances')}</span>
           </button>
@@ -576,7 +576,7 @@ export default function StockCardPage() {
                                       <tr style={{ borderBottom: '1px dashed var(--border-subtle)', background: 'rgba(234, 179, 8, 0.04)' }}>
                                         <td style={{ padding: '8px 12px', fontWeight: 600 }}>
                                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                            <span className="badge badge-warning" style={{ fontSize: '10px' }}>Saldo Induk (Non-Varian)</span>
+                                            <span className="badge badge-warning" style={{ fontSize: '10px' }}>{locale === 'id' ? "Saldo Induk (Non-Varian)" : "Parent Balance (Non-Variant)"}</span>
                                             <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                                               {locale === 'id' ? '(Mutasi tanpa spesifikasi varian)' : '(Mutations without variant specification)'}
                                             </span>
@@ -609,9 +609,9 @@ export default function StockCardPage() {
                                         <td style={{ padding: '8px 12px', textAlign: 'center' }}>
                                           <button
                                             type="button"
-                                            onClick={() => openProductLedger(item, 'PARENT_ONLY', 'Saldo Induk (Non-Varian)')}
+                                            onClick={() => openProductLedger(item, 'PARENT_ONLY', (locale === 'id' ? 'Saldo Induk (Non-Varian)' : 'Parent Balance (Non-Variant)'))}
                                             className="btn btn-secondary btn-xs"
-                                            title="Buku besar mutasi non-varian"
+                                            title={locale === 'id' ? "Buku besar mutasi non-varian" : "Non-variant movement ledger"}
                                           >
                                             Ledger
                                           </button>
@@ -635,9 +635,9 @@ export default function StockCardPage() {
                                                   color: 'var(--text-muted)',
                                                   border: '1px solid rgba(100, 116, 139, 0.3)',
                                                 }}
-                                                title="Varian dinonaktifkan, tetap ditampilkan karena memiliki riwayat mutasi / saldo stok"
+                                                title={locale === 'id' ? "Varian dinonaktifkan, tetap ditampilkan karena memiliki riwayat mutasi / saldo stok" : "Variant deactivated, still shown because it has movement history / stock balance"}
                                               >
-                                                Non-Aktif
+                                                {locale === 'id' ? "Non-Aktif" : "Inactive"}
                                               </span>
                                             )}
                                           </div>
@@ -782,13 +782,13 @@ export default function StockCardPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setSelectedVariantForLedger({ id: 'PARENT_ONLY', name: 'Saldo Induk (Non-Varian)' });
+                      setSelectedVariantForLedger({ id: 'PARENT_ONLY', name: (locale === 'id' ? 'Saldo Induk (Non-Varian)' : 'Parent Balance (Non-Variant)') });
                       fetchLedgerData(drilldownProduct.productId, 'PARENT_ONLY');
                     }}
                     className={`btn btn-xs ${selectedVariantForLedger?.id === 'PARENT_ONLY' ? 'btn-primary' : 'btn-secondary'}`}
                     style={{ borderRadius: '20px' }}
                   >
-                    Saldo Induk
+                    {locale === 'id' ? "Saldo Induk" : "Parent Balance"}
                   </button>
                 )}
                 {drilldownProduct.variants?.map((v) => {

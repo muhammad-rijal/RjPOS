@@ -1833,7 +1833,7 @@ export default function ReportsCenterPage() {
               {salesData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
               <StatCard
-                label={<>Total Penjualan Bersih (Net Sales)</>}
+                label={<>{locale === 'id' ? "Total Penjualan Bersih (Net Sales)" : "Total Net Sales"}</>}
                 value={<>Rp {(salesData.summary.totalSalesNet || 0).toLocaleString('id-ID')}</>}
                 hint={<>{locale === 'id' ? 'Kotor: Rp ' : 'Gross: Rp '}{(salesData.summary.totalSalesGross || 0).toLocaleString('id-ID')}</>}
               />
@@ -2479,7 +2479,7 @@ export default function ReportsCenterPage() {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <TableLoadingState colSpan={8} message="Memuat rekonsiliasi metode pembayaran..." />
+                      <TableLoadingState colSpan={8} message={locale === 'id' ? "Memuat rekonsiliasi metode pembayaran..." : 'Loading payment method reconciliation...'} />
                     ) : !paymentReconciliationData?.methodBreakdown || paymentReconciliationData.methodBreakdown.length === 0 ? (
                       <tr>
                         <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
@@ -2545,7 +2545,7 @@ export default function ReportsCenterPage() {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <TableLoadingState colSpan={10} message="Memuat daftar rincian transaksi pembayaran..." />
+                      <TableLoadingState colSpan={10} message={locale === 'id' ? "Memuat daftar rincian transaksi pembayaran..." : 'Loading payment transaction details...'} />
                     ) : !paymentReconciliationData?.payments || paymentReconciliationData.payments.length === 0 ? (
                       <tr>
                         <td colSpan={10} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
@@ -4377,7 +4377,7 @@ export default function ReportsCenterPage() {
 
               <StatCard
                 label={locale === 'id' ? 'Selisih Hasil Opname' : 'Opname Discrepancies'}
-                value={<>{stockMovementData.summary.totalOpnameDiscrepancies || 0} <span style={{ fontSize: '13px', fontWeight: 600 }}>SKU selisih</span></>}
+                value={<>{stockMovementData.summary.totalOpnameDiscrepancies || 0} <span style={{ fontSize: '13px', fontWeight: 600 }}>{locale === 'id' ? "SKU selisih" : "SKUs with variance"}</span></>}
                 hint={<>{locale === 'id' ? 'Dampak Selisih: Rp ' : 'Variance Value: Rp '}{(stockMovementData.summary.totalOpnameVarianceCost || 0).toLocaleString('id-ID')}</>}
               />
             </div>
@@ -4447,7 +4447,7 @@ export default function ReportsCenterPage() {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <TableLoadingState colSpan={8} message="Memuat ringkasan mutasi stok..." />
+                      <TableLoadingState colSpan={8} message={locale === 'id' ? "Memuat ringkasan mutasi stok..." : 'Loading stock movement summary...'} />
                     ) : !stockMovementData?.productSummary || stockMovementData.productSummary.length === 0 ? (
                       <tr>
                         <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
@@ -4499,7 +4499,7 @@ export default function ReportsCenterPage() {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <TableLoadingState colSpan={9} message="Memuat buku besar log mutasi..." />
+                      <TableLoadingState colSpan={9} message={locale === 'id' ? "Memuat buku besar log mutasi..." : 'Loading movement ledger...'} />
                     ) : !stockMovementData?.movements || stockMovementData.movements.length === 0 ? (
                       <tr>
                         <td colSpan={9} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
@@ -4568,7 +4568,7 @@ export default function ReportsCenterPage() {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <TableLoadingState colSpan={9} message="Memuat audit selisih opname..." />
+                      <TableLoadingState colSpan={9} message={locale === 'id' ? "Memuat audit selisih opname..." : 'Loading opname variance audit...'} />
                     ) : !stockMovementData?.opnameDiscrepancies || stockMovementData.opnameDiscrepancies.length === 0 ? (
                       <tr>
                         <td colSpan={9} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
@@ -4644,7 +4644,7 @@ export default function ReportsCenterPage() {
 
               <StatCard
                 label={locale === 'id' ? 'Rata-rata Durasi Meja' : 'Avg Table Turnaround'}
-                value={<>~{tableOccupancyData.summary.avgTurnaroundMinutes || 0} <span style={{ fontSize: '13px', fontWeight: 600 }}>Menit / Sesi</span></>}
+                value={<>~{tableOccupancyData.summary.avgTurnaroundMinutes || 0} <span style={{ fontSize: '13px', fontWeight: 600 }}>{locale === 'id' ? "Menit / Sesi" : "Minutes / Session"}</span></>}
                 hint={<>{tableOccupancyData.summary.activeTablesCount || 0} {locale === 'id' ? 'meja aktif menghasilkan omset' : 'active tables with sales'}</>}
               />
 
@@ -4727,7 +4727,7 @@ export default function ReportsCenterPage() {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <TableLoadingState colSpan={9} message="Memuat performa meja restoran..." />
+                      <TableLoadingState colSpan={9} message={locale === 'id' ? "Memuat performa meja restoran..." : 'Loading restaurant table performance...'} />
                     ) : !tableOccupancyData?.tablePerformance || tableOccupancyData.tablePerformance.length === 0 ? (
                       <tr>
                         <td colSpan={9} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
@@ -4780,7 +4780,7 @@ export default function ReportsCenterPage() {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <TableLoadingState colSpan={5} message="Memuat komparasi tipe bersantap..." />
+                      <TableLoadingState colSpan={5} message={locale === 'id' ? "Memuat komparasi tipe bersantap..." : 'Loading dining type comparison...'} />
                     ) : !tableOccupancyData?.diningBreakdown || tableOccupancyData.diningBreakdown.length === 0 ? (
                       <tr>
                         <td colSpan={5} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
@@ -4824,7 +4824,7 @@ export default function ReportsCenterPage() {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <TableLoadingState colSpan={4} message="Memuat performa area restoran..." />
+                      <TableLoadingState colSpan={4} message={locale === 'id' ? "Memuat performa area restoran..." : 'Loading restaurant area performance...'} />
                     ) : !tableOccupancyData?.sectionBreakdown || tableOccupancyData.sectionBreakdown.length === 0 ? (
                       <tr>
                         <td colSpan={4} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
@@ -4878,7 +4878,7 @@ export default function ReportsCenterPage() {
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
               <StatCard
                 label={locale === 'id' ? 'Rata-rata Waktu Masak (Prep Time)' : 'Avg Kitchen Prep Time'}
-                value={<>~{kitchenSpeedData.summary.avgPrepTimeMinutes || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>Menit / Menu</span></>}
+                value={<>~{kitchenSpeedData.summary.avgPrepTimeMinutes || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>{locale === 'id' ? "Menit / Menu" : "Minutes / Menu"}</span></>}
                 hint={locale === 'id' ? 'Target kecepatan standar: <= 15 menit' : 'Standard target: <= 15 minutes'}
               />
 
@@ -5576,7 +5576,7 @@ export default function ReportsCenterPage() {
 
               <StatCard
                 label={locale === 'id' ? 'Total Qty Terbuang' : 'Total Wasted Quantity'}
-                value={<>{(kitchenWasteData.summary.totalWasteQuantity || 0).toLocaleString('id-ID')} <span style={{ fontSize: '13px', fontWeight: 600 }}>porsi/unit</span></>}
+                value={<>{(kitchenWasteData.summary.totalWasteQuantity || 0).toLocaleString('id-ID')} <span style={{ fontSize: '13px', fontWeight: 600 }}>{locale === 'id' ? "porsi/unit" : "portions/units"}</span></>}
                 hint={<>{(kitchenWasteData.logs || []).length} {locale === 'id' ? 'kejadian limbah' : 'waste incident logs'}</>}
               />
 

@@ -417,17 +417,17 @@ export default function PurchaseOrdersPage() {
   const handleSavePO = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.supplierId || !formData.warehouseId || formData.lines.length === 0) {
-      setFormError('Harap pilih supplier, gudang tujuan, dan tambahkan minimal 1 baris produk.');
+      setFormError((locale === 'id' ? 'Harap pilih supplier, gudang tujuan, dan tambahkan minimal 1 baris produk.' : 'Please select a supplier, target warehouse, and add at least 1 product row.'));
       return;
     }
 
     if (formData.lines.some((l) => !l.productId)) {
-      setFormError('Terdapat baris produk yang belum dipilih. Harap pilih produk untuk semua baris atau hapus baris yang kosong.');
+      setFormError((locale === 'id' ? 'Terdapat baris produk yang belum dipilih. Harap pilih produk untuk semua baris atau hapus baris yang kosong.' : 'Some product rows have no product selected. Select a product for every row or remove empty rows.'));
       return;
     }
 
     if (formData.lines.some((l) => Number(l.qty || 0) <= 0)) {
-      setFormError('Pastikan jumlah Qty pada semua baris produk lebih dari 0.');
+      setFormError((locale === 'id' ? 'Pastikan jumlah Qty pada semua baris produk lebih dari 0.' : 'Make sure Qty on every product row is greater than 0.'));
       return;
     }
 
@@ -472,14 +472,14 @@ export default function PurchaseOrdersPage() {
         }),
       });
 
-      showToast(`Purchase Order '${res?.poNumber || formData.poNumber}' berhasil dibuat (Status: Draft). Silakan setujui untuk memproses.`, 'success');
+      showToast((locale === 'id' ? `Purchase Order '${res?.poNumber || formData.poNumber}' berhasil dibuat (Status: Draft). Silakan setujui untuk memproses.` : `Purchase Order '${res?.poNumber || formData.poNumber}' created (Status: Draft). Please approve it to proceed.`), 'success');
       setModalOpen(false);
 
       // Reload PO list
       const updated = await api.get<PurchaseOrderItem[]>('/procurement/purchase-orders');
       setOrders(updated || []);
     } catch (err: any) {
-      setFormError(err.message || 'Gagal membuat Purchase Order.');
+      setFormError(err.message || (locale === 'id' ? 'Gagal membuat Purchase Order.' : 'Failed to create Purchase Order.'));
     } finally {
       setIsSaving(false);
     }
@@ -554,7 +554,7 @@ export default function PurchaseOrdersPage() {
             <input
               type="text"
               className="form-input"
-              placeholder="Cari nomor PO, supplier, atau gudang..."
+              placeholder={locale === 'id' ? "Cari nomor PO, supplier, atau gudang..." : "Search PO number, supplier, or warehouse..."}
               value={tableSearch}
               onChange={(e) => {
                 setTableSearch(e.target.value);
@@ -574,10 +574,10 @@ export default function PurchaseOrdersPage() {
             >
               <option value="ALL">{locale === 'id' ? 'Semua Status PO' : 'All PO Statuses'}</option>
               <option value="SUBMITTED">Dikonfirmasi (Submitted)</option>
-              <option value="PARTIALLY_RECEIVED">Sebagian Diterima</option>
-              <option value="RECEIVED">Diterima Lengkap</option>
-              <option value="DRAFT">Draft (Belum Disetujui)</option>
-              <option value="CANCELLED">Dibatalkan / Ditolak</option>
+              <option value="PARTIALLY_RECEIVED">{locale === 'id' ? "Sebagian Diterima" : "Partially Received"}</option>
+              <option value="RECEIVED">{locale === 'id' ? "Diterima Lengkap" : "Fully Received"}</option>
+              <option value="DRAFT">{locale === 'id' ? "Draft (Belum Disetujui)" : "Draft (Not Approved)"}</option>
+              <option value="CANCELLED">{locale === 'id' ? "Dibatalkan / Ditolak" : "Cancelled / Rejected"}</option>
             </select>
           </div>
         </div>
@@ -608,7 +608,7 @@ export default function PurchaseOrdersPage() {
             ) : filteredOrders.length === 0 ? (
               <tr>
                 <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                  Belum ada Purchase Order. Klik 'Buat Purchase Order' untuk membuat pesanan ke supplier.
+                  {locale === 'id' ? "Belum ada Purchase Order. Klik 'Buat Purchase Order' untuk membuat pesanan ke supplier." : "No Purchase Orders yet. Click 'Create Purchase Order' to order from a supplier."}
                 </td>
               </tr>
             ) : (
@@ -653,9 +653,9 @@ export default function PurchaseOrdersPage() {
                     >
                       {po.status === 'DRAFT' ? 'Draft'
                         : po.status === 'SUBMITTED' ? 'Dikonfirmasi'
-                        : po.status === 'PARTIALLY_RECEIVED' ? 'Sebagian Diterima'
-                        : po.status === 'RECEIVED' ? 'Diterima'
-                        : po.status === 'CANCELLED' ? 'Dibatalkan'
+                        : po.status === 'PARTIALLY_RECEIVED' ? (locale === 'id' ? 'Sebagian Diterima' : 'Partially Received')
+                        : po.status === 'RECEIVED' ? (locale === 'id' ? 'Diterima' : 'Received')
+                        : po.status === 'CANCELLED' ? (locale === 'id' ? 'Dibatalkan' : 'Cancelled')
                         : po.status}
                     </span>
                   </td>
@@ -682,7 +682,7 @@ export default function PurchaseOrdersPage() {
                         ...(po.status === 'DRAFT'
                           ? [
                               {
-                                label: 'Setujui PO (Approve)',
+                                label: (locale === 'id' ? 'Setujui PO (Approve)' : 'Approve PO'),
                                 onClick: () => handleApprovePO(po.id, po.poNumber),
                                 icon: (
                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -691,7 +691,7 @@ export default function PurchaseOrdersPage() {
                                 ),
                               },
                               {
-                                label: 'Tolak PO (Reject)',
+                                label: (locale === 'id' ? 'Tolak PO (Reject)' : 'Reject PO'),
                                 onClick: () => handleRejectPO(po.id, po.poNumber),
                                 icon: (
                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -705,7 +705,7 @@ export default function PurchaseOrdersPage() {
                         ...(['SUBMITTED', 'PARTIALLY_RECEIVED'].includes(po.status)
                           ? [
                               {
-                                label: 'Terima Barang (GRN)',
+                                label: (locale === 'id' ? 'Terima Barang (GRN)' : 'Receive Goods (GRN)'),
                                 href: `/procurement/receipts?poId=${po.id}`,
                                 icon: (
                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -716,7 +716,7 @@ export default function PurchaseOrdersPage() {
                                 ),
                               },
                               {
-                                label: 'Tolak / Batalkan PO',
+                                label: (locale === 'id' ? 'Tolak / Batalkan PO' : 'Reject / Cancel PO'),
                                 onClick: () => handleRejectPO(po.id, po.poNumber),
                                 icon: (
                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -756,7 +756,7 @@ export default function PurchaseOrdersPage() {
                 {t('procurement.createPo')}
               </h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
-                Supplier, Gudang Tujuan, Produk, dan Pajak Pembelian Multi-Tax dapat dicari secara langsung.
+                {locale === 'id' ? "Supplier, Gudang Tujuan, Produk, dan Pajak Pembelian Multi-Tax dapat dicari secara langsung." : "Supplier, Destination Warehouse, Product, and Multi-Tax Purchase Tax can be searched directly."}
               </p>
             </div>
             <button type="button" onClick={() => setModalOpen(false)} className="btn btn-ghost btn-sm">
@@ -815,7 +815,7 @@ export default function PurchaseOrdersPage() {
                   value={formData.supplierId}
                   onChange={(val) => setFormData((p) => ({ ...p, supplierId: val }))}
                   placeholder={locale === 'id' ? '-- Pilih Supplier / Vendor --' : '-- Select Supplier / Vendor --'}
-                  searchPlaceholder="Cari nama atau kode supplier..."
+                  searchPlaceholder={locale === 'id' ? "Cari nama atau kode supplier..." : 'Search supplier name or code...'}
                   required
                 />
               </div>
@@ -824,12 +824,12 @@ export default function PurchaseOrdersPage() {
             {/* Lokasi Tujuan Penerimaan Barang */}
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
               <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                LOKASI TUJUAN PENERIMAAN BARANG
+                {locale === 'id' ? "LOKASI TUJUAN PENERIMAAN BARANG" : "GOODS RECEIPT DESTINATION"}
               </div>
               <div className="grid-2" style={{ gap: '16px', alignItems: 'center' }}>
                 <div>
                   <label className="form-label" style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
-                    1. Cabang Outlet (Mengikuti Header Aktif)
+                    {locale === 'id' ? "1. Cabang Outlet (Mengikuti Header Aktif)" : "1. Outlet (Follows Active Header)"}
                   </label>
                   <div style={{
                     display: 'flex',
@@ -844,7 +844,7 @@ export default function PurchaseOrdersPage() {
                     <span style={{ fontWeight: 700, fontSize: '13px' }}>
                       {outlets.find((o) => o.id === targetOutletId)?.name || activeOutlet?.name || 'Outlet'}
                     </span>
-                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Otomatis" : "Automatic"}</span>
                   </div>
                 </div>
 
@@ -860,7 +860,7 @@ export default function PurchaseOrdersPage() {
                     }))}
                     value={formData.warehouseId}
                     onChange={(whId) => setFormData((p) => ({ ...p, warehouseId: whId }))}
-                    placeholder="-- Pilih Gudang Penerima --"
+                    placeholder={locale === 'id' ? "-- Pilih Gudang Penerima --" : "-- Select Receiving Warehouse --"}
                     searchPlaceholder="Cari nama gudang..."
                     disabled={!targetOutletId}
                     required
@@ -897,14 +897,14 @@ export default function PurchaseOrdersPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
                 <div>
                   <label className="form-label" style={{ marginBottom: '2px', fontWeight: 700, fontSize: '14px' }}>
-                    Rincian Item Produk Pesanan ({formData.lines.length})
+                    {(locale === 'id' ? "Rincian Item Produk Pesanan" : "Ordered Product Items")} ({formData.lines.length})
                   </label>
                   <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                    Pajak per baris mendukung Multi-Tax (dapat dicari dan dipilih lebih dari satu jenis pajak).
+                    {locale === 'id' ? "Pajak per baris mendukung Multi-Tax (dapat dicari dan dipilih lebih dari satu jenis pajak)." : "Per-line tax supports Multi-Tax (search and select more than one tax type)."}
                   </span>
                 </div>
                 <button type="button" onClick={handleAddLine} className="btn btn-secondary btn-sm" style={{ padding: '6px 14px' }}>
-                  + Tambah Baris Item
+                  {locale === 'id' ? "+ Tambah Baris Item" : "+ Add Item Row"}
                 </button>
               </div>
 
@@ -924,13 +924,13 @@ export default function PurchaseOrdersPage() {
                     {formData.lines.length === 0 ? (
                       <tr>
                         <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                          <div style={{ marginBottom: '8px' }}>Belum ada rincian item produk dalam pesanan.</div>
+                          <div style={{ marginBottom: '8px' }}>{locale === 'id' ? "Belum ada rincian item produk dalam pesanan." : "No product items in this order yet."}</div>
                           <button
                             type="button"
                             onClick={handleAddLine}
                             className="btn btn-primary btn-sm"
                           >
-                            + Tambah Baris Produk
+                            {locale === 'id' ? "+ Tambah Baris Produk" : "+ Add Product Row"}
                           </button>
                         </td>
                       </tr>
@@ -954,8 +954,8 @@ export default function PurchaseOrdersPage() {
                                 }))}
                                 value={line.productId}
                                 onChange={(val) => handleUpdateLine(idx, 'productId', val)}
-                                placeholder="-- Pilih Produk --"
-                                searchPlaceholder="Cari SKU atau Nama Produk..."
+                                placeholder={locale === 'id' ? "-- Pilih Produk --" : "-- Select Product --"}
+                                searchPlaceholder={locale === 'id' ? "Cari SKU atau Nama Produk..." : 'Search SKU or Product Name...'}
                               />
                               {(() => {
                                 const selectedProd = products.find((p) => p.id === line.productId);
@@ -976,7 +976,7 @@ export default function PurchaseOrdersPage() {
                                       value={line.variantId || ''}
                                       onChange={(e) => handleUpdateLine(idx, 'variantId', e.target.value)}
                                     >
-                                      <option value="">-- Pilih Varian (Wajib) --</option>
+                                      <option value="">{locale === 'id' ? "-- Pilih Varian (Wajib) --" : "-- Select Variant (Required) --"}</option>
                                       {selectedProd.variants.map((v) => {
                                         const comboText = v.combinations?.map((c) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.name || v.sku;
                                         return (
@@ -988,7 +988,7 @@ export default function PurchaseOrdersPage() {
                                     </select>
                                     {!line.variantId && (
                                       <div style={{ fontSize: '11px', color: 'var(--color-warning-text)', marginTop: '2px', fontWeight: 500 }}>
-                                        Produk memiliki varian. Harap pilih varian.
+                                        {locale === 'id' ? "Produk memiliki varian. Harap pilih varian." : "This product has variants. Please select a variant."}
                                       </div>
                                     )}
                                   </div>
@@ -1048,7 +1048,7 @@ export default function PurchaseOrdersPage() {
                                 }))}
                                 values={line.taxIds || []}
                                 onChange={(taxIds) => handleUpdateLineTaxIds(idx, taxIds)}
-                                placeholder="Pilih Pajak..."
+                                placeholder={locale === 'id' ? "Pilih Pajak..." : "Select Tax..."}
                                 searchPlaceholder="Cari nama pajak..."
                               />
                               {lineTaxVal > 0 && (
@@ -1071,7 +1071,7 @@ export default function PurchaseOrdersPage() {
                                 onClick={() => handleRemoveLine(idx)}
                                 className="btn btn-ghost btn-sm"
                                 style={{ color: 'var(--color-danger)', padding: '6px' }}
-                                title="Hapus Baris"
+                                title={locale === 'id' ? "Hapus Baris" : "Remove Row"}
                               >
                                 ✕
                               </button>
@@ -1098,11 +1098,11 @@ export default function PurchaseOrdersPage() {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', width: '300px', fontSize: '13px' }}>
-                  <span>Subtotal Pesanan:</span>
+                  <span>{locale === 'id' ? "Subtotal Pesanan:" : "Order Subtotal:"}</span>
                   <strong>{formatCurrency(subtotalAmount)}</strong>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', width: '300px', fontSize: '13px' }}>
-                  <span>Total Pajak Pembelian (Multi-Tax):</span>
+                  <span>{locale === 'id' ? "Total Pajak Pembelian (Multi-Tax):" : "Total Purchase Tax (Multi-Tax):"}</span>
                   <span style={{ color: 'var(--color-warning, #A16207)', fontWeight: 600 }}>{formatCurrency(totalTaxAmount)}</span>
                 </div>
                 <div
@@ -1132,7 +1132,7 @@ export default function PurchaseOrdersPage() {
                 {t('common.cancel')}
               </button>
               <button type="submit" className="btn btn-primary" disabled={isSaving}>
-                {isSaving ? t('common.loading') : 'Buat Purchase Order'}
+                {isSaving ? t('common.loading') : (locale === 'id' ? 'Buat Purchase Order' : 'Create Purchase Order')}
               </button>
             </div>
           </form>
@@ -1169,21 +1169,21 @@ export default function PurchaseOrdersPage() {
                       <strong>{detailPo.supplier?.name || '-'}</strong>
                     </div>
                     <div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Gudang Penerima</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Gudang Penerima" : "Receiving Warehouse"}</div>
                       <strong>{detailPo.warehouse?.name || '-'}</strong>
                     </div>
                     <div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Tanggal Pemesanan</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Tanggal Pemesanan" : "Order Date"}</div>
                       <strong>{new Date(detailPo.orderDate || detailPo.createdAt).toLocaleDateString(currencyLocale)}</strong>
                     </div>
                     <div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Estimasi Pengiriman</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Estimasi Pengiriman" : "Estimated Delivery"}</div>
                       <strong>{detailPo.expectedDate ? new Date(detailPo.expectedDate).toLocaleDateString(currencyLocale) : '-'}</strong>
                     </div>
                   </div>
 
                   <div>
-                    <h4 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '8px' }}>Rincian Barang Pesanan</h4>
+                    <h4 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '8px' }}>{locale === 'id' ? "Rincian Barang Pesanan" : "Ordered Items"}</h4>
                     <table className="table" style={{ width: '100%', fontSize: '13px' }}>
                       <thead>
                         <tr>
@@ -1222,7 +1222,7 @@ export default function PurchaseOrdersPage() {
                       </tbody>
                       <tfoot>
                         <tr style={{ background: 'var(--bg-subtle)', fontWeight: 700 }}>
-                          <td colSpan={4} style={{ textAlign: 'right' }}>Total Pembelian:</td>
+                          <td colSpan={4} style={{ textAlign: 'right' }}>{locale === 'id' ? "Total Pembelian:" : "Purchase Total:"}</td>
                           <td style={{ textAlign: 'right', color: 'var(--brand-ocean)', fontSize: '15px', fontFamily: 'var(--font-mono)' }}>
                             {formatCurrency(detailPo.totalAmount)}
                           </td>
@@ -1233,7 +1233,7 @@ export default function PurchaseOrdersPage() {
 
                   {detailPo.notes && (
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                      <strong>Catatan Khusus:</strong> {detailPo.notes}
+                      <strong>{locale === 'id' ? "Catatan Khusus:" : "Special Notes:"}</strong> {detailPo.notes}
                     </div>
                   )}
                 </div>
@@ -1258,7 +1258,7 @@ export default function PurchaseOrdersPage() {
                     </div>
                     <div style={{ textAlign: 'right' }}>
                       <div style={{ fontSize: '18px', fontWeight: 700, letterSpacing: '0.5px' }}>
-                        SURAT PESANAN PEMBELIAN
+                        {locale === 'id' ? "SURAT PESANAN PEMBELIAN" : "PURCHASE ORDER"}
                       </div>
                       <div style={{ fontSize: '12pt', fontWeight: 700, fontFamily: 'monospace', marginTop: '2px' }}>
                         PO #{detailPo.poNumber}
@@ -1273,7 +1273,7 @@ export default function PurchaseOrdersPage() {
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '9pt', marginBottom: '14px' }}>
                     <div style={{ border: '1px solid #cbd5e1', borderRadius: '4px', padding: '10px' }}>
                       <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>
-                        Pemasok / Vendor (Supplier):
+                        {locale === 'id' ? "Pemasok / Vendor (Supplier):" : "Vendor (Supplier):"}
                       </div>
                       <div style={{ fontSize: '11pt', fontWeight: 700 }}>{detailPo.supplier?.name || '-'}</div>
                       <div style={{ fontSize: '8.5pt', color: 'var(--text-muted)', marginTop: '2px' }}>Kode: {detailPo.supplier?.code || '-'}</div>
@@ -1281,14 +1281,14 @@ export default function PurchaseOrdersPage() {
 
                     <div style={{ border: '1px solid #cbd5e1', borderRadius: '4px', padding: '10px' }}>
                       <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>
-                        Pengiriman & Penerimaan:
+                        {locale === 'id' ? "Pengiriman & Penerimaan:" : "Shipping & Receiving:"}
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '3px', fontSize: '8.5pt' }}>
-                        <span style={{ color: 'var(--text-muted)' }}>Tanggal PO:</span>
+                        <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Tanggal PO:" : "PO Date:"}</span>
                         <strong>{new Date(detailPo.orderDate || detailPo.createdAt).toLocaleDateString('id-ID')}</strong>
-                        <span style={{ color: 'var(--text-muted)' }}>Estimasi Kirim:</span>
+                        <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Estimasi Kirim:" : "Estimated Delivery:"}</span>
                         <strong>{detailPo.expectedDate ? new Date(detailPo.expectedDate).toLocaleDateString('id-ID') : '-'}</strong>
-                        <span style={{ color: 'var(--text-muted)' }}>Gudang Tujuan:</span>
+                        <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Gudang Tujuan:" : "Destination Warehouse:"}</span>
                         <strong>{detailPo.warehouse?.name || '-'}</strong>
                       </div>
                     </div>
@@ -1344,24 +1344,24 @@ export default function PurchaseOrdersPage() {
 
                   {detailPo.notes && (
                     <div style={{ fontSize: '8.5pt', color: 'var(--text-muted)', marginBottom: '20px' }}>
-                      <strong>Instruksi Pengiriman & Catatan:</strong> {detailPo.notes}
+                      <strong>{locale === 'id' ? "Instruksi Pengiriman & Catatan:" : "Delivery Instructions & Notes:"}</strong> {detailPo.notes}
                     </div>
                   )}
 
                   {/* 3 Kolom Tanda Tangan */}
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', textAlign: 'center', marginTop: '30px', fontSize: '8.5pt' }}>
                     <div>
-                      <div>Dibuat Oleh (Purchasing),</div>
+                      <div>{locale === 'id' ? "Dibuat Oleh (Purchasing)," : "Prepared By (Purchasing),"}</div>
                       <div style={{ height: '50px' }} />
                       <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Bagian Pengadaan )</div>
                     </div>
                     <div>
-                      <div>Disetujui Oleh (Finance/Manajemen),</div>
+                      <div>{locale === 'id' ? "Disetujui Oleh (Finance/Manajemen)," : "Approved By (Finance/Management),"}</div>
                       <div style={{ height: '50px' }} />
                       <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Authorized Approver )</div>
                     </div>
                     <div>
-                      <div>Konfirmasi Diterima Supplier,</div>
+                      <div>{locale === 'id' ? "Konfirmasi Diterima Supplier," : "Supplier Confirmation,"}</div>
                       <div style={{ height: '50px' }} />
                       <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( {detailPo.supplier?.name || 'Pemasok'} )</div>
                     </div>
@@ -1370,10 +1370,10 @@ export default function PurchaseOrdersPage() {
 
                 <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '16px', marginTop: '16px' }}>
                   <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-                    Cetak Surat Pesanan (PO)
+                    {locale === 'id' ? "Cetak Surat Pesanan (PO)" : "Print Purchase Order (PO)"}
                   </button>
                   <button type="button" className="btn btn-ghost" onClick={() => setDetailPoOpen(false)}>
-                    Tutup
+                    {locale === 'id' ? "Tutup" : "Close"}
                   </button>
                 </div>
               </>

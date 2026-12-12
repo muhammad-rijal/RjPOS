@@ -1832,19 +1832,19 @@ export default function OutletsPage() {
                             <option value="GRABFOOD">GrabFood</option>
                             <option value="SHOPEEFOOD">ShopeeFood</option>
                           </optgroup>
-                          <optgroup label="Media Sosial">
+                          <optgroup label={locale === 'id' ? "Media Sosial" : "Social Media"}>
                             <option value="INSTAGRAM">Instagram</option>
                             <option value="TIKTOK">TikTok</option>
                             <option value="FACEBOOK">Facebook</option>
                             <option value="YOUTUBE">YouTube</option>
                             <option value="TWITTER">X / Twitter</option>
                           </optgroup>
-                          <optgroup label="Chat & Kontak">
+                          <optgroup label={locale === 'id' ? "Chat & Kontak" : "Chat & Contact"}>
                             <option value="WHATSAPP">WhatsApp</option>
                             <option value="EMAIL">Email</option>
-                            <option value="PHONE">Telepon</option>
+                            <option value="PHONE">{locale === 'id' ? "Telepon" : "Phone"}</option>
                             <option value="WEBSITE">Website</option>
-                            <option value="OTHER">Lainnya</option>
+                            <option value="OTHER">{locale === 'id' ? "Lainnya" : "Other"}</option>
                           </optgroup>
                         </select>
 
@@ -1872,7 +1872,7 @@ export default function OutletsPage() {
                             className="btn btn-ghost btn-xs"
                             style={{ padding: '2px 6px', height: '28px', opacity: smIdx === 0 ? 0.3 : 1 }}
                             disabled={smIdx === 0}
-                            title="Pindah ke Atas"
+                            title={locale === 'id' ? "Pindah ke Atas" : 'Move Up'}
                             onClick={() => {
                               if (smIdx === 0) return;
                               setOutletForm((prev) => {
@@ -1894,7 +1894,7 @@ export default function OutletsPage() {
                             className="btn btn-ghost btn-xs"
                             style={{ padding: '2px 6px', height: '28px', opacity: smIdx === outletForm.socialMediaList.length - 1 ? 0.3 : 1 }}
                             disabled={smIdx === outletForm.socialMediaList.length - 1}
-                            title="Pindah ke Bawah"
+                            title={locale === 'id' ? "Pindah ke Bawah" : 'Move Down'}
                             onClick={() => {
                               if (smIdx >= outletForm.socialMediaList.length - 1) return;
                               setOutletForm((prev) => {
@@ -1924,7 +1924,7 @@ export default function OutletsPage() {
                           }}
                           className="btn btn-ghost btn-xs"
                           style={{ color: 'var(--color-danger)', padding: '2px 6px', height: '28px' }}
-                          title="Hapus baris akun"
+                          title={locale === 'id' ? "Hapus baris akun" : "Remove account row"}
                         >
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                         </button>
@@ -2372,7 +2372,7 @@ export default function OutletsPage() {
                           className="btn btn-ghost btn-xs"
                           style={{ padding: '2px 6px', height: '28px', opacity: idx === 0 ? 0.3 : 1 }}
                           disabled={idx === 0}
-                          title="Pindah ke Atas"
+                          title={locale === 'id' ? "Pindah ke Atas" : 'Move Up'}
                           onClick={() => {
                             if (idx === 0) return;
                             setOutletForm((prev) => {
@@ -2394,7 +2394,7 @@ export default function OutletsPage() {
                           className="btn btn-ghost btn-xs"
                           style={{ padding: '2px 6px', height: '28px', opacity: idx === outletForm.promoBannerList.length - 1 ? 0.3 : 1 }}
                           disabled={idx === outletForm.promoBannerList.length - 1}
-                          title="Pindah ke Bawah"
+                          title={locale === 'id' ? "Pindah ke Bawah" : 'Move Down'}
                           onClick={() => {
                             if (idx >= outletForm.promoBannerList.length - 1) return;
                             setOutletForm((prev) => {
@@ -2418,7 +2418,7 @@ export default function OutletsPage() {
                         type="button"
                         className="btn btn-ghost btn-xs"
                         style={{ color: 'var(--color-danger)', padding: '2px 6px', height: '28px' }}
-                        title="Hapus Pesan"
+                        title={locale === 'id' ? "Hapus Pesan" : "Remove Message"}
                         onClick={() => {
                           setOutletForm((prev) => {
                             const updated = prev.promoBannerList.filter((_, i) => i !== idx);
@@ -2589,9 +2589,9 @@ export default function OutletsPage() {
                     {[
                       { sec: 10, label: '10s (Default)' },
                       { sec: 30, label: '30s' },
-                      { sec: 60, label: '1 Menit (60s)' },
-                      { sec: 120, label: '2 Menit (120s)' },
-                      { sec: 180, label: '3 Menit (180s)' },
+                      { sec: 60, label: (locale === 'id' ? '1 Menit (60s)' : '1 Minute (60s)') },
+                      { sec: 120, label: (locale === 'id' ? '2 Menit (120s)' : '2 Minutes (120s)') },
+                      { sec: 180, label: (locale === 'id' ? '3 Menit (180s)' : '3 Minutes (180s)') },
                     ].map((preset) => {
                       const isSel = outletForm.customerRatingTimeoutSeconds === preset.sec;
                       return (
