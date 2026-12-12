@@ -74,7 +74,7 @@ export interface VariantListItem {
 export default function VariantsPage() {
   const { locale } = useI18n();
   const { showToast } = useToast();
-  const { hasPermission } = useAuth();
+  const { hasPermission, activeOutlet } = useAuth();
 
   const [variants, setVariants] = useState<VariantListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -87,6 +87,11 @@ export default function VariantsPage() {
   // Outlets metadata & filter
   const [outlets, setOutlets] = useState<Array<{ id: string; name: string; code: string }>>([]);
   const [selectedOutletFilter, setSelectedOutletFilter] = useState<string>('');
+
+  // Filter harga outlet mengikuti outlet aktif di Header (bukan daftar outlet terpisah)
+  useEffect(() => {
+    setSelectedOutletFilter((prev) => (prev && prev !== activeOutlet?.id ? (activeOutlet?.id || '') : prev));
+  }, [activeOutlet?.id]);
 
   // Parent products for filter
   const [parentProducts, setParentProducts] = useState<Array<{ id: string; name: string; sku: string }>>([]);
@@ -398,7 +403,7 @@ export default function VariantsPage() {
         </div>
 
         {/* Outlet Filter */}
-        {outlets.length > 0 && (
+        {activeOutlet?.id && (
           <div style={{ minWidth: '180px' }}>
             <select
               value={selectedOutletFilter}
@@ -417,12 +422,12 @@ export default function VariantsPage() {
                 outline: 'none',
               }}
             >
-              <option value="">{locale === 'id' ? "Semua Outlet (HPP Master)" : "All Outlets (Master COGS)"}</option>
-              {outlets.map((ot) => (
-                <option key={ot.id} value={ot.id}>
-                  {ot.name} ({ot.code})
+              <option value="">{locale === 'id' ? 'Harga & HPP Master' : 'Master Price & COGS'}</option>
+              {activeOutlet?.id && (
+                <option value={activeOutlet.id}>
+                  {locale === 'id' ? 'Harga Outlet Aktif' : 'Active Outlet Price'} ({activeOutlet.name})
                 </option>
-              ))}
+              )}
             </select>
           </div>
         )}

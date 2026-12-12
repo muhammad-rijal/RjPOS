@@ -758,20 +758,6 @@ export default function RestaurantTablesPage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          {/* Outlet Selector */}
-          <select
-            className="form-input"
-            style={{ minWidth: '210px', fontWeight: 600 }}
-            value={selectedOutletId}
-            onChange={(e) => setSelectedOutletId(e.target.value)}
-          >
-            {outlets.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.outletType === 'RESTAURANT' ? '' : ''}
-                {o.code} - {o.name}
-              </option>
-            ))}
-          </select>
 
           {canManage && sections.length === 0 && !loading && (
             <button

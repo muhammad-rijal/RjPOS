@@ -113,7 +113,7 @@ export default function RestaurantReservationsPage() {
   const { locale } = useI18n();
   const canManage = hasPermission('restaurant.reservations.manage');
 
-  const [outlets, setOutlets] = useState<OutletOption[]>([]);
+  const [, setOutlets] = useState<OutletOption[]>([]);
   const [selectedOutletId, setSelectedOutletId] = useState<string>('');
   const [reservations, setReservations] = useState<ReservationItem[]>([]);
   const [availableTables, setAvailableTables] = useState<RestaurantTableOption[]>([]);
@@ -431,20 +431,6 @@ export default function RestaurantReservationsPage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          {/* Outlet Selector */}
-          <select
-            className="form-input"
-            style={{ minWidth: '220px', fontWeight: 600 }}
-            value={selectedOutletId}
-            onChange={(e) => setSelectedOutletId(e.target.value)}
-          >
-            {outlets.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.outletType === 'RESTAURANT' ? '' : ''}
-                {o.code} - {o.name}
-              </option>
-            ))}
-          </select>
 
           <button
             type="button"

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast-context';
+import { useAuth } from '@/lib/auth-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
@@ -141,6 +142,7 @@ export default function KitchenDisplaySystemPage() {
   const { locale } = useI18n();
   const isId = locale === 'id';
   const { showToast } = useToast();
+  const { activeOutlet } = useAuth();
 
   // Outlets & Active Outlet state
   const [outlets, setOutlets] = useState<OutletOption[]>([]);
@@ -225,13 +227,11 @@ export default function KitchenDisplaySystemPage() {
         if (!mounted) return;
         setOutlets(list);
 
-        const storedOutletId =
-          typeof window !== 'undefined' ? localStorage.getItem('rjpos_active_outlet_id') : null;
+        // Outlet mengikuti outlet aktif di Header (tidak ada filter outlet ganda di halaman)
         const firstResto = list.find((o) => o.outletType === 'RESTAURANT');
-        const matchedStored = list.find((o) => o.id === storedOutletId);
-
-        if (matchedStored && matchedStored.outletType === 'RESTAURANT') {
-          setSelectedOutletId(matchedStored.id);
+        setSelectedStationId('ALL');
+        if (activeOutlet?.id && list.some((o) => o.id === activeOutlet.id)) {
+          setSelectedOutletId(activeOutlet.id);
         } else if (firstResto) {
           setSelectedOutletId(firstResto.id);
         } else if (list[0]) {
@@ -245,7 +245,7 @@ export default function KitchenDisplaySystemPage() {
     return () => {
       mounted = false;
     };
-  }, [isId, showToast]);
+  }, [isId, showToast, activeOutlet?.id]);
 
   // Load Stations when Outlet changes
   const fetchStations = useCallback(async () => {
@@ -587,22 +587,6 @@ export default function KitchenDisplaySystemPage() {
 
         {/* Outlet Selector & Live Controls */}
         <div className="page-header-actions">
-          <div style={{ minWidth: '240px' }}>
-            <select
-              className="form-select"
-              value={selectedOutletId}
-              onChange={(e) => {
-                setSelectedOutletId(e.target.value);
-                setSelectedStationId('ALL');
-              }}
-            >
-              {outlets.map((o) => (
-                <option key={o.id} value={o.id}>
-                  [{o.outletType === 'RESTAURANT' ? 'RESTO' : 'RETAIL'}] {o.code} - {o.name}
-                </option>
-              ))}
-            </select>
-          </div>
 
           <button
             type="button"

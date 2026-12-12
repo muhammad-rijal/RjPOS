@@ -53,7 +53,7 @@ export default function RestaurantWasteLogsPage() {
   const { locale } = useI18n();
   const { showToast } = useToast();
 
-  const [outlets, setOutlets] = useState<OutletOption[]>([]);
+  const [, setOutlets] = useState<OutletOption[]>([]);
   const [selectedOutletId, setSelectedOutletId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [logs, setLogs] = useState<FoodWasteLogItem[]>([]);
@@ -149,21 +149,6 @@ export default function RestaurantWasteLogsPage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          {/* Outlet Selector */}
-          <select
-            className="form-input"
-            style={{ minWidth: '220px', fontWeight: 600 }}
-            value={selectedOutletId}
-            onChange={(e) => setSelectedOutletId(e.target.value)}
-          >
-            <option value="">{locale === 'id' ? 'Semua Cabang Restoran' : 'All Restaurant Outlets'}</option>
-            {outlets.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.outletType === 'RESTAURANT' ? '' : ''}
-                {o.code} - {o.name}
-              </option>
-            ))}
-          </select>
 
           <button
             type="button"

@@ -1166,7 +1166,7 @@ export default function StockTransfersPage() {
               >
                 <option value="ALL">{locale === 'id' ? "Semua Status Mutasi" : "All Transfer Statuses"}</option>
                 <option value="READY_TO_DISPATCH">{locale === 'id' ? "Siap Kirim" : "Ready to Ship"}</option>
-                <option value="IN_TRANSIT">Dalam Perjalanan</option>
+                <option value="IN_TRANSIT">{locale === 'id' ? "Dalam Perjalanan" : "In Transit"}</option>
                 <option value="RECEIVED">{locale === 'id' ? "✓ Selesai Diterima" : "✓ Fully Received"}</option>
                 <option value="WAITING_APPROVAL">{isId ? "Menunggu Validasi Retur" : "Awaiting Return Validation"}</option>
                 <option value="CANCELLED">{locale === 'id' ? "Dibatalkan / Gagal Kirim" : "Cancelled / Delivery Failed"}</option>
