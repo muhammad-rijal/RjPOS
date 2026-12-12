@@ -530,9 +530,9 @@ export default function StockRequisitionsPage() {
       case 'DRAFT':
         return <span className="badge badge-secondary">Draft</span>;
       case 'WAITING_REQUESTER_APPROVAL':
-        return <span className="badge badge-warning">⏳ Menunggu Otorisasi Toko</span>;
+        return <span className="badge badge-warning">Menunggu Otorisasi Toko</span>;
       case 'WAITING_SENDER_APPROVAL':
-        return <span className="badge badge-info">🏢 Menunggu Persetujuan DC</span>;
+        return <span className="badge badge-info">Menunggu Persetujuan DC</span>;
       case 'APPROVED':
         return <span className="badge badge-primary">✓ Disetujui (Dual Doc Terbit)</span>;
       case 'PARTIALLY_FULFILLED':
@@ -556,7 +556,7 @@ export default function StockRequisitionsPage() {
       <div className="page-header-container">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+            <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
               Permintaan Barang Toko ke DC
             </h1>
             <span className="badge badge-primary" style={{ fontSize: '11px' }}>
@@ -592,7 +592,7 @@ export default function StockRequisitionsPage() {
           <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em' }}>
             Total Permintaan
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
+          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
             {total}
           </div>
           <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -602,9 +602,9 @@ export default function StockRequisitionsPage() {
 
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--warning-text, #f59e0b)', fontWeight: 700, letterSpacing: '0.05em' }}>
-            ⏳ Menunggu SPV Toko (L1)
+            Menunggu SPV Toko (L1)
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--warning-text, #f59e0b)', marginTop: '4px' }}>
+          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--warning-text, #f59e0b)', marginTop: '4px' }}>
             {requisitions.filter((r) => r.status === 'WAITING_REQUESTER_APPROVAL').length}
           </div>
           <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -614,9 +614,9 @@ export default function StockRequisitionsPage() {
 
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--brand-ocean)', fontWeight: 700, letterSpacing: '0.05em' }}>
-            🏢 Menunggu Gudang DC (L2)
+            Menunggu Gudang DC (L2)
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '4px' }}>
+          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
             {requisitions.filter((r) => r.status === 'WAITING_SENDER_APPROVAL').length}
           </div>
           <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -628,7 +628,7 @@ export default function StockRequisitionsPage() {
           <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--success-text, #10b981)', fontWeight: 700, letterSpacing: '0.05em' }}>
             ✓ Disetujui & Selesai
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--success-text, #10b981)', marginTop: '4px' }}>
+          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--success-text, #10b981)', marginTop: '4px' }}>
             {requisitions.filter((r) => ['APPROVED', 'FULFILLED', 'PARTIALLY_FULFILLED'].includes(r.status)).length}
           </div>
           <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -648,7 +648,7 @@ export default function StockRequisitionsPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder={locale === 'id' ? '🔍 Cari nomor permintaan (REQ), nama toko peminta, gudang DC, atau catatan...' : '🔍 Search requisition# (REQ), requesting store, DC warehouse, or notes...'}
+              placeholder={locale === 'id' ? 'Cari nomor permintaan (REQ), nama toko peminta, gudang DC, atau catatan...' : 'Search requisition# (REQ), requesting store, DC warehouse, or notes...'}
               className="form-input"
             />
           </div>
@@ -663,8 +663,8 @@ export default function StockRequisitionsPage() {
               className="form-select"
             >
               <option value="ALL">Semua Status Otorisasi</option>
-              <option value="WAITING_REQUESTER_APPROVAL">⏳ Menunggu Otorisasi Toko (Level 1)</option>
-              <option value="WAITING_SENDER_APPROVAL">🏢 Menunggu Otorisasi DC (Level 2)</option>
+              <option value="WAITING_REQUESTER_APPROVAL">Menunggu Otorisasi Toko (Level 1)</option>
+              <option value="WAITING_SENDER_APPROVAL">Menunggu Otorisasi DC (Level 2)</option>
               <option value="APPROVED">✓ Disetujui (Dual Document Terbit)</option>
               <option value="FULFILLED">✓ Selesai Terpenuhi</option>
               <option value="DRAFT">Draft</option>
@@ -685,7 +685,7 @@ export default function StockRequisitionsPage() {
             onClick={() => fetchRequisitions()}
             className="btn btn-secondary btn-sm"
           >
-            🔄 Muat Ulang
+            Muat Ulang
           </button>
         </div>
       </div>
@@ -873,8 +873,7 @@ export default function StockRequisitionsPage() {
           >
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '18px' }}>📋</span>
-                <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
                   Formulir Permintaan Barang Toko ke DC
                 </h2>
                 <span className="badge badge-primary" style={{ fontSize: '11px' }}>SSoT Requisition</span>
@@ -912,7 +911,6 @@ export default function StockRequisitionsPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>⚠️</span>
                   <span style={{ fontWeight: 600 }}>{formError}</span>
                 </div>
                 <button
@@ -940,7 +938,7 @@ export default function StockRequisitionsPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)' }}>
-                  <span>📥 Cabang & Gudang Peminta (Toko Penerima)</span>
+                  <span>Cabang & Gudang Peminta (Toko Penerima)</span>
                 </div>
 
                 <div>
@@ -960,10 +958,10 @@ export default function StockRequisitionsPage() {
                     }}
                   >
                     <span style={{ fontWeight: 700, fontSize: '13px' }}>
-                      🏬 {outlets.find((o) => o.id === formTargetOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                      {outlets.find((o) => o.id === formTargetOutletId)?.name || activeOutlet?.name || 'Outlet'}
                     </span>
                     <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                      🔒 Otomatis
+                      Otomatis
                     </span>
                   </div>
                 </div>
@@ -1010,7 +1008,7 @@ export default function StockRequisitionsPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700, fontSize: '13px', color: 'var(--brand-deep, var(--brand-ocean))' }}>
-                  <span>📤 Cabang & Gudang Sumber (Pusat / DC)</span>
+                  <span>Cabang & Gudang Sumber (Pusat / DC)</span>
                 </div>
 
                 <div>
@@ -1031,7 +1029,7 @@ export default function StockRequisitionsPage() {
                   >
                     {dcOutlets.map((o) => (
                       <option key={o.id} value={o.id}>
-                        {o.isHeadquarters ? '🏢 [HQ] ' : '🏢 '}{o.name} ({o.code})
+                        {o.isHeadquarters ? '[HQ] ' : ''}{o.name} ({o.code})
                       </option>
                     ))}
                   </select>
@@ -1053,7 +1051,7 @@ export default function StockRequisitionsPage() {
                     ) : (
                       sourceDcWarehouses.map((wh) => (
                         <option key={wh.id} value={wh.id}>
-                          {wh.isDistributionCenter ? '🏢 [DC] ' : ''}{wh.name} ({wh.code})
+                          {wh.isDistributionCenter ? '[DC] ' : ''}{wh.name} ({wh.code})
                         </option>
                       ))
                     )}
@@ -1069,7 +1067,7 @@ export default function StockRequisitionsPage() {
 
             {formSourceWhId && formTargetWhId && formSourceWhId === formTargetWhId && (
               <div style={{ padding: '10px 14px', borderRadius: 'var(--radius-sm)', background: 'var(--color-danger-bg)', border: '1px solid rgba(239,68,68,0.25)', color: 'var(--color-danger-text)', fontSize: '12px', fontWeight: 600 }}>
-                ⚠️ Gudang sumber (DC) dan gudang toko penerima tidak boleh sama. Harap pilih gudang atau outlet yang berbeda.
+                Gudang sumber (DC) dan gudang toko penerima tidak boleh sama. Harap pilih gudang atau outlet yang berbeda.
               </div>
             )}
 
@@ -1117,7 +1115,7 @@ export default function StockRequisitionsPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>📦 Rincian Barang yang Diminta</span>
+                  <span>Rincian Barang yang Diminta</span>
                   <span className="badge badge-neutral" style={{ fontSize: '11px' }}>{formLines.length} Item</span>
                 </h3>
                 <button
@@ -1264,7 +1262,7 @@ export default function StockRequisitionsPage() {
                 className="btn btn-primary"
                 style={{ fontWeight: 700 }}
               >
-                {submitting ? 'Memproses...' : '🚀 Kirim Permintaan ke Supervisor'}
+                {submitting ? 'Memproses...' : 'Kirim Permintaan ke Supervisor'}
               </button>
             </div>
           </div>
@@ -1300,7 +1298,7 @@ export default function StockRequisitionsPage() {
             >
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                     {detailItem.requisitionNumber}
                   </span>
                   {renderStatusBadge(detailItem.status)}
@@ -1338,7 +1336,6 @@ export default function StockRequisitionsPage() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span>⚠️</span>
                     <span style={{ fontWeight: 600 }}>{formError}</span>
                   </div>
                   <button
@@ -1512,7 +1509,7 @@ export default function StockRequisitionsPage() {
                 </div>
                 <div>
                   <div style={{ color: 'var(--text-muted)' }}>Total Permintaan</div>
-                  <div style={{ fontWeight: 800, fontSize: '14px', color: 'var(--brand-ocean)', marginTop: '2px' }}>
+                  <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--brand-ocean)', marginTop: '2px' }}>
                     {detailItem.lines.length} Baris SKU
                   </div>
                 </div>
@@ -1533,8 +1530,7 @@ export default function StockRequisitionsPage() {
                     gap: '4px',
                   }}
                 >
-                  <div style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span>⚠️</span>
+                  <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span>Permintaan Ini Telah Ditolak</span>
                   </div>
                   <div>Alasan: {detailItem.rejectionReason || 'Tidak ada alasan terdata.'}</div>
@@ -1550,11 +1546,11 @@ export default function StockRequisitionsPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                   <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0 }}>
-                    📋 Daftar Item Permintaan
+                    Daftar Item Permintaan
                   </h3>
                   {detailItem.status === 'WAITING_SENDER_APPROVAL' && (
                     <span style={{ fontSize: '12px', color: '#D97706', fontWeight: 600 }}>
-                      💡 Kepala Gudang DC dapat menyesuaikan kuantitas yang disetujui (Approved Qty) di bawah ini.
+                      Kepala Gudang DC dapat menyesuaikan kuantitas yang disetujui (Approved Qty) di bawah ini.
                     </span>
                   )}
                 </div>
@@ -1617,7 +1613,7 @@ export default function StockRequisitionsPage() {
                                 style={{ width: '90px', textAlign: 'center', fontWeight: 700, color: 'var(--color-success)', margin: '0 auto' }}
                               />
                             ) : (
-                              <span style={{ fontWeight: 800, color: 'var(--color-success)' }}>
+                              <span style={{ fontWeight: 700, color: 'var(--color-success)' }}>
                                 {line.qtyApproved || line.qtyRequested}
                               </span>
                             )}
@@ -1643,8 +1639,8 @@ export default function StockRequisitionsPage() {
                     gap: '12px',
                   }}
                 >
-                  <h4 style={{ fontSize: '13px', fontWeight: 800, color: 'var(--brand-ocean)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span>🚚 Dokumen Transfer Berpasangan (Dual Document) yang Diterbitkan</span>
+                  <h4 style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>Dokumen Transfer Berpasangan (Dual Document) yang Diterbitkan</span>
                   </h4>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '12px' }}>
                     {detailItem.transfers.map((t) => (
@@ -1664,7 +1660,7 @@ export default function StockRequisitionsPage() {
                           <div style={{ fontSize: '10.5px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
                             {t.direction === 'OUT' ? 'Gudang DC Pengirim' : 'Outlet Toko Penerima'}
                           </div>
-                          <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: '14px', color: 'var(--brand-ocean)' }}>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '14px', color: 'var(--brand-ocean)' }}>
                             {t.transferNumber}
                           </div>
                         </div>
@@ -1712,7 +1708,7 @@ export default function StockRequisitionsPage() {
                     className="btn btn-primary"
                     style={{ fontWeight: 700 }}
                   >
-                    🛡️ Setujui Permintaan (Otorisasi Toko)
+                    Setujui Permintaan (Otorisasi Toko)
                   </button>
                 )}
 
@@ -1788,7 +1784,7 @@ export default function StockRequisitionsPage() {
                 🛡️
               </div>
               <div>
-                <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0 }}>Otorisasi Permintaan (Toko)</h3>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Otorisasi Permintaan (Toko)</h3>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>Approval Level 1: Supervisor Toko</p>
               </div>
             </div>
@@ -1818,7 +1814,6 @@ export default function StockRequisitionsPage() {
                   gap: '8px',
                 }}
               >
-                <span>⚠️</span>
                 <span>{formError}</span>
               </div>
             )}
@@ -1924,7 +1919,7 @@ export default function StockRequisitionsPage() {
                 🏢
               </div>
               <div>
-                <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0 }}>Konfirmasi Otorisasi DC</h3>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>Konfirmasi Otorisasi DC</h3>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>Approval Level 2 & Penerbitan Dual Document</p>
               </div>
             </div>
@@ -1954,7 +1949,6 @@ export default function StockRequisitionsPage() {
                   gap: '8px',
                 }}
               >
-                <span>⚠️</span>
                 <span>{formError}</span>
               </div>
             )}
@@ -2055,13 +2049,13 @@ export default function StockRequisitionsPage() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontSize: '18px',
-                  fontWeight: 800,
+                  fontWeight: 700,
                 }}
               >
                 ✕
               </div>
               <div>
-                <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--color-danger)' }}>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: 'var(--color-danger)' }}>
                   Tolak Permintaan Barang
                 </h3>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
@@ -2095,7 +2089,6 @@ export default function StockRequisitionsPage() {
                   gap: '8px',
                 }}
               >
-                <span>⚠️</span>
                 <span>{formError}</span>
               </div>
             )}

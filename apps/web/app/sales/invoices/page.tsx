@@ -664,7 +664,7 @@ function SalesInvoicesContent() {
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '10px' }}>
           <button type="button" className="btn btn-primary" onClick={handleOpenConsolidateModal}>
-            📄 {locale === 'id' ? 'Terbitkan Faktur dari Order Pelanggan' : 'Create Invoice from Orders'}
+            {locale === 'id' ? 'Terbitkan Faktur dari Order Pelanggan' : 'Create Invoice from Orders'}
           </button>
           <Link href="/sales/payments" className="btn btn-secondary">
             {t('sales.recordPayment')}
@@ -686,7 +686,6 @@ function SalesInvoicesContent() {
           gap: '12px',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--color-danger)' }}>
-            <span style={{ fontSize: '20px' }}>🚨</span>
             <div style={{ fontSize: '13px' }}>
               <strong>Perhatian Piutang Jatuh Tempo:</strong> Terdapat{' '}
               <strong>{overdueInvoices.length} Faktur Penjualan</strong> yang telah melewati tanggal jatuh tempo dengan total tagihan{' '}
@@ -699,7 +698,7 @@ function SalesInvoicesContent() {
             style={{ borderColor: 'var(--color-danger)', color: 'var(--color-danger)', fontWeight: 600 }}
             onClick={() => setStatusFilter(statusFilter === 'OVERDUE' ? 'ALL' : 'OVERDUE')}
           >
-            {statusFilter === 'OVERDUE' ? '✕ Tampilkan Semua' : '🔍 Lihat Faktur Lewat Tempo'}
+            {statusFilter === 'OVERDUE' ? '✕ Tampilkan Semua' : 'Lihat Faktur Lewat Tempo'}
           </button>
         </div>
       )}
@@ -758,7 +757,7 @@ function SalesInvoicesContent() {
               { id: 'UNPAID', label: 'Belum Lunas' },
               { id: 'PARTIALLY_PAID', label: 'Sebagian' },
               { id: 'PAID', label: 'Lunas' },
-              { id: 'OVERDUE', label: `🚨 Lewat Tempo (${overdueInvoices.length})`, highlight: overdueInvoices.length > 0 },
+              { id: 'OVERDUE', label: `Lewat Tempo (${overdueInvoices.length})`, highlight: overdueInvoices.length > 0 },
             ].map((st) => (
               <button
                 key={st.id}
@@ -1004,7 +1003,7 @@ function SalesInvoicesContent() {
             <div className="no-print" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {selectedInvoice.status === 'VOIDED' && (
                 <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '8px', padding: '12px 16px', fontSize: '13px', color: 'var(--color-danger)' }}>
-                  <strong>❌ Faktur ini telah Dibatalkan (VOID):</strong>
+                  <strong>Faktur ini telah Dibatalkan (VOID):</strong>
                   <div style={{ marginTop: '2px', fontSize: '12px', color: 'var(--text-main)' }}>
                     {selectedInvoice.notes || 'Faktur dan tagihan piutang telah dibatalkan. Stok barang telah dikembalikan.'}
                   </div>
@@ -1013,7 +1012,7 @@ function SalesInvoicesContent() {
 
               {hasReturn && selectedInvoice.status !== 'VOIDED' && (
                 <div style={{ background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.3)', borderRadius: '8px', padding: '12px 16px', fontSize: '13px', color: '#d97706' }}>
-                  <strong>⚠️ Catatan Retur Sebagian:</strong>
+                  <strong>Catatan Retur Sebagian:</strong>
                   <div style={{ marginTop: '2px', fontSize: '12px', color: 'var(--text-main)' }}>
                     Terdapat retur barang sebanyak {totalReturnedUnits} unit senilai <strong>{fmtCurrency(effectiveRefundAmount)}</strong> (termasuk pajak).
                   </div>
@@ -1208,7 +1207,7 @@ function SalesInvoicesContent() {
                                         <div style={{ textDecoration: 'line-through', color: 'var(--text-muted)', fontSize: '11px' }}>
                                           {fmtCurrency(originalTotalIncTax)}
                                         </div>
-                                        <div style={{ color: 'var(--brand-ocean)', fontWeight: 800 }}>
+                                        <div style={{ color: 'var(--brand-ocean)', fontWeight: 700 }}>
                                           {fmtCurrency(netTotalIncTax)}
                                         </div>
                                       </div>
@@ -1268,7 +1267,7 @@ function SalesInvoicesContent() {
                                     <td>
                                       {isRefund ? (
                                         <span className="badge badge-warning" style={{ background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', fontWeight: 600 }}>
-                                          ↩️ Pengembalian Dana (Refund Kasir)
+                                          Pengembalian Dana (Refund Kasir)
                                         </span>
                                       ) : (
                                         <span className="badge badge-info" style={{ fontWeight: 600 }}>
@@ -1310,7 +1309,7 @@ function SalesInvoicesContent() {
                                           title="Batal Bayar (Void Payment)"
                                           onClick={() => handleOpenVoidPaymentModal(p)}
                                         >
-                                          ❌ {locale === 'id' ? 'Batal Bayar' : 'Void'}
+                                          {locale === 'id' ? 'Batal Bayar' : 'Void'}
                                         </button>
                                       ) : (
                                         <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>-</span>
@@ -1334,7 +1333,7 @@ function SalesInvoicesContent() {
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
                 <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-                  🖨️ Cetak Faktur (Invoice)
+                  Cetak Faktur (Invoice)
                 </button>
                 {selectedInvoice.outstandingAmount > 0.001 && selectedInvoice.status !== 'PAID' && selectedInvoice.status !== 'VOIDED' && (
                   <button
@@ -1345,7 +1344,7 @@ function SalesInvoicesContent() {
                       handleOpenPayModal(selectedInvoice);
                     }}
                   >
-                    💳 Bayar Faktur ({fmtCurrency(selectedInvoice.outstandingAmount)})
+                    Bayar Faktur ({fmtCurrency(selectedInvoice.outstandingAmount)})
                   </button>
                 )}
                 <button type="button" className="btn btn-ghost" onClick={() => setDetailModalOpen(false)}>
@@ -1362,7 +1361,7 @@ function SalesInvoicesContent() {
                   {activeOutlet?.logoUrl && (
                     <img src={activeOutlet.logoUrl} alt="Logo" style={{ maxHeight: '45px', marginBottom: '4px', objectFit: 'contain' }} />
                   )}
-                  <h2 style={{ fontSize: '18px', fontWeight: 900, margin: '0 0 2px', textTransform: 'uppercase' }}>
+                  <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 2px', textTransform: 'uppercase' }}>
                     {activeOutlet?.name || 'RjPOS ENTERPRISE'}
                   </h2>
                   <p style={{ margin: 0, fontSize: '9pt', color: '#475569', lineHeight: 1.3 }}>
@@ -1373,7 +1372,7 @@ function SalesInvoicesContent() {
                   </p>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '18px', fontWeight: 900, color: '#0f172a', letterSpacing: '1px' }}>
+                  <div style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', letterSpacing: '1px' }}>
                     {locale === 'id' ? 'FAKTUR PENJUALAN' : 'SALES INVOICE'}
                   </div>
                   <div style={{ fontSize: '10.5pt', fontWeight: 700, fontFamily: 'monospace', marginTop: '2px' }}>
@@ -1391,7 +1390,7 @@ function SalesInvoicesContent() {
                   <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: '#64748b', fontWeight: 700, marginBottom: '4px' }}>
                     {locale === 'id' ? 'Tagihan Kepada (Pelanggan):' : 'Billed To (Customer):'}
                   </div>
-                  <div style={{ fontSize: '11pt', fontWeight: 800 }}>{selectedInvoice.customer?.name || 'Pelanggan Umum'}</div>
+                  <div style={{ fontSize: '11pt', fontWeight: 700 }}>{selectedInvoice.customer?.name || 'Pelanggan Umum'}</div>
                   <div style={{ fontSize: '8.5pt', color: '#475569', marginTop: '2px' }}>{selectedInvoice.customer?.address || 'Alamat tidak tercantum'}</div>
                   <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>
                     Telp: {selectedInvoice.customer?.phone || '-'} | Email: {selectedInvoice.customer?.email || '-'}
@@ -1490,7 +1489,7 @@ function SalesInvoicesContent() {
                       <span>+{fmtCurrency(selectedInvoice.taxAmount)}</span>
                     </div>
                   )}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid #0f172a', paddingTop: '4px', fontWeight: 900, fontSize: '11pt', marginTop: '4px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '2px solid #0f172a', paddingTop: '4px', fontWeight: 700, fontSize: '11pt', marginTop: '4px' }}>
                     <span>TOTAL TAGIHAN:</span>
                     <span>{fmtCurrency(selectedInvoice.totalAmount)}</span>
                   </div>
@@ -1498,7 +1497,7 @@ function SalesInvoicesContent() {
                     <span>Total Terbayar:</span>
                     <span>{fmtCurrency(selectedInvoice.paidAmount || 0)}</span>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #cbd5e1', paddingTop: '4px', fontWeight: 800, color: selectedInvoice.outstandingAmount > 0.01 ? '#b91c1c' : '#15803d' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px solid #cbd5e1', paddingTop: '4px', fontWeight: 700, color: selectedInvoice.outstandingAmount > 0.01 ? '#b91c1c' : '#15803d' }}>
                     <span>SISA PIUTANG:</span>
                     <span>{fmtCurrency(selectedInvoice.outstandingAmount || 0)}</span>
                   </div>
@@ -1542,7 +1541,7 @@ function SalesInvoicesContent() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <div>
               <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                📄 Terbitkan Faktur dari Order Pelanggan (Consolidated Invoice)
+                Terbitkan Faktur dari Order Pelanggan (Consolidated Invoice)
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                 Gabungkan beberapa Pesanan Penjualan (Sales Order TOP) dari pelanggan yang sama ke dalam 1 Faktur Penjualan.
@@ -1563,11 +1562,11 @@ function SalesInvoicesContent() {
                     const isBlocked = c.status === 'BLOCKED';
                     return {
                       value: c.id,
-                      label: `${isBlocked ? '🚫 [DIBLOKIR] ' : '👤 '}${c.name}`,
+                      label: `${isBlocked ? '[DIBLOKIR] ' : ''}${c.name}`,
                       subLabel: isBlocked
-                        ? '🚫 AKUN DIBLOKIR / DITANGGUHKAN'
-                        : `${c.phone ? `📞 ${c.phone}` : ''} • ✓ TOP Aktif${c.paymentTerm ? ` • ${c.paymentTerm.name}` : ''}`,
-                      badge: isBlocked ? '🚫 BLOCKED' : undefined,
+                        ? 'AKUN DIBLOKIR / DITANGGUHKAN'
+                        : `${c.phone ? `${c.phone}` : ''} • ✓ TOP Aktif${c.paymentTerm ? ` • ${c.paymentTerm.name}` : ''}`,
+                      badge: isBlocked ? 'BLOCKED' : undefined,
                       badgeColor: isBlocked ? 'var(--color-danger)' : undefined,
                       disabled: isBlocked,
                     };
@@ -1716,12 +1715,12 @@ function SalesInvoicesContent() {
                       value={consolidateTerms}
                       onChange={(e) => setConsolidateTerms(e.target.value)}
                     >
-                      <option value="NET_7">📅 NET 7 (Tempo 7 Hari)</option>
-                      <option value="NET_14">📅 NET 14 (Tempo 14 Hari)</option>
-                      <option value="NET_30">📅 NET 30 (Tempo 30 Hari)</option>
-                      <option value="NET_60">📅 NET 60 (Tempo 60 Hari)</option>
-                      <option value="MONTHLY_RECAP">🗓️ Rekap Bulanan (Akhir Bulan)</option>
-                      <option value="COD">🤝 Cash On Delivery (COD)</option>
+                      <option value="NET_7">NET 7 (Tempo 7 Hari)</option>
+                      <option value="NET_14">NET 14 (Tempo 14 Hari)</option>
+                      <option value="NET_30">NET 30 (Tempo 30 Hari)</option>
+                      <option value="NET_60">NET 60 (Tempo 60 Hari)</option>
+                      <option value="MONTHLY_RECAP">Rekap Bulanan (Akhir Bulan)</option>
+                      <option value="COD">Cash On Delivery (COD)</option>
                     </select>
                   </div>
                   <div>
@@ -1758,7 +1757,7 @@ function SalesInvoicesContent() {
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Total Nilai Faktur Gabungan</div>
-                    <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>
+                    <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>
                       {fmtCurrency(
                         uninvoicedOrders
                           .filter((o) => selectedOrderIds.includes(o.id))
@@ -1779,7 +1778,7 @@ function SalesInvoicesContent() {
                 className="btn btn-primary"
                 disabled={submittingConsolidate || selectedOrderIds.length === 0}
               >
-                {submittingConsolidate ? 'Menerbitkan...' : `💾 Terbitkan Faktur Gabungan (${selectedOrderIds.length} Order)`}
+                {submittingConsolidate ? 'Menerbitkan...' : `Terbitkan Faktur Gabungan (${selectedOrderIds.length} Order)`}
               </button>
             </div>
           </form>
@@ -1791,7 +1790,7 @@ function SalesInvoicesContent() {
         <div className="card modal-card" style={{ maxWidth: '500px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-danger)' }}>
-              ❌ Otorisasi Batal Faktur (Void Invoice)
+              Otorisasi Batal Faktur (Void Invoice)
             </h3>
             <button className="btn btn-ghost" onClick={() => setVoidModalOpen(false)}>✕</button>
           </div>
@@ -1805,7 +1804,7 @@ function SalesInvoicesContent() {
                 <div>Pelanggan: <strong>{invoiceToVoid.customer?.name || 'Pelanggan Umum'}</strong></div>
                 <div>Total Faktur: <strong>{fmtCurrency(invoiceToVoid.totalAmount)}</strong></div>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
-                  ⚠️ Pembatalan faktur akan membatalkan tagihan piutang dan mengembalikan stok barang ke gudang.
+                  Pembatalan faktur akan membatalkan tagihan piutang dan mengembalikan stok barang ke gudang.
                 </div>
               </div>
 
@@ -1875,7 +1874,7 @@ function SalesInvoicesContent() {
         <div className="modal-card" style={{ maxWidth: '480px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: 'var(--color-danger)' }}>
-              ❌ Otorisasi Batal Bayar (Void Payment)
+              Otorisasi Batal Bayar (Void Payment)
             </h3>
             <button className="btn btn-ghost" onClick={() => setVoidPaymentModalOpen(false)}>✕</button>
           </div>
@@ -1889,7 +1888,7 @@ function SalesInvoicesContent() {
                 <div>Faktur: <strong>{selectedInvoice?.invoiceNumber}</strong></div>
                 <div>Nominal: <strong>{fmtCurrency(paymentToVoid.amount)}</strong> ({paymentToVoid.paymentMethod?.name || 'Cash'})</div>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
-                  ⚠️ Pembatalan pembayaran akan memulihkan sisa tagihan piutang faktur ini.
+                  Pembatalan pembayaran akan memulihkan sisa tagihan piutang faktur ini.
                 </div>
               </div>
 
@@ -1960,7 +1959,7 @@ function SalesInvoicesContent() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <div>
               <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                💳 Bayar Faktur Penjualan
+                Bayar Faktur Penjualan
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                 Catat penerimaan pembayaran piutang untuk Faktur #{invoiceToPay?.invoiceNumber}
@@ -2077,7 +2076,7 @@ function SalesInvoicesContent() {
                   Batal
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={submittingPay}>
-                  {submittingPay ? 'Memproses...' : '💾 Simpan Pembayaran Faktur'}
+                  {submittingPay ? 'Memproses...' : 'Simpan Pembayaran Faktur'}
                 </button>
               </div>
             </form>

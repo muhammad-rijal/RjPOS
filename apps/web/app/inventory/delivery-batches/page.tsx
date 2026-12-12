@@ -362,7 +362,7 @@ export default function DeliveryBatchesPage() {
       title: 'Konfirmasi Keberangkatan Armada Batch',
       message: `Konfirmasi pengiriman armada ${detailItem.vehicleNumber} (${detailItem.driverName})?\n\nSemua ${detailItem.transfers.length} dokumen transfer OUT akan otomatis di-dispatch dan stok DC akan terpotong secara serentak.`,
       variant: 'primary',
-      confirmLabel: '🚀 Ya, Kirim Sekarang',
+      confirmLabel: 'Ya, Kirim Sekarang',
       onConfirm: async () => {
         setSubmitting(true);
         try {
@@ -421,7 +421,7 @@ export default function DeliveryBatchesPage() {
       title: 'Konfirmasi Keberangkatan Armada Batch',
       message: `Konfirmasi kirim (dispatch) armada ${batch.vehicleNumber} (${batch.driverName})?\n\nSemua ${batch.transfers.length} dokumen transfer OUT akan otomatis di-dispatch dan memotong stok gudang DC.`,
       variant: 'primary',
-      confirmLabel: '🚀 Ya, Kirim Sekarang',
+      confirmLabel: 'Ya, Kirim Sekarang',
       onConfirm: async () => {
         setSubmitting(true);
         try {
@@ -494,7 +494,7 @@ export default function DeliveryBatchesPage() {
       case 'READY_TO_DISPATCH':
         return <span className="badge badge-warning">Siap Berangkat</span>;
       case 'IN_TRANSIT':
-        return <span className="badge badge-primary font-medium animate-pulse">🚚 Dalam Perjalanan</span>;
+        return <span className="badge badge-primary font-medium animate-pulse">Dalam Perjalanan</span>;
       case 'COMPLETED':
         return <span className="badge badge-success font-medium">✓ Selesai Terkirim</span>;
       case 'CANCELLED':
@@ -520,7 +520,7 @@ export default function DeliveryBatchesPage() {
             <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>Batch Pengiriman Armada</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+            <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
               Manajemen Batch Pengiriman Armada & Sopir
             </h1>
             <span className="badge badge-primary" style={{ fontSize: '11px' }}>
@@ -537,7 +537,7 @@ export default function DeliveryBatchesPage() {
             ⇄ Dokumen Transfer
           </Link>
           <Link href="/inventory/requisitions" className="btn btn-secondary">
-            📋 Permintaan Toko
+            Permintaan Toko
           </Link>
           <button
             type="button"
@@ -562,7 +562,7 @@ export default function DeliveryBatchesPage() {
             </span>
             <span style={{ fontSize: '16px' }}>📋</span>
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '6px' }}>
+          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '6px' }}>
             {total}
           </div>
           <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -573,11 +573,11 @@ export default function DeliveryBatchesPage() {
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--warning-text, #f59e0b)', fontWeight: 700, letterSpacing: '0.05em' }}>
-              📦 Siap Berangkat / Muat
+              Siap Berangkat / Muat
             </span>
             <span style={{ fontSize: '16px' }}>⏳</span>
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--warning-text, #f59e0b)', marginTop: '6px' }}>
+          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--warning-text, #f59e0b)', marginTop: '6px' }}>
             {totalReady}
           </div>
           <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -588,11 +588,11 @@ export default function DeliveryBatchesPage() {
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--brand-ocean)', fontWeight: 700, letterSpacing: '0.05em' }}>
-              🚚 Sedang di Jalan (In Transit)
+              Sedang di Jalan (In Transit)
             </span>
             <span style={{ fontSize: '16px' }}>🚚</span>
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '6px' }}>
+          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '6px' }}>
             {totalInTransit}
           </div>
           <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -607,7 +607,7 @@ export default function DeliveryBatchesPage() {
             </span>
             <span style={{ fontSize: '16px' }}>✓</span>
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--success-text, #10b981)', marginTop: '6px' }}>
+          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--success-text, #10b981)', marginTop: '6px' }}>
             {totalCompleted}
           </div>
           <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -627,7 +627,7 @@ export default function DeliveryBatchesPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder={locale === 'id' ? '🔍 Cari nomor batch (BATCH), nomor plat polisi, nama pengemudi / sopir...' : '🔍 Search batch number (BATCH), license plate, driver name...'}
+              placeholder={locale === 'id' ? 'Cari nomor batch (BATCH), nomor plat polisi, nama pengemudi / sopir...' : 'Search batch number (BATCH), license plate, driver name...'}
               className="form-input"
             />
           </div>
@@ -644,7 +644,7 @@ export default function DeliveryBatchesPage() {
               <option value="ALL">{locale === 'id' ? 'Semua Status Pengiriman' : 'All Shipping Status'}</option>
               <option value="DRAFT">Draft / Persiapan Muat</option>
               <option value="READY_TO_DISPATCH">Siap Berangkat</option>
-              <option value="IN_TRANSIT">🚚 Dalam Perjalanan</option>
+              <option value="IN_TRANSIT">Dalam Perjalanan</option>
               <option value="COMPLETED">✓ Selesai Terkirim</option>
               <option value="CANCELLED">Dibatalkan</option>
             </select>
@@ -655,7 +655,7 @@ export default function DeliveryBatchesPage() {
             onClick={() => fetchBatches()}
             className="btn btn-secondary btn-sm"
           >
-            🔄 Muat Ulang
+            Muat Ulang
           </button>
         </div>
       </div>
@@ -855,7 +855,7 @@ export default function DeliveryBatchesPage() {
             }}
           >
             <div>
-              <h2 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
                 Buat Batch Pengiriman Armada & Sopir
               </h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
@@ -887,8 +887,8 @@ export default function DeliveryBatchesPage() {
                 gap: '12px',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
-                <span>🏢 Lokasi Asal Pengiriman (Outlet & Gudang DC)</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                <span>Lokasi Asal Pengiriman (Outlet & Gudang DC)</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
                 <div>
@@ -908,10 +908,10 @@ export default function DeliveryBatchesPage() {
                     }}
                   >
                     <span style={{ fontWeight: 700, fontSize: '13px' }}>
-                      🏬 {outlets.find((o) => o.id === formSourceOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                      {outlets.find((o) => o.id === formSourceOutletId)?.name || activeOutlet?.name || 'Outlet'}
                     </span>
                     <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                      🔒 Otomatis
+                      Otomatis
                     </span>
                   </div>
                 </div>
@@ -964,8 +964,8 @@ export default function DeliveryBatchesPage() {
                 gap: '14px',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: 'var(--text-main)' }}>
-                <span>🚚 Identitas Armada & Pengemudi</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
+                <span>Identitas Armada & Pengemudi</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
                 <div>
@@ -1085,8 +1085,8 @@ export default function DeliveryBatchesPage() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <label style={{ fontSize: '13px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-                  <span>📦 Muatan Dokumen Transfer OUT Siap Kirim</span>
+                <label style={{ fontSize: '13px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+                  <span>Muatan Dokumen Transfer OUT Siap Kirim</span>
                   <span className="badge badge-primary" style={{ fontSize: '11px' }}>{formInitialTransferIds.length} Dipilih</span>
                 </label>
               </div>
@@ -1146,7 +1146,7 @@ export default function DeliveryBatchesPage() {
                           />
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                                 {t.transferNumber}
                               </span>
                               {t.requisition?.requisitionNumber && (
@@ -1241,7 +1241,7 @@ export default function DeliveryBatchesPage() {
             >
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                     {detailItem.batchNumber}
                   </span>
                   {renderStatusBadge(detailItem.status)}
@@ -1277,7 +1277,7 @@ export default function DeliveryBatchesPage() {
               >
                 <div>
                   <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>Unit Kendaraan</div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: '14px', color: 'var(--text-main)', marginTop: '2px' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '14px', color: 'var(--text-main)', marginTop: '2px' }}>
                     {detailItem.vehicleNumber}
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{detailItem.vehicleType}</div>
@@ -1301,7 +1301,7 @@ export default function DeliveryBatchesPage() {
 
                 <div>
                   <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>Muatan Surat Jalan</div>
-                  <div style={{ fontWeight: 800, fontSize: '14px', color: 'var(--brand-ocean)', marginTop: '2px' }}>
+                  <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--brand-ocean)', marginTop: '2px' }}>
                     {detailItem.transfers?.length || 0} Dokumen OUT
                   </div>
                 </div>
@@ -1310,8 +1310,8 @@ export default function DeliveryBatchesPage() {
               {/* Manifest Transfer OUT Documents List */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <h3 style={{ fontSize: '14px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span>📋 Manifes Surat Jalan Transfer OUT dalam Batch Ini</span>
+                  <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>Manifes Surat Jalan Transfer OUT dalam Batch Ini</span>
                   </h3>
                   {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && (
                     <button
@@ -1358,7 +1358,7 @@ export default function DeliveryBatchesPage() {
                           const toOutlet = t.toWarehouse?.outlet?.name || warehouses.find((w) => w.id === t.toWarehouse?.id)?.outlet?.name || '-';
                           return (
                             <tr key={t.id}>
-                              <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                              <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                                 {t.transferNumber}
                               </td>
                               <td style={{ fontWeight: 700, color: 'var(--text-main)' }}>
@@ -1370,7 +1370,7 @@ export default function DeliveryBatchesPage() {
                               <td style={{ color: 'var(--text-muted)' }}>
                                 {t.requisition?.requisitionNumber || 'Transfer Manual'}
                               </td>
-                              <td style={{ textAlign: 'center', fontWeight: 800 }}>
+                              <td style={{ textAlign: 'center', fontWeight: 700 }}>
                                 {t.lines?.length || 0} SKU
                               </td>
                               <td>
@@ -1414,7 +1414,7 @@ export default function DeliveryBatchesPage() {
               {/* Kop Surat Logistik */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2.5px solid #000', paddingBottom: '10px', marginBottom: '14px' }}>
                 <div>
-                  <h2 style={{ fontSize: '18px', fontWeight: 900, margin: '0 0 2px', textTransform: 'uppercase' }}>
+                  <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 2px', textTransform: 'uppercase' }}>
                     {detailItem.sourceWarehouse?.outlet?.name || 'PUSAT DISTRIBUSI LOGISTIK'}
                   </h2>
                   <p style={{ margin: 0, fontSize: '9pt', color: '#475569' }}>
@@ -1425,7 +1425,7 @@ export default function DeliveryBatchesPage() {
                   </p>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '17px', fontWeight: 900, letterSpacing: '0.5px' }}>
+                  <div style={{ fontSize: '17px', fontWeight: 700, letterSpacing: '0.5px' }}>
                     SURAT JALAN & MANIFES PENGIRIMAN
                   </div>
                   <div style={{ fontSize: '11pt', fontWeight: 700, fontFamily: 'monospace', marginTop: '2px' }}>
@@ -1441,7 +1441,7 @@ export default function DeliveryBatchesPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '8.5pt', marginBottom: '14px' }}>
                 <div>
                   <span style={{ color: '#64748b' }}>Kendaraan / Plat No:</span>
-                  <div style={{ fontWeight: 800, fontSize: '10pt', fontFamily: 'monospace' }}>{detailItem.vehicleNumber} ({detailItem.vehicleType})</div>
+                  <div style={{ fontWeight: 700, fontSize: '10pt', fontFamily: 'monospace' }}>{detailItem.vehicleNumber} ({detailItem.vehicleType})</div>
                 </div>
                 <div>
                   <span style={{ color: '#64748b' }}>Sopir / Kurir:</span>
@@ -1575,7 +1575,7 @@ export default function DeliveryBatchesPage() {
                   onClick={() => window.print()}
                   className="btn btn-secondary"
                 >
-                  🖨️ Cetak Manifes Jalan (A4)
+                  Cetak Manifes Jalan (A4)
                 </button>
 
                 {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && (
@@ -1586,7 +1586,7 @@ export default function DeliveryBatchesPage() {
                     className="btn btn-primary"
                     style={{ fontWeight: 700 }}
                   >
-                    🚀 Kirim Armada (Dispatch Sekaligus)
+                    Kirim Armada (Dispatch Sekaligus)
                   </button>
                 )}
 
@@ -1642,7 +1642,7 @@ export default function DeliveryBatchesPage() {
             }}
           >
             <div>
-              <h3 style={{ fontSize: '15px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+              <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
                 Tambah Dokumen Transfer ke Batch
               </h3>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
@@ -1713,7 +1713,7 @@ export default function DeliveryBatchesPage() {
                           }}
                         />
                         <div>
-                          <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                             {t.transferNumber}
                           </div>
                           <div style={{ color: 'var(--text-muted)', fontSize: '11.5px', marginTop: '2px' }}>

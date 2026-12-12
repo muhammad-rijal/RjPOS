@@ -308,7 +308,7 @@ export default function SuppliersPage() {
             transition: 'all 0.15s ease',
           }}
         >
-          <span>🚚 Pemasok Aktif</span>
+          <span>Pemasok Aktif</span>
           {activeTab === 'ACTIVE' && total > 0 && (
             <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.2)', padding: '1px 6px', borderRadius: '10px' }}>{total}</span>
           )}
@@ -331,7 +331,7 @@ export default function SuppliersPage() {
             transition: 'all 0.15s ease',
           }}
         >
-          <span>📦 Diarsipkan (Soft Delete)</span>
+          <span>Diarsipkan (Soft Delete)</span>
           {activeTab === 'ARCHIVED' && total > 0 && (
             <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.25)', padding: '1px 6px', borderRadius: '10px' }}>{total}</span>
           )}
@@ -389,7 +389,7 @@ export default function SuppliersPage() {
                       <strong style={{ color: 'var(--text-main)', display: 'block' }}>{s.name}</strong>
                       {s.isArchived && (
                         <span className="badge" style={{ background: '#F1F5F9', color: '#64748B', border: '1px solid #CBD5E1', fontSize: '10px', fontWeight: 700 }}>
-                          📦 DIARSIPKAN
+                          DIARSIPKAN
                         </span>
                       )}
                     </div>
@@ -399,16 +399,16 @@ export default function SuppliersPage() {
                     <span>{s.contactPerson || '-'}</span>
                   </td>
                   <td>
-                    <div style={{ fontSize: '13px' }}>📞 {s.phone || '-'}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>✉️ {s.email || '-'}</div>
+                    <div style={{ fontSize: '13px' }}>{s.phone || '-'}</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.email || '-'}</div>
                   </td>
                   <td>
                     <span className="badge badge-neutral">
-                      💳 {s.paymentTerm?.name || 'Cash'} ({s.paymentTerm?.days || 0} {locale === 'id' ? 'Hari' : 'Days'})
+                      {s.paymentTerm?.name || 'Cash'} ({s.paymentTerm?.days || 0} {locale === 'id' ? 'Hari' : 'Days'})
                     </span>
                     {s.bankAccountNumber && (
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                        🏦 {s.bankName || 'Bank'}: <strong>{s.bankAccountNumber}</strong>
+                        {s.bankName || 'Bank'}: <strong>{s.bankAccountNumber}</strong>
                         {s.bankAccountName && <span style={{ display: 'block', color: 'var(--text-subtle)' }}>a.n {s.bankAccountName}</span>}
                       </div>
                     )}
@@ -421,7 +421,7 @@ export default function SuppliersPage() {
                         ...(s.isArchived
                           ? [
                               {
-                                label: locale === 'id' ? '♻️ Pulihkan Supplier' : '♻️ Restore Supplier',
+                                label: locale === 'id' ? 'Pulihkan Supplier' : 'Restore Supplier',
                                 onClick: () => handleUnarchive(s),
                                 icon: (
                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2">
@@ -433,7 +433,7 @@ export default function SuppliersPage() {
                             ]
                           : [
                               {
-                                label: locale === 'id' ? '📦 Arsipkan (Soft Delete)' : '📦 Archive Supplier',
+                                label: locale === 'id' ? 'Arsipkan (Soft Delete)' : 'Archive Supplier',
                                 onClick: () => openArchiveModal(s),
                                 icon: (
                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2">
@@ -455,7 +455,7 @@ export default function SuppliersPage() {
                               },
                             ]),
                         {
-                          label: locale === 'id' ? '🗑️ Hapus Permanen' : '🗑️ Delete Permanently',
+                          label: locale === 'id' ? 'Hapus Permanen' : 'Delete Permanently',
                           onClick: () => openDeleteModal(s),
                           variant: 'danger',
                           icon: (
@@ -611,7 +611,7 @@ export default function SuppliersPage() {
             {/* Rekening Bank Pemasok (Pelunasan Utang / AP) */}
             <div style={{ marginTop: '12px', padding: '14px', borderRadius: '8px', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
               <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '10px', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span>🏦 Rekening Bank Pemasok (Pelunasan Utang / AP)</span>
+                <span>Rekening Bank Pemasok (Pelunasan Utang / AP)</span>
               </div>
               <div className="grid-3" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
@@ -670,7 +670,6 @@ export default function SuppliersPage() {
           <div className="modal-card" style={{ maxWidth: '480px', margin: 'auto' }}>
             <div className="card-header" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '20px' }}>📦</span>
                 <h2 style={{ fontSize: '18px', margin: 0, color: 'var(--text-main)' }}>
                   {locale === 'id' ? 'Arsipkan Supplier (Soft Delete)' : 'Archive Supplier'}
                 </h2>
@@ -708,7 +707,7 @@ export default function SuppliersPage() {
                 style={{ backgroundColor: '#D97706', color: '#ffffff', fontWeight: 700 }}
                 disabled={isArchiving}
               >
-                {isArchiving ? t('common.loading') : (locale === 'id' ? '📦 Ya, Arsipkan Supplier' : 'Confirm Archive')}
+                {isArchiving ? t('common.loading') : (locale === 'id' ? 'Ya, Arsipkan Supplier' : 'Confirm Archive')}
               </button>
             </div>
           </div>
@@ -721,7 +720,6 @@ export default function SuppliersPage() {
           <div className="modal-card" style={{ maxWidth: '480px', margin: 'auto' }}>
             <div className="card-header" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '20px' }}>🗑️</span>
                 <h2 style={{ fontSize: '18px', margin: 0, color: '#DC2626' }}>
                   {locale === 'id' ? 'Hapus Pemasok Permanen' : 'Delete Supplier Permanently'}
                 </h2>
@@ -735,7 +733,7 @@ export default function SuppliersPage() {
               <strong>Perhatian:</strong> Data pemasok akan <strong>dihapus permanen</strong> dari sistem dan tidak dapat dipulihkan.
               <br />
               <span style={{ marginTop: '6px', display: 'block' }}>
-                ⚠️ <strong>Syarat:</strong> Pemasok hanya dapat dihapus jika <strong>belum pernah melakukan transaksi apapun</strong> (belum ada Purchase Order, Penerimaan Barang / GRN, Faktur Tagihan, Hutang, atau Lot Produk). Jika sudah pernah bertransaksi, silakan gunakan opsi <strong>Arsipkan (Soft Delete)</strong>.
+                <strong>Syarat:</strong> Pemasok hanya dapat dihapus jika <strong>belum pernah melakukan transaksi apapun</strong> (belum ada Purchase Order, Penerimaan Barang / GRN, Faktur Tagihan, Hutang, atau Lot Produk). Jika sudah pernah bertransaksi, silakan gunakan opsi <strong>Arsipkan (Soft Delete)</strong>.
               </span>
             </div>
 
@@ -763,7 +761,7 @@ export default function SuppliersPage() {
                 style={{ backgroundColor: '#DC2626', color: '#ffffff', fontWeight: 700 }}
                 disabled={isDeleting}
               >
-                {isDeleting ? t('common.loading') : (locale === 'id' ? '🗑️ Ya, Hapus Permanen' : 'Delete Permanently')}
+                {isDeleting ? t('common.loading') : (locale === 'id' ? 'Ya, Hapus Permanen' : 'Delete Permanently')}
               </button>
             </div>
           </div>

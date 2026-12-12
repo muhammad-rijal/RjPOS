@@ -203,8 +203,8 @@ export default function CategoriesPage() {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             {/* Tree Branch Icon */}
-            <span style={{ color: 'var(--brand-ocean)', fontSize: '14px', fontWeight: 800 }}>
-              {depth === 0 ? '📁' : '↳ 📂'}
+            <span style={{ color: 'var(--brand-ocean)', fontSize: '14px', fontWeight: 700 }}>
+              {depth === 0 ? '📁' : '↳'}
             </span>
 
             <div>
@@ -222,7 +222,7 @@ export default function CategoriesPage() {
                     fontWeight: 700,
                   }}
                 >
-                  {node.allocationPolicy ? `🔄 ${node.allocationPolicy}` : `↪️ ${locale === 'id' ? 'Outlet' : 'Outlet Policy'}`}
+                  {node.allocationPolicy ? `${node.allocationPolicy}` : `${locale === 'id' ? 'Outlet' : 'Outlet Policy'}`}
                 </span>
                 {hasChildren && (
                   <span className="badge badge-primary" style={{ fontSize: '10px' }}>
@@ -248,7 +248,7 @@ export default function CategoriesPage() {
               className="btn btn-ghost btn-sm"
               title={t('common.edit')}
             >
-              ✏️ {t('common.edit')}
+              {t('common.edit')}
             </button>
             <button
               type="button"
@@ -348,7 +348,7 @@ export default function CategoriesPage() {
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button type="button" onClick={() => openEditModal(c)} className="btn btn-ghost btn-sm">
-                    ✏️ {t('common.edit')}
+                    {t('common.edit')}
                   </button>
                   <button type="button" onClick={() => handleDelete(c)} className="btn btn-ghost btn-sm" style={{ color: 'var(--color-danger)' }}>
                     🗑️
@@ -428,7 +428,7 @@ export default function CategoriesPage() {
                   .filter((c) => !editingId || c.id !== editingId)
                   .map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.parent ? `↳ ${c.name} (${c.code})` : `📁 ${c.name} (${c.code})`}
+                      {c.parent ? `↳ ${c.name} (${c.code})` : `${c.name} (${c.code})`}
                     </option>
                   ))}
               </select>

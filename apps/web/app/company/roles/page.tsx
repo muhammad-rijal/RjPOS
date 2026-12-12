@@ -440,8 +440,7 @@ export default function RolesPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '28px' }}>🔐</span>
-            <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+            <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
               {t('role.title')}
             </h1>
           </div>
@@ -495,7 +494,7 @@ export default function RolesPage() {
             <span>{locale === 'id' ? 'Total Role Terdaftar' : 'Total Roles'}</span>
             <span style={{ fontSize: '18px' }}>🛡️</span>
           </div>
-          <div style={{ fontSize: '28px', fontWeight: 800, marginTop: '8px', color: 'var(--brand-ocean)' }}>
+          <div style={{ fontSize: '28px', fontWeight: 700, marginTop: '8px', color: 'var(--brand-ocean)' }}>
             {roles.length}
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -516,7 +515,7 @@ export default function RolesPage() {
             <span>{locale === 'id' ? 'Total Hak Akses Sistem' : 'Total Permissions'}</span>
             <span style={{ fontSize: '18px' }}>🔑</span>
           </div>
-          <div style={{ fontSize: '28px', fontWeight: 800, marginTop: '8px', color: 'var(--color-success)' }}>
+          <div style={{ fontSize: '28px', fontWeight: 700, marginTop: '8px', color: 'var(--color-success)' }}>
             {totalPermissionsCount}
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -537,7 +536,7 @@ export default function RolesPage() {
             <span>{locale === 'id' ? 'Total Staf Terdistribusi' : 'Total Assigned Staff'}</span>
             <span style={{ fontSize: '18px' }}>👥</span>
           </div>
-          <div style={{ fontSize: '28px', fontWeight: 800, marginTop: '8px', color: 'var(--color-warning)' }}>
+          <div style={{ fontSize: '28px', fontWeight: 700, marginTop: '8px', color: 'var(--color-warning)' }}>
             {totalUsersCount}
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -639,14 +638,14 @@ export default function RolesPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                        <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
                           {role.name}
                         </h3>
                         {isSystemAdmin && (
                           <span
                             style={{
                               fontSize: '10px',
-                              fontWeight: 800,
+                              fontWeight: 700,
                               padding: '2px 6px',
                               borderRadius: '4px',
                               background: 'rgba(37, 141, 203, 0.18)',
@@ -688,7 +687,7 @@ export default function RolesPage() {
                         borderRadius: '20px',
                       }}
                     >
-                      👥 {role.userCount || 0} {locale === 'id' ? 'Pengguna' : 'Users'}
+                      {role.userCount || 0} {locale === 'id' ? 'Pengguna' : 'Users'}
                     </div>
                   </div>
 
@@ -696,7 +695,7 @@ export default function RolesPage() {
                   <div style={{ marginTop: '18px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', marginBottom: '6px' }}>
                       <span style={{ color: 'var(--text-muted)', fontWeight: 600 }}>{locale === 'id' ? 'Cakupan Hak Akses:' : 'Permission Scope:'}</span>
-                      <span style={{ fontWeight: 800, color: isSystemAdmin ? 'var(--brand-ocean)' : 'var(--text-main)' }}>
+                      <span style={{ fontWeight: 700, color: isSystemAdmin ? 'var(--brand-ocean)' : 'var(--text-main)' }}>
                         {permCount} / {totalPermissionsCount} ({pct}%)
                       </span>
                     </div>
@@ -760,7 +759,6 @@ export default function RolesPage() {
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    <span>✏️</span>
                     <span>{locale === 'id' ? 'Atur Hak Akses & Ubah' : 'Edit Permissions'}</span>
                   </button>
 
@@ -820,7 +818,7 @@ export default function RolesPage() {
               }}
             >
               <div>
-                <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--text-main)' }}>
+                <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>
                   {editingId ? `${locale === 'id' ? 'Atur Hak Akses' : 'Configure Permissions'}: ${formData.name}` : (locale === 'id' ? 'Buat Role Baru & Konfigurasi RBAC' : 'Create New Role & RBAC')}
                 </h2>
                 <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -869,7 +867,7 @@ export default function RolesPage() {
                       fontWeight: 600,
                     }}
                   >
-                    ⚠️ {formError}
+                    {formError}
                   </div>
                 )}
 
@@ -943,7 +941,7 @@ export default function RolesPage() {
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--text-main)' }}>
+                      <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)' }}>
                         {t('role.permissions')}
                       </div>
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -1054,7 +1052,7 @@ export default function RolesPage() {
                             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                               <span style={{ fontSize: '18px' }}>{group.icon}</span>
                               <div>
-                                <span style={{ fontWeight: 800, fontSize: '14px', color: 'var(--text-main)' }}>
+                                <span style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)' }}>
                                   {locale === 'id' ? group.nameId : group.nameEn}
                                 </span>
                                 <span

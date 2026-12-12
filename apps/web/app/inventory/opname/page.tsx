@@ -539,12 +539,12 @@ export default function StockOpnamePage() {
 
   const handleSetAllToSystem = () => {
     setOpnameLines((prev) => prev.map((l) => ({ ...l, actualQty: l.expectedQty })));
-    showToast('success', '⚡ Seluruh baris diatur sama dengan saldo sistem.');
+    showToast('success', 'Seluruh baris diatur sama dengan saldo sistem.');
   };
 
   const handleClearAllCounts = () => {
     setOpnameLines((prev) => prev.map((l) => ({ ...l, actualQty: 0 })));
-    showToast('success', '🔄 Seluruh hasil hitung fisik dikosongkan (0) untuk mode hitung buta.');
+    showToast('success', 'Seluruh hasil hitung fisik dikosongkan (0) untuk mode hitung buta.');
   };
 
   const handleRemoveManualLine = (lineId: string) => {
@@ -1217,7 +1217,7 @@ export default function StockOpnamePage() {
       {/* Page Header */}
       <div className="page-header-container" style={{ marginBottom: '24px' }}>
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', marginBottom: '4px' }}>
+          <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '4px' }}>
             {t('inventory.opnameTitle')}
           </h1>
           <p style={{ fontSize: '14px', color: 'var(--text-muted)' }}>
@@ -1234,7 +1234,6 @@ export default function StockOpnamePage() {
               onClick={() => setIsExportDropdownOpen(!isExportDropdownOpen)}
               style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <span>📥</span>
               <span>Export Opname ▾</span>
             </button>
             {isExportDropdownOpen && (
@@ -1272,7 +1271,7 @@ export default function StockOpnamePage() {
                   onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                   onClick={() => handleExportOpnames('xlsx')}
                 >
-                  📊 Export Excel (.xlsx)
+                  Export Excel (.xlsx)
                 </button>
                 <button
                   type="button"
@@ -1294,7 +1293,7 @@ export default function StockOpnamePage() {
                   onMouseLeave={(e) => (e.currentTarget.style.background = 'transparent')}
                   onClick={() => handleExportOpnames('csv')}
                 >
-                  📄 Export CSV (.csv)
+                  Export CSV (.csv)
                 </button>
               </div>
             )}
@@ -1311,7 +1310,6 @@ export default function StockOpnamePage() {
             }}
             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
           >
-            <span>📤</span>
             <span>Import Penyesuaian (Opname)</span>
           </button>
 
@@ -1402,7 +1400,7 @@ export default function StockOpnamePage() {
               <option value="">{locale === 'id' ? 'Semua Gudang' : 'All Warehouses'}</option>
               {currentFilteredWarehouses.map((w) => (
                 <option key={w.id} value={w.id}>
-                  📦 {w.name} ({w.code})
+                  {w.name} ({w.code})
                 </option>
               ))}
             </select>
@@ -1509,7 +1507,7 @@ export default function StockOpnamePage() {
                         ...(session.status === 'IN_PROGRESS' || session.status === 'DRAFT'
                           ? [
                               {
-                                label: locale === 'id' ? '⚡ Proses / Lanjutkan Opname' : '⚡ Resume / Process Opname',
+                                label: locale === 'id' ? 'Proses / Lanjutkan Opname' : 'Resume / Process Opname',
                                 icon: '⚡',
                                 onClick: () => handleResumeOpname(session),
                               },
@@ -1526,7 +1524,7 @@ export default function StockOpnamePage() {
                         ...(session.status !== 'RECONCILED' && session.status !== 'COMPLETED'
                           ? [
                               {
-                                label: locale === 'id' ? '🗑️ Batalkan Sesi Opname' : '🗑️ Cancel Opname Session',
+                                label: locale === 'id' ? 'Batalkan Sesi Opname' : 'Cancel Opname Session',
                                 icon: '🗑️',
                                 onClick: () => {
                                   setCancelSessionTarget(session);
@@ -1567,10 +1565,10 @@ export default function StockOpnamePage() {
         >
           <div className="card-header">
             <div>
-              <h3 style={{ fontSize: '18px', fontWeight: 800 }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>
                 {editingOpnameId
-                  ? `📋 Lanjutkan Stock Opname #${editingOpnameNumber}`
-                  : '📋 Pelaksanaan Stock Opname Fisik'}
+                  ? `Lanjutkan Stock Opname #${editingOpnameNumber}`
+                  : 'Pelaksanaan Stock Opname Fisik'}
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                 {editingOpnameId
@@ -1613,9 +1611,9 @@ export default function StockOpnamePage() {
                 minHeight: '38px',
               }}>
                 <span style={{ fontWeight: 700, fontSize: '13px' }}>
-                  🏬 {outlets.find((o) => o.id === targetOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                  {outlets.find((o) => o.id === targetOutletId)?.name || activeOutlet?.name || 'Outlet'}
                 </span>
-                <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
               </div>
             </div>
 
@@ -1635,15 +1633,15 @@ export default function StockOpnamePage() {
                   }}
                 >
                   <span style={{ fontWeight: 700, fontSize: '13px' }}>
-                    📦 {warehouses.find((w) => w.id === targetWarehouseId)?.name || targetWarehouseId}
+                    {warehouses.find((w) => w.id === targetWarehouseId)?.name || targetWarehouseId}
                   </span>
-                  <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Terkunci</span>
+                  <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '2px 6px' }}>Terkunci</span>
                 </div>
               ) : (
                 <SearchableSelect
                   options={modalTargetWarehouses.map((w) => ({
                     value: w.id,
-                    label: `📦 ${w.name}`,
+                    label: `${w.name}`,
                     subLabel: w.code,
                   }))}
                   value={targetWarehouseId}
@@ -1689,7 +1687,7 @@ export default function StockOpnamePage() {
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
                 Total Item Lembar Hitung
               </div>
-              <div style={{ fontSize: '18px', fontWeight: 800, marginTop: '2px' }}>
+              <div style={{ fontSize: '18px', fontWeight: 700, marginTop: '2px' }}>
                 {opnameLines.length} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>baris</span>
               </div>
             </div>
@@ -1705,7 +1703,7 @@ export default function StockOpnamePage() {
               <div style={{ fontSize: '11px', color: diffCount > 0 ? 'var(--color-danger)' : 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
                 Baris Ada Selisih
               </div>
-              <div style={{ fontSize: '18px', fontWeight: 800, marginTop: '2px', color: diffCount > 0 ? 'var(--color-danger)' : 'var(--text-main)' }}>
+              <div style={{ fontSize: '18px', fontWeight: 700, marginTop: '2px', color: diffCount > 0 ? 'var(--color-danger)' : 'var(--text-main)' }}>
                 {diffCount} <span style={{ fontSize: '12px', fontWeight: 500 }}>item</span>
               </div>
             </div>
@@ -1724,7 +1722,7 @@ export default function StockOpnamePage() {
               <div
                 style={{
                   fontSize: '18px',
-                  fontWeight: 800,
+                  fontWeight: 700,
                   marginTop: '2px',
                   color: totalModalVarianceQty > 0 ? 'var(--color-success)' : totalModalVarianceQty < 0 ? 'var(--color-danger)' : 'var(--text-main)',
                 }}
@@ -1748,7 +1746,7 @@ export default function StockOpnamePage() {
               <div
                 style={{
                   fontSize: '18px',
-                  fontWeight: 800,
+                  fontWeight: 700,
                   marginTop: '2px',
                   color: totalModalVarianceVal > 0 ? 'var(--color-success)' : totalModalVarianceVal < 0 ? 'var(--color-danger)' : 'var(--text-main)',
                 }}
@@ -1792,7 +1790,7 @@ export default function StockOpnamePage() {
                 onClick={() => setDiscrepancyFilter('DIFF')}
                 style={{ padding: '5px 12px', fontSize: '12px' }}
               >
-                ⚠️ Ada Selisih ({diffCount})
+                Ada Selisih ({diffCount})
               </button>
               <button
                 type="button"
@@ -1800,7 +1798,7 @@ export default function StockOpnamePage() {
                 onClick={() => setDiscrepancyFilter('SAME')}
                 style={{ padding: '5px 12px', fontSize: '12px' }}
               >
-                ✅ Sesuai ({sameCount})
+                Sesuai ({sameCount})
               </button>
             </div>
 
@@ -1813,7 +1811,7 @@ export default function StockOpnamePage() {
                 title="Salin semua kuantitas sistem ke hitung fisik"
                 style={{ fontSize: '12px' }}
               >
-                ⚡ Set Semua = Sistem
+                Set Semua = Sistem
               </button>
               <button
                 type="button"
@@ -1822,7 +1820,7 @@ export default function StockOpnamePage() {
                 title="Kosongkan hitung fisik ke 0 untuk mode hitung buta"
                 style={{ fontSize: '12px' }}
               >
-                🔄 Kosongkan
+                Kosongkan
               </button>
               <button
                 type="button"
@@ -1830,7 +1828,6 @@ export default function StockOpnamePage() {
                 onClick={() => setIsAddLineModalOpen(true)}
                 style={{ fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: 700 }}
               >
-                <span>➕</span>
                 <span>Tambah Baris Hitung Fisik</span>
               </button>
             </div>
@@ -1842,7 +1839,7 @@ export default function StockOpnamePage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder="🔍 Cari baris produk, varian, SKU, atau nomor lot..."
+                placeholder="Cari baris produk, varian, SKU, atau nomor lot..."
                 value={opnameProductSearch}
                 onChange={(e) => setOpnameProductSearch(e.target.value)}
               />
@@ -1898,11 +1895,11 @@ export default function StockOpnamePage() {
                               <div style={{ marginTop: '2px' }}>
                                 {line.variantName.includes('Saldo Induk') ? (
                                   <span className="badge" style={{ fontSize: '10px', padding: '1px 6px', backgroundColor: 'rgba(217, 119, 6, 0.1)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.3)', fontWeight: 600 }}>
-                                    📦 {line.variantName}
+                                    {line.variantName}
                                   </span>
                                 ) : (
                                   <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '1px 6px' }}>
-                                    ✨ Varian: {line.variantName}
+                                    Varian: {line.variantName}
                                   </span>
                                 )}
                               </div>
@@ -1917,10 +1914,10 @@ export default function StockOpnamePage() {
                             {isLot ? (
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                                 <span className="badge badge-primary" style={{ fontSize: '10.5px', padding: '1px 6px', fontFamily: 'var(--font-mono)' }}>
-                                  🏷️ {line.newLotNumber ? `Lot Baru: ${line.newLotNumber}` : `Lot: ${line.lotNumber || '-'}`}
+                                  {line.newLotNumber ? `Lot Baru: ${line.newLotNumber}` : `Lot: ${line.lotNumber || '-'}`}
                                 </span>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                  📅 Exp: {formatDateDisplay(line.expiryDate || line.newExpiryDate)}
+                                  Exp: {formatDateDisplay(line.expiryDate || line.newExpiryDate)}
                                 </span>
                               </div>
                             ) : (
@@ -2018,7 +2015,7 @@ export default function StockOpnamePage() {
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
               <label className="form-label" style={{ color: 'var(--color-warning)', fontWeight: 700, margin: 0 }}>
-                🔒 Otorisasi Supervisor / Manager (Wajib untuk Rekonsiliasi) *
+                Otorisasi Supervisor / Manager (Wajib untuk Rekonsiliasi) *
               </label>
               <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Audit Trail Discrepancy (BR-009)</span>
             </div>
@@ -2101,8 +2098,8 @@ export default function StockOpnamePage() {
         <div className="modal-card" style={{ maxWidth: '640px', width: '100%' }}>
           <div className="card-header">
             <div>
-              <h3 style={{ fontSize: '17px', fontWeight: 800 }}>
-                ➕ Tambah Baris Hitung Fisik (Physical Count)
+              <h3 style={{ fontSize: '17px', fontWeight: 700 }}>
+                Tambah Baris Hitung Fisik (Physical Count)
               </h3>
               <p style={{ fontSize: '12.5px', color: 'var(--text-muted)' }}>
                 Tambahkan produk atau varian yang ditemukan di rak fisik gudang ke dalam lembar opname.
@@ -2138,7 +2135,7 @@ export default function StockOpnamePage() {
 
             {loadingProductMeta && (
               <div style={{ fontSize: '12px', color: 'var(--brand-ocean)', padding: '4px 0' }}>
-                ⏳ Memuat varian & data lot gudang...
+                Memuat varian & data lot gudang...
               </div>
             )}
 
@@ -2147,7 +2144,7 @@ export default function StockOpnamePage() {
               <div className="form-group" style={{ margin: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                   <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', margin: 0 }}>
-                    ✨ 2. Pilih Varian Produk *
+                    2. Pilih Varian Produk *
                   </label>
                   {addSelectedVariantId && (
                     <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
@@ -2202,7 +2199,7 @@ export default function StockOpnamePage() {
                       <>
                         {parentStock > 0 && (
                           <option value="__PARENT__" style={{ fontWeight: 'bold', color: '#d97706' }}>
-                            📦 [Saldo Induk Non-Varian / Sebelum Dipecah] • Stok Buku: {parentStock} pcs
+                            [Saldo Induk Non-Varian / Sebelum Dipecah] • Stok Buku: {parentStock} pcs
                           </option>
                         )}
                         {selectedProductVariants.map((v) => {
@@ -2210,7 +2207,7 @@ export default function StockOpnamePage() {
                           const vStock = selectedVariantStockMap[v.id] ?? Number(v.availableStock ?? v.quantityOnHand ?? 0);
                           return (
                             <option key={v.id} value={v.id}>
-                              🧩 {combo} ({v.sku}){v.isActive === false ? ' [Non-Aktif]' : ''} • Stok Buku: {vStock} pcs {v.costPrice ? `• HPP: Rp ${Number(v.costPrice).toLocaleString('id-ID')}` : ''}
+                              {combo} ({v.sku}){v.isActive === false ? ' [Non-Aktif]' : ''} • Stok Buku: {vStock} pcs {v.costPrice ? `• HPP: Rp ${Number(v.costPrice).toLocaleString('id-ID')}` : ''}
                             </option>
                           );
                         })}
@@ -2231,16 +2228,16 @@ export default function StockOpnamePage() {
                         border: `1px solid ${(selectedVariantStockMap[addSelectedVariantId] ?? 0) > 0 ? '#059669' : '#dc2626'}`,
                       }}
                     >
-                      📦 Stok Buku Sistem: {selectedVariantStockMap[addSelectedVariantId] ?? 0} pcs
+                      Stok Buku Sistem: {selectedVariantStockMap[addSelectedVariantId] ?? 0} pcs
                     </span>
                   </div>
                 ) : (selectedVariantStockMap['__PARENT__'] ?? 0) > 0 ? (
                   <div style={{ fontSize: '11px', color: '#d97706', marginTop: '6px', fontWeight: 600, padding: '6px 10px', backgroundColor: 'rgba(245, 158, 11, 0.1)', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-                    💡 <strong>Perhatian:</strong> Produk ini masih memiliki sisa saldo stok induk non-varian sebesar <strong>{selectedVariantStockMap['__PARENT__']} pcs</strong>. Anda dapat memilih <em>[Saldo Induk Non-Varian]</em> di atas untuk menghitung fisik saldo tersebut.
+                    <strong>Perhatian:</strong> Produk ini masih memiliki sisa saldo stok induk non-varian sebesar <strong>{selectedVariantStockMap['__PARENT__']} pcs</strong>. Anda dapat memilih <em>[Saldo Induk Non-Varian]</em> di atas untuk menghitung fisik saldo tersebut.
                   </div>
                 ) : (
                   <span style={{ fontSize: '11px', color: '#d97706', marginTop: '4px', display: 'block', fontWeight: 600 }}>
-                    ⚠️ Produk ini memiliki varian. Pastikan memilih varian untuk melihat stok sistem dan mencatat hasil fisik.
+                    Produk ini memiliki varian. Pastikan memilih varian untuk melihat stok sistem dan mencatat hasil fisik.
                   </span>
                 )}
               </div>
@@ -2261,7 +2258,7 @@ export default function StockOpnamePage() {
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, margin: 0 }}>
-                    🏷️ 3. Nomor Lot / Batch & Tanggal Kedaluwarsa *
+                    3. Nomor Lot / Batch & Tanggal Kedaluwarsa *
                   </label>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button
@@ -2335,7 +2332,7 @@ export default function StockOpnamePage() {
                           ))}
                         </select>
                         <div style={{ marginTop: '8px', padding: '8px 12px', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', fontSize: '11.5px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
-                          💡 <strong>Konsep Adjustment:</strong> Tanggal kedaluwarsa lot eksisting bersifat permanen. Jika fisik barang memiliki tanggal kedaluwarsa baru, sesuaikan kuantitas lot ini ke bawah, lalu gunakan tombol <strong>&quot;+ Buat Lot Baru&quot;</strong> di atas untuk menambahkan baris dengan tanggal kedaluwarsa baru.
+                          <strong>Konsep Adjustment:</strong> Tanggal kedaluwarsa lot eksisting bersifat permanen. Jika fisik barang memiliki tanggal kedaluwarsa baru, sesuaikan kuantitas lot ini ke bawah, lalu gunakan tombol <strong>&quot;+ Buat Lot Baru&quot;</strong> di atas untuk menambahkan baris dengan tanggal kedaluwarsa baru.
                         </div>
                       </div>
                     )}
@@ -2382,7 +2379,7 @@ export default function StockOpnamePage() {
                               setAddNewLotNumber(generateLotNumber(activeSku, addNewExpiryDate, countExisting + 1));
                             }}
                           >
-                            🔄 Generate Ulang
+                            Generate Ulang
                           </button>
                         </div>
                         <input
@@ -2480,7 +2477,7 @@ export default function StockOpnamePage() {
               disabled={!addSelectedProductId}
               style={{ fontWeight: 700 }}
             >
-              ➕ Tambahkan ke Lembar Opname
+              Tambahkan ke Lembar Opname
             </button>
           </div>
         </div>
@@ -2495,7 +2492,7 @@ export default function StockOpnamePage() {
           >
             <div className="card-header">
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 800 }}>
+                <h3 style={{ fontSize: '18px', fontWeight: 700 }}>
                   Stock Opname #{activeSession.opnameNumber}
                 </h3>
                 <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -2534,14 +2531,14 @@ export default function StockOpnamePage() {
                           {line.variantName && (
                             <div style={{ marginTop: '2px' }}>
                               <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '1px 6px' }}>
-                                ✨ Varian: {line.variantName}
+                                Varian: {line.variantName}
                               </span>
                             </div>
                           )}
                           {line.lotNumber && (
                             <div style={{ marginTop: '2px' }}>
                               <span className="badge badge-primary" style={{ fontSize: '10px', padding: '1px 6px' }}>
-                                🏷️ Lot: {line.lotNumber} {line.expiryDate ? `(Exp: ${formatDateDisplay(line.expiryDate)})` : ''}
+                                Lot: {line.lotNumber} {line.expiryDate ? `(Exp: ${formatDateDisplay(line.expiryDate)})` : ''}
                               </span>
                             </div>
                           )}
@@ -2597,7 +2594,7 @@ export default function StockOpnamePage() {
                   onClick={() => handleResumeOpname(activeSession)}
                   style={{ fontWeight: 700 }}
                 >
-                  ⚡ {locale === 'id' ? 'Proses / Lanjutkan Opname Ini' : 'Process / Resume This Opname'}
+                  {locale === 'id' ? 'Proses / Lanjutkan Opname Ini' : 'Process / Resume This Opname'}
                 </button>
               )}
             </div>
@@ -2617,8 +2614,8 @@ export default function StockOpnamePage() {
         <div className="modal-card" style={{ maxWidth: '840px', width: '100%' }}>
           <div className="card-header">
             <div>
-              <h3 style={{ fontSize: '18px', fontWeight: 800 }}>
-                📤 Import Penyesuaian Stok ke Stock Opname
+              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>
+                Import Penyesuaian Stok ke Stock Opname
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                 File yang di-import akan otomatis membuat sesi Stock Opname baru dengan status <strong>IN_PROGRESS</strong>.
@@ -2654,7 +2651,7 @@ export default function StockOpnamePage() {
                 color: 'var(--text-main)',
               }}
             >
-              ℹ️ <strong>Status Sesi IN-PROGRESS:</strong> Penyesuaian stok dari file Excel/CSV tidak langsung memotong atau menambah ledger mutasi stok secara instan. Hasil import akan dimasukkan ke sesi <strong>Stock Opname</strong> berstatus <strong>IN_PROGRESS</strong> agar selisih stok (variance) dapat ditinjau terlebih dahulu dan disetujui (rekonsiliasi) oleh Supervisor.
+              <strong>Status Sesi IN-PROGRESS:</strong> Penyesuaian stok dari file Excel/CSV tidak langsung memotong atau menambah ledger mutasi stok secara instan. Hasil import akan dimasukkan ke sesi <strong>Stock Opname</strong> berstatus <strong>IN_PROGRESS</strong> agar selisih stok (variance) dapat ditinjau terlebih dahulu dan disetujui (rekonsiliasi) oleh Supervisor.
             </div>
 
             {/* Warehouse selection & Notes */}
@@ -2674,9 +2671,9 @@ export default function StockOpnamePage() {
                   minHeight: '38px',
                 }}>
                   <span style={{ fontWeight: 700, fontSize: '13px' }}>
-                    🏬 {outlets.find((o) => o.id === targetOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                    {outlets.find((o) => o.id === targetOutletId)?.name || activeOutlet?.name || 'Outlet'}
                   </span>
-                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
                 </div>
               </div>
 
@@ -2739,7 +2736,7 @@ export default function StockOpnamePage() {
                   className="btn btn-secondary btn-sm"
                   style={{ fontSize: '11px' }}
                 >
-                  📥 Template Excel (.xlsx)
+                  Template Excel (.xlsx)
                 </button>
                 <button
                   type="button"
@@ -2747,7 +2744,7 @@ export default function StockOpnamePage() {
                   className="btn btn-secondary btn-sm"
                   style={{ fontSize: '11px' }}
                 >
-                  📥 Template CSV (.csv)
+                  Template CSV (.csv)
                 </button>
               </div>
             </div>
@@ -2767,7 +2764,7 @@ export default function StockOpnamePage() {
               />
               {importFile && (
                 <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--brand-ocean)' }}>
-                  📄 {importFile.name} ({(importFile.size / 1024).toFixed(1)} KB)
+                  {importFile.name} ({(importFile.size / 1024).toFixed(1)} KB)
                 </div>
               )}
             </div>
@@ -2785,7 +2782,7 @@ export default function StockOpnamePage() {
                 }}
               >
                 <strong style={{ fontSize: '12px', color: 'var(--color-danger)', display: 'block', marginBottom: '4px' }}>
-                  ⚠️ Ditemukan {importErrors.length} kendala dalam file:
+                  Ditemukan {importErrors.length} kendala dalam file:
                 </strong>
                 <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '11px', color: 'var(--color-danger)' }}>
                   {importErrors.slice(0, 10).map((err, idx) => (
@@ -2809,7 +2806,7 @@ export default function StockOpnamePage() {
                     </span>
                     {importParsedLines.filter((l) => !l.isValid).length > 0 && (
                       <span className="badge badge-danger">
-                        ⚠️ {importParsedLines.filter((l) => !l.isValid).length} Baris Error
+                        {importParsedLines.filter((l) => !l.isValid).length} Baris Error
                       </span>
                     )}
                   </div>
@@ -2836,7 +2833,7 @@ export default function StockOpnamePage() {
                             {line.isValid ? (
                               <span className="badge badge-success" style={{ fontSize: '10px' }}>✓ Siap</span>
                             ) : (
-                              <span className="badge badge-danger" style={{ fontSize: '10px' }} title={line.errors?.join(', ')}>⚠️ Error</span>
+                              <span className="badge badge-danger" style={{ fontSize: '10px' }} title={line.errors?.join(', ')}>Error</span>
                             )}
                           </td>
                           <td>

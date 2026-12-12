@@ -311,7 +311,7 @@ export default function PurchaseOrderDetailPage() {
                 disabled={actionLoading}
                 onClick={() => handleAction('approve')}
               >
-                {locale === 'id' ? '✅ Setujui PO (Approve)' : '✅ Approve PO'}
+                {locale === 'id' ? 'Setujui PO (Approve)' : 'Approve PO'}
               </button>
               <button
                 type="button"
@@ -319,14 +319,14 @@ export default function PurchaseOrderDetailPage() {
                 disabled={actionLoading}
                 onClick={() => handleAction('cancel')}
               >
-                {locale === 'id' ? '❌ Tolak PO (Reject)' : '❌ Reject PO'}
+                {locale === 'id' ? 'Tolak PO (Reject)' : 'Reject PO'}
               </button>
             </>
           ) : (
             <>
               {canReceive && (
                 <Link href={`/procurement/receipts?poId=${po.id}`} className="btn btn-primary btn-sm">
-                  {locale === 'id' ? '🚚 Terima Barang (GRN)' : '🚚 Receive Goods (GRN)'}
+                  {locale === 'id' ? 'Terima Barang (GRN)' : 'Receive Goods (GRN)'}
                 </Link>
               )}
               {canBill && (
@@ -334,7 +334,7 @@ export default function PurchaseOrderDetailPage() {
                   href={`/procurement/bills?poId=${po.id}&supplierId=${po.supplier?.id}`}
                   className="btn btn-secondary btn-sm"
                 >
-                  {locale === 'id' ? '📄 Buat Bill (AP)' : '📄 Create Bill (AP)'}
+                  {locale === 'id' ? 'Buat Bill (AP)' : 'Create Bill (AP)'}
                 </Link>
               )}
               {canReturn && (
@@ -346,7 +346,7 @@ export default function PurchaseOrderDetailPage() {
                   }
                   className="btn btn-secondary btn-sm"
                 >
-                  {locale === 'id' ? '🔄 Retur Barang (GRN)' : '🔄 Return Goods (GRN)'}
+                  {locale === 'id' ? 'Retur Barang (GRN)' : 'Return Goods (GRN)'}
                 </Link>
               )}
               {canClose && (
@@ -392,7 +392,6 @@ export default function PurchaseOrderDetailPage() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '20px' }}>🔒</span>
             <div>
               <strong style={{ color: 'var(--text-main)', fontSize: '14px', display: 'block' }}>
                 {locale === 'id' ? 'Purchase Order Berstatus DRAFT (Belum Disetujui)' : 'Purchase Order is in DRAFT Status (Pending Approval)'}
@@ -411,7 +410,7 @@ export default function PurchaseOrderDetailPage() {
               disabled={actionLoading}
               onClick={() => handleAction('approve')}
             >
-              {locale === 'id' ? '✅ Setujui PO' : '✅ Approve PO'}
+              {locale === 'id' ? 'Setujui PO' : 'Approve PO'}
             </button>
             <button
               type="button"
@@ -419,7 +418,7 @@ export default function PurchaseOrderDetailPage() {
               disabled={actionLoading}
               onClick={() => handleAction('cancel')}
             >
-              {locale === 'id' ? '❌ Tolak PO' : '❌ Reject PO'}
+              {locale === 'id' ? 'Tolak PO' : 'Reject PO'}
             </button>
           </div>
         </div>
@@ -451,7 +450,7 @@ export default function PurchaseOrderDetailPage() {
           <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
             {locale === 'id' ? 'Total Nilai PO' : 'Total PO Amount'}
           </div>
-          <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>
+          <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>
             {fmtCurrency(po.totalAmount)}
           </div>
         </div>
@@ -478,7 +477,7 @@ export default function PurchaseOrderDetailPage() {
           <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '4px' }}>
             {locale === 'id' ? 'Net Diterima' : 'Net Received'}
           </div>
-          <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>
+          <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>
             {totalNetReceived.toLocaleString()}
           </div>
         </div>
@@ -491,21 +490,21 @@ export default function PurchaseOrderDetailPage() {
           className={`btn btn-sm ${activeTab === 'items' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setActiveTab('items')}
         >
-          {locale === 'id' ? `📋 Item PO (${po.lines.length})` : `📋 PO Items (${po.lines.length})`}
+          {locale === 'id' ? `Item PO (${po.lines.length})` : `PO Items (${po.lines.length})`}
         </button>
         <button
           type="button"
           className={`btn btn-sm ${activeTab === 'receipts' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setActiveTab('receipts')}
         >
-          {locale === 'id' ? `🚚 Penerimaan GRN (${po.receipts.length})` : `🚚 Receipts GRN (${po.receipts.length})`}
+          {locale === 'id' ? `Penerimaan GRN (${po.receipts.length})` : `Receipts GRN (${po.receipts.length})`}
         </button>
         <button
           type="button"
           className={`btn btn-sm ${activeTab === 'returns' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setActiveTab('returns')}
         >
-          {locale === 'id' ? `🔄 Riwayat Retur (${po.returns?.length || 0})` : `🔄 Returns History (${po.returns?.length || 0})`}
+          {locale === 'id' ? `Riwayat Retur (${po.returns?.length || 0})` : `Returns History (${po.returns?.length || 0})`}
         </button>
       </div>
 
@@ -554,7 +553,6 @@ export default function PurchaseOrderDetailPage() {
                         <strong>{line.product?.name || line.productId}</strong>
                         {line.variant && (
                           <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontWeight: 600, marginTop: '2px', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                            <span>🧩</span>
                             <span>{line.variant.variantName || line.variant.sku}</span>
                           </div>
                         )}
@@ -576,7 +574,7 @@ export default function PurchaseOrderDetailPage() {
                       <td style={{ textAlign: 'right', fontWeight: 700, color: ret > 0 ? 'var(--color-danger)' : 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                         {ret > 0 ? `-${Number(ret).toLocaleString()}` : '0'}
                       </td>
-                      <td style={{ textAlign: 'right', fontWeight: 800, color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>
+                      <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)', fontFamily: 'var(--font-mono)' }}>
                         {Number(net).toLocaleString()}
                       </td>
                       <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{fmtCurrency(line.unitPrice)}</td>
@@ -666,7 +664,7 @@ export default function PurchaseOrderDetailPage() {
                           href={`/procurement/returns?receiptId=${r.id}`}
                           className="btn btn-secondary btn-xs"
                         >
-                          {locale === 'id' ? '🔄 Retur dari GRN Ini' : '🔄 Return from this GRN'}
+                          {locale === 'id' ? 'Retur dari GRN Ini' : 'Return from this GRN'}
                         </Link>
                       </td>
                     </tr>
@@ -693,7 +691,7 @@ export default function PurchaseOrderDetailPage() {
               </p>
             </div>
             <Link href="/procurement/returns" className="btn btn-secondary btn-sm">
-              {locale === 'id' ? 'Buka Modul Retur ↗' : 'Open Returns Module ↗'}
+              {locale === 'id' ? 'Buka Modul Retur' : 'Open Returns Module'}
             </Link>
           </div>
           {!po.returns || po.returns.length === 0 ? (

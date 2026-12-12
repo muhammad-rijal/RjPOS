@@ -407,7 +407,7 @@ export default function CustomersPage() {
             transition: 'all 0.15s ease',
           }}
         >
-          <span>👥 Pelanggan Aktif</span>
+          <span>Pelanggan Aktif</span>
           {activeTab === 'ACTIVE' && total > 0 && (
             <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.2)', padding: '1px 6px', borderRadius: '10px' }}>{total}</span>
           )}
@@ -430,7 +430,7 @@ export default function CustomersPage() {
             transition: 'all 0.15s ease',
           }}
         >
-          <span>📦 Diarsipkan (Soft Delete)</span>
+          <span>Diarsipkan (Soft Delete)</span>
           {activeTab === 'ARCHIVED' && total > 0 && (
             <span style={{ fontSize: '11px', background: 'rgba(255,255,255,0.25)', padding: '1px 6px', borderRadius: '10px' }}>{total}</span>
           )}
@@ -476,9 +476,9 @@ export default function CustomersPage() {
             }}
           >
             <option value="">{locale === 'id' ? 'Semua Status' : 'All Statuses'}</option>
-            <option value="ACTIVE">{locale === 'id' ? '🟢 Aktif (ACTIVE)' : '🟢 ACTIVE'}</option>
-            <option value="BLOCKED">{locale === 'id' ? '🔴 Diblokir (BLOCKED)' : '🔴 BLOCKED'}</option>
-            <option value="INACTIVE">{locale === 'id' ? '⚪ Nonaktif (INACTIVE)' : '⚪ INACTIVE'}</option>
+            <option value="ACTIVE">{locale === 'id' ? 'Aktif (ACTIVE)' : 'ACTIVE'}</option>
+            <option value="BLOCKED">{locale === 'id' ? 'Diblokir (BLOCKED)' : 'BLOCKED'}</option>
+            <option value="INACTIVE">{locale === 'id' ? 'Nonaktif (INACTIVE)' : 'INACTIVE'}</option>
           </select>
         </div>
       </div>
@@ -524,29 +524,29 @@ export default function CustomersPage() {
                   <td>
                     {c.isArchived ? (
                       <span className="badge" style={{ background: '#F1F5F9', color: '#64748B', border: '1px solid #CBD5E1', fontWeight: 700 }}>
-                        📦 DIARSIPKAN
+                        DIARSIPKAN
                       </span>
                     ) : c.status === 'BLOCKED' ? (
-                      <span className="badge badge-danger" style={{ background: '#FEE2E2', color: '#DC2626', border: '1px solid #FCA5A5', fontWeight: 800 }}>
-                        🚫 BLOCKED
+                      <span className="badge badge-danger" style={{ background: '#FEE2E2', color: '#DC2626', border: '1px solid #FCA5A5', fontWeight: 700 }}>
+                        BLOCKED
                       </span>
                     ) : c.status === 'INACTIVE' ? (
                       <span className="badge badge-neutral" style={{ color: '#6B7280' }}>
-                        ⚪ INACTIVE
+                        INACTIVE
                       </span>
                     ) : (
                       <span className="badge badge-success" style={{ background: '#DCFCE7', color: '#166534', border: '1px solid #86EFAC', fontWeight: 700 }}>
-                        🟢 ACTIVE
+                        ACTIVE
                       </span>
                     )}
                   </td>
                   <td>
-                    <div style={{ fontSize: '13px' }}>📞 {c.phone || '-'}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>✉️ {c.email || '-'}</div>
+                    <div style={{ fontSize: '13px' }}>{c.phone || '-'}</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{c.email || '-'}</div>
                   </td>
                   <td>
                     <span className="badge badge-primary">
-                      ⭐ {c.memberLevel?.name || 'Reguler'}
+                      {c.memberLevel?.name || 'Reguler'}
                     </span>
                   </td>
                   <td>
@@ -578,7 +578,7 @@ export default function CustomersPage() {
                         ...(c.isArchived
                           ? [
                               {
-                                label: locale === 'id' ? '♻️ Pulihkan (Unarchive)' : '♻️ Restore Customer',
+                                label: locale === 'id' ? 'Pulihkan (Unarchive)' : 'Restore Customer',
                                 onClick: () => handleUnarchive(c),
                                 icon: (
                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2">
@@ -590,7 +590,7 @@ export default function CustomersPage() {
                             ]
                           : [
                               {
-                                label: locale === 'id' ? '📦 Arsipkan (Soft Delete)' : '📦 Archive Customer',
+                                label: locale === 'id' ? 'Arsipkan (Soft Delete)' : 'Archive Customer',
                                 onClick: () => openArchiveModal(c),
                                 icon: (
                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2">
@@ -606,7 +606,7 @@ export default function CustomersPage() {
                               ...(c.status === 'BLOCKED'
                                 ? [
                                     {
-                                      label: locale === 'id' ? '✅ Buka Blokir (Aktifkan)' : '✅ Unblock Customer',
+                                      label: locale === 'id' ? 'Buka Blokir (Aktifkan)' : 'Unblock Customer',
                                       onClick: () => handleUnblock(c),
                                       icon: (
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2">
@@ -618,7 +618,7 @@ export default function CustomersPage() {
                                   ]
                                 : [
                                     {
-                                      label: locale === 'id' ? '🚫 Blokir Pelanggan' : '🚫 Block Customer',
+                                      label: locale === 'id' ? 'Blokir Pelanggan' : 'Block Customer',
                                       onClick: () => openBlockModal(c),
                                       icon: (
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#DC2626" strokeWidth="2">
@@ -657,7 +657,7 @@ export default function CustomersPage() {
                             ]
                           : []),
                         {
-                          label: locale === 'id' ? '🗑️ Hapus Permanen' : '🗑️ Delete Permanently',
+                          label: locale === 'id' ? 'Hapus Permanen' : 'Delete Permanently',
                           onClick: () => openDeleteModal(c),
                           variant: 'danger',
                           icon: (
@@ -794,9 +794,9 @@ export default function CustomersPage() {
                   value={formData.status}
                   onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as any }))}
                 >
-                  <option value="ACTIVE">{locale === 'id' ? '🟢 Aktif (Normal)' : '🟢 Active'}</option>
-                  <option value="BLOCKED">{locale === 'id' ? '🔴 Diblokir (BLOCKED - Cegah Transaksi)' : '🔴 Blocked'}</option>
-                  <option value="INACTIVE">{locale === 'id' ? '⚪ Nonaktif' : '⚪ Inactive'}</option>
+                  <option value="ACTIVE">{locale === 'id' ? 'Aktif (Normal)' : 'Active'}</option>
+                  <option value="BLOCKED">{locale === 'id' ? 'Diblokir (BLOCKED - Cegah Transaksi)' : 'Blocked'}</option>
+                  <option value="INACTIVE">{locale === 'id' ? 'Nonaktif' : 'Inactive'}</option>
                 </select>
               </div>
             </div>
@@ -921,7 +921,7 @@ export default function CustomersPage() {
           <div className="modal-card" style={{ maxWidth: '520px', margin: 'auto' }}>
             <div className="card-header" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 style={{ fontSize: '18px', margin: 0, color: '#DC2626', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>🚫</span> {locale === 'id' ? 'Pemblokiran Pelanggan (BLOCKED)' : 'Block Customer'}
+                {locale === 'id' ? 'Pemblokiran Pelanggan (BLOCKED)' : 'Block Customer'}
               </h2>
               <button type="button" onClick={() => setBlockModalOpen(false)} className="btn btn-ghost btn-sm">
                 ✕
@@ -975,7 +975,7 @@ export default function CustomersPage() {
                   style={{ backgroundColor: '#DC2626', color: '#ffffff', fontWeight: 700 }}
                   disabled={isSubmittingBlock}
                 >
-                  {isSubmittingBlock ? t('common.loading') : (locale === 'id' ? '🚫 Konfirmasi Blokir Pelanggan' : 'Confirm Block')}
+                  {isSubmittingBlock ? t('common.loading') : (locale === 'id' ? 'Konfirmasi Blokir Pelanggan' : 'Confirm Block')}
                 </button>
               </div>
             </form>
@@ -989,7 +989,6 @@ export default function CustomersPage() {
           <div className="modal-card" style={{ maxWidth: '480px', margin: 'auto' }}>
             <div className="card-header" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '20px' }}>📦</span>
                 <h2 style={{ fontSize: '18px', margin: 0, color: 'var(--text-main)' }}>
                   {locale === 'id' ? 'Arsipkan Pelanggan (Soft Delete)' : 'Archive Customer'}
                 </h2>
@@ -1027,7 +1026,7 @@ export default function CustomersPage() {
                 style={{ backgroundColor: '#D97706', color: '#ffffff', fontWeight: 700 }}
                 disabled={isArchiving}
               >
-                {isArchiving ? t('common.loading') : (locale === 'id' ? '📦 Ya, Arsipkan Pelanggan' : 'Confirm Archive')}
+                {isArchiving ? t('common.loading') : (locale === 'id' ? 'Ya, Arsipkan Pelanggan' : 'Confirm Archive')}
               </button>
             </div>
           </div>
@@ -1040,7 +1039,6 @@ export default function CustomersPage() {
           <div className="modal-card" style={{ maxWidth: '480px', margin: 'auto' }}>
             <div className="card-header" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '20px' }}>🗑️</span>
                 <h2 style={{ fontSize: '18px', margin: 0, color: '#DC2626' }}>
                   {locale === 'id' ? 'Hapus Pelanggan Permanen' : 'Delete Customer Permanently'}
                 </h2>
@@ -1054,7 +1052,7 @@ export default function CustomersPage() {
               <strong>Perhatian:</strong> Data pelanggan akan <strong>dihapus permanen</strong> dari sistem dan tidak dapat dipulihkan.
               <br />
               <span style={{ marginTop: '6px', display: 'block' }}>
-                ⚠️ <strong>Syarat:</strong> Pelanggan hanya dapat dihapus jika <strong>belum pernah melakukan transaksi apapun</strong> (belum ada faktur, pesanan, piutang, poin loyalty, dll). Jika sudah pernah bertransaksi, silakan gunakan opsi <strong>Arsipkan (Soft Delete)</strong>.
+                <strong>Syarat:</strong> Pelanggan hanya dapat dihapus jika <strong>belum pernah melakukan transaksi apapun</strong> (belum ada faktur, pesanan, piutang, poin loyalty, dll). Jika sudah pernah bertransaksi, silakan gunakan opsi <strong>Arsipkan (Soft Delete)</strong>.
               </span>
             </div>
 
@@ -1082,7 +1080,7 @@ export default function CustomersPage() {
                 style={{ backgroundColor: '#DC2626', color: '#ffffff', fontWeight: 700 }}
                 disabled={isDeleting}
               >
-                {isDeleting ? t('common.loading') : (locale === 'id' ? '🗑️ Ya, Hapus Permanen' : 'Delete Permanently')}
+                {isDeleting ? t('common.loading') : (locale === 'id' ? 'Ya, Hapus Permanen' : 'Delete Permanently')}
               </button>
             </div>
           </div>

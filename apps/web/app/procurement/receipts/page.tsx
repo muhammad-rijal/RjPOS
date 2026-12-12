@@ -662,7 +662,7 @@ export default function GoodsReceiptPage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder={locale === 'id' ? '🔍 Cari No GRN, PO, Supplier...' : '🔍 Search GRN #, PO #, Supplier...'}
+                placeholder={locale === 'id' ? 'Cari No GRN, PO, Supplier...' : 'Search GRN #, PO #, Supplier...'}
                 value={tableSearch}
                 onChange={(e) => {
                   setTableSearch(e.target.value);
@@ -672,7 +672,7 @@ export default function GoodsReceiptPage() {
               />
             </div>
             <button type="button" className="btn btn-secondary btn-sm" onClick={loadData} style={{ height: '34px' }}>
-              🔄 Refresh
+              Refresh
             </button>
           </div>
         </div>
@@ -720,7 +720,7 @@ export default function GoodsReceiptPage() {
                       <td>
                         {poNumber ? (
                           <span style={{ fontWeight: 700, color: 'var(--color-primary)', fontFamily: 'var(--font-mono)' }}>
-                            📄 {poNumber}
+                            {poNumber}
                           </span>
                         ) : (
                           <span style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>
@@ -802,7 +802,7 @@ export default function GoodsReceiptPage() {
         <div className="modal-card" style={{ maxWidth: '1120px', width: '96vw' }}>
           <div className="card-header">
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 800 }}>{locale === 'id' ? 'Penerimaan Barang (Goods Receipt / GRN)' : 'Goods Receipt (GRN)'}</h2>
+              <h2 style={{ fontSize: '18px', fontWeight: 700 }}>{locale === 'id' ? 'Penerimaan Barang (Goods Receipt / GRN)' : 'Goods Receipt (GRN)'}</h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                 Pilih referensi PO untuk memuat item pesanan dan alokasikan nomor lot serta tanggal kedaluwarsa.
               </p>
@@ -849,7 +849,7 @@ export default function GoodsReceiptPage() {
                   value={selectedPoId}
                   onChange={(val) => handlePoChange(val)}
                   placeholder="-- Pilih Purchase Order --"
-                  searchPlaceholder="🔍 Cari No. PO atau Supplier..."
+                  searchPlaceholder="Cari No. PO atau Supplier..."
                   required
                 />
               </div>
@@ -913,8 +913,8 @@ export default function GoodsReceiptPage() {
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>
                       Referensi PO Terpilih
                     </div>
-                    <div style={{ fontWeight: 800, fontSize: '14px', color: 'var(--brand-ocean)' }}>
-                      📄 {activePo.poNumber}
+                    <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--brand-ocean)' }}>
+                      {activePo.poNumber}
                     </div>
                     <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                       Tgl Order: {orderDateStr}
@@ -926,7 +926,7 @@ export default function GoodsReceiptPage() {
                       Supplier / Vendor
                     </div>
                     <div style={{ fontWeight: 600, fontSize: '13px' }}>
-                      🏢 {activePo.supplier?.name || 'Vendor'}
+                      {activePo.supplier?.name || 'Vendor'}
                     </div>
                     <div style={{ fontSize: '12px' }}>
                       Status: <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '1px 6px' }}>{activePo.status || 'SUBMITTED'}</span>
@@ -938,7 +938,7 @@ export default function GoodsReceiptPage() {
                       Gudang Tujuan PO
                     </div>
                     <div style={{ fontWeight: 600, fontSize: '13px' }}>
-                      📦 {targetWhName || 'Pilih di bawah'}
+                      {targetWhName || 'Pilih di bawah'}
                     </div>
                     <div style={{ fontSize: '11px', color: targetWhName ? 'var(--color-success)' : 'var(--text-muted)', fontWeight: 600 }}>
                       {targetWhName ? '✓ Otomatis terpilih di bawah' : 'Pilih gudang penerima'}
@@ -963,7 +963,7 @@ export default function GoodsReceiptPage() {
             {/* Lokasi Gudang Penerima */}
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
               <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span>📍</span> LOKASI GUDANG PENERIMA
+                LOKASI GUDANG PENERIMA
               </div>
               <div className="grid-2" style={{ gap: '16px', alignItems: 'center' }}>
                 <div>
@@ -981,9 +981,9 @@ export default function GoodsReceiptPage() {
                     minHeight: '38px',
                   }}>
                     <span style={{ fontWeight: 700, fontSize: '13px' }}>
-                      🏬 {outlets.find((o) => o.id === outletId)?.name || activeOutlet?.name || 'Outlet'}
+                      {outlets.find((o) => o.id === outletId)?.name || activeOutlet?.name || 'Outlet'}
                     </span>
-                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
                   </div>
                 </div>
 
@@ -994,13 +994,13 @@ export default function GoodsReceiptPage() {
                   <SearchableSelect
                     options={(outlets.find((o) => o.id === outletId)?.warehouses || []).map((w: any) => ({
                       value: w.id,
-                      label: `📦 ${w.name}`,
+                      label: `${w.name}`,
                       subLabel: w.code,
                     }))}
                     value={warehouseId}
                     onChange={(whId) => setWarehouseId(whId)}
                     placeholder="-- Pilih Gudang Penerima --"
-                    searchPlaceholder="🔍 Cari nama gudang..."
+                    searchPlaceholder="Cari nama gudang..."
                     disabled={!outletId}
                     required
                   />
@@ -1080,8 +1080,8 @@ export default function GoodsReceiptPage() {
                           badgeBg = 'rgba(239, 68, 68, 0.12)';
                           badgeBorder = 'rgba(239, 68, 68, 0.35)';
                           badgeText = locale === 'id'
-                            ? `⚠️ Melebihi PO (+${Math.abs(diffInPoUom)} ${displayPoUom})`
-                            : `⚠️ Over PO (+${Math.abs(diffInPoUom)} ${displayPoUom})`;
+                            ? `Melebihi PO (+${Math.abs(diffInPoUom)} ${displayPoUom})`
+                            : `Over PO (+${Math.abs(diffInPoUom)} ${displayPoUom})`;
                         }
 
                         return items.map(({ line, idx }, itemIndex) => {
@@ -1115,7 +1115,7 @@ export default function GoodsReceiptPage() {
                                         className="badge badge-sand"
                                         style={{ fontSize: '10px', padding: '1px 6px', fontWeight: 700 }}
                                       >
-                                        🏷️ {rowCount > 1 ? `${rowCount} Lots` : 'Lot-Tracked'}
+                                        {rowCount > 1 ? `${rowCount} Lots` : 'Lot-Tracked'}
                                       </span>
                                     ) : (
                                       <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '1px 5px' }}>
@@ -1160,7 +1160,7 @@ export default function GoodsReceiptPage() {
                                     whiteSpace: 'nowrap',
                                   }}
                                 >
-                                  <span style={{ fontWeight: 800, fontSize: '13px' }}>{baseLine.qtyOrdered}</span>{' '}
+                                  <span style={{ fontWeight: 700, fontSize: '13px' }}>{baseLine.qtyOrdered}</span>{' '}
                                   <span className="badge badge-neutral" style={{ fontSize: '11px' }}>{baseLine.poUomName || baseLine.uomName}</span>
                                 </td>
                               )}
@@ -1192,7 +1192,7 @@ export default function GoodsReceiptPage() {
                                       <span
                                         style={{
                                           fontSize: '10px',
-                                          fontWeight: 800,
+                                          fontWeight: 700,
                                           padding: '1px 6px',
                                           borderRadius: '4px',
                                           background: 'rgba(59, 130, 246, 0.12)',
@@ -1414,7 +1414,7 @@ export default function GoodsReceiptPage() {
                                         className="badge badge-sand"
                                         style={{ fontSize: '10px', padding: '2px 6px', fontWeight: 700 }}
                                       >
-                                        🏷️ {pRowSpan} Lots • Total: {totalGroupQty} {firstUom}
+                                        {pRowSpan} Lots • Total: {totalGroupQty} {firstUom}
                                       </span>
                                     </div>
                                   )}

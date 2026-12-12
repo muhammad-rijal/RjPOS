@@ -189,8 +189,8 @@ export default function ApAgingPage() {
       {/* Header Banner */}
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-            <span>📑</span> {locale === 'id' ? 'Matriks Umur Hutang Dagang (AP Aging)' : 'Accounts Payable (AP) Aging Matrix'}
+          <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+            {locale === 'id' ? 'Matriks Umur Hutang Dagang (AP Aging)' : 'Accounts Payable (AP) Aging Matrix'}
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '12px', margin: '2px 0 0' }}>
             {locale === 'id'
@@ -200,10 +200,10 @@ export default function ApAgingPage() {
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <Link href="/procurement/bills" className="btn btn-secondary btn-sm">
-            🧾 {locale === 'id' ? 'Tagihan Supplier (Bills)' : 'Vendor Bills'} →
+            {locale === 'id' ? 'Tagihan Supplier (Bills)' : 'Vendor Bills'} →
           </Link>
           <Link href="/procurement/payments" className="btn btn-secondary btn-sm">
-            💳 {locale === 'id' ? 'Pembayaran Hutang (AP)' : 'AP Payments'} →
+            {locale === 'id' ? 'Pembayaran Hutang (AP)' : 'AP Payments'} →
           </Link>
         </div>
       </div>
@@ -217,11 +217,11 @@ export default function ApAgingPage() {
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
               {locale === 'id' ? 'Total Hutang Terbuka (AP)' : 'Total Outstanding Payables'}
             </div>
-            <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+            <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
               {formatCurrency(summary.totalOutstanding)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              🏢 {agingData?.suppliers?.length || 0} {locale === 'id' ? 'Supplier Berhutang' : 'Suppliers with Open Payables'}
+              {agingData?.suppliers?.length || 0} {locale === 'id' ? 'Supplier Berhutang' : 'Suppliers with Open Payables'}
             </div>
           </div>
 
@@ -273,7 +273,7 @@ export default function ApAgingPage() {
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-danger)' }} />
               {locale === 'id' ? '>90 Hari (Kritis)' : '>90 Days (Critical)'}
             </div>
-            <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--color-danger)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
               {formatCurrency(summary.bucketOver90)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--color-danger)', fontWeight: 600 }}>
@@ -359,7 +359,7 @@ export default function ApAgingPage() {
                   setCurrentPage(1);
                 }}
               >
-                🚨 &gt;90 {locale === 'id' ? 'Hari' : 'Days'}
+                &gt;90 {locale === 'id' ? 'Hari' : 'Days'}
               </button>
               <button
                 type="button"
@@ -369,7 +369,7 @@ export default function ApAgingPage() {
                   setCurrentPage(1);
                 }}
               >
-                ⚠️ 31-90 {locale === 'id' ? 'Hari' : 'Days'}
+                31-90 {locale === 'id' ? 'Hari' : 'Days'}
               </button>
               <button
                 type="button"
@@ -379,17 +379,17 @@ export default function ApAgingPage() {
                   setCurrentPage(1);
                 }}
               >
-                ✅ {locale === 'id' ? 'Lancar' : 'Current'}
+                {locale === 'id' ? 'Lancar' : 'Current'}
               </button>
             </div>
           </div>
 
           <div style={{ display: 'flex', gap: '8px' }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={handleExportCsv}>
-              📥 {locale === 'id' ? 'Ekspor CSV' : 'Export CSV'}
+              {locale === 'id' ? 'Ekspor CSV' : 'Export CSV'}
             </button>
             <button type="button" className="btn btn-primary btn-sm" onClick={loadAging}>
-              🔄 {locale === 'id' ? 'Segarkan' : 'Refresh'}
+              {locale === 'id' ? 'Segarkan' : 'Refresh'}
             </button>
           </div>
         </div>
@@ -414,7 +414,7 @@ export default function ApAgingPage() {
                 <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'right', color: 'var(--color-danger)' }}>
                   {locale === 'id' ? '>90 Hari (Kritis)' : '>90d (Critical)'}
                 </th>
-                <th style={{ padding: '10px 14px', fontWeight: 800, textAlign: 'right', color: 'var(--brand-ocean)' }}>
+                <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'right', color: 'var(--brand-ocean)' }}>
                   {locale === 'id' ? 'Total Hutang' : 'Total Outstanding'}
                 </th>
                 <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'center' }}>
@@ -426,7 +426,7 @@ export default function ApAgingPage() {
               {loading ? (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                    ⏳ {locale === 'id' ? 'Memuat matriks umur hutang supplier...' : 'Loading AP aging matrix...'}
+                    {locale === 'id' ? 'Memuat matriks umur hutang supplier...' : 'Loading AP aging matrix...'}
                   </td>
                 </tr>
               ) : paginatedSuppliers.length === 0 ? (
@@ -450,7 +450,7 @@ export default function ApAgingPage() {
                         <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>{row.supplier.name}</div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', gap: '8px', marginTop: '2px' }}>
                           <span style={{ fontFamily: 'var(--font-mono)' }}>{row.supplier.code}</span>
-                          {row.supplier.phone && <span>📞 {row.supplier.phone}</span>}
+                          {row.supplier.phone && <span>{row.supplier.phone}</span>}
                         </div>
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: row.current > 0 ? 'var(--text-main)' : 'var(--text-muted)' }}>
@@ -471,7 +471,7 @@ export default function ApAgingPage() {
                           '-'
                         )}
                       </td>
-                      <td style={{ padding: '12px 14px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                      <td style={{ padding: '12px 14px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                         {formatCurrency(row.totalOutstanding)}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
@@ -482,14 +482,14 @@ export default function ApAgingPage() {
                             onClick={() => openStatement(row.supplier.id)}
                             title={locale === 'id' ? 'Buka Rekening Koran Supplier' : 'Open Supplier Statement of Account'}
                           >
-                            📄 {locale === 'id' ? 'Rekening Koran' : 'Statement'}
+                            {locale === 'id' ? 'Rekening Koran' : 'Statement'}
                           </button>
                           <Link
                             href={`/procurement/payments?supplierId=${row.supplier.id}`}
                             className="btn btn-primary btn-xs"
                             title={locale === 'id' ? 'Bayar Hutang Supplier' : 'Pay Supplier Debt'}
                           >
-                            💳 {locale === 'id' ? 'Bayar' : 'Pay'}
+                            {locale === 'id' ? 'Bayar' : 'Pay'}
                           </Link>
                         </div>
                       </td>
@@ -523,8 +523,8 @@ export default function ApAgingPage() {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span>📑</span> {locale === 'id' ? 'Rekening Koran Hutang Supplier (Statement of Account)' : 'Supplier Statement of Account'}
+            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {locale === 'id' ? 'Rekening Koran Hutang Supplier (Statement of Account)' : 'Supplier Statement of Account'}
             </h3>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStatementModalOpen(false)}>
               ✕
@@ -534,7 +534,7 @@ export default function ApAgingPage() {
           <div className="modal-body" style={{ padding: '20px' }}>
                 {loadingStatement ? (
                   <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                    ⏳ {locale === 'id' ? 'Menyiapkan rekening koran...' : 'Preparing statement...'}
+                    {locale === 'id' ? 'Menyiapkan rekening koran...' : 'Preparing statement...'}
                   </div>
                 ) : !statementData ? (
                   <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-danger)' }}>
@@ -548,7 +548,7 @@ export default function ApAgingPage() {
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
                           {locale === 'id' ? 'Informasi Supplier' : 'Supplier Details'}
                         </div>
-                        <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-main)', marginTop: '2px' }}>
+                        <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
                           {statementData.supplier?.name}
                         </div>
                         <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -560,7 +560,7 @@ export default function ApAgingPage() {
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
                           {locale === 'id' ? 'Total Sisa Hutang' : 'Ending Payable Balance'}
                         </div>
-                        <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+                        <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
                           {formatCurrency(statementData.summary?.endingPayableBalance)}
                         </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -632,7 +632,7 @@ export default function ApAgingPage() {
 
           <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '12px 20px', borderTop: '1px solid var(--border-subtle)' }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={handlePrintStatement}>
-              🖨️ {locale === 'id' ? 'Cetak Rekening Koran' : 'Print Statement'}
+              {locale === 'id' ? 'Cetak Rekening Koran' : 'Print Statement'}
             </button>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setStatementModalOpen(false)}>
               {locale === 'id' ? 'Tutup' : 'Close'}

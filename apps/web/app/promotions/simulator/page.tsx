@@ -282,8 +282,8 @@ export default function PromotionSimulatorPage() {
               &larr; Kembali ke Daftar Promosi
             </Link>
           </div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>🧪</span> {t('simulator.title')}
+          <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', marginTop: '6px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {t('simulator.title')}
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
             {t('simulator.subtitle')}
@@ -303,14 +303,14 @@ export default function PromotionSimulatorPage() {
           {/* 1. Environment Settings Card */}
           <div className="card" style={{ marginBottom: '16px', padding: '16px' }}>
             <h3 style={{ fontSize: '15px', fontWeight: 700, marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--brand-ocean)' }}>
-              <span>⚙️</span> {t('simulator.testSettings')}
+              {t('simulator.testSettings')}
             </h3>
 
             <div className="grid-2" style={{ gap: '12px', marginBottom: '12px' }}>
               <div className="form-group">
                 <label className="form-label">{t('simulator.outlet')}</label>
                 <SearchableSelect
-                  options={outlets.map((o) => ({ value: o.id, label: `🏬 ${o.name}` }))}
+                  options={outlets.map((o) => ({ value: o.id, label: `${o.name}` }))}
                   value={outletId}
                   onChange={(val) => setOutletId(val)}
                   placeholder="-- Pilih Outlet --"
@@ -320,7 +320,7 @@ export default function PromotionSimulatorPage() {
               <div className="form-group">
                 <label className="form-label">{t('simulator.channel')}</label>
                 <SearchableSelect
-                  options={salesChannels.map((c) => ({ value: c.id, label: `🛍️ ${c.name}` }))}
+                  options={salesChannels.map((c) => ({ value: c.id, label: `${c.name}` }))}
                   value={salesChannelId}
                   onChange={(val) => setSalesChannelId(val)}
                   placeholder="-- Pilih Channel --"
@@ -334,7 +334,7 @@ export default function PromotionSimulatorPage() {
                 <SearchableSelect
                   options={customers.map((c) => ({
                     value: c.id,
-                    label: `👤 ${c.name}`,
+                    label: `${c.name}`,
                     subLabel: c.phone || c.email || undefined,
                   }))}
                   value={customerId}
@@ -354,7 +354,7 @@ export default function PromotionSimulatorPage() {
                 <SearchableSelect
                   options={[
                     { value: '', label: locale === 'id' ? 'Non-Member (Umum)' : 'Non-Member (Standard)' },
-                    ...memberTiers.map((tier) => ({ value: tier.id, label: `⭐ ${tier.name}` })),
+                    ...memberTiers.map((tier) => ({ value: tier.id, label: `${tier.name}` })),
                   ]}
                   value={memberTierId}
                   onChange={(val) => setMemberTierId(val)}
@@ -380,7 +380,7 @@ export default function PromotionSimulatorPage() {
           <div className="card" style={{ padding: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <h3 style={{ fontSize: '15px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--brand-ocean)' }}>
-                <span>🛒</span> {t('simulator.cartItems')}
+                {t('simulator.cartItems')}
               </h3>
               <span className="badge badge-neutral" style={{ fontSize: '11px' }}>
                 {cartLines.length} {locale === 'id' ? 'Item' : 'Items'}
@@ -464,7 +464,7 @@ export default function PromotionSimulatorPage() {
                               {matchingLineDisc && lineDiscount > 0 && (
                                 <div style={{ marginTop: '4px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                   <span className="badge badge-success" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                                    🏷️ {matchingLineDisc.promotionCode}: {matchingLineDisc.promotionName}
+                                    {matchingLineDisc.promotionCode}: {matchingLineDisc.promotionName}
                                   </span>
                                 </div>
                               )}
@@ -539,7 +539,7 @@ export default function PromotionSimulatorPage() {
             {/* Cart Gross Subtotal */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
               <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>{locale === 'id' ? 'Subtotal Kotor Keranjang:' : 'Gross Cart Subtotal:'}</span>
-              <span style={{ fontSize: '16px', fontWeight: 800 }}>Rp {cartGrossTotal.toLocaleString('id-ID')}</span>
+              <span style={{ fontSize: '16px', fontWeight: 700 }}>Rp {cartGrossTotal.toLocaleString('id-ID')}</span>
             </div>
 
             <button
@@ -549,7 +549,7 @@ export default function PromotionSimulatorPage() {
               disabled={isSimulating || cartLines.length === 0}
               style={{ width: '100%', marginTop: '14px', height: '42px', fontSize: '14px', fontWeight: 700 }}
             >
-              {isSimulating ? (locale === 'id' ? 'Sedang Mengevaluasi Aturan...' : 'Evaluating Rules...') : '⚡ ' + t('simulator.runSimulation')}
+              {isSimulating ? (locale === 'id' ? 'Sedang Mengevaluasi Aturan...' : 'Evaluating Rules...') : '' + t('simulator.runSimulation')}
             </button>
           </div>
         </div>
@@ -558,7 +558,7 @@ export default function PromotionSimulatorPage() {
         <div>
           <div className="card" style={{ padding: '16px' }}>
             <h3 style={{ fontSize: '15px', fontWeight: 700, marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--brand-ocean)' }}>
-              <span>📊</span> {t('simulator.results')}
+              {t('simulator.results')}
             </h3>
 
             {!simResult ? (
@@ -576,7 +576,7 @@ export default function PromotionSimulatorPage() {
                 {/* Structured Bill Breakdown Box */}
                 <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
                   <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)', marginBottom: '10px' }}>
-                    {locale === 'id' ? '🧾 Rincian Perhitungan Nota' : '🧾 Receipt Calculation Breakdown'}
+                    {locale === 'id' ? 'Rincian Perhitungan Nota' : 'Receipt Calculation Breakdown'}
                   </div>
 
                   {/* 1. Subtotal Kotor */}
@@ -588,7 +588,7 @@ export default function PromotionSimulatorPage() {
                   {/* 2. Total Diskon Item Produk */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '13px', color: 'var(--color-success)' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span>🏷️</span> {t('bill.itemDiscounts')} ({simResult.lineDiscounts?.length || 0} {locale === 'id' ? 'item' : 'items'}):
+                      {t('bill.itemDiscounts')} ({simResult.lineDiscounts?.length || 0} {locale === 'id' ? 'item' : 'items'}):
                     </span>
                     <span style={{ fontWeight: 700 }}>
                       - Rp {(simResult.totalLineDiscount || (simResult.lineDiscounts?.reduce((s, l) => s + l.discountAmount, 0) || 0)).toLocaleString('id-ID')}
@@ -599,7 +599,7 @@ export default function PromotionSimulatorPage() {
                   {(simResult.totalHeaderDiscount || (simResult.headerDiscounts && simResult.headerDiscounts.length > 0)) ? (
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '13px', color: 'var(--brand-ocean)' }}>
                       <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <span>🎟️</span> {t('bill.voucherDiscount')}:
+                        {t('bill.voucherDiscount')}:
                       </span>
                       <span style={{ fontWeight: 700 }}>
                         - Rp {(simResult.totalHeaderDiscount || (simResult.headerDiscounts?.reduce((s, h) => s + h.discountAmount, 0) || 0)).toLocaleString('id-ID')}
@@ -608,13 +608,13 @@ export default function PromotionSimulatorPage() {
                   ) : null}
 
                   {/* 4. Total Semua Potongan Hemat */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', background: 'var(--color-primary-subtle)', borderRadius: 'var(--radius-sm)', margin: '10px 0', fontSize: '13px', color: 'var(--color-success)', fontWeight: 800 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', background: 'var(--color-primary-subtle)', borderRadius: 'var(--radius-sm)', margin: '10px 0', fontSize: '13px', color: 'var(--color-success)', fontWeight: 700 }}>
                     <span>✓ {t('bill.totalSavings')}:</span>
                     <span>- Rp {activeTotalDiscount.toLocaleString('id-ID')}</span>
                   </div>
 
                   {/* 5. Grand Total Akhir */}
-                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '10px', borderTop: '2px dashed var(--border-subtle)', fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '10px', borderTop: '2px dashed var(--border-subtle)', fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                     <span>{t('bill.grandTotal')}:</span>
                     <span>Rp {activeFinalTotal.toLocaleString('id-ID')}</span>
                   </div>
@@ -671,13 +671,13 @@ export default function PromotionSimulatorPage() {
                                 </span>
                                 {promo.voucherCode && (
                                   <span className="badge badge-primary" style={{ fontFamily: 'var(--font-mono)', fontSize: '10px' }}>
-                                    🎟️ {promo.voucherCode}
+                                    {promo.voucherCode}
                                   </span>
                                 )}
                               </div>
                             </div>
                             <div style={{ textAlign: 'right', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                              <div style={{ fontSize: '14px', fontWeight: 800, color: 'var(--color-success)' }}>
+                              <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-success)' }}>
                                 - Rp {promo.discountAmount.toLocaleString('id-ID')}
                               </div>
                               <button
@@ -707,7 +707,7 @@ export default function PromotionSimulatorPage() {
                 {simResult.eligiblePromotions && simResult.eligiblePromotions.length > 0 && (
                   <div style={{ marginBottom: '16px' }}>
                     <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span>💡</span> {locale === 'id' ? 'Kandidat Promo Memenuhi Syarat' : 'Eligible Candidate Promotions'} ({simResult.eligiblePromotions.length})
+                      {locale === 'id' ? 'Kandidat Promo Memenuhi Syarat' : 'Eligible Candidate Promotions'} ({simResult.eligiblePromotions.length})
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                       {simResult.eligiblePromotions.map((cand: any) => {
@@ -788,7 +788,7 @@ export default function PromotionSimulatorPage() {
                               </span>
                             </div>
                             <div style={{ fontSize: '11px', color: 'var(--color-danger)', marginTop: '4px' }}>
-                              ⛔ <em>{reason}</em>
+                              <em>{reason}</em>
                             </div>
                           </div>
                         );

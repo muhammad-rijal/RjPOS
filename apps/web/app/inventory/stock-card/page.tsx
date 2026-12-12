@@ -305,7 +305,7 @@ export default function StockCardPage() {
             className="btn btn-primary"
             title="Sinkronisasi & Rekalkulasi Saldo Stok dari Buku Besar Ledger Mutasi (Single Source of Truth)"
           >
-            <span>{recalculating ? (locale === 'id' ? '🔄 Menyinkronkan...' : '🔄 Syncing...') : (locale === 'id' ? '⚡ Sinkronisasi Saldo' : '⚡ Sync Balances')}</span>
+            <span>{recalculating ? (locale === 'id' ? 'Menyinkronkan...' : 'Syncing...') : (locale === 'id' ? 'Sinkronisasi Saldo' : 'Sync Balances')}</span>
           </button>
           <button
             type="button"
@@ -397,7 +397,7 @@ export default function StockCardPage() {
                   .filter((w) => !selectedOutletId || !w.outletId || w.outletId === selectedOutletId)
                   .map((w: any) => ({
                     value: w.id,
-                    label: `📦 ${w.name}`,
+                    label: `${w.name}`,
                     subLabel: w.code,
                   })),
               ]}
@@ -456,7 +456,7 @@ export default function StockCardPage() {
                 <th style={{ textAlign: 'right', color: 'var(--color-success)' }}>{locale === 'id' ? '+ Masuk' : '+ Inflow'}</th>
                 <th style={{ textAlign: 'right', color: 'var(--color-danger)' }}>{locale === 'id' ? '- Keluar' : '- Outflow'}</th>
                 <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Penyesuaian' : 'Adjustment'}</th>
-                <th style={{ textAlign: 'right', fontWeight: 800 }}>{locale === 'id' ? 'Stok Akhir' : 'Ending Stock'} ({new Date(endDate).toLocaleDateString(currencyLocale)})</th>
+                <th style={{ textAlign: 'right', fontWeight: 700 }}>{locale === 'id' ? 'Stok Akhir' : 'Ending Stock'} ({new Date(endDate).toLocaleDateString(currencyLocale)})</th>
                 <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'HPP (Avg Cost)' : 'COGS (Avg Cost)'}</th>
                 <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Valuasi' : 'Total Valuation'}</th>
                 <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Buku Besar' : 'Ledger'}</th>
@@ -512,7 +512,7 @@ export default function StockCardPage() {
                                     fontWeight: 700,
                                   }}
                                 >
-                                  🧩 {item.variants!.length} Varian
+                                  {item.variants!.length} Varian
                                 </span>
                               )}
                             </div>
@@ -556,7 +556,7 @@ export default function StockCardPage() {
                               className="btn btn-secondary btn-xs"
                               title={locale === 'id' ? 'Lihat histori kronologis buku besar kartu stok produk ini' : 'View chronological ledger history for this product'}
                             >
-                              📖 {locale === 'id' ? 'Ledger' : 'Ledger'}
+                              {locale === 'id' ? 'Ledger' : 'Ledger'}
                             </button>
                           </td>
                         </tr>
@@ -569,7 +569,6 @@ export default function StockCardPage() {
                               <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden' }}>
                                 <div style={{ padding: '8px 12px', backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-subtle)', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                    <span>🧩</span>
                                     <span>{locale === 'id' ? `Rincian Kartu Stok Varian (${item.name}):` : `Variant Stock Card Breakdown (${item.name}):`}</span>
                                   </div>
                                   <span style={{ fontSize: '11px', fontWeight: 500, color: 'var(--text-muted)' }}>
@@ -597,7 +596,7 @@ export default function StockCardPage() {
                                       <tr style={{ borderBottom: '1px dashed var(--border-subtle)', background: 'rgba(234, 179, 8, 0.04)' }}>
                                         <td style={{ padding: '8px 12px', fontWeight: 600 }}>
                                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                            <span className="badge badge-warning" style={{ fontSize: '10px' }}>📦 Saldo Induk (Non-Varian)</span>
+                                            <span className="badge badge-warning" style={{ fontSize: '10px' }}>Saldo Induk (Non-Varian)</span>
                                             <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                                               {locale === 'id' ? '(Mutasi tanpa spesifikasi varian)' : '(Mutations without variant specification)'}
                                             </span>
@@ -634,7 +633,7 @@ export default function StockCardPage() {
                                             className="btn btn-secondary btn-xs"
                                             title="Buku besar mutasi non-varian"
                                           >
-                                            📖 Ledger
+                                            Ledger
                                           </button>
                                         </td>
                                       </tr>
@@ -645,7 +644,7 @@ export default function StockCardPage() {
                                       <tr key={v.variantId} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
                                         <td style={{ padding: '8px 12px', fontWeight: 600 }}>
                                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                            <span>🧩 {v.variantName}</span>
+                                            <span>{v.variantName}</span>
                                             {v.isActive === false && (
                                               <span
                                                 className="badge badge-neutral"
@@ -658,14 +657,14 @@ export default function StockCardPage() {
                                                 }}
                                                 title="Varian dinonaktifkan, tetap ditampilkan karena memiliki riwayat mutasi / saldo stok"
                                               >
-                                                🔒 Non-Aktif
+                                                Non-Aktif
                                               </span>
                                             )}
                                           </div>
                                         </td>
                                         <td style={{ padding: '8px 12px', fontFamily: 'monospace', color: 'var(--brand-ocean)' }}>
                                           <div>{v.sku}</div>
-                                          {v.barcode && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>🏷️ {v.barcode}</div>}
+                                          {v.barcode && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{v.barcode}</div>}
                                         </td>
                                         <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 600 }}>
                                           {v.beginningStock.toLocaleString(currencyLocale)}
@@ -695,7 +694,7 @@ export default function StockCardPage() {
                                             className="btn btn-secondary btn-xs"
                                             title={`Buku besar mutasi ${v.variantName}`}
                                           >
-                                            📖 Ledger
+                                            Ledger
                                           </button>
                                         </td>
                                       </tr>
@@ -797,7 +796,7 @@ export default function StockCardPage() {
                   className={`btn btn-xs ${!selectedVariantForLedger ? 'btn-primary' : 'btn-secondary'}`}
                   style={{ borderRadius: '20px' }}
                 >
-                  🌐 {locale === 'id' ? 'Semua Mutasi Produk' : 'All Product Movements'}
+                  {locale === 'id' ? 'Semua Mutasi Produk' : 'All Product Movements'}
                 </button>
                 {drilldownProduct.parentSummary?.hasMovements && (
                   <button
@@ -809,7 +808,7 @@ export default function StockCardPage() {
                     className={`btn btn-xs ${selectedVariantForLedger?.id === 'PARENT_ONLY' ? 'btn-primary' : 'btn-secondary'}`}
                     style={{ borderRadius: '20px' }}
                   >
-                    📦 Saldo Induk
+                    Saldo Induk
                   </button>
                 )}
                 {drilldownProduct.variants?.map((v) => {
@@ -825,7 +824,7 @@ export default function StockCardPage() {
                       className={`btn btn-xs ${isSelected ? 'btn-primary' : 'btn-secondary'}`}
                       style={{ borderRadius: '20px' }}
                     >
-                      🧩 {v.variantName}
+                      {v.variantName}
                     </button>
                   );
                 })}
@@ -862,7 +861,7 @@ export default function StockCardPage() {
                     <div style={{ fontSize: '11px', color: 'var(--brand-ocean)' }}>
                       {locale === 'id' ? 'Stok Akhir' : 'Ending Stock'} ({new Date(endDate).toLocaleDateString(currencyLocale)})
                     </div>
-                    <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--brand-ocean)' }}>{ledgerSummary.endingStock.toLocaleString(currencyLocale)} {drilldownProduct.uomName}</div>
+                    <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--brand-ocean)' }}>{ledgerSummary.endingStock.toLocaleString(currencyLocale)} {drilldownProduct.uomName}</div>
                   </div>
                 </div>
 
@@ -898,7 +897,7 @@ export default function StockCardPage() {
                             </span>
                           </td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>-</td>
-                          <td style={{ textAlign: 'right', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                             {ledgerSummary.beginningStock}
                           </td>
                           <td style={{ textAlign: 'right', color: 'var(--text-muted)' }}>-</td>
@@ -927,7 +926,7 @@ export default function StockCardPage() {
                               {e.variantName && (
                                 <div style={{ marginTop: '2px' }}>
                                   <span className="badge badge-brand" style={{ fontSize: '10px', padding: '1px 6px' }}>
-                                    🧩 {e.variantName}
+                                    {e.variantName}
                                   </span>
                                 </div>
                               )}
@@ -977,7 +976,7 @@ export default function StockCardPage() {
       {/* Confirmation Modal for Recalculate/Sync Balances */}
       <ConfirmationModal
         isOpen={confirmSyncOpen}
-        title={locale === 'id' ? '⚡ Konfirmasi Sinkronisasi Saldo Stok' : '⚡ Confirm Stock Balance Synchronization'}
+        title={locale === 'id' ? 'Konfirmasi Sinkronisasi Saldo Stok' : 'Confirm Stock Balance Synchronization'}
         message={
           locale === 'id'
             ? 'Sistem akan menghitung ulang seluruh saldo fisik inventaris berdasarkan buku besar mutasi stok (Single Source of Truth). Proses ini aman dan memastikan integritas data stok. Lanjutkan?'

@@ -126,7 +126,7 @@ export default function RestaurantWasteLogsPage() {
       <div className="page-header-container">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <h1 className="page-title">{locale === 'id' ? '🗑️ Buku Kerugian Limbah Dapur (Food Waste Log)' : '🗑️ Kitchen Food Waste & Spoilage Log'}</h1>
+            <h1 className="page-title">{locale === 'id' ? 'Buku Kerugian Limbah Dapur (Food Waste Log)' : 'Kitchen Food Waste & Spoilage Log'}</h1>
             <span
               style={{
                 fontSize: '11px',
@@ -158,7 +158,7 @@ export default function RestaurantWasteLogsPage() {
             <option value="">{locale === 'id' ? 'Semua Cabang Restoran' : 'All Restaurant Outlets'}</option>
             {outlets.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.outletType === 'RESTAURANT' ? '🍽️ ' : '🏪 '}
+                {o.outletType === 'RESTAURANT' ? '' : ''}
                 {o.code} - {o.name}
               </option>
             ))}
@@ -170,7 +170,7 @@ export default function RestaurantWasteLogsPage() {
             onClick={() => router.push('/restaurant/kds')}
             title={locale === 'id' ? 'Buka Layar Dapur' : 'Open Kitchen Screen'}
           >
-            📺 {locale === 'id' ? 'Layar Dapur (KDS)' : 'Kitchen Display (KDS)'}
+            {locale === 'id' ? 'Layar Dapur (KDS)' : 'Kitchen Display (KDS)'}
           </button>
         </div>
       </div>
@@ -187,7 +187,7 @@ export default function RestaurantWasteLogsPage() {
           <div style={{ fontSize: '11px', fontWeight: 700, color: '#dc2626' }}>
             {locale === 'id' ? 'TOTAL KERUGIAN FINANSIAL (HPP)' : 'TOTAL FINANCIAL LOSS (COGS)'}
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '4px', color: '#dc2626' }}>
+          <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '4px', color: '#dc2626' }}>
             Rp {summary.totalWasteCost.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
@@ -199,7 +199,7 @@ export default function RestaurantWasteLogsPage() {
           <div style={{ fontSize: '11px', fontWeight: 700, color: '#d97706' }}>
             {locale === 'id' ? 'TOTAL KUANTITAS MAKANAN DIBUANG' : 'TOTAL QUANTITY WASTED'}
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '4px', color: '#d97706' }}>
+          <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '4px', color: '#d97706' }}>
             {summary.totalWasteQty.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')} {locale === 'id' ? 'Porsi' : 'Portions'}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
@@ -211,7 +211,7 @@ export default function RestaurantWasteLogsPage() {
           <div style={{ fontSize: '11px', fontWeight: 700, color: '#2563eb' }}>
             {locale === 'id' ? 'TOTAL KEJADIAN PEMBUANGAN' : 'TOTAL WASTE INCIDENTS'}
           </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, marginTop: '4px', color: '#2563eb' }}>
+          <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '4px', color: '#2563eb' }}>
             {summary.totalRecords} {locale === 'id' ? 'Insiden' : 'Incidents'}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
@@ -247,7 +247,7 @@ export default function RestaurantWasteLogsPage() {
           className="btn btn-secondary btn-sm"
           onClick={() => fetchWasteLogs(selectedOutletId)}
         >
-          🔄 {locale === 'id' ? 'Segarkan Data' : 'Refresh'}
+          {locale === 'id' ? 'Segarkan Data' : 'Refresh'}
         </button>
       </div>
 
@@ -293,7 +293,7 @@ export default function RestaurantWasteLogsPage() {
                           })}
                         </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-                          ⏰ {logDate.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+                          {logDate.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                         </div>
                         {log.salesOrderId && (
                           <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--brand-ocean)', marginTop: '2px' }}>
@@ -302,7 +302,7 @@ export default function RestaurantWasteLogsPage() {
                         )}
                       </td>
                       <td>
-                        <div style={{ fontWeight: 800 }}>{log.product?.name || 'Menu Restoran'}</div>
+                        <div style={{ fontWeight: 700 }}>{log.product?.name || 'Menu Restoran'}</div>
                         <div style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
                           SKU: {log.product?.sku || '-'}
                         </div>
@@ -313,11 +313,11 @@ export default function RestaurantWasteLogsPage() {
                           {log.warehouse?.name || 'Gudang Dapur'}
                         </div>
                       </td>
-                      <td style={{ textAlign: 'center', fontWeight: 800, color: '#dc2626' }}>
+                      <td style={{ textAlign: 'center', fontWeight: 700, color: '#dc2626' }}>
                         {log.quantity} {log.product?.baseUom?.code || log.product?.baseUom?.name || 'Porsi'}
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        <div style={{ fontWeight: 800, color: '#dc2626' }}>
+                        <div style={{ fontWeight: 700, color: '#dc2626' }}>
                           Rp {log.totalCost.toLocaleString('id-ID')}
                         </div>
                         <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>
@@ -336,7 +336,7 @@ export default function RestaurantWasteLogsPage() {
                             color: '#dc2626',
                           }}
                         >
-                          💬 {log.reason}
+                          {log.reason}
                         </div>
                       </td>
                       <td>

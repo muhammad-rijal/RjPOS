@@ -296,8 +296,7 @@ export function VoucherManagementModal({
         >
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '20px' }}>🎟️</span>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
                 {isUniqueSerials
                   ? (isId ? 'Manajemen Nomor Voucher & Cetak Kartu' : 'Voucher Serial Numbers & Card Printing')
                   : (isId ? 'Desain Template Kartu & Cetak Voucher' : 'Voucher Card Template & Printing')}
@@ -314,7 +313,7 @@ export function VoucherManagementModal({
                   <span
                     style={{
                       fontFamily: "'Courier New', Courier, monospace",
-                      fontWeight: 800,
+                      fontWeight: 700,
                       backgroundColor: 'var(--bg-surface)',
                       padding: '2px 8px',
                       borderRadius: '4px',
@@ -358,7 +357,7 @@ export function VoucherManagementModal({
               className={`btn btn-sm ${activeTab === 'LIST' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setActiveTab('LIST')}
             >
-              📋 {isId ? 'Daftar Nomor Voucher' : 'Serial Codes List'} ({counts.total})
+              {isId ? 'Daftar Nomor Voucher' : 'Serial Codes List'} ({counts.total})
             </button>
           )}
           <button
@@ -366,7 +365,7 @@ export function VoucherManagementModal({
             className={`btn btn-sm ${activeTab === 'DESIGN' ? 'btn-primary' : 'btn-ghost'}`}
             onClick={() => setActiveTab('DESIGN')}
           >
-            🎨 {isId ? 'Desain Template Kartu' : 'Card Template Design'}
+            {isId ? 'Desain Template Kartu' : 'Card Template Design'}
           </button>
           <button
             type="button"
@@ -379,7 +378,7 @@ export function VoucherManagementModal({
               }
             }}
           >
-            🖨️ {isId ? 'Cetak Voucher Fisik' : 'Print Voucher Cards'}
+            {isId ? 'Cetak Voucher Fisik' : 'Print Voucher Cards'}
           </button>
         </div>
 
@@ -406,7 +405,7 @@ export function VoucherManagementModal({
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
                   {isId ? 'TOTAL DITERBITKAN' : 'TOTAL ISSUED'}
                 </div>
-                <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-main)', marginTop: '2px' }}>
+                <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
                   {counts.total}
                 </div>
               </div>
@@ -420,9 +419,9 @@ export function VoucherManagementModal({
                 }}
               >
                 <div style={{ fontSize: '11px', color: '#16a34a', fontWeight: 700 }}>
-                  {isId ? '🟢 BELUM DIGUNAKAN (TERSEDIA)' : '🟢 UNUSED (AVAILABLE)'}
+                  {isId ? 'BELUM DIGUNAKAN (TERSEDIA)' : 'UNUSED (AVAILABLE)'}
                 </div>
-                <div style={{ fontSize: '22px', fontWeight: 800, color: '#16a34a', marginTop: '2px' }}>
+                <div style={{ fontSize: '22px', fontWeight: 700, color: '#16a34a', marginTop: '2px' }}>
                   {counts.available}
                 </div>
               </div>
@@ -436,9 +435,9 @@ export function VoucherManagementModal({
                 }}
               >
                 <div style={{ fontSize: '11px', color: '#dc2626', fontWeight: 700 }}>
-                  {isId ? '🔴 SUDAH DIREDEEM (TERPAKAI)' : '🔴 REDEEMED (USED)'}
+                  {isId ? 'SUDAH DIREDEEM (TERPAKAI)' : 'REDEEMED (USED)'}
                 </div>
-                <div style={{ fontSize: '22px', fontWeight: 800, color: '#dc2626', marginTop: '2px' }}>
+                <div style={{ fontSize: '22px', fontWeight: 700, color: '#dc2626', marginTop: '2px' }}>
                   {counts.redeemed}
                 </div>
               </div>
@@ -454,7 +453,7 @@ export function VoucherManagementModal({
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
                   {isId ? 'DIBATALKAN (VOID)' : 'VOIDED'}
                 </div>
-                <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-muted)', marginTop: '2px' }}>
+                <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-muted)', marginTop: '2px' }}>
                   {counts.void}
                 </div>
               </div>
@@ -476,7 +475,7 @@ export function VoucherManagementModal({
                   <input
                     type="text"
                     className="form-input"
-                    placeholder={isId ? '🔍 Cari nomor voucher...' : '🔍 Search voucher code...'}
+                    placeholder={isId ? 'Cari nomor voucher...' : 'Search voucher code...'}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     style={{ width: '220px', height: '34px', fontSize: '13px' }}
@@ -496,9 +495,9 @@ export function VoucherManagementModal({
                   style={{ width: '170px', height: '34px', fontSize: '13px' }}
                 >
                   <option value="ALL">{isId ? 'Semua Status' : 'All Statuses'}</option>
-                  <option value="AVAILABLE">{isId ? '🟢 Belum Digunakan' : '🟢 Unused (Available)'}</option>
-                  <option value="REDEEMED">{isId ? '🔴 Sudah Diredeem' : '🔴 Redeemed'}</option>
-                  <option value="VOID">{isId ? '⚪ Dibatalkan (Void)' : '⚪ Voided'}</option>
+                  <option value="AVAILABLE">{isId ? 'Belum Digunakan' : 'Unused (Available)'}</option>
+                  <option value="REDEEMED">{isId ? 'Sudah Diredeem' : 'Redeemed'}</option>
+                  <option value="VOID">{isId ? 'Dibatalkan (Void)' : 'Voided'}</option>
                 </select>
               </div>
 
@@ -509,7 +508,7 @@ export function VoucherManagementModal({
                   className="btn btn-primary btn-sm"
                   style={{ height: '34px', fontWeight: 700 }}
                 >
-                  {isId ? '⚡ Generate Nomor Seri Baru' : '⚡ Generate New Codes'}
+                  {isId ? 'Generate Nomor Seri Baru' : 'Generate New Codes'}
                 </button>
                 <button
                   type="button"
@@ -518,7 +517,7 @@ export function VoucherManagementModal({
                   style={{ height: '34px' }}
                   disabled={counts.available === 0}
                 >
-                  {isId ? `🖨️ Cetak Voucher Tersedia (${counts.available})` : `🖨️ Print Available Vouchers (${counts.available})`}
+                  {isId ? `Cetak Voucher Tersedia (${counts.available})` : `Print Available Vouchers (${counts.available})`}
                 </button>
               </div>
             </div>
@@ -546,8 +545,8 @@ export function VoucherManagementModal({
                     <tr>
                       <td colSpan={5} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
                         {isId
-                          ? 'Belum ada nomor voucher. Klik tombol ⚡ Generate Nomor Seri Baru di atas untuk membuat nomor voucher otomatis.'
-                          : 'No voucher codes yet. Click ⚡ Generate New Codes above to create automated voucher codes.'}
+                          ? 'Belum ada nomor voucher. Klik tombol Generate Nomor Seri Baru di atas untuk membuat nomor voucher otomatis.'
+                          : 'No voucher codes yet. Click Generate New Codes above to create automated voucher codes.'}
                       </td>
                     </tr>
                   ) : (
@@ -573,7 +572,7 @@ export function VoucherManagementModal({
                             <span
                               style={{
                                 fontFamily: "'Courier New', Courier, monospace",
-                                fontWeight: 800,
+                                fontWeight: 700,
                                 fontSize: '14px',
                                 color: 'var(--brand-ocean, #2563eb)',
                                 backgroundColor: 'var(--bg-subtle)',
@@ -588,14 +587,14 @@ export function VoucherManagementModal({
                           <td>
                             {vch.status === 'AVAILABLE' ? (
                               <span className="badge badge-success" style={{ fontWeight: 700 }}>
-                                {isId ? '🟢 Tersedia (Belum Dipakai)' : '🟢 Available (Unused)'}
+                                {isId ? 'Tersedia (Belum Dipakai)' : 'Available (Unused)'}
                               </span>
                             ) : vch.status === 'REDEEMED' ? (
                               <span className="badge badge-danger" style={{ fontWeight: 700 }}>
-                                {isId ? '🔴 Sudah Digunakan' : '🔴 Redeemed (Used)'}
+                                {isId ? 'Sudah Digunakan' : 'Redeemed (Used)'}
                               </span>
                             ) : (
-                              <span className="badge badge-neutral">⚪ {isId ? 'Batal (Void)' : 'Voided'}</span>
+                              <span className="badge badge-neutral">{isId ? 'Batal (Void)' : 'Voided'}</span>
                             )}
                           </td>
                           <td>
@@ -604,15 +603,15 @@ export function VoucherManagementModal({
                           <td>
                             {vch.status === 'REDEEMED' ? (
                               <div style={{ fontSize: '12px' }}>
-                                <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>📅 {redeemedDateStr}</div>
+                                <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{redeemedDateStr}</div>
                                 {vch.salesInvoice && (
                                   <div style={{ color: 'var(--text-muted)', marginTop: '2px' }}>
-                                    🧾 {isId ? 'Faktur:' : 'Invoice:'} <strong>{vch.salesInvoice.invoiceNumber}</strong>
+                                    {isId ? 'Faktur:' : 'Invoice:'} <strong>{vch.salesInvoice.invoiceNumber}</strong>
                                   </div>
                                 )}
                                 {vch.customer && (
                                   <div style={{ color: 'var(--text-muted)', marginTop: '1px' }}>
-                                    👤 {vch.customer.name} ({vch.customer.phone || vch.customer.code})
+                                    {vch.customer.name} ({vch.customer.phone || vch.customer.code})
                                   </div>
                                 )}
                               </div>
@@ -629,7 +628,7 @@ export function VoucherManagementModal({
                                 onClick={() => handlePrintSingle(vch)}
                                 title={isId ? 'Cetak Kartu Voucher' : 'Print Voucher Card'}
                               >
-                                {isId ? '🖨️ Cetak' : '🖨️ Print'}
+                                {isId ? 'Cetak' : 'Print'}
                               </button>
                               {vch.status === 'AVAILABLE' && (
                                 <button
@@ -764,7 +763,7 @@ export function VoucherManagementModal({
                 {/* 1. Card Size Options Selector */}
                 <div style={{ marginBottom: '20px' }}>
                   <label className="form-label" style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span>📐</span> {isId ? '1. Pilihan Ukuran Kartu Voucher' : '1. Voucher Card Size Options'}
+                    {isId ? '1. Pilihan Ukuran Kartu Voucher' : '1. Voucher Card Size Options'}
                   </label>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 10px' }}>
                     {isId
@@ -882,7 +881,7 @@ export function VoucherManagementModal({
                       className="btn btn-secondary btn-sm"
                       onClick={() => fileInputRef.current?.click()}
                     >
-                      {isId ? '📁 Pilih Gambar dari Komputer' : '📁 Choose Image from Computer'}
+                      {isId ? 'Pilih Gambar dari Komputer' : 'Choose Image from Computer'}
                     </button>
                     {customImageUrl && (
                       <button
@@ -891,7 +890,7 @@ export function VoucherManagementModal({
                         onClick={() => handleSaveTemplate(customImageUrl)}
                         disabled={isSavingTemplate}
                       >
-                        {isSavingTemplate ? (isId ? 'Menyimpan...' : 'Saving...') : (isId ? '💾 Simpan Template Gambar' : '💾 Save Template Image')}
+                        {isSavingTemplate ? (isId ? 'Menyimpan...' : 'Saving...') : (isId ? 'Simpan Template Gambar' : 'Save Template Image')}
                       </button>
                     )}
                   </div>
@@ -907,7 +906,7 @@ export function VoucherManagementModal({
                     color: 'var(--text-main)',
                   }}
                 >
-                  💡 <strong>{isId ? 'Catatan Penempatan Nomor & Barcode:' : 'Number & Barcode Positioning Note:'}</strong>{' '}
+                  <strong>{isId ? 'Catatan Penempatan Nomor & Barcode:' : 'Number & Barcode Positioning Note:'}</strong>{' '}
                   {isId
                     ? 'Pada template gambar kustom, pastikan area pojok kiri bawah (sekitar 180×60 px) tidak tertutup teks penting agar nomor voucher dan barcode dapat terbaca dan discan kasir dengan jelas.'
                     : 'On custom images, ensure the bottom-left corner area (~180×60 px) has no important text so voucher code and barcode remain easily readable and scannable by cashier.'}
@@ -934,7 +933,7 @@ export function VoucherManagementModal({
               }}
             >
               <div>
-                <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+                <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
                   {isUniqueSerials
                     ? (isId
                         ? `Preview Siap Cetak (${selectedVouchersToPrint.length} Kartu Nomor Unik)`
@@ -1038,7 +1037,7 @@ export function VoucherManagementModal({
                   className="btn btn-primary"
                   style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
-                  {isId ? '🖨️ Cetak Sekarang (Print Dialog)' : '🖨️ Print Now (Print Dialog)'}
+                  {isId ? 'Cetak Sekarang (Print Dialog)' : 'Print Now (Print Dialog)'}
                 </button>
               </div>
             </div>
@@ -1148,8 +1147,8 @@ export function VoucherManagementModal({
                 boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
               }}
             >
-              <h3 style={{ fontSize: '16px', fontWeight: 800, margin: '0 0 8px' }}>
-                {isId ? '⚡ Generate Nomor Seri Voucher Otomatis' : '⚡ Generate Automated Voucher Serial Codes'}
+              <h3 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 8px' }}>
+                {isId ? 'Generate Nomor Seri Voucher Otomatis' : 'Generate Automated Voucher Serial Codes'}
               </h3>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '0 0 16px' }}>
                 {isId
@@ -1197,7 +1196,7 @@ export function VoucherManagementModal({
                     lineHeight: 1.4,
                   }}
                 >
-                  ⚠️ <strong>{isId ? 'Plafon Kuota Telah Terpenuhi:' : 'Issuance Cap Reached:'}</strong>{' '}
+                  <strong>{isId ? 'Plafon Kuota Telah Terpenuhi:' : 'Issuance Cap Reached:'}</strong>{' '}
                   {isId
                     ? `Seluruh kuota (${usageLimitGlobal} tiket) telah diterbitkan. Tingkatkan nilai Total Kuota Global pada form edit promosi untuk menerbitkan tiket tambahan.`
                     : `All quota (${usageLimitGlobal} tickets) has been issued. Increase Total Global Quota in the promotion edit form to issue more tickets.`}
@@ -1261,7 +1260,7 @@ export function VoucherManagementModal({
                   <button type="submit" className="btn btn-primary" disabled={isGenerating || isCappedOut}>
                     {isGenerating
                       ? (isId ? 'Membuat...' : 'Generating...')
-                      : (isId ? `⚡ Buat ${generateCount} Nomor Sekarang` : `⚡ Generate ${generateCount} Codes Now`)}
+                      : (isId ? `Buat ${generateCount} Nomor Sekarang` : `Generate ${generateCount} Codes Now`)}
                   </button>
                 </div>
               </form>

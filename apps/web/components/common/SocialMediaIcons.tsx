@@ -638,7 +638,7 @@ export function SocialChannelBadge({
           <span
             style={{
               fontSize: '10.5px',
-              fontWeight: 800,
+              fontWeight: 700,
               textTransform: 'uppercase',
               letterSpacing: '0.5px',
               color: meta.textColor,
@@ -686,7 +686,7 @@ export function SocialChannelBadge({
       }}
     >
       <SocialMediaIcon platform={platform} size={15} />
-      <span style={{ fontSize: '11px', color: meta.textColor, fontWeight: 800 }}>{meta.label}:</span>
+      <span style={{ fontSize: '11px', color: meta.textColor, fontWeight: 700 }}>{meta.label}:</span>
       <span className="channel-value" style={{ fontWeight: 700, color: textColor }}>{value}</span>
     </div>
   );

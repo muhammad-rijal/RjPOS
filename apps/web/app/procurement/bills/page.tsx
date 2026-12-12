@@ -674,7 +674,7 @@ function VendorBillsContent() {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
+          <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
             {locale === 'id' ? 'Faktur Pembelian & Hutang Dagang (AP)' : 'Vendor Bills & Accounts Payable'}
           </h1>
           <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '13px' }}>
@@ -711,7 +711,6 @@ function VendorBillsContent() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--danger, #ef4444)' }}>
-            <span style={{ fontSize: '20px' }}>🚨</span>
             <div style={{ fontSize: '13px' }}>
               <strong>Perhatian Hutang Jatuh Tempo:</strong> Terdapat{' '}
               <strong>{overdueBills.length} Tagihan Vendor (Bill)</strong> yang telah melewati tanggal jatuh tempo dengan sisa tagihan{' '}
@@ -724,7 +723,7 @@ function VendorBillsContent() {
             style={{ borderColor: 'var(--danger, #ef4444)', color: 'var(--danger, #ef4444)', fontWeight: 600 }}
             onClick={() => setStatusFilter(statusFilter === 'OVERDUE' ? 'ALL' : 'OVERDUE')}
           >
-            {statusFilter === 'OVERDUE' ? '✕ Tampilkan Semua' : '🔍 Lihat Tagihan Lewat Tempo'}
+            {statusFilter === 'OVERDUE' ? '✕ Tampilkan Semua' : 'Lihat Tagihan Lewat Tempo'}
           </button>
         </div>
       )}
@@ -735,21 +734,21 @@ function VendorBillsContent() {
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
             {locale === 'id' ? 'TOTAL TAGIHAN FAKTUR' : 'TOTAL INVOICED'}
           </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: 'var(--text-primary)' }}>{fmtCurrency(totalInvoiced)}</div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--text-primary)' }}>{fmtCurrency(totalInvoiced)}</div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{invoices.length} dokumen invoice</div>
         </div>
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
             {locale === 'id' ? 'SISA HUTANG DAGANG (AP)' : 'OUTSTANDING BALANCE'}
           </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: 'var(--danger)' }}>{fmtCurrency(totalOutstanding)}</div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--danger)' }}>{fmtCurrency(totalOutstanding)}</div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Hutang aktif ke supplier</div>
         </div>
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
             {locale === 'id' ? 'TOTAL TELAH DIBAYAR' : 'TOTAL PAID'}
           </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: 'var(--success)' }}>{fmtCurrency(totalPaid)}</div>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--success)' }}>{fmtCurrency(totalPaid)}</div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Alokasi pembayaran AP</div>
         </div>
       </div>
@@ -784,7 +783,7 @@ function VendorBillsContent() {
                 style={statusFilter !== 'OVERDUE' ? { borderColor: 'rgba(239, 68, 68, 0.4)', color: 'var(--danger, #ef4444)' } : {}}
                 onClick={() => setStatusFilter('OVERDUE')}
               >
-                🚨 {locale === 'id' ? `Lewat Tempo (${overdueBills.length})` : `Overdue (${overdueBills.length})`}
+                {locale === 'id' ? `Lewat Tempo (${overdueBills.length})` : `Overdue (${overdueBills.length})`}
               </button>
             )}
           </div>
@@ -948,7 +947,7 @@ function VendorBillsContent() {
         <ModalPortal isOpen={createModalOpen} onClose={() => setCreateModalOpen(false)}>
           <div className="modal-card modal-card-lg">
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
                 {locale === 'id' ? 'Buat Faktur Pembelian (Vendor Bill)' : 'Create Vendor Bill'}
               </h3>
               <button
@@ -970,8 +969,8 @@ function VendorBillsContent() {
                       {locale === 'id' ? '1. Pilih Purchase Order (PO) *' : '1. Select Purchase Order (PO) *'}
                     </label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
-                      <span>🏬 Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
-                      <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                      <span>Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
+                      <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
                     </div>
                   </div>
                   <SearchableSelect
@@ -1022,7 +1021,7 @@ function VendorBillsContent() {
 
                     {billablePoInfo.isAllFullyBilled && (
                       <div className="alert alert-warning" style={{ fontSize: '13px' }}>
-                        ⚠️ {locale === 'id' ? 'Purchase Order ini sudah difakturkan penuh (100%). Tidak ada item tersisa yang dapat difakturkan.' : 'This PO is already fully billed.'}
+                        {locale === 'id' ? 'Purchase Order ini sudah difakturkan penuh (100%). Tidak ada item tersisa yang dapat difakturkan.' : 'This PO is already fully billed.'}
                       </div>
                     )}
 
@@ -1199,7 +1198,7 @@ function VendorBillsContent() {
                       </div>
                       <div style={{ textAlign: 'right' }}>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>TOTAL TAGIHAN FAKTUR</div>
-                        <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--danger)' }}>{fmtCurrency(totalCalculated)}</div>
+                        <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--danger)' }}>{fmtCurrency(totalCalculated)}</div>
                       </div>
                     </div>
                   </>
@@ -1233,7 +1232,7 @@ function VendorBillsContent() {
         <ModalPortal isOpen={payModalOpen} onClose={() => setPayModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '520px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
                 {locale === 'id' ? 'Alokasi Pembayaran Hutang (AP Payment)' : 'Allocate AP Payment'}
               </h3>
               <button
@@ -1372,7 +1371,7 @@ function VendorBillsContent() {
         <ModalPortal isOpen={detailModalOpen} onClose={() => setDetailModalOpen(false)}>
           <div className="modal-card modal-card-lg">
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
                 {locale === 'id' ? `Faktur: ${detailInvoice.invoiceNumber}` : `Invoice: ${detailInvoice.invoiceNumber}`}
               </h3>
               <button
@@ -1500,7 +1499,7 @@ function VendorBillsContent() {
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SISA HUTANG (AP)</div>
-                  <div style={{ fontSize: '18px', fontWeight: 800, color: detailInvoice.outstandingAmount > 0 ? 'var(--danger)' : 'var(--success)' }}>
+                  <div style={{ fontSize: '18px', fontWeight: 700, color: detailInvoice.outstandingAmount > 0 ? 'var(--danger)' : 'var(--success)' }}>
                     {fmtCurrency(detailInvoice.outstandingAmount)}
                   </div>
                 </div>
@@ -1515,7 +1514,7 @@ function VendorBillsContent() {
                     className="btn btn-danger btn-sm"
                     onClick={() => handleOpenVoidBill(detailInvoice)}
                   >
-                    {locale === 'id' ? '❌ Batal Tagihan (Void)' : '❌ Void Bill'}
+                    {locale === 'id' ? 'Batal Tagihan (Void)' : 'Void Bill'}
                   </button>
                 )}
               </div>
@@ -1536,7 +1535,7 @@ function VendorBillsContent() {
         <ModalPortal isOpen={voidBillModalOpen} onClose={() => setVoidBillModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '480px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--danger)' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--danger)' }}>
                 {locale === 'id' ? 'Otorisasi Pembatalan Tagihan (Void Bill)' : 'Void Vendor Bill Authorization'}
               </h3>
               <button
@@ -1560,8 +1559,8 @@ function VendorBillsContent() {
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--danger)', marginTop: '6px' }}>
                     {locale === 'id'
-                      ? '⚠️ Pembatalan tagihan akan menghapus status hutang supplier dan mengembalikan status PO/penerimaan.'
-                      : '⚠️ Voiding this bill will cancel supplier debt.'}
+                      ? 'Pembatalan tagihan akan menghapus status hutang supplier dan mengembalikan status PO/penerimaan.'
+                      : 'Voiding this bill will cancel supplier debt.'}
                   </div>
                 </div>
 
@@ -1636,7 +1635,7 @@ function VendorBillsContent() {
         <ModalPortal isOpen={voidPaymentModalOpen} onClose={() => setVoidPaymentModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '480px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--danger)' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--danger)' }}>
                 {locale === 'id' ? 'Otorisasi Batal Bayar (Void AP Payment)' : 'Void AP Payment Authorization'}
               </h3>
               <button
@@ -1660,8 +1659,8 @@ function VendorBillsContent() {
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--danger)', marginTop: '6px' }}>
                     {locale === 'id'
-                      ? '⚠️ Pembatalan pembayaran akan mengembalikan sisa hutang ke tagihan vendor dan kartu hutang supplier.'
-                      : '⚠️ Voiding this payment will restore the outstanding debt balance.'}
+                      ? 'Pembatalan pembayaran akan mengembalikan sisa hutang ke tagihan vendor dan kartu hutang supplier.'
+                      : 'Voiding this payment will restore the outstanding debt balance.'}
                   </div>
                 </div>
 

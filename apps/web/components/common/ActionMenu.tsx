@@ -434,7 +434,7 @@ export function ActionMenu({
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontSize: '18px',
-                    fontWeight: 800,
+                    fontWeight: 700,
                     flexShrink: 0,
                   }}
                 >

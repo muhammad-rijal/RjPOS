@@ -324,7 +324,7 @@ function SalesReturnsContent() {
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '10px' }}>
           <button type="button" className="btn btn-primary" onClick={() => handleOpenCreateModal()}>
-            ➕ {locale === 'id' ? 'Proses Retur Penjualan Baru' : 'Process New Sales Return'}
+            {locale === 'id' ? 'Proses Retur Penjualan Baru' : 'Process New Sales Return'}
           </button>
         </div>
       </div>
@@ -376,7 +376,7 @@ function SalesReturnsContent() {
             />
           </div>
           <button type="button" className="btn btn-secondary" onClick={loadData}>
-            🔄 Refresh
+            Refresh
           </button>
         </div>
       </div>
@@ -435,7 +435,7 @@ function SalesReturnsContent() {
                       <td>
                         <strong>{ret.salesOrder?.customer?.name || 'Pelanggan Umum'}</strong>
                         {ret.salesOrder?.customer?.phone && (
-                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>📞 {ret.salesOrder.customer.phone}</div>
+                          <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{ret.salesOrder.customer.phone}</div>
                         )}
                       </td>
                       <td>{fmtDate(ret.returnDate || ret.createdAt)}</td>
@@ -468,14 +468,14 @@ function SalesReturnsContent() {
                         <ActionMenu
                           items={[
                             {
-                              label: locale === 'id' ? '🔍 Lihat Detail Retur' : '🔍 View Return Details',
+                              label: locale === 'id' ? 'Lihat Detail Retur' : 'View Return Details',
                               onClick: () => {
                                 setSelectedReturn(ret);
                                 setDetailModalOpen(true);
                               },
                             },
                             {
-                              label: locale === 'id' ? '🖨️ Cetak Bukti Retur' : '🖨️ Print Return Note',
+                              label: locale === 'id' ? 'Cetak Bukti Retur' : 'Print Return Note',
                               onClick: () => {
                                 setSelectedReturn(ret);
                                 setDetailModalOpen(true);
@@ -506,7 +506,7 @@ function SalesReturnsContent() {
         <div className="modal-card" style={{ maxWidth: '800px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
-              🔄 {locale === 'id' ? 'Proses Retur Penjualan & Pengembalian Barang' : 'Process Sales Return'}
+              {locale === 'id' ? 'Proses Retur Penjualan & Pengembalian Barang' : 'Process Sales Return'}
             </h3>
             <button className="btn btn-ghost" onClick={() => setCreateModalOpen(false)}>✕</button>
           </div>
@@ -519,7 +519,7 @@ function SalesReturnsContent() {
               <SearchableSelect
                 options={completedOrders.map((o) => ({
                   value: o.id,
-                  label: `📦 #${o.orderNumber} - ${o.customer?.name || 'Pelanggan Umum'} (${fmtCurrency(o.totalAmount)})`,
+                  label: `#${o.orderNumber} - ${o.customer?.name || 'Pelanggan Umum'} (${fmtCurrency(o.totalAmount)})`,
                   subLabel: `${locale === 'id' ? 'Tgl' : 'Date'}: ${new Date(o.createdAt).toLocaleDateString()} • ${locale === 'id' ? 'Kasir' : 'Cashier'}: ${o.cashier?.displayName || '-'}`,
                 }))}
                 value={selectedOrderId}
@@ -660,7 +660,7 @@ function SalesReturnsContent() {
             <div style={{ background: 'rgba(59, 130, 246, 0.05)', border: '1px solid rgba(59, 130, 246, 0.2)', padding: '12px', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '4px' }}>
-                  👤 Pilih Supervisor / Otorisator <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  Pilih Supervisor / Otorisator <span style={{ color: 'var(--color-danger)' }}>*</span>
                 </label>
                 <select
                   className="form-control"
@@ -679,7 +679,7 @@ function SalesReturnsContent() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '4px' }}>
-                  🔑 PIN Otorisasi Supervisor <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  PIN Otorisasi Supervisor <span style={{ color: 'var(--color-danger)' }}>*</span>
                 </label>
                 <input
                   type="password"
@@ -731,7 +731,7 @@ function SalesReturnsContent() {
 
               <div className="printable-a4" style={{ background: '#ffffff', color: '#000000', padding: '16px', borderRadius: '8px' }}>
                 <div style={{ textAlign: 'center', borderBottom: '2px solid #000', paddingBottom: '8px', marginBottom: '14px' }}>
-                  <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, textTransform: 'uppercase' }}>
+                  <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, textTransform: 'uppercase' }}>
                     {locale === 'id' ? 'NOTA RETUR PENJUALAN' : 'SALES RETURN CREDIT MEMO'}
                   </h2>
                   <div style={{ fontSize: '12px', fontWeight: 700 }}>#{selectedReturn.returnNumber}</div>
@@ -775,7 +775,7 @@ function SalesReturnsContent() {
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr style={{ borderTop: '2px solid #000', fontWeight: 800 }}>
+                    <tr style={{ borderTop: '2px solid #000', fontWeight: 700 }}>
                       <td colSpan={3} style={{ padding: '8px', textAlign: 'right' }}>Total Pengembalian Dana:</td>
                       <td style={{ padding: '8px', textAlign: 'right', fontSize: '13px', color: '#b91c1c' }}>
                         {fmtCurrency(selectedReturn.refundAmount)}
@@ -811,7 +811,7 @@ function SalesReturnsContent() {
 
               <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
                 <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-                  🖨️ Cetak Bukti Retur
+                  Cetak Bukti Retur
                 </button>
                 <button type="button" className="btn btn-ghost" onClick={() => setDetailModalOpen(false)}>
                   Tutup

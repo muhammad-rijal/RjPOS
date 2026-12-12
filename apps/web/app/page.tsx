@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
 import { api } from '@/lib/api';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 interface DashboardStats {
   totalProducts: number;
@@ -31,43 +32,6 @@ interface RestaurantTableStats {
   total: number;
   occupied: number;
   available: number;
-}
-
-function Sparkline({
-  points,
-  color = 'var(--brand-blue)',
-  height = 36,
-}: {
-  points: number[];
-  color?: string;
-  height?: number;
-}) {
-  if (!points || points.length < 2) return null;
-  const min = Math.min(...points);
-  const max = Math.max(...points);
-  const range = max - min || 1;
-  const width = 120;
-  const coords = points.map((p, idx) => {
-    const x = (idx / (points.length - 1)) * width;
-    const y = height - ((p - min) / range) * (height - 10) - 5;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  const pathData = `M ${coords.join(' L ')}`;
-  const areaData = `${pathData} L ${width},${height} L 0,${height} Z`;
-  const gradId = `sparkline-grad-${color.replace(/[^a-zA-Z0-9]/g, '')}`;
-
-  return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ overflow: 'visible', flexShrink: 0 }}>
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.28" />
-          <stop offset="100%" stopColor={color} stopOpacity="0.0" />
-        </linearGradient>
-      </defs>
-      <path d={areaData} fill={`url(#${gradId})`} />
-      <path d={pathData} fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
 }
 
 export default function DashboardPage() {
@@ -127,9 +91,9 @@ export default function DashboardPage() {
           sessionsRes.status === 'fulfilled' && Array.isArray(sessionsRes.value)
             ? sessionsRes.value.length
             : 0,
-        recentSalesTotal: pnlData?.grossRevenue || 0,
+        recentSalesTotal: pnlData?.summary?.totalRevenueGross ?? pnlData?.grossRevenue ?? 0,
         grossProfit: pnlData?.summary?.grossProfit || pnlData?.grossProfit || 0,
-        marginPercent: pnlData?.summary?.grossProfitMarginPercent || pnlData?.grossProfitMarginPercent || 35.5,
+        marginPercent: pnlData?.summary?.grossMarginPercent ?? pnlData?.summary?.grossProfitMarginPercent ?? 0,
       });
 
       if (ordersRes.status === 'fulfilled' && Array.isArray(ordersRes.value)) {
@@ -226,7 +190,7 @@ export default function DashboardPage() {
                 border: '1px solid rgba(14, 165, 233, 0.25)',
               }}
             >
-              🏪 {activeOutlet?.name || t('dashboard.allOutlets')}
+              {activeOutlet?.name || t('dashboard.allOutlets')}
               <span style={{ opacity: 0.6 }}>•</span>
               {isRestaurant
                 ? locale === 'id'
@@ -252,13 +216,13 @@ export default function DashboardPage() {
                   border: '1px solid var(--border-subtle)',
                 }}
               >
-                📦 {t('dashboard.warehouse')}: {activeWarehouse.name}
+                {t('dashboard.warehouse')}: {activeWarehouse.name}
               </span>
             )}
           </div>
 
-          <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', margin: 0 }}>
-            {t('dashboard.greeting')}, {user?.displayName || user?.email?.split('@')[0]}! 👋
+          <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
+            {t('dashboard.greeting')}, {user?.displayName || user?.email?.split('@')[0]}!
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: 0 }}>
             {locale === 'id'
@@ -293,219 +257,28 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* -------------------------------------------------------------------- */}
-      {/* 2. MODERN KPI CARDS WITH SPARKLINES                                  */}
-      {/* -------------------------------------------------------------------- */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-          gap: '16px',
-        }}
-      >
-        {/* KPI 1: Gross Sales */}
-        <div
-          className="card"
-          style={{
-            padding: '18px 20px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '12px',
-            transition: 'all 0.2s ease',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                {t('dashboard.kpiGrossSales')}
-              </div>
-              <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-main)', marginTop: '6px' }}>
-                {loading ? '...' : formatCurrency(stats.recentSalesTotal)}
-              </div>
-            </div>
-            <span
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                background: 'rgba(14, 165, 233, 0.12)',
-                color: 'var(--brand-ocean)',
-                display: 'grid',
-                placeItems: 'center',
-                fontSize: '18px',
-                flexShrink: 0,
-              }}
-            >
-              💰
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <span
-              style={{
-                fontSize: '11px',
-                color: 'var(--color-success)',
-                fontWeight: 600,
-                background: 'rgba(16, 185, 129, 0.1)',
-                padding: '2px 8px',
-                borderRadius: 'var(--radius-full)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-              }}
-            >
-              ▲ +8.4% {locale === 'id' ? 'tren naik' : 'upward trend'}
-            </span>
-            <Sparkline points={[22, 28, 35, 30, 42, 48, 54]} color="var(--brand-ocean)" height={32} />
-          </div>
-        </div>
-
-        {/* KPI 2: Active Cashier Sessions */}
-        <div
-          className="card"
-          style={{
-            padding: '18px 20px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                {t('dashboard.kpiActiveSessions')}
-              </div>
-              <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-success)', marginTop: '6px' }}>
-                {loading ? '...' : `${stats.openSessionsCount} Register`}
-              </div>
-            </div>
-            <span
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                background: 'rgba(16, 185, 129, 0.12)',
-                color: 'var(--color-success)',
-                display: 'grid',
-                placeItems: 'center',
-                fontSize: '18px',
-                flexShrink: 0,
-              }}
-            >
-              ⚡
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-              <span className="badge-pulse-dot" style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-success)' }} />
-              <span>{locale === 'id' ? 'Aktif & Siap Melayani' : 'Active & Serving'}</span>
-            </div>
-            <Sparkline points={[1, 1, 2, 2, 2, stats.openSessionsCount || 1, stats.openSessionsCount || 1]} color="var(--color-success)" height={32} />
-          </div>
-        </div>
-
-        {/* KPI 3: Gross Profit Margin */}
-        <div
-          className="card"
-          style={{
-            padding: '18px 20px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                {locale === 'id' ? 'ESTIMASI LABA KOTOR' : 'GROSS PROFIT & MARGIN'}
-              </div>
-              <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-teal)', marginTop: '6px' }}>
-                {loading ? '...' : formatCurrency(stats.grossProfit || Math.round(stats.recentSalesTotal * 0.35))}
-              </div>
-            </div>
-            <span
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                background: 'rgba(20, 184, 166, 0.12)',
-                color: 'var(--brand-teal)',
-                display: 'grid',
-                placeItems: 'center',
-                fontSize: '18px',
-                flexShrink: 0,
-              }}
-            >
-              📊
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <span
-              style={{
-                fontSize: '11px',
-                color: 'var(--brand-teal)',
-                fontWeight: 700,
-                background: 'rgba(20, 184, 166, 0.1)',
-                padding: '2px 8px',
-                borderRadius: 'var(--radius-full)',
-              }}
-            >
-              ~{stats.marginPercent.toFixed(1)}% {locale === 'id' ? 'margin kotor' : 'gross margin'}
-            </span>
-            <Sparkline points={[30, 32, 31, 35, 34, 36, 38]} color="var(--brand-teal)" height={32} />
-          </div>
-        </div>
-
-        {/* KPI 4: Catalog & Multi-Outlet */}
-        <div
-          className="card"
-          style={{
-            padding: '18px 20px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '11.5px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                {t('dashboard.kpiProducts')}
-              </div>
-              <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-main)', marginTop: '6px' }}>
-                {loading ? '...' : `${stats.totalProducts} Item`}
-              </div>
-            </div>
-            <span
-              style={{
-                width: '36px',
-                height: '36px',
-                borderRadius: '10px',
-                background: 'rgba(139, 92, 246, 0.12)',
-                color: '#8B5CF6',
-                display: 'grid',
-                placeItems: 'center',
-                fontSize: '18px',
-                flexShrink: 0,
-              }}
-            >
-              📦
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-            <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
-              {stats.totalOutlets} {locale === 'id' ? 'Outlet terdaftar' : 'Registered outlets'}
-            </span>
-            <Sparkline points={[15, 18, 19, 21, 22, 24, 25]} color="#8B5CF6" height={32} />
-          </div>
-        </div>
-      </div>
+      {/* KPI ringkas — hanya data nyata dari API */}
+      <StatGrid>
+        <StatCard
+          label={t('dashboard.kpiGrossSales')}
+          value={loading ? '…' : formatCurrency(stats.recentSalesTotal)}
+        />
+        <StatCard
+          label={t('dashboard.kpiActiveSessions')}
+          value={loading ? '…' : `${stats.openSessionsCount} Register`}
+          hint={locale === 'id' ? 'Sesi kasir yang sedang dibuka' : 'Cashier sessions currently open'}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Laba Kotor' : 'Gross Profit'}
+          value={loading ? '…' : stats.grossProfit ? formatCurrency(stats.grossProfit) : '–'}
+          hint={!stats.grossProfit ? (locale === 'id' ? 'Data laba belum tersedia' : 'Profit data not available') : stats.marginPercent > 0 ? `${stats.marginPercent.toFixed(1)}% ${locale === 'id' ? 'margin kotor' : 'gross margin'}` : undefined}
+        />
+        <StatCard
+          label={t('dashboard.kpiProducts')}
+          value={loading ? '…' : `${stats.totalProducts} Item`}
+          hint={`${stats.totalOutlets} ${locale === 'id' ? 'outlet terdaftar' : 'registered outlets'}`}
+        />
+      </StatGrid>
 
       {/* -------------------------------------------------------------------- */}
       {/* 3. DUAL-COLUMN: LIVE ACTIVITY FEED & ADAPTIVE OPERATIONAL STATUS    */}
@@ -531,8 +304,7 @@ export default function DashboardPage() {
             }}
           >
             <div>
-              <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>⚡</span>
+              <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                 {locale === 'id' ? 'Transaksi Kasir Terkini' : 'Recent Sales Activity'}
               </h3>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
@@ -549,7 +321,6 @@ export default function DashboardPage() {
 
           {recentOrders.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--text-muted)' }}>
-              <span style={{ fontSize: '28px', display: 'block', marginBottom: '8px' }}>🧾</span>
               <p style={{ fontSize: '13px', margin: 0 }}>
                 {locale === 'id' ? 'Belum ada transaksi pada shift ini.' : 'No transactions recorded in this shift yet.'}
               </p>
@@ -597,7 +368,7 @@ export default function DashboardPage() {
                           {order.diningType || 'RETAIL'}
                         </span>
                       </td>
-                      <td style={{ padding: '10px', textAlign: 'right', fontWeight: 800 }}>
+                      <td style={{ padding: '10px', textAlign: 'right', fontWeight: 700 }}>
                         {formatCurrency(order.totalAmount)}
                       </td>
                       <td style={{ padding: '10px', textAlign: 'center' }}>
@@ -607,7 +378,7 @@ export default function DashboardPage() {
                             fontWeight: 700,
                             padding: '2px 8px',
                             borderRadius: 'var(--radius-full)',
-                            background: order.status === 'COMPLETED' || order.status === 'PAID' ? 'rgba(16, 185, 129, 0.12)' : 'rgba(245, 158, 11, 0.12)',
+                            background: order.status === 'COMPLETED' || order.status === 'PAID' ? 'var(--color-success-bg)' : 'var(--color-warning-bg)',
                             color: order.status === 'COMPLETED' || order.status === 'PAID' ? 'var(--color-success)' : 'var(--color-warning)',
                           }}
                         >
@@ -625,7 +396,7 @@ export default function DashboardPage() {
         {/* Right Column: Adaptive Restaurant or Retail Operations Card */}
         <div className="card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
-            <h3 style={{ fontSize: '16px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
               <span>{isRestaurant ? '🍽️' : '🛍️'}</span>
               {isRestaurant
                 ? locale === 'id'
@@ -654,14 +425,14 @@ export default function DashboardPage() {
                   style={{
                     padding: '12px',
                     borderRadius: 'var(--radius-md)',
-                    background: 'rgba(16, 185, 129, 0.08)',
+                    background: 'var(--color-success-bg)',
                     border: '1px solid rgba(16, 185, 129, 0.2)',
                   }}
                 >
                   <div style={{ fontSize: '11px', color: 'var(--color-success)', fontWeight: 700 }}>
                     {locale === 'id' ? 'MEJA TERSEDIA' : 'AVAILABLE TABLES'}
                   </div>
-                  <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-success)', marginTop: '4px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-success)', marginTop: '4px' }}>
                     {restaurantStats.available || 0}
                   </div>
                 </div>
@@ -677,7 +448,7 @@ export default function DashboardPage() {
                   <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontWeight: 700 }}>
                     {locale === 'id' ? 'MEJA TERISI' : 'OCCUPIED TABLES'}
                   </div>
-                  <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '4px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
                     {restaurantStats.occupied || 0}
                   </div>
                 </div>
@@ -689,14 +460,14 @@ export default function DashboardPage() {
                   className="btn btn-sm btn-outline"
                   style={{ flex: 1, textAlign: 'center', fontSize: '12px', padding: '8px' }}
                 >
-                  🗺️ {locale === 'id' ? 'Denah Meja' : 'Floor Map'}
+                  {locale === 'id' ? 'Denah Meja' : 'Floor Map'}
                 </Link>
                 <Link
                   href="/restaurant/kds"
                   className="btn btn-sm btn-outline"
                   style={{ flex: 1, textAlign: 'center', fontSize: '12px', padding: '8px' }}
                 >
-                  ⏱️ {locale === 'id' ? 'Layar KDS Dapur' : 'Kitchen KDS'}
+                  {locale === 'id' ? 'Layar KDS Dapur' : 'Kitchen KDS'}
                 </Link>
               </div>
             </div>
@@ -715,7 +486,7 @@ export default function DashboardPage() {
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700 }}>
                     {locale === 'id' ? 'TOTAL MEMBER' : 'TOTAL CUSTOMERS'}
                   </div>
-                  <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
                     {stats.totalCustomers}
                   </div>
                 </div>
@@ -731,7 +502,7 @@ export default function DashboardPage() {
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700 }}>
                     {locale === 'id' ? 'TOTAL PRODUK' : 'ACTIVE PRODUCTS'}
                   </div>
-                  <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
                     {stats.totalProducts}
                   </div>
                 </div>
@@ -743,14 +514,14 @@ export default function DashboardPage() {
                   className="btn btn-sm btn-outline"
                   style={{ flex: 1, textAlign: 'center', fontSize: '12px', padding: '8px' }}
                 >
-                  🏷️ {locale === 'id' ? 'Katalog Master' : 'Master Catalog'}
+                  {locale === 'id' ? 'Katalog Master' : 'Master Catalog'}
                 </Link>
                 <Link
                   href="/inventory/stock"
                   className="btn btn-sm btn-outline"
                   style={{ flex: 1, textAlign: 'center', fontSize: '12px', padding: '8px' }}
                 >
-                  📊 {locale === 'id' ? 'Saldo Stok' : 'Stock Balance'}
+                  {locale === 'id' ? 'Saldo Stok' : 'Stock Balance'}
                 </Link>
               </div>
             </div>
@@ -762,7 +533,7 @@ export default function DashboardPage() {
       {/* 4. QUICK ACCESS MODULES NAVIGATION                                   */}
       {/* -------------------------------------------------------------------- */}
       <div>
-        <h3 style={{ fontSize: '16px', fontWeight: 800, marginBottom: '14px', color: 'var(--text-main)' }}>
+        <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '14px', color: 'var(--text-main)' }}>
           {t('dashboard.quickAccess')}
         </h3>
         <div
@@ -826,7 +597,7 @@ export default function DashboardPage() {
                 width: '42px',
                 height: '42px',
                 borderRadius: 'var(--radius-md)',
-                background: 'rgba(16, 185, 129, 0.12)',
+                background: 'var(--color-success-bg)',
                 color: 'var(--color-success)',
                 display: 'grid',
                 placeItems: 'center',
@@ -863,7 +634,7 @@ export default function DashboardPage() {
                 width: '42px',
                 height: '42px',
                 borderRadius: 'var(--radius-md)',
-                background: 'rgba(245, 158, 11, 0.12)',
+                background: 'var(--color-warning-bg)',
                 color: 'var(--color-warning)',
                 display: 'grid',
                 placeItems: 'center',

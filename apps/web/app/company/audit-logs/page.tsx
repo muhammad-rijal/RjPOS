@@ -278,8 +278,8 @@ export default function AuditLogsPage() {
       {/* Header Banner */}
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>🛡️</span> {t('audit.title')}
+          <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {t('audit.title')}
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
             {t('audit.subtitle')} • Immutable Append-Only Trail (UU PDP &amp; ISO 27001 Compliance)
@@ -293,7 +293,7 @@ export default function AuditLogsPage() {
             className="btn btn-secondary"
             title="Kelola masa retensi dan pembersihan data jejak audit"
           >
-            ⚙️ {locale === 'id' ? 'Retensi & Pembersihan' : 'Retention & Purge'}
+            {locale === 'id' ? 'Retensi & Pembersihan' : 'Retention & Purge'}
           </button>
           <button
             type="button"
@@ -301,7 +301,7 @@ export default function AuditLogsPage() {
             disabled={loading}
             className="btn btn-secondary"
           >
-            🔄 {locale === 'id' ? 'Muat Ulang' : 'Refresh'}
+            {locale === 'id' ? 'Muat Ulang' : 'Refresh'}
           </button>
           <button
             type="button"
@@ -309,7 +309,7 @@ export default function AuditLogsPage() {
             disabled={logs.length === 0}
             className="btn btn-primary"
           >
-            📥 {t('audit.exportCsv')}
+            {t('audit.exportCsv')}
           </button>
         </div>
       </div>
@@ -320,7 +320,7 @@ export default function AuditLogsPage() {
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
             Total Catatan Jejak Audit
           </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
             {stats.totalCount.toLocaleString('id-ID')}
           </div>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -332,7 +332,7 @@ export default function AuditLogsPage() {
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
             Transaksi &amp; Shift POS
           </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-success)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-success)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
             {stats.posCount} Event
           </div>
           <div style={{ fontSize: '11px', color: 'var(--color-success)', fontWeight: 600, marginTop: '4px' }}>
@@ -344,7 +344,7 @@ export default function AuditLogsPage() {
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
             Supervisor Override / PIN
           </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-warning)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-warning)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
             {stats.overrideCount} Event
           </div>
           <div style={{ fontSize: '11px', color: 'var(--color-warning)', fontWeight: 600, marginTop: '4px' }}>
@@ -356,7 +356,7 @@ export default function AuditLogsPage() {
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
             Tindakan Kritis &amp; Void
           </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-danger)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+          <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
             {stats.criticalCount} Event
           </div>
           <div style={{ fontSize: '11px', color: 'var(--color-danger)', fontWeight: 700, marginTop: '4px' }}>
@@ -558,7 +558,7 @@ export default function AuditLogsPage() {
                           })}
                         </div>
                         <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-muted)', marginTop: '1px' }}>
-                          🕒 {logDate.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US')}
+                          {logDate.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US')}
                         </div>
                       </td>
 
@@ -566,7 +566,7 @@ export default function AuditLogsPage() {
                       <td>
                         {log.actor ? (
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'rgba(37,141,203,0.12)', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '11px', textTransform: 'uppercase' }}>
+                            <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'rgba(37,141,203,0.12)', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '11px', textTransform: 'uppercase' }}>
                               {log.actor.displayName.charAt(0)}
                             </div>
                             <div>
@@ -578,7 +578,7 @@ export default function AuditLogsPage() {
                           </div>
                         ) : (
                           <span style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                            ⚙️ Sistem / Auto
+                            Sistem / Auto
                           </span>
                         )}
                       </td>
@@ -625,7 +625,7 @@ export default function AuditLogsPage() {
                           className="btn btn-secondary btn-xs"
                           style={{ fontWeight: 600 }}
                         >
-                          🔍 Detail
+                          Detail
                         </button>
                       </td>
                     </tr>
@@ -660,7 +660,7 @@ export default function AuditLogsPage() {
                 <span className={getActionBadge(activeLog.action).className} style={{ fontSize: '12px', fontWeight: 700 }}>
                   {getActionBadge(activeLog.action).icon} {activeLog.action}
                 </span>
-                <h3 style={{ fontSize: '17px', fontWeight: 800, margin: 0 }}>
+                <h3 style={{ fontSize: '17px', fontWeight: 700, margin: 0 }}>
                   {t('audit.detailTitle')}
                 </h3>
               </div>
@@ -706,8 +706,8 @@ export default function AuditLogsPage() {
             {/* Metadata Payload Section */}
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <span style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  📦 Payload &amp; Parameter Event
+                <span style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                  Payload &amp; Parameter Event
                 </span>
                 <div style={{ display: 'flex', gap: '6px' }}>
                   <button
@@ -716,7 +716,7 @@ export default function AuditLogsPage() {
                     className="btn btn-secondary btn-xs"
                     disabled={!activeLog.metadata}
                   >
-                    {copied ? '✓ Disalin' : '📋 Copy JSON'}
+                    {copied ? '✓ Disalin' : 'Copy JSON'}
                   </button>
                   <div style={{ display: 'flex', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '2px' }}>
                     <button
@@ -792,13 +792,13 @@ export default function AuditLogsPage() {
         <ModalPortal isOpen={showRetentionModal} onClose={() => setShowRetentionModal(false)}>
           <div className="modal-card" style={{ maxWidth: '640px', width: '94vw', padding: '24px', background: 'var(--bg-surface)', border: '1px solid var(--border-strong)', borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-xl)', maxHeight: '92vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
-              <h3 style={{ fontSize: '17px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-                ⚙️ Kebijakan Retensi &amp; Pembersihan Audit Log
+              <h3 style={{ fontSize: '17px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+                Kebijakan Retensi &amp; Pembersihan Audit Log
               </h3>
             </div>
             <div style={{ background: 'rgba(59, 130, 246, 0.08)', border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
-              <h4 style={{ margin: '0 0 8px 0', fontSize: '14px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
-                ℹ️ Kebijakan Kepatuhan &amp; Penyimpanan Data
+              <h4 style={{ margin: '0 0 8px 0', fontSize: '14px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                Kebijakan Kepatuhan &amp; Penyimpanan Data
               </h4>
               <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
                 Sesuai standar kepatuhan regulasi (UU Perlindungan Data Pribadi &amp; ISO 27001), catatan audit disimpan secara append-only. Anda dapat membersihkan data historis lama untuk efisiensi penyimpanan database.
@@ -807,8 +807,8 @@ export default function AuditLogsPage() {
 
             {/* Retention Statistics Grid */}
             <div>
-              <div style={{ fontSize: '12px', fontWeight: 800, textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.5px' }}>
-                📊 Status Penyimpanan Audit Log
+              <div style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', marginBottom: '10px', letterSpacing: '0.5px' }}>
+                Status Penyimpanan Audit Log
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px' }}>
                 <div style={{ background: 'var(--bg-canvas)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
@@ -840,8 +840,8 @@ export default function AuditLogsPage() {
 
             {/* Purge Action Section */}
             <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: '16px' }}>
-              <div style={{ fontSize: '13px', fontWeight: 800, marginBottom: '8px', color: 'var(--color-danger)' }}>
-                🗑️ Bersihkan Data Log Lama
+              <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '8px', color: 'var(--color-danger)' }}>
+                Bersihkan Data Log Lama
               </div>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '12px' }}>
                 Pilih batasan umur log yang ingin dibersihkan secara permanen:
@@ -867,7 +867,7 @@ export default function AuditLogsPage() {
                   disabled={isPurging}
                   className="btn btn-danger"
                 >
-                  {isPurging ? (locale === 'id' ? '⏳ Membersihkan...' : '⏳ Purging...') : (locale === 'id' ? '🧹 Jalankan Pembersihan Log' : '🧹 Run Log Purge')}
+                  {isPurging ? (locale === 'id' ? 'Membersihkan...' : 'Purging...') : (locale === 'id' ? 'Jalankan Pembersihan Log' : 'Run Log Purge')}
                 </button>
               </div>
             </div>

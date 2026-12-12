@@ -242,7 +242,6 @@ export function SearchableSelect({
               gap: '6px',
             }}
           >
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>🔍</span>
             <input
               ref={inputRef}
               type="text"
@@ -599,7 +598,6 @@ export function SearchableMultiSelect({
               gap: '6px',
             }}
           >
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>🔍</span>
             <input
               ref={inputRef}
               type="text"

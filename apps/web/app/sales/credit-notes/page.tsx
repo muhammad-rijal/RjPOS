@@ -460,7 +460,7 @@ export default function SalesCreditNotesPage() {
               setIssueModalOpen(true);
             }}
           >
-            ➕ {locale === 'id' ? 'Terbitkan Nota Kredit' : 'Issue Credit Note'}
+            {locale === 'id' ? 'Terbitkan Nota Kredit' : 'Issue Credit Note'}
           </button>
         </div>
       </div>
@@ -482,7 +482,6 @@ export default function SalesCreditNotesPage() {
             gap: '8px',
           }}
         >
-          <span>💳</span>
           <span>{locale === 'id' ? 'Nota Kredit Pelanggan (Penjualan / Piutang)' : 'Customer Credit Notes (Sales / AR)'}</span>
         </div>
 
@@ -501,7 +500,6 @@ export default function SalesCreditNotesPage() {
             transition: 'background 0.2s',
           }}
         >
-          <span>📦</span>
           <span>{locale === 'id' ? 'Retur Pembelian Supplier (Debit Note / PO) →' : 'Supplier Purchase Returns (PO Debit Notes) →'}</span>
         </Link>
       </div>
@@ -522,16 +520,16 @@ export default function SalesCreditNotesPage() {
         }}
       >
         <div style={{ fontSize: '13px', lineHeight: '1.6', color: 'var(--text-main)' }}>
-          <strong>💡 Panduan Sumber Dokumen:</strong>
+          <strong>Panduan Sumber Dokumen:</strong>
           <ul style={{ margin: '4px 0 0 16px', padding: 0 }}>
             <li>
-              <strong>🛒 Auto Kasir POS</strong>: Terbentuk otomatis saat kasir memproses retur penjualan pelanggan di Kasir POS.
+              <strong>Auto Kasir POS</strong>: Terbentuk otomatis saat kasir memproses retur penjualan pelanggan di Kasir POS.
             </li>
             <li>
-              <strong>📄 Faktur TOP / Piutang</strong>: Terbit untuk pemotongan/koreksi atas faktur penjualan kredit (TOP).
+              <strong>Faktur TOP / Piutang</strong>: Terbit untuk pemotongan/koreksi atas faktur penjualan kredit (TOP).
             </li>
             <li>
-              <strong>📦 Retur Pembelian PO</strong>: Untuk pengembalian barang PO ke Supplier, gunakan menu{' '}
+              <strong>Retur Pembelian PO</strong>: Untuk pengembalian barang PO ke Supplier, gunakan menu{' '}
               <Link href="/procurement/returns" style={{ color: 'var(--brand-ocean)', fontWeight: 700 }}>
                 Retur Pembelian (Procurement)
               </Link>{' '}
@@ -555,7 +553,7 @@ export default function SalesCreditNotesPage() {
 
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? '🛒 Auto Kasir POS (Retur Ritel)' : '🛒 POS Retail Returns'}
+            {locale === 'id' ? 'Auto Kasir POS (Retur Ritel)' : 'POS Retail Returns'}
           </div>
           <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-warning, #D97706)' }}>{fmtCurrency(posRefundAmount)}</div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -565,7 +563,7 @@ export default function SalesCreditNotesPage() {
 
         <div className="card" style={{ padding: '16px' }}>
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? '📄 Faktur TOP (Piutang AR)' : '📄 TOP Invoices'}
+            {locale === 'id' ? 'Faktur TOP (Piutang AR)' : 'TOP Invoices'}
           </div>
           <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>{fmtCurrency(topRefundAmount)}</div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -601,9 +599,9 @@ export default function SalesCreditNotesPage() {
             <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>Sumber:</span>
             {[
               { id: 'ALL', label: locale === 'id' ? 'Semua Sumber' : 'All' },
-              { id: 'POS', label: '🛒 Auto POS' },
-              { id: 'TOP', label: '📄 Faktur TOP' },
-              { id: 'MANUAL', label: '✍️ Manual' },
+              { id: 'POS', label: 'Auto POS' },
+              { id: 'TOP', label: 'Faktur TOP' },
+              { id: 'MANUAL', label: 'Manual' },
             ].map((s) => (
               <button
                 key={s.id}
@@ -682,7 +680,7 @@ export default function SalesCreditNotesPage() {
                         </strong>
                         {cn.outlet?.name && (
                           <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                            📍 {cn.outlet.name}
+                            {cn.outlet.name}
                           </div>
                         )}
                       </td>
@@ -694,7 +692,7 @@ export default function SalesCreditNotesPage() {
                             style={{ fontSize: '11px', padding: '4px 8px', borderRadius: '4px', fontWeight: 600 }}
                             title="Terbentuk otomatis dari modul Retur Kasir POS"
                           >
-                            🛒 Auto Kasir POS
+                            Auto Kasir POS
                           </span>
                         ) : src === 'TOP' ? (
                           <div>
@@ -703,7 +701,7 @@ export default function SalesCreditNotesPage() {
                               style={{ fontSize: '11px', padding: '4px 8px', borderRadius: '4px', fontWeight: 600 }}
                               title="Terbit dari Faktur Penjualan TOP / Piutang AR"
                             >
-                              📄 Faktur TOP
+                              Faktur TOP
                             </span>
                             {cn.salesInvoice?.invoiceNumber && (
                               <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
@@ -717,7 +715,7 @@ export default function SalesCreditNotesPage() {
                             style={{ fontSize: '11px', padding: '4px 8px', borderRadius: '4px', fontWeight: 600 }}
                             title="Diterbitkan manual oleh Backoffice / Finance"
                           >
-                            ✍️ Manual
+                            Manual
                           </span>
                         )}
                       </td>
@@ -839,7 +837,6 @@ export default function SalesCreditNotesPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>➕</span>
                   <span>{locale === 'id' ? 'Terbitkan Nota Kredit Penjualan (Credit Note)' : 'Issue Sales Credit Note'}</span>
                 </h3>
                 <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -911,10 +908,10 @@ export default function SalesCreditNotesPage() {
                         }}
                       >
                         <span style={{ fontWeight: 700, fontSize: '13px' }}>
-                          🏬 {outlets.find((o) => o.id === issueOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                          {outlets.find((o) => o.id === issueOutletId)?.name || activeOutlet?.name || 'Outlet'}
                         </span>
                         <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                          🔒 Otomatis
+                          Otomatis
                         </span>
                       </div>
                     </div>
@@ -961,7 +958,6 @@ export default function SalesCreditNotesPage() {
                           setInvoicePickerOpen(true);
                         }}
                       >
-                        <span>🔍</span>
                         <span>{locale === 'id' ? 'Buka Pencarian Faktur Lengkap' : 'Open Full Invoice Search'}</span>
                       </button>
                     </div>
@@ -980,7 +976,7 @@ export default function SalesCreditNotesPage() {
                         }}
                       >
                         <div style={{ fontSize: '13px', lineHeight: '1.5' }}>
-                          <strong style={{ color: 'var(--brand-ocean)', fontSize: '14px' }}>📄 #{selectedInvoiceObj.invoiceNumber}</strong>
+                          <strong style={{ color: 'var(--brand-ocean)', fontSize: '14px' }}>#{selectedInvoiceObj.invoiceNumber}</strong>
                           <span style={{ color: 'var(--text-muted)', marginLeft: '8px' }}>({fmtDate(selectedInvoiceObj.invoiceDate)})</span>
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
                             Pelanggan: <strong>{selectedInvoiceObj.customerName}</strong> | Total: <strong>{fmtCurrency(selectedInvoiceObj.totalAmount)}</strong> | Sisa Tagihan (AR): <strong style={{ color: 'var(--color-danger)' }}>{fmtCurrency(selectedInvoiceObj.outstandingAmount)}</strong>
@@ -1038,7 +1034,6 @@ export default function SalesCreditNotesPage() {
                             setInvoicePickerOpen(true);
                           }}
                         >
-                          <span>🔍</span>
                           <span>Cari di Tabel</span>
                         </button>
                       </div>
@@ -1088,7 +1083,7 @@ export default function SalesCreditNotesPage() {
                           setIssueLines([...issueLines, { description: 'Item kompensasi tambahan', quantity: 1, unitPrice: 0, subtotal: 0 }])
                         }
                       >
-                        ➕ Tambah Baris Item
+                        Tambah Baris Item
                       </button>
                     </div>
 
@@ -1248,7 +1243,7 @@ export default function SalesCreditNotesPage() {
                       style={{ height: '38px', width: '100%' }}
                     />
                     <small style={{ color: 'var(--text-muted)', fontSize: '11px', display: 'block', marginTop: '4px' }}>
-                      💡 Jika Supervisor dan PIN valid diisi, status langsung <strong>APPROVED</strong> dan otomatis memotong faktur rujukan.
+                      Jika Supervisor dan PIN valid diisi, status langsung <strong>APPROVED</strong> dan otomatis memotong faktur rujukan.
                     </small>
                   </div>
 
@@ -1312,7 +1307,6 @@ export default function SalesCreditNotesPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
               <div>
                 <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>🔍</span>
                   <span>Pilih Faktur Penjualan (Invoice Search)</span>
                 </h3>
                 <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -1371,7 +1365,7 @@ export default function SalesCreditNotesPage() {
                         <td>{fmtDate(inv.invoiceDate)}</td>
                         <td>
                           <strong style={{ color: 'var(--text-main)' }}>{inv.customerName}</strong>
-                          {inv.outletName && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>📍 {inv.outletName}</div>}
+                          {inv.outletName && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{inv.outletName}</div>}
                         </td>
                         <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
                           {fmtCurrency(inv.totalAmount)}
@@ -1444,7 +1438,7 @@ export default function SalesCreditNotesPage() {
                   <div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Sumber Asal</div>
                     <div style={{ fontWeight: 700 }}>
-                      {detectSource(selectedCN) === 'POS' ? '🛒 Auto Kasir POS' : detectSource(selectedCN) === 'TOP' ? '📄 Faktur TOP' : '✍️ Manual'}
+                      {detectSource(selectedCN) === 'POS' ? 'Auto Kasir POS' : detectSource(selectedCN) === 'TOP' ? 'Faktur TOP' : 'Manual'}
                     </div>
                   </div>
                   <div>
@@ -1530,7 +1524,7 @@ export default function SalesCreditNotesPage() {
             onClick={(e) => e.stopPropagation()}
           >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>🔑 Otorisasi Supervisor PIN</h3>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>Otorisasi Supervisor PIN</h3>
                 <button
                   type="button"
                   onClick={() => setApproveModalOpen(false)}
@@ -1611,7 +1605,7 @@ export default function SalesCreditNotesPage() {
             onClick={(e) => e.stopPropagation()}
           >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border-subtle)' }}>
-                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>⚡ Potongkan Saldo Kredit ke Faktur</h3>
+                <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>Potongkan Saldo Kredit ke Faktur</h3>
                 <button
                   type="button"
                   onClick={() => setApplyModalOpen(false)}

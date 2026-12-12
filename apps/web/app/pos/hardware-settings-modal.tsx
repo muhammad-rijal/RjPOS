@@ -261,8 +261,8 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
           }}
         >
           <div>
-            <h2 style={{ fontSize: '1.3rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span>⚙️</span> {locale === 'id' ? 'Pengaturan Perangkat Keras Terminal (Hardware)' : 'Terminal Hardware Settings'}
+            <h2 style={{ fontSize: '1.3rem', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {locale === 'id' ? 'Pengaturan Perangkat Keras Terminal (Hardware)' : 'Terminal Hardware Settings'}
             </h2>
             <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: 'var(--text-muted, #64748b)' }}>
               {locale === 'id'
@@ -295,7 +295,6 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
               <div style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '1.2rem' }}>🖨️</span>
                 <span>{locale === 'id' ? 'Printer Struk Thermal (ESC/POS)' : 'Thermal Receipt Printer'}</span>
               </div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted, #64748b)', marginTop: '2px' }}>
@@ -317,11 +316,11 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 border: `1px solid ${settings.connectionType === 'SYSTEM_DIALOG' ? '#cbd5e1' : '#10b981'}`,
               }}
             >
-              {settings.connectionType === 'WEB_USB' && `⚡ USB: ${settings.pairedDeviceName || 'Connected'}`}
-              {settings.connectionType === 'WEB_BLUETOOTH' && `📶 Bluetooth: ${settings.pairedDeviceName || 'Connected'}`}
-              {settings.connectionType === 'WEB_SERIAL' && `🔌 Serial: ${settings.pairedDeviceName || 'Connected'}`}
-              {settings.connectionType === 'NETWORK_WIFI' && `🌐 WiFi/LAN: ${settings.networkPrinterIp || 'Belum diisi'}`}
-              {settings.connectionType === 'SYSTEM_DIALOG' && (locale === 'id' ? '📄 Dialog Sistem Browser' : '📄 Browser Dialog')}
+              {settings.connectionType === 'WEB_USB' && `USB: ${settings.pairedDeviceName || 'Connected'}`}
+              {settings.connectionType === 'WEB_BLUETOOTH' && `Bluetooth: ${settings.pairedDeviceName || 'Connected'}`}
+              {settings.connectionType === 'WEB_SERIAL' && `Serial: ${settings.pairedDeviceName || 'Connected'}`}
+              {settings.connectionType === 'NETWORK_WIFI' && `WiFi/LAN: ${settings.networkPrinterIp || 'Belum diisi'}`}
+              {settings.connectionType === 'SYSTEM_DIALOG' && (locale === 'id' ? 'Dialog Sistem Browser' : 'Browser Dialog')}
             </span>
           </div>
 
@@ -338,7 +337,6 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 className={`btn ${settings.connectionType === 'WEB_USB' ? 'btn-primary' : 'btn-secondary'}`}
                 style={{ padding: '10px 8px', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
               >
-                <span style={{ fontSize: '1.2rem' }}>⚡</span>
                 <span style={{ fontWeight: 600 }}>WebUSB (Kabel)</span>
                 <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>{isUsbSupported ? 'Siap (Chrome/Edge)' : 'Tidak Didukung'}</span>
               </button>
@@ -350,7 +348,6 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 className={`btn ${settings.connectionType === 'WEB_BLUETOOTH' ? 'btn-primary' : 'btn-secondary'}`}
                 style={{ padding: '10px 8px', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
               >
-                <span style={{ fontSize: '1.2rem' }}>📶</span>
                 <span style={{ fontWeight: 600 }}>Bluetooth (BLE)</span>
                 <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>{isBtSupported ? 'Panda/Iware/PT210' : 'Tidak Didukung'}</span>
               </button>
@@ -362,7 +359,6 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 className={`btn ${settings.connectionType === 'WEB_SERIAL' ? 'btn-primary' : 'btn-secondary'}`}
                 style={{ padding: '10px 8px', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
               >
-                <span style={{ fontSize: '1.2rem' }}>🔌</span>
                 <span style={{ fontWeight: 600 }}>Serial COM</span>
                 <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>{isSerialSupported ? 'Virtual COM' : 'Tidak Didukung'}</span>
               </button>
@@ -373,7 +369,6 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 className={`btn ${settings.connectionType === 'NETWORK_WIFI' ? 'btn-primary' : 'btn-secondary'}`}
                 style={{ padding: '10px 8px', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
               >
-                <span style={{ fontSize: '1.2rem' }}>🌐</span>
                 <span style={{ fontWeight: 600 }}>WiFi / LAN IP</span>
                 <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>Network ESC/POS</span>
               </button>
@@ -384,7 +379,6 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 className={`btn ${settings.connectionType === 'SYSTEM_DIALOG' ? 'btn-primary' : 'btn-secondary'}`}
                 style={{ padding: '10px 8px', fontSize: '0.8rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
               >
-                <span style={{ fontSize: '1.2rem' }}>📄</span>
                 <span style={{ fontWeight: 600 }}>Dialog Standar</span>
                 <span style={{ fontSize: '0.68rem', opacity: 0.8 }}>Universal</span>
               </button>
@@ -405,7 +399,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 }}
               >
                 <div style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-main)' }}>
-                  🌐 {locale === 'id' ? 'Konfigurasi Printer Thermal WiFi / LAN' : 'WiFi / LAN Printer Configuration'}
+                  {locale === 'id' ? 'Konfigurasi Printer Thermal WiFi / LAN' : 'WiFi / LAN Printer Configuration'}
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '8px' }}>
                   <div>
@@ -445,21 +439,21 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                   </div>
                 </div>
                 <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
-                  💡 Pastikan tablet/komputer kasir berada pada jaringan WiFi atau switch LAN yang sama dengan printer thermal.
+                  Pastikan tablet/komputer kasir berada pada jaringan WiFi atau switch LAN yang sama dengan printer thermal.
                 </div>
               </div>
             )}
 
             {/* Helper Action for Unbranded / Custom Named Bluetooth Printers */}
             <div style={{ marginTop: '8px', fontSize: '0.75rem', color: 'var(--text-muted, #64748b)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
-              <span>💡 Filter pintar aktif untuk printer thermal standar.</span>
+              <span>Filter pintar aktif untuk printer thermal standar.</span>
               <button
                 type="button"
                 onClick={() => handleConnectBluetooth(true)}
                 disabled={loadingAction === 'bt_all'}
                 style={{ background: 'transparent', border: 'none', color: 'var(--brand-ocean, #0284c7)', cursor: 'pointer', padding: 0, textDecoration: 'underline', fontSize: '0.75rem', fontWeight: 600 }}
               >
-                🔍 {locale === 'id' ? 'Printer merk lain / Unbranded? Pindai Semua Sinyal' : 'Unbranded printer? Scan all signals'}
+                {locale === 'id' ? 'Printer merk lain / Unbranded? Pindai Semua Sinyal' : 'Unbranded printer? Scan all signals'}
               </button>
             </div>
           </div>
@@ -467,7 +461,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
           {/* Paper Width & Actions */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', borderTop: '1px dashed var(--border-subtle, #e2e8f0)', paddingTop: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>📏 {locale === 'id' ? 'Lebar Kertas:' : 'Paper Width:'}</span>
+              <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{locale === 'id' ? 'Lebar Kertas:' : 'Paper Width:'}</span>
               <div style={{ display: 'flex', gap: '6px' }}>
                 <button
                   type="button"
@@ -496,7 +490,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 className="btn btn-secondary btn-sm"
                 style={{ fontSize: '0.8rem', padding: '6px 14px', fontWeight: 600 }}
               >
-                🔌 {loadingAction === 'test_connection'
+                {loadingAction === 'test_connection'
                   ? (locale === 'id' ? 'Menguji...' : 'Testing...')
                   : (locale === 'id' ? 'Uji Koneksi (Test Connection)' : 'Test Connection')}
               </button>
@@ -507,7 +501,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 className="btn btn-secondary btn-sm"
                 style={{ fontSize: '0.8rem', padding: '6px 14px', fontWeight: 600 }}
               >
-                🖨️ {loadingAction === 'test_print'
+                {loadingAction === 'test_print'
                   ? (locale === 'id' ? 'Mencetak...' : 'Printing...')
                   : (locale === 'id' ? 'Uji Cetak (Test Print)' : 'Test Print')}
               </button>
@@ -531,7 +525,6 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
             <div>
               <div style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '1.2rem' }}>💵</span>
                 <span>{locale === 'id' ? 'Laci Uang Kasir (Cash Drawer Kick)' : 'Cash Drawer Auto-Kick'}</span>
               </div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted, #64748b)', marginTop: '2px' }}>
@@ -547,7 +540,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
               className="btn btn-secondary btn-sm"
               style={{ fontSize: '0.8rem', padding: '6px 14px', fontWeight: 600 }}
             >
-              ⚡ {locale === 'id' ? 'Uji Buka Laci' : 'Test Kick'}
+              {locale === 'id' ? 'Uji Buka Laci' : 'Test Kick'}
             </button>
           </div>
 
@@ -600,7 +593,6 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
             <div>
               <div style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '1.2rem' }}>🏷️</span>
                 <span>{locale === 'id' ? 'Pemindai Barcode (USB / Bluetooth Barcode Scanner)' : 'Barcode Scanner (HID Wedge)'}</span>
               </div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted, #64748b)', marginTop: '2px' }}>
@@ -616,7 +608,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
               className="btn btn-secondary btn-sm"
               style={{ fontSize: '0.8rem', padding: '5px 12px' }}
             >
-              🔊 {locale === 'id' ? 'Uji Suara Beep' : 'Test Audio'}
+              {locale === 'id' ? 'Uji Suara Beep' : 'Test Audio'}
             </button>
           </div>
 
@@ -657,7 +649,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
             {/* Burst Timing Interval */}
             <div style={{ background: 'var(--bg-surface, #ffffff)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle, #e2e8f0)' }}>
               <div style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>
-                ⏱️ {locale === 'id' ? 'Batas Kecepatan Burst' : 'Burst Rate Threshold'}
+                {locale === 'id' ? 'Batas Kecepatan Burst' : 'Burst Rate Threshold'}
               </div>
               <div style={{ display: 'flex', gap: '6px' }}>
                 {[35, 50, 75].map((ms) => (
@@ -686,7 +678,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
               <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--brand-ocean, #0284c7)' }}>
-                🎯 {locale === 'id' ? 'Area Uji Coba Pemindai Barcode (Live Sandbox)' : 'Live Barcode Test Sandbox'}
+                {locale === 'id' ? 'Area Uji Coba Pemindai Barcode (Live Sandbox)' : 'Live Barcode Test Sandbox'}
               </span>
               <span style={{ fontSize: '0.75rem', color: 'var(--text-muted, #64748b)' }}>
                 {locale === 'id' ? 'Arahkan scanner atau ketik & tekan Enter' : 'Aim scanner or type & press Enter'}
@@ -771,7 +763,6 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
             <div>
               <div style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '1.2rem' }}>🖥️</span>
                 <span>{locale === 'id' ? 'Layar Monitor Kedua Pelanggan (Customer Display / CFD)' : 'Customer Facing Display (CFD)'}</span>
               </div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted, #64748b)', marginTop: '2px' }}>
@@ -787,7 +778,6 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
               className="btn btn-secondary btn-sm"
               style={{ fontSize: '0.8rem', padding: '6px 14px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <span>🪟</span>
               <span>{locale === 'id' ? 'Buka Layar CFD (Window Baru)' : 'Launch CFD Window'}</span>
             </button>
           </div>
@@ -831,9 +821,8 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '18px' }}>🧾</span>
               <div>
-                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 800 }}>
+                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>
                   {locale === 'id' ? 'Uji Cetak Struk (Data Sample)' : 'Test Print Receipt (Sample Data)'}
                 </h4>
                 <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -870,7 +859,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
             >
               {/* Kop Outlet Sample */}
               <div style={{ textAlign: 'center', marginBottom: '8px' }}>
-                <div style={{ fontWeight: 900, fontSize: '14px', letterSpacing: '0.5px' }}>OUTLET SAMPLE RJPOS</div>
+                <div style={{ fontWeight: 700, fontSize: '14px', letterSpacing: '0.5px' }}>OUTLET SAMPLE RJPOS</div>
                 <div style={{ fontSize: '9px', color: '#475569' }}>Jl. Sample No. XX, Kota Sample</div>
                 <div style={{ fontSize: '9px', color: '#475569' }}>Telp: 08XX-XXXX-XXXX</div>
               </div>
@@ -996,7 +985,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
 
                 <div style={{ borderBottom: '1.5px solid #000', margin: '4px 0' }} />
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 900, fontSize: '12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '12px' }}>
                   <span>TOTAL TAGIHAN:</span>
                   <span>Rp. XX.XXX</span>
                 </div>
@@ -1019,7 +1008,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                   dangerouslySetInnerHTML={{ __html: generateBarcode128Svg('SAMPLE-12345', 30) }}
                 />
                 <div style={{ fontSize: '8.5px', letterSpacing: '1px' }}>SAMPLE-12345</div>
-                <div style={{ marginTop: '6px', fontWeight: 800, fontSize: '10px' }}>
+                <div style={{ marginTop: '6px', fontWeight: 700, fontSize: '10px' }}>
                   *** UJI CETAK STRUK BERHASIL ***
                 </div>
                 <div style={{ fontSize: '8px', color: '#64748b' }}>
@@ -1057,7 +1046,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
               className="btn btn-primary btn-sm"
               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}
             >
-              🖨️ {locale === 'id' ? 'Cetak Fisik Sekarang' : 'Print Physical Now'}
+              {locale === 'id' ? 'Cetak Fisik Sekarang' : 'Print Physical Now'}
             </button>
           </div>
         </div>

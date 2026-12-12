@@ -662,7 +662,7 @@ export default function StockMovementsPage() {
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              <span>{isExporting ? 'Mengexport...' : '📥 Export Data'}</span>
+              <span>{isExporting ? 'Mengexport...' : 'Export Data'}</span>
               <span style={{ fontSize: '10px', marginLeft: '2px' }}>▼</span>
             </button>
 
@@ -707,7 +707,6 @@ export default function StockMovementsPage() {
                     onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-subtle)')}
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
                   >
-                    <span>📊</span>
                     <span>Export Excel (.xlsx)</span>
                   </button>
                   <button
@@ -728,7 +727,6 @@ export default function StockMovementsPage() {
                     onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-subtle)')}
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
                   >
-                    <span>📄</span>
                     <span>Export CSV (.csv)</span>
                   </button>
                 </div>
@@ -766,7 +764,7 @@ export default function StockMovementsPage() {
                   })
                   .map((w) => ({
                     value: w.id,
-                    label: `📦 ${w.name}`,
+                    label: `${w.name}`,
                     subLabel: w.code,
                   })),
               ]}
@@ -821,7 +819,7 @@ export default function StockMovementsPage() {
                     const combo = v.combinations?.map((c: any) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.variantName || v.sku;
                     return (
                       <option key={v.id} value={v.id}>
-                        🧩 {combo} ({v.sku}){v.isActive === false ? ' (Non-Aktif)' : ''}
+                        {combo} ({v.sku}){v.isActive === false ? ' (Non-Aktif)' : ''}
                       </option>
                     );
                   })}
@@ -934,7 +932,7 @@ export default function StockMovementsPage() {
                       {m.variant && (
                         <div style={{ marginTop: '2px' }}>
                           <span className="badge badge-brand" style={{ fontSize: '10px', padding: '1px 6px' }}>
-                            🧩 {m.variant.variantName}
+                            {m.variant.variantName}
                           </span>
                         </div>
                       )}
@@ -1040,9 +1038,9 @@ export default function StockMovementsPage() {
                 minHeight: '38px',
               }}>
                 <span style={{ fontWeight: 700, fontSize: '13px' }}>
-                  🏬 {outlets.find((o) => o.id === modalOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                  {outlets.find((o) => o.id === modalOutletId)?.name || activeOutlet?.name || 'Outlet'}
                 </span>
-                <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
               </div>
             </div>
 
@@ -1056,7 +1054,7 @@ export default function StockMovementsPage() {
                   : warehouses
                 ).map((w) => ({
                   value: w.id,
-                  label: `📦 ${w.name}`,
+                  label: `${w.name}`,
                   subLabel: w.code,
                 }))}
                 value={formData.warehouseId}
@@ -1072,7 +1070,7 @@ export default function StockMovementsPage() {
                 options={products.map((p) => ({
                   value: p.id,
                   label: p.name,
-                  subLabel: `SKU: ${p.sku} | HPP: Rp ${(p.basePurchasePrice || 0).toLocaleString(currencyLocale)}${p.isLotTracked ? ' | 🏷️ Lot Tracked' : ''}${p.hasVariants ? ' | 🧩 Varian' : ''}`,
+                  subLabel: `SKU: ${p.sku} | HPP: Rp ${(p.basePurchasePrice || 0).toLocaleString(currencyLocale)}${p.isLotTracked ? ' | Lot Tracked' : ''}${p.hasVariants ? ' | Varian' : ''}`,
                 }))}
                 value={formData.productId}
                 onChange={(pId) => handleSelectProduct(pId)}
@@ -1097,7 +1095,7 @@ export default function StockMovementsPage() {
                 <div className="form-group" style={{ marginBottom: '14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
                     <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
-                      <span>🧩 Pilih Varian / Saldo Induk *</span>
+                      <span>Pilih Varian / Saldo Induk *</span>
                       <span className="badge badge-warning" style={{ fontSize: '10px', padding: '2px 6px' }}>Wajib</span>
                     </label>
                     {formData.variantId && (
@@ -1137,7 +1135,7 @@ export default function StockMovementsPage() {
                     <option value="">-- Pilih Varian Produk atau Saldo Induk --</option>
                     {parentStock > 0 && (
                       <option value="__PARENT__" style={{ fontWeight: 'bold', color: '#d97706' }}>
-                        📦 [Saldo Induk Non-Varian / Sebelum Dipecah] • Stok: {parentStock} pcs (Siap Direklasifikasi)
+                        [Saldo Induk Non-Varian / Sebelum Dipecah] • Stok: {parentStock} pcs (Siap Direklasifikasi)
                       </option>
                     )}
                     {selectedProduct.variants.map((v: any) => {
@@ -1145,7 +1143,7 @@ export default function StockMovementsPage() {
                       const vStock = variantStockMap[v.id] ?? Number(v.availableStock ?? v.quantityOnHand ?? 0);
                       return (
                         <option key={v.id} value={v.id}>
-                          🧩 {combo} ({v.sku}){v.isActive === false ? ' [Non-Aktif]' : ''} • Stok: {vStock} pcs {v.costPrice ? `- HPP: Rp ${Number(v.costPrice).toLocaleString(currencyLocale)}` : ''}
+                          {combo} ({v.sku}){v.isActive === false ? ' [Non-Aktif]' : ''} • Stok: {vStock} pcs {v.costPrice ? `- HPP: Rp ${Number(v.costPrice).toLocaleString(currencyLocale)}` : ''}
                         </option>
                       );
                     })}
@@ -1164,18 +1162,18 @@ export default function StockMovementsPage() {
                             border: `1px solid ${selVariantStock > 0 ? 'rgba(5, 150, 105, 0.3)' : 'rgba(220, 38, 38, 0.3)'}`,
                           }}
                         >
-                          📦 {isParentSelected ? 'Stok Tersedia Induk Non-Varian' : 'Stok Tersedia Varian'}: {selVariantStock} pcs
+                          {isParentSelected ? 'Stok Tersedia Induk Non-Varian' : 'Stok Tersedia Varian'}: {selVariantStock} pcs
                         </span>
                       </div>
                       {isParentSelected && selVariantStock > 0 && (
                         <span style={{ fontSize: '11px', color: '#d97706', fontWeight: 600 }}>
-                          💡 Tips Reklasifikasi: Pilih jenis mutasi <strong>ADJUSTMENT_OUT</strong> untuk mengurangi saldo induk ini, kemudian buat mutasi <strong>ADJUSTMENT_IN</strong> ke varian-varian baru.
+                          Tips Reklasifikasi: Pilih jenis mutasi <strong>ADJUSTMENT_OUT</strong> untuk mengurangi saldo induk ini, kemudian buat mutasi <strong>ADJUSTMENT_IN</strong> ke varian-varian baru.
                         </span>
                       )}
                     </div>
                   ) : parentStock > 0 ? (
                     <div style={{ fontSize: '11px', color: '#d97706', marginTop: '6px', fontWeight: 600, padding: '6px 10px', backgroundColor: 'rgba(245, 158, 11, 0.1)', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
-                      💡 <strong>Perhatian Reklasifikasi:</strong> Produk ini masih memiliki saldo <strong>{parentStock} pcs</strong> pada level Induk Non-Varian. Pilih opsi <em>[Saldo Induk Non-Varian]</em> di atas jika Anda ingin melakukan reklasifikasi stok ke varian.
+                      <strong>Perhatian Reklasifikasi:</strong> Produk ini masih memiliki saldo <strong>{parentStock} pcs</strong> pada level Induk Non-Varian. Pilih opsi <em>[Saldo Induk Non-Varian]</em> di atas jika Anda ingin melakukan reklasifikasi stok ke varian.
                     </div>
                   ) : (
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -1209,7 +1207,7 @@ export default function StockMovementsPage() {
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                     <label className="form-label" style={{ fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span>🏷️ Informasi Lot / Batch & Kedaluwarsa</span>
+                      <span>Informasi Lot / Batch & Kedaluwarsa</span>
                       {selectedProduct.isLotTracked && (
                         <span className="badge badge-warning" style={{ fontSize: '10px', padding: '2px 6px' }}>
                           Wajib Lot
@@ -1232,7 +1230,7 @@ export default function StockMovementsPage() {
                       className={`btn btn-sm ${lotSelectionMode === 'EXISTING' ? 'btn-primary' : 'btn-secondary'}`}
                       style={{ flex: 1, justifyContent: 'center' }}
                     >
-                      <span>🔘 Pilih Lot yang Ada ({filteredLots.length})</span>
+                      <span>Pilih Lot yang Ada ({filteredLots.length})</span>
                     </button>
                     <button
                       type="button"
@@ -1240,7 +1238,7 @@ export default function StockMovementsPage() {
                       className={`btn btn-sm ${lotSelectionMode === 'NEW' ? 'btn-primary' : 'btn-secondary'}`}
                       style={{ flex: 1, justifyContent: 'center' }}
                     >
-                      <span>➕ Tambah Lot Baru</span>
+                      <span>Tambah Lot Baru</span>
                     </button>
                   </div>
 
@@ -1436,7 +1434,7 @@ export default function StockMovementsPage() {
             <div className="form-group" style={{ marginBottom: '18px', background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                 <label className="form-label" style={{ color: 'var(--color-warning)', fontWeight: 700, margin: 0 }}>
-                  🔒 Otorisasi Supervisor / Manager *
+                  Otorisasi Supervisor / Manager *
                 </label>
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Wajib untuk Penyesuaian Stok (BR-009)</span>
               </div>

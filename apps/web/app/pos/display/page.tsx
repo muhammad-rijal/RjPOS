@@ -210,7 +210,6 @@ function RunningPromoMarquee({
   return (
     <div className="running-marquee-wrapper">
       <div className="running-marquee-badge">
-        <span>📢</span>
         <span>PROMO & NEWS</span>
       </div>
 
@@ -271,7 +270,6 @@ function RunningSocialChannelsMarquee({
   return (
     <div className="running-channels-wrapper">
       <div className="running-channels-badge">
-        <span>🛍️</span>
         <span>{locale === 'id' ? 'TOKO ONLINE & SOSIAL' : 'ONLINE STORES & SOCIALS'}</span>
       </div>
 
@@ -339,7 +337,7 @@ function CustomerDisplayPromoMediaShowcase({
       return (
         <div className="promo-media-fallback">
           <div style={{ fontSize: '54px', marginBottom: '12px' }}>✨🛍️</div>
-          <h2 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', margin: '0 0 6px', textAlign: 'center' }}>
+          <h2 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', margin: '0 0 6px', textAlign: 'center' }}>
             {locale === 'id' ? `Selamat Datang di ${outletName || 'Toko Kami'}` : `Welcome to ${outletName || 'Our Store'}`}
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 0, textAlign: 'center', maxWidth: '520px' }}>
@@ -366,7 +364,7 @@ function CustomerDisplayPromoMediaShowcase({
     return (
       <div className="promo-media-fallback">
         <div style={{ fontSize: '54px', marginBottom: '12px' }}>✨🛍️</div>
-        <h2 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', margin: '0 0 6px', textAlign: 'center' }}>
+        <h2 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', margin: '0 0 6px', textAlign: 'center' }}>
           {locale === 'id' ? `Selamat Datang di ${outletName || 'Toko Kami'}` : `Welcome to ${outletName || 'Our Store'}`}
         </h2>
         <p style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 0, textAlign: 'center', maxWidth: '520px' }}>
@@ -429,7 +427,6 @@ function CustomerDisplayPromoMediaShowcase({
           boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
         }}
       >
-        <span>🖼️</span>
         <span>{currentIndex + 1} / {images.length}</span>
       </div>
 
@@ -831,13 +828,13 @@ function CustomerDisplayContent() {
             {/* Outlet Contact & Location Info */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', marginTop: '4px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
               {displayState.outletAddress && (
-                <span>📍 {displayState.outletAddress}</span>
+                <span>{displayState.outletAddress}</span>
               )}
               {displayState.outletPhone && (
-                <span>📞 {displayState.outletPhone}</span>
+                <span>{displayState.outletPhone}</span>
               )}
               {displayState.outletEmail && (
-                <span>✉️ {displayState.outletEmail}</span>
+                <span>{displayState.outletEmail}</span>
               )}
             </div>
           </div>
@@ -876,7 +873,7 @@ function CustomerDisplayContent() {
               color: 'var(--text-main)',
             }}
           >
-            🌐 {locale.toUpperCase()}
+            {locale.toUpperCase()}
           </button>
           <button
             type="button"
@@ -898,7 +895,7 @@ function CustomerDisplayContent() {
               transition: 'all 0.15s ease',
             }}
           >
-            {isFullscreen ? (locale === 'id' ? '📺 Layar Penuh' : '📺 Fullscreen') : (locale === 'id' ? '🖥️ Kiosk' : '🖥️ Kiosk')}
+            {isFullscreen ? (locale === 'id' ? 'Layar Penuh' : 'Fullscreen') : (locale === 'id' ? 'Kiosk' : 'Kiosk')}
           </button>
           <button
             type="button"
@@ -996,7 +993,7 @@ function CustomerDisplayContent() {
                           {item.comboItems && item.comboItems.length > 0 && (
                             <div style={{ marginTop: '6px', paddingLeft: '10px', borderLeft: '2px solid rgba(56, 189, 248, 0.5)', display: 'flex', flexDirection: 'column', gap: '3px' }}>
                               <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                                📦 {locale === 'id' ? 'Isi Paket Combo:' : 'Combo Components:'}
+                                {locale === 'id' ? 'Isi Paket Combo:' : 'Combo Components:'}
                               </span>
                               {item.comboItems.map((ci, cIdx) => (
                                 <span key={cIdx} style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -1009,7 +1006,7 @@ function CustomerDisplayContent() {
                           {hasDisc && (
                             <div style={{ marginTop: '4px' }}>
                               <span className="badge badge-success" style={{ fontSize: '11px', padding: '2px 6px', display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                                🏷️ {item.promoName || (locale === 'id' ? 'Diskon Item' : 'Item Discount')}: -{formatCurrency(item.discountAmount || 0)}
+                                {item.promoName || (locale === 'id' ? 'Diskon Item' : 'Item Discount')}: -{formatCurrency(item.discountAmount || 0)}
                               </span>
                             </div>
                           )}
@@ -1020,7 +1017,7 @@ function CustomerDisplayContent() {
                               {formatCurrency(item.subtotal)}
                             </div>
                           )}
-                          <div style={{ fontWeight: 800, color: hasDisc ? 'var(--color-success)' : 'inherit', fontSize: '16px' }}>
+                          <div style={{ fontWeight: 700, color: hasDisc ? 'var(--color-success)' : 'inherit', fontSize: '16px' }}>
                             {formatCurrency(netTotal)}
                           </div>
                         </div>
@@ -1037,7 +1034,7 @@ function CustomerDisplayContent() {
                 <div className="customer-complete-card" style={{ padding: '16px 20px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   <div>
                     <div className="complete-icon" style={{ fontSize: '36px', marginBottom: '2px' }}>🎉</div>
-                    <h2 style={{ fontSize: '19px', fontWeight: 800, color: 'var(--color-success)', margin: '0 0 2px' }}>
+                    <h2 style={{ fontSize: '19px', fontWeight: 700, color: 'var(--color-success)', margin: '0 0 2px' }}>
                       {locale === 'id' ? 'Pembayaran Selesai!' : 'Payment Completed!'}
                     </h2>
                     <p style={{ color: 'var(--text-muted)', fontSize: '12px', margin: 0 }}>
@@ -1071,9 +1068,9 @@ function CustomerDisplayContent() {
                         setRatingSubmitted(false);
                       }}
                       className="btn btn-warning"
-                      style={{ width: '100%', fontWeight: 800, padding: '10px', fontSize: '13px', borderRadius: '10px' }}
+                      style={{ width: '100%', fontWeight: 700, padding: '10px', fontSize: '13px', borderRadius: '10px' }}
                     >
-                      ⭐ {locale === 'id' ? 'Beri Penilaian Pelayanan Kasir' : 'Rate Your Customer Experience'}
+                      {locale === 'id' ? 'Beri Penilaian Pelayanan Kasir' : 'Rate Your Customer Experience'}
                     </button>
                   )}
                 </div>
@@ -1087,20 +1084,20 @@ function CustomerDisplayContent() {
 
                     {Boolean((displayState.lineDiscountTotal ?? 0) > 0) && (
                       <div className="calc-row text-success">
-                        <span>🏷️ {locale === 'id' ? 'Diskon Produk (Item):' : 'Item Discounts:'}</span>
+                        <span>{locale === 'id' ? 'Diskon Produk (Item):' : 'Item Discounts:'}</span>
                         <span style={{ fontWeight: 700 }}>-{formatCurrency(displayState.lineDiscountTotal || 0)}</span>
                       </div>
                     )}
 
                     {Boolean((displayState.voucherDiscountTotal ?? 0) > 0) && (
                       <div className="calc-row" style={{ color: 'var(--brand-ocean)' }}>
-                        <span>🎟️ {locale === 'id' ? 'Potongan Voucher:' : 'Voucher Discount:'}</span>
+                        <span>{locale === 'id' ? 'Potongan Voucher:' : 'Voucher Discount:'}</span>
                         <span style={{ fontWeight: 700 }}>-{formatCurrency(displayState.voucherDiscountTotal || 0)}</span>
                       </div>
                     )}
 
                     {displayState.discount > 0 && (
-                      <div className="calc-row text-success" style={{ background: 'rgba(34, 197, 94, 0.12)', padding: '4px 8px', borderRadius: 'var(--radius-sm)', margin: '2px 0', fontWeight: 800 }}>
+                      <div className="calc-row text-success" style={{ background: 'rgba(34, 197, 94, 0.12)', padding: '4px 8px', borderRadius: 'var(--radius-sm)', margin: '2px 0', fontWeight: 700 }}>
                         <span>✓ {locale === 'id' ? 'Total Potongan Hemat:' : 'Total Savings:'}</span>
                         <span>-{formatCurrency(displayState.discount)}</span>
                       </div>
@@ -1127,7 +1124,7 @@ function CustomerDisplayContent() {
                         {locale === 'id' ? 'Scan QRIS untuk Pembayaran' : 'Scan QRIS to Pay'}
                       </p>
                       <div className="qris-code-placeholder" style={{ padding: '12px' }}>
-                        <div className="qris-qr-mock">📱 QRIS DINAMIS</div>
+                        <div className="qris-qr-mock">QRIS DINAMIS</div>
                       </div>
                       <span className="qris-instructions" style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                         {locale === 'id' ? 'Buka aplikasi BCA / Mandiri / GoPay / OVO / Dana / ShopeePay' : 'Open any Indonesian mobile banking or e-wallet app'}
@@ -1224,7 +1221,7 @@ function CustomerDisplayContent() {
             {ratingSubmitted ? (
               <div style={{ padding: '24px 10px' }}>
                 <div style={{ fontSize: '60px', marginBottom: '16px' }}>🎉🌟</div>
-                <h2 style={{ fontSize: '26px', fontWeight: 900, color: '#f59e0b', margin: '0 0 10px' }}>
+                <h2 style={{ fontSize: '26px', fontWeight: 700, color: '#f59e0b', margin: '0 0 10px' }}>
                   {locale === 'id' ? 'Terima Kasih Banyak Atas Penilaian Anda!' : 'Thank You Very Much For Your Feedback!'}
                 </h2>
                 <p style={{ fontSize: '14px', color: '#94a3b8', margin: '0 0 20px', lineHeight: 1.6 }}>
@@ -1232,7 +1229,7 @@ function CustomerDisplayContent() {
                     ? 'Masukan Anda sangat berharga untuk terus meningkatkan mutu dan kenyamanan belanja di toko kami.'
                     : 'Your review helps us maintain the highest standard of service and quality for you.'}
                 </p>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 20px', borderRadius: 'var(--radius-full)', background: 'rgba(34, 197, 94, 0.18)', border: '1.5px solid #22c55e', color: '#4ade80', fontSize: '14px', fontWeight: 800 }}>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 20px', borderRadius: 'var(--radius-full)', background: 'rgba(34, 197, 94, 0.18)', border: '1.5px solid #22c55e', color: '#4ade80', fontSize: '14px', fontWeight: 700 }}>
                   <span>✓</span> {locale === 'id' ? 'Penilaian Berhasil Disimpan' : 'Feedback Successfully Saved'}
                 </div>
               </div>
@@ -1240,13 +1237,11 @@ function CustomerDisplayContent() {
               <div>
                 {/* Header Badge & Countdown Timer */}
                 <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px', marginBottom: '14px', flexWrap: 'wrap' }}>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', background: 'rgba(245, 158, 11, 0.18)', borderRadius: 'var(--radius-full)', color: '#f59e0b', fontSize: '12px', fontWeight: 800, letterSpacing: '0.5px', border: '1px solid rgba(245, 158, 11, 0.35)' }}>
-                    <span>⭐</span>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 16px', background: 'rgba(245, 158, 11, 0.18)', borderRadius: 'var(--radius-full)', color: '#f59e0b', fontSize: '12px', fontWeight: 700, letterSpacing: '0.5px', border: '1px solid rgba(245, 158, 11, 0.35)' }}>
                     <span>{locale === 'id' ? 'PENILAIAN KEPUASAN PELANGGAN' : 'CUSTOMER SATISFACTION RATING'}</span>
                   </div>
                   {ratingTimeoutRemaining !== null && ratingTimeoutRemaining > 0 && (
                     <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '5px 12px', background: 'rgba(255, 255, 255, 0.08)', borderRadius: 'var(--radius-full)', color: '#cbd5e1', fontSize: '11px', fontWeight: 700, border: '1px solid rgba(255, 255, 255, 0.15)' }}>
-                      <span>⏳</span>
                       <span>
                         {ratingTimeoutRemaining >= 60
                           ? `${Math.floor(ratingTimeoutRemaining / 60)}m ${ratingTimeoutRemaining % 60}s`
@@ -1257,7 +1252,7 @@ function CustomerDisplayContent() {
                   )}
                 </div>
 
-                <h2 style={{ fontSize: '24px', fontWeight: 900, color: '#f8fafc', margin: '0 0 6px', letterSpacing: '-0.3px' }}>
+                <h2 style={{ fontSize: '24px', fontWeight: 700, color: '#f8fafc', margin: '0 0 6px', letterSpacing: '-0.3px' }}>
                   {locale === 'id' ? 'Bagaimana Pelayanan Kasir Kami Hari Ini?' : 'How Was Your Checkout Experience Today?'}
                 </h2>
                 <p style={{ fontSize: '13px', color: '#94a3b8', margin: '0 0 20px' }}>
@@ -1307,7 +1302,7 @@ function CustomerDisplayContent() {
                         <span style={{ fontSize: '20px', color: isFilled ? '#f59e0b' : 'rgba(255,255,255,0.3)', lineHeight: 1 }}>
                           {isFilled ? '★' : '☆'}
                         </span>
-                        <span style={{ fontSize: '11px', fontWeight: 800, color: isFilled ? '#f59e0b' : '#94a3b8' }}>
+                        <span style={{ fontSize: '11px', fontWeight: 700, color: isFilled ? '#f59e0b' : '#94a3b8' }}>
                           {locale === 'id' ? (labelMap[star]?.id || '') : (labelMap[star]?.en || '')}
                         </span>
                       </button>
@@ -1322,12 +1317,12 @@ function CustomerDisplayContent() {
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'center', marginBottom: '14px' }}>
                     {[
-                      { id: 'FAST_SERVICE', idLabel: '⚡ Pelayanan Cepat', enLabel: '⚡ Fast Service' },
-                      { id: 'FRIENDLY_STAFF', idLabel: '😊 Kasir Ramah', enLabel: '😊 Friendly Staff' },
-                      { id: 'CLEAN_STORE', idLabel: '🧼 Toko Bersih', enLabel: '🧼 Clean Store' },
-                      { id: 'GREAT_PRICE', idLabel: '🏷️ Harga Sesuai', enLabel: '🏷️ Great Prices' },
-                      { id: 'FULL_STOCK', idLabel: '📦 Produk Lengkap', enLabel: '📦 Complete Stock' },
-                      { id: 'GOOD_PROMO', idLabel: '🎁 Promo Menarik', enLabel: '🎁 Good Promos' },
+                      { id: 'FAST_SERVICE', idLabel: 'Pelayanan Cepat', enLabel: 'Fast Service' },
+                      { id: 'FRIENDLY_STAFF', idLabel: 'Kasir Ramah', enLabel: 'Friendly Staff' },
+                      { id: 'CLEAN_STORE', idLabel: 'Toko Bersih', enLabel: 'Clean Store' },
+                      { id: 'GREAT_PRICE', idLabel: 'Harga Sesuai', enLabel: 'Great Prices' },
+                      { id: 'FULL_STOCK', idLabel: 'Produk Lengkap', enLabel: 'Complete Stock' },
+                      { id: 'GOOD_PROMO', idLabel: 'Promo Menarik', enLabel: 'Good Promos' },
                     ].map((chip) => {
                       const chipText = locale === 'id' ? chip.idLabel : chip.enLabel;
                       const isSelected = selectedTags.includes(chipText);
@@ -1388,7 +1383,7 @@ function CustomerDisplayContent() {
                       style={{
                         padding: '10px 28px',
                         fontSize: '14px',
-                        fontWeight: 800,
+                        fontWeight: 700,
                         background: selectedRating ? 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)' : '#475569',
                         borderColor: selectedRating ? '#d97706' : '#334155',
                         color: selectedRating ? '#000' : '#94a3b8',
@@ -1401,7 +1396,7 @@ function CustomerDisplayContent() {
                     >
                       {isSubmittingRating
                         ? (locale === 'id' ? 'Mengirim...' : 'Submitting...')
-                        : (locale === 'id' ? '⭐ Kirim Penilaian' : '⭐ Submit Rating')}
+                        : (locale === 'id' ? 'Kirim Penilaian' : 'Submit Rating')}
                     </button>
                   </div>
                 </div>

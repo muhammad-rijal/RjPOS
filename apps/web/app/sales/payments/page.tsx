@@ -492,14 +492,14 @@ function SalesPaymentsContent() {
           className={`btn btn-sm ${activeTab === 'PAYMENTS' ? 'btn-primary' : 'btn-ghost'}`}
           onClick={() => setActiveTab('PAYMENTS')}
         >
-          💵 {locale === 'id' ? 'Riwayat Pembayaran' : 'Payment History'} ({payments.length})
+          {locale === 'id' ? 'Riwayat Pembayaran' : 'Payment History'} ({payments.length})
         </button>
         <button
           type="button"
           className={`btn btn-sm ${activeTab === 'BILLINGS' ? 'btn-primary' : 'btn-ghost'}`}
           onClick={() => setActiveTab('BILLINGS')}
         >
-          🗓️ {locale === 'id' ? 'Rekap Tagihan Piutang' : 'Statements'} ({billings.length})
+          {locale === 'id' ? 'Rekap Tagihan Piutang' : 'Statements'} ({billings.length})
         </button>
       </div>
 
@@ -600,7 +600,7 @@ function SalesPaymentsContent() {
                               title="Lihat Detail Pembayaran"
                               onClick={() => handleOpenDetail(p)}
                             >
-                              👁️ Detail
+                              Detail
                             </button>
                             {!isVoided && (
                               <button
@@ -610,7 +610,7 @@ function SalesPaymentsContent() {
                                 title="Batal Bayar (Void Payment)"
                                 onClick={() => handleOpenVoidModal(p)}
                               >
-                                ❌ Batal Bayar
+                                Batal Bayar
                               </button>
                             )}
                           </div>
@@ -718,7 +718,7 @@ function SalesPaymentsContent() {
           <div className="card" style={{ maxWidth: '850px', width: '96vw', maxHeight: '92vh', overflowY: 'auto', padding: '24px', boxShadow: 'var(--shadow-xl)', margin: 'auto' }} onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <div>
-                <h3 style={{ fontSize: '18px', fontWeight: 700 }}>💳 Terima Pembayaran Piutang (AR Payment)</h3>
+                <h3 style={{ fontSize: '18px', fontWeight: 700 }}>Terima Pembayaran Piutang (AR Payment)</h3>
                 <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                   Pilih faktur pelanggan yang akan dibayar dan tentukan alokasi pembayaran untuk setiap faktur (mirip pembayaran Bill/PO).
                 </p>
@@ -748,7 +748,7 @@ function SalesPaymentsContent() {
                   required
                 />
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  💡 Hanya menampilkan pelanggan yang memiliki izin fasilitas kredit/TOP (Allow Credit / TOP = Aktif).
+                  Hanya menampilkan pelanggan yang memiliki izin fasilitas kredit/TOP (Allow Credit / TOP = Aktif).
                 </div>
               </div>
 
@@ -783,11 +783,11 @@ function SalesPaymentsContent() {
 
                   {debtsLoading ? (
                     <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-muted)', border: '1px dashed var(--border-color)', borderRadius: '6px' }}>
-                      ⏳ Memuat daftar faktur tagihan pelanggan...
+                      Memuat daftar faktur tagihan pelanggan...
                     </div>
                   ) : customerDebts.length === 0 ? (
                     <div style={{ padding: '20px', textAlign: 'center', color: 'var(--color-success)', backgroundColor: 'var(--bg-secondary)', borderRadius: '6px', border: '1px solid var(--border-subtle)' }}>
-                      🎉 Pelanggan ini tidak memiliki piutang terbuka atau semua faktur di outlet aktif telah lunas.
+                      Pelanggan ini tidak memiliki piutang terbuka atau semua faktur di outlet aktif telah lunas.
                     </div>
                   ) : (
                     <div style={{ border: '1px solid var(--border-color)', borderRadius: '8px', overflow: 'hidden', backgroundColor: 'var(--bg-card)' }}>
@@ -834,7 +834,7 @@ function SalesPaymentsContent() {
                                 </td>
                                 <td>
                                   <span style={{ color: isOverdue ? 'var(--color-danger)' : undefined, fontWeight: isOverdue ? 600 : 400 }}>
-                                    {fmtDate(d.dueDate)} {isOverdue && '⚠️ Terlambat'}
+                                    {fmtDate(d.dueDate)} {isOverdue && 'Terlambat'}
                                   </span>
                                 </td>
                                 <td style={{ textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
@@ -952,7 +952,7 @@ function SalesPaymentsContent() {
                   className="btn btn-primary"
                   disabled={submittingPayment || customerDebts.length === 0 || receiveAmount <= 0}
                 >
-                  {submittingPayment ? 'Memproses Alokasi...' : `💾 Simpan Pembayaran (${fmtCurrency(receiveAmount)})`}
+                  {submittingPayment ? 'Memproses Alokasi...' : `Simpan Pembayaran (${fmtCurrency(receiveAmount)})`}
                 </button>
               </div>
             </form>
@@ -965,7 +965,7 @@ function SalesPaymentsContent() {
         <div className="card modal-card" style={{ maxWidth: '500px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-danger)' }}>
-              ❌ Otorisasi Batal Bayar (Void Payment)
+              Otorisasi Batal Bayar (Void Payment)
             </h3>
             <button className="btn btn-ghost" onClick={() => setVoidModalOpen(false)}>✕</button>
           </div>
@@ -979,7 +979,7 @@ function SalesPaymentsContent() {
                 <div>Pelanggan: <strong>{paymentToVoid.salesInvoice?.customer?.name || paymentToVoid.salesOrder?.customer?.name || 'Pelanggan Umum'}</strong></div>
                 <div>Nominal: <strong>{fmtCurrency(paymentToVoid.amount)}</strong> ({paymentToVoid.paymentMethod?.name || 'Cash'})</div>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
-                  ⚠️ Pembatalan pembayaran akan membatalkan penerimaan uang dan mengembalikan sisa saldo tagihan piutang faktur terkait.
+                  Pembatalan pembayaran akan membatalkan penerimaan uang dan mengembalikan sisa saldo tagihan piutang faktur terkait.
                 </div>
               </div>
 
@@ -1052,7 +1052,7 @@ function SalesPaymentsContent() {
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
                   <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
-                    💳 Bukti Pembayaran #{selectedPaymentDetail.paymentNumber}
+                    Bukti Pembayaran #{selectedPaymentDetail.paymentNumber}
                   </h3>
                   {selectedPaymentDetail.status === 'VOIDED' ? (
                     <span className="badge badge-danger">VOIDED</span>

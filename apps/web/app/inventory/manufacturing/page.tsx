@@ -281,7 +281,7 @@ export default function ManufacturingOrdersPage() {
       <div className="page-header-container">
         <div>
           <h1 style={{ fontSize: '24px', marginBottom: '4px' }}>
-            🍳 Produksi Dapur & WIP (Manufacturing Orders)
+            Produksi Dapur & WIP (Manufacturing Orders)
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
             Eksekusi memasak bahan setengah jadi (WIP), dekonstruksi bahan multi-output, auto-generate nomor Lot kedaluwarsa, dan pencatatan bumbu meja gratis.
@@ -290,7 +290,7 @@ export default function ManufacturingOrdersPage() {
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '10px' }}>
           <Link href="/inventory/bom" className="btn btn-secondary">
-            🍲 Kelola Master Resep (BoM)
+            Kelola Master Resep (BoM)
           </Link>
           <button type="button" onClick={() => openCreateModal()} className="btn btn-primary">
             + Buat Produksi Dapur (MO)
@@ -304,9 +304,9 @@ export default function ManufacturingOrdersPage() {
           <div style={{ display: 'flex', gap: '8px' }}>
             {[
               { value: '', label: 'Semua Status' },
-              { value: 'COMPLETED', label: '✅ Selesai (Completed)' },
-              { value: 'DRAFT', label: '📝 Draft' },
-              { value: 'CANCELLED', label: '🚫 Dibatalkan' },
+              { value: 'COMPLETED', label: 'Selesai (Completed)' },
+              { value: 'DRAFT', label: 'Draft' },
+              { value: 'CANCELLED', label: 'Dibatalkan' },
             ].map((st) => (
               <button
                 key={st.value}
@@ -378,7 +378,7 @@ export default function ManufacturingOrdersPage() {
                     {mo.expenseOnCompletion && (
                       <div>
                         <span className="badge badge-danger" style={{ fontSize: '10px', marginTop: '3px' }}>
-                          🌶️ Habis Pakai di Meja (Expense)
+                          Habis Pakai di Meja (Expense)
                         </span>
                       </div>
                     )}
@@ -422,7 +422,7 @@ export default function ManufacturingOrdersPage() {
                                 style={{ fontSize: '10px', marginLeft: '6px', fontFamily: 'monospace' }}
                                 title={out.expiryDate ? `Kedaluwarsa: ${new Date(out.expiryDate).toLocaleDateString(currencyLocale)}` : ''}
                               >
-                                🏷️ {out.lotNumber}
+                                {out.lotNumber}
                                 {out.expiryDate ? ` (Exp: ${new Date(out.expiryDate).toLocaleDateString(currencyLocale)})` : ''}
                               </span>
                             )}
@@ -454,7 +454,7 @@ export default function ManufacturingOrdersPage() {
                         className="btn btn-ghost btn-sm"
                         style={{ fontSize: '12px' }}
                       >
-                        👁️ Detail
+                        Detail
                       </button>
                       {mo.status === 'DRAFT' && (
                         <>
@@ -464,7 +464,7 @@ export default function ManufacturingOrdersPage() {
                             className="btn btn-primary btn-sm"
                             style={{ fontSize: '12px' }}
                           >
-                            ✅ Selesaikan
+                            Selesaikan
                           </button>
                           <button
                             type="button"
@@ -531,7 +531,7 @@ export default function ManufacturingOrdersPage() {
       <ModalPortal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
         <div className="modal-card" style={{ maxWidth: '840px', width: '96vw', margin: 'auto' }}>
           <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ fontSize: '18px', margin: 0 }}>🍳 Eksekusi Produksi Dapur (Manufacturing Order)</h2>
+            <h2 style={{ fontSize: '18px', margin: 0 }}>Eksekusi Produksi Dapur (Manufacturing Order)</h2>
             <button type="button" onClick={() => setModalOpen(false)} className="btn btn-ghost btn-sm">
               ✕
             </button>
@@ -545,7 +545,7 @@ export default function ManufacturingOrdersPage() {
                   href="/inventory/bom"
                   style={{ fontSize: '11px', color: 'var(--color-primary, #3b82f6)', fontWeight: 600, textDecoration: 'none' }}
                 >
-                  + Kelola / Buat Resep di Menu BoM ↗
+                  + Kelola / Buat Resep di Menu BoM
                 </Link>
               </div>
               <select
@@ -583,7 +583,7 @@ export default function ManufacturingOrdersPage() {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, color: 'var(--color-danger, #dc2626)' }}>
-                  <span>⚠️ Belum Ada Resep Produksi (BoM Tipe MANUFACTURE)</span>
+                  <span>Belum Ada Resep Produksi (BoM Tipe MANUFACTURE)</span>
                 </div>
                 <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: '12px', lineHeight: 1.4 }}>
                   Pencatatan produksi (Manufacturing Orders) membutuhkan Resep BoM bertipe <strong>MANUFACTURE</strong> (bukan tipe KiT/Menu Langsung POS). Resep MANUFACTURE digunakan untuk mengolah bahan baku menjadi produk setengah jadi (WIP) atau produk jadi batch.
@@ -594,7 +594,7 @@ export default function ManufacturingOrdersPage() {
                     className="btn btn-sm btn-primary"
                     style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
-                    <span>🏭 Buka Menu Resep (BoM) untuk Membuat Resep MANUFACTURE</span>
+                    <span>Buka Menu Resep (BoM) untuk Membuat Resep MANUFACTURE</span>
                   </Link>
                 </div>
               </div>
@@ -604,11 +604,11 @@ export default function ManufacturingOrdersPage() {
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <span>📦</span> ALOKASI GUDANG PRODUKSI
+                  ALOKASI GUDANG PRODUKSI
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
-                  <span>🏬 Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
-                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                  <span>Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
                 </div>
               </div>
               <div className="grid-2" style={{ gap: '14px', alignItems: 'start' }}>
@@ -705,7 +705,7 @@ export default function ManufacturingOrdersPage() {
                       title="Setel ke jumlah batch maksimal yang dapat dibuat dari stok saat ini"
                       style={{ whiteSpace: 'nowrap', fontWeight: 600 }}
                     >
-                      ⚡ Max ({enrichedBom.maxBatchesAvailable})
+                      Max ({enrichedBom.maxBatchesAvailable})
                     </button>
                   )}
                 </div>
@@ -724,8 +724,8 @@ export default function ManufacturingOrdersPage() {
                 >
                   <div style={{ fontWeight: 700, color: enrichedBom.maxBatchesAvailable > 0 ? 'var(--color-success, #059669)' : 'var(--color-danger, #dc2626)' }}>
                     {enrichedBom.maxBatchesAvailable > 0
-                      ? `💡 Kapasitas: Maksimal ${enrichedBom.maxBatchesAvailable} Batch`
-                      : '⚠️ Stok Kurang untuk 1 Batch'}
+                      ? `Kapasitas: Maksimal ${enrichedBom.maxBatchesAvailable} Batch`
+                      : 'Stok Kurang untuk 1 Batch'}
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
                     {enrichedBom.bottleneckItem
@@ -741,11 +741,11 @@ export default function ManufacturingOrdersPage() {
               <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <div style={{ fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                    📋 Ketersediaan Bahan Baku di Gudang Sumber ({formData.batchCount}x Batch):
+                    Ketersediaan Bahan Baku di Gudang Sumber ({formData.batchCount}x Batch):
                   </div>
                   {loadingBomDetail && (
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      🔄 Memeriksa saldo stok...
+                      Memeriksa saldo stok...
                     </span>
                   )}
                 </div>
@@ -793,10 +793,10 @@ export default function ManufacturingOrdersPage() {
                               {hasEnough === null ? (
                                 <span className="badge badge-neutral">-</span>
                               ) : hasEnough ? (
-                                <span className="badge badge-success">✅ Cukup</span>
+                                <span className="badge badge-success">Cukup</span>
                               ) : (
                                 <span className="badge badge-danger">
-                                  ❌ Kurang: -{shortage.toFixed(2)} {uomCode}
+                                  Kurang: -{shortage.toFixed(2)} {uomCode}
                                 </span>
                               )}
                             </td>
@@ -812,7 +812,7 @@ export default function ManufacturingOrdersPage() {
                   <strong>Hasil Produksi Masuk (MANUFACTURE_IN):</strong>
                   {selectedBom.expenseOnCompletion ? (
                     <div style={{ color: 'var(--color-warning, #B45309)', fontWeight: 600, marginTop: '2px' }}>
-                      🌶️ Habis Pakai di Meja (Direct-to-Floor Expense — Tanpa menambah stok jualan)
+                      Habis Pakai di Meja (Direct-to-Floor Expense — Tanpa menambah stok jualan)
                     </div>
                   ) : (
                     <ul style={{ margin: '4px 0 0 18px', padding: 0 }}>
@@ -858,7 +858,7 @@ export default function ManufacturingOrdersPage() {
                 {isSubmitting
                   ? 'Memproses...'
                   : formData.executeImmediately
-                  ? '🍳 Eksekusi & Selesaikan Produksi'
+                  ? 'Eksekusi & Selesaikan Produksi'
                   : 'Simpan sebagai Draft MO'}
               </button>
             </div>
@@ -890,7 +890,7 @@ export default function ManufacturingOrdersPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
                 <h4 style={{ fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}>
-                  🥩 Rincian Bahan Baku Terpakai (Total: {formatCurrency(selectedOrder.totalMaterialCost)})
+                  Rincian Bahan Baku Terpakai (Total: {formatCurrency(selectedOrder.totalMaterialCost)})
                 </h4>
                 <table className="data-table" style={{ fontSize: '12px' }}>
                   <thead>
@@ -918,7 +918,7 @@ export default function ManufacturingOrdersPage() {
 
               <div>
                 <h4 style={{ fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}>
-                  🍱 Rincian Produk Hasil Produksi & Alokasi Biaya (Multi-Output)
+                  Rincian Produk Hasil Produksi & Alokasi Biaya (Multi-Output)
                 </h4>
                 <table className="data-table" style={{ fontSize: '12px' }}>
                   <thead>

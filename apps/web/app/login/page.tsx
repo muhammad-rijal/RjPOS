@@ -325,7 +325,7 @@ export default function LoginPage() {
                 border: '1px solid rgba(255, 255, 255, 0.1)',
               }}
             >
-              <span style={{ fontSize: '20px', fontWeight: 800, color: 'var(--brand-cyan)' }}>
+              <span style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-cyan)' }}>
                 {t('login.feature1Title')}
               </span>
               <p style={{ fontSize: '12px', color: '#94A3B8', marginTop: '4px' }}>
@@ -341,7 +341,7 @@ export default function LoginPage() {
                 border: '1px solid rgba(255, 255, 255, 0.1)',
               }}
             >
-              <span style={{ fontSize: '20px', fontWeight: 800, color: 'var(--brand-cyan)' }}>
+              <span style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-cyan)' }}>
                 {t('login.feature2Title')}
               </span>
               <p style={{ fontSize: '12px', color: '#94A3B8', marginTop: '4px' }}>
@@ -479,7 +479,6 @@ export default function LoginPage() {
                     animation: 'shake 0.3s ease-in-out',
                   }}
                 >
-                  <span style={{ fontSize: '16px', flexShrink: 0, marginTop: '1px' }}>⚠️</span>
                   <div style={{ flex: 1, lineHeight: 1.4 }}>{error}</div>
                   <button
                     type="button"
@@ -596,7 +595,7 @@ export default function LoginPage() {
             <>
               <div style={{ marginBottom: '24px' }}>
                 <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 10px', borderRadius: 'var(--radius-full)', background: 'rgba(2, 132, 199, 0.1)', color: '#0284C7', fontSize: '12px', fontWeight: 700, marginBottom: '12px' }}>
-                  🔒 Autentikasi 2 Faktor (2FA)
+                  Autentikasi 2 Faktor (2FA)
                 </div>
                 <h2 style={{ fontSize: '24px', color: 'var(--text-main)', marginBottom: '6px' }}>
                   Masukkan Kode OTP
@@ -670,7 +669,7 @@ export default function LoginPage() {
                         height: '52px',
                         textAlign: 'center',
                         fontSize: '22px',
-                        fontWeight: 800,
+                        fontWeight: 700,
                         fontFamily: 'monospace',
                         borderRadius: 'var(--radius-md)',
                         border: digit ? '2px solid var(--brand-blue, #0284C7)' : '1px solid var(--border-subtle)',
@@ -686,7 +685,7 @@ export default function LoginPage() {
                 {/* Expiry Countdown & Resend Option */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', fontSize: '12.5px' }}>
                   <span style={{ color: countdown < 60 ? '#EF4444' : 'var(--text-muted)' }}>
-                    ⏱️ Berlaku: <strong>{formatTime(countdown)}</strong>
+                    Berlaku: <strong>{formatTime(countdown)}</strong>
                   </span>
 
                   <button

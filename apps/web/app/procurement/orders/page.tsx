@@ -535,7 +535,7 @@ export default function PurchaseOrdersPage() {
 
         <div className="page-header-actions">
           <Link href="/procurement/receipts" className="btn btn-secondary">
-            📦 {t('procurement.grnTitle')} →
+            {t('procurement.grnTitle')} →
           </Link>
           <button type="button" onClick={openCreateModal} className="btn btn-primary">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -554,7 +554,7 @@ export default function PurchaseOrdersPage() {
             <input
               type="text"
               className="form-input"
-              placeholder="🔍 Cari nomor PO, supplier, atau gudang..."
+              placeholder="Cari nomor PO, supplier, atau gudang..."
               value={tableSearch}
               onChange={(e) => {
                 setTableSearch(e.target.value);
@@ -753,7 +753,7 @@ export default function PurchaseOrdersPage() {
           <div className="card-header">
             <div>
               <h2 style={{ fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-                <span>📑</span> {t('procurement.createPo')}
+                {t('procurement.createPo')}
               </h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
                 Supplier, Gudang Tujuan, Produk, dan Pajak Pembelian Multi-Tax dapat dicari secara langsung.
@@ -776,7 +776,7 @@ export default function PurchaseOrdersPage() {
                 marginBottom: '16px',
               }}
             >
-              ⚠️ {formError}
+              {formError}
             </div>
           )}
 
@@ -797,7 +797,7 @@ export default function PurchaseOrdersPage() {
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: 600, color: 'var(--brand-ocean)' }}>
                     {formData.poNumber || 'PO-Otomatis (Draft)'}
                   </span>
-                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>⚡ Auto-Generate</span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Auto-Generate</span>
                 </div>
               </div>
 
@@ -824,7 +824,7 @@ export default function PurchaseOrdersPage() {
             {/* Lokasi Tujuan Penerimaan Barang */}
             <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
               <div style={{ fontWeight: 700, fontSize: '12px', color: 'var(--brand-ocean)', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span>📍</span> LOKASI TUJUAN PENERIMAAN BARANG
+                LOKASI TUJUAN PENERIMAAN BARANG
               </div>
               <div className="grid-2" style={{ gap: '16px', alignItems: 'center' }}>
                 <div>
@@ -842,9 +842,9 @@ export default function PurchaseOrdersPage() {
                     minHeight: '38px',
                   }}>
                     <span style={{ fontWeight: 700, fontSize: '13px' }}>
-                      🏬 {outlets.find((o) => o.id === targetOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                      {outlets.find((o) => o.id === targetOutletId)?.name || activeOutlet?.name || 'Outlet'}
                     </span>
-                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
                   </div>
                 </div>
 
@@ -855,7 +855,7 @@ export default function PurchaseOrdersPage() {
                   <SearchableSelect
                     options={(outlets.find((o) => o.id === targetOutletId)?.warehouses || []).map((w: any) => ({
                       value: w.id,
-                      label: `📦 ${w.name}`,
+                      label: `${w.name}`,
                       subLabel: w.code,
                     }))}
                     value={formData.warehouseId}
@@ -981,14 +981,14 @@ export default function PurchaseOrdersPage() {
                                         const comboText = v.combinations?.map((c) => c.attributeValue?.name).filter(Boolean).join(' / ') || v.name || v.sku;
                                         return (
                                           <option key={v.id} value={v.id}>
-                                            🧩 {comboText} {v.sku ? `(${v.sku})` : ''} {v.costPrice ? `- HPP: ${formatCurrency(v.costPrice)}` : ''}
+                                            {comboText} {v.sku ? `(${v.sku})` : ''} {v.costPrice ? `- HPP: ${formatCurrency(v.costPrice)}` : ''}
                                           </option>
                                         );
                                       })}
                                     </select>
                                     {!line.variantId && (
                                       <div style={{ fontSize: '11px', color: '#d97706', marginTop: '2px', fontWeight: 500 }}>
-                                        ⚠️ Produk memiliki varian. Harap pilih varian.
+                                        Produk memiliki varian. Harap pilih varian.
                                       </div>
                                     )}
                                   </div>
@@ -1011,7 +1011,7 @@ export default function PurchaseOrdersPage() {
                               />
                               {line.conversionRatio && line.conversionRatio !== 1 && typeof line.qty === 'number' && line.qty > 0 && (
                                 <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', marginTop: '4px', fontWeight: 600, whiteSpace: 'nowrap' }}>
-                                  ⚖️ = {(line.qty * line.conversionRatio).toLocaleString(currencyLocale)} {products.find((p) => p.id === line.productId)?.baseUom?.code || 'Unit'} (Utama)
+                                  = {(line.qty * line.conversionRatio).toLocaleString(currencyLocale)} {products.find((p) => p.id === line.productId)?.baseUom?.code || 'Unit'} (Utama)
                                 </div>
                               )}
                             </td>
@@ -1146,7 +1146,7 @@ export default function PurchaseOrdersPage() {
             <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
-                  📄 Purchase Order #{detailPo.poNumber}
+                  Purchase Order #{detailPo.poNumber}
                 </h3>
                 <span className={`badge ${detailPo.status === 'APPROVED' ? 'badge-success' : detailPo.status === 'REJECTED' ? 'badge-danger' : 'badge-warning'}`} style={{ marginTop: '4px' }}>
                   {detailPo.status}
@@ -1221,7 +1221,7 @@ export default function PurchaseOrdersPage() {
                         })}
                       </tbody>
                       <tfoot>
-                        <tr style={{ background: 'var(--bg-subtle)', fontWeight: 800 }}>
+                        <tr style={{ background: 'var(--bg-subtle)', fontWeight: 700 }}>
                           <td colSpan={4} style={{ textAlign: 'right' }}>Total Pembelian:</td>
                           <td style={{ textAlign: 'right', color: 'var(--brand-ocean)', fontSize: '15px', fontFamily: 'var(--font-mono)' }}>
                             {formatCurrency(detailPo.totalAmount)}
@@ -1246,7 +1246,7 @@ export default function PurchaseOrdersPage() {
                       {activeOutlet?.logoUrl && (
                         <img src={activeOutlet.logoUrl} alt="Logo" style={{ maxHeight: '45px', marginBottom: '4px', objectFit: 'contain' }} />
                       )}
-                      <h2 style={{ fontSize: '18px', fontWeight: 900, margin: '0 0 2px', textTransform: 'uppercase' }}>
+                      <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 2px', textTransform: 'uppercase' }}>
                         {activeOutlet?.name || 'RjPOS ENTERPRISE'}
                       </h2>
                       <p style={{ margin: 0, fontSize: '9pt', color: '#475569' }}>
@@ -1257,10 +1257,10 @@ export default function PurchaseOrdersPage() {
                       </p>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '18px', fontWeight: 900, letterSpacing: '0.5px' }}>
+                      <div style={{ fontSize: '18px', fontWeight: 700, letterSpacing: '0.5px' }}>
                         SURAT PESANAN PEMBELIAN
                       </div>
-                      <div style={{ fontSize: '12pt', fontWeight: 800, fontFamily: 'monospace', marginTop: '2px' }}>
+                      <div style={{ fontSize: '12pt', fontWeight: 700, fontFamily: 'monospace', marginTop: '2px' }}>
                         PO #{detailPo.poNumber}
                       </div>
                       <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>
@@ -1275,7 +1275,7 @@ export default function PurchaseOrdersPage() {
                       <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: '#64748b', fontWeight: 700, marginBottom: '4px' }}>
                         Pemasok / Vendor (Supplier):
                       </div>
-                      <div style={{ fontSize: '11pt', fontWeight: 800 }}>{detailPo.supplier?.name || '-'}</div>
+                      <div style={{ fontSize: '11pt', fontWeight: 700 }}>{detailPo.supplier?.name || '-'}</div>
                       <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>Kode: {detailPo.supplier?.code || '-'}</div>
                     </div>
 
@@ -1333,7 +1333,7 @@ export default function PurchaseOrdersPage() {
                       })}
                     </tbody>
                     <tfoot>
-                      <tr style={{ borderTop: '2px solid #000', fontWeight: 800 }}>
+                      <tr style={{ borderTop: '2px solid #000', fontWeight: 700 }}>
                         <td colSpan={6} style={{ padding: '8px', textAlign: 'right' }}>TOTAL PURCHASE ORDER:</td>
                         <td style={{ padding: '8px', textAlign: 'right', fontSize: '11pt' }}>
                           {formatCurrency(detailPo.totalAmount)}
@@ -1370,7 +1370,7 @@ export default function PurchaseOrdersPage() {
 
                 <div className="no-print" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '16px', marginTop: '16px' }}>
                   <button type="button" className="btn btn-secondary" onClick={() => window.print()}>
-                    🖨️ Cetak Surat Pesanan (PO)
+                    Cetak Surat Pesanan (PO)
                   </button>
                   <button type="button" className="btn btn-ghost" onClick={() => setDetailPoOpen(false)}>
                     Tutup

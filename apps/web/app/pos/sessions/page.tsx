@@ -480,14 +480,14 @@ export default function PosSessionsPage() {
       {/* Page Header */}
       <div className="page-header-container">
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>💼</span> {t('sessions.title')}
+          <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {t('sessions.title')}
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '4px 0 0' }}>{t('sessions.subtitle')}</p>
           <div style={{ marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px' }}>
             <span style={{ color: 'var(--text-muted)' }}>{t('header.outlet')}</span>
             <span style={{ background: 'rgba(37,141,203,0.12)', color: 'var(--brand-ocean)', border: '1px solid rgba(37,141,203,0.25)', borderRadius: '6px', padding: '2px 8px', fontWeight: 700 }}>
-              🏪 {activeOutletName}
+              {activeOutletName}
             </span>
           </div>
         </div>
@@ -506,9 +506,9 @@ export default function PosSessionsPage() {
             }
             setOpenModalOpen(true);
           }}>
-            ⚡ {t('sessions.openNew')}
+            {t('sessions.openNew')}
           </button>
-          <Link href="/pos" className="btn btn-secondary" style={{ fontWeight: 600 }}>🖥️ {t('sessions.enterPos')}</Link>
+          <Link href="/pos" className="btn btn-secondary" style={{ fontWeight: 600 }}>{t('sessions.enterPos')}</Link>
         </div>
       </div>
 
@@ -522,7 +522,7 @@ export default function PosSessionsPage() {
         ].map((kpi, i) => (
           <div key={i} className="card" style={{ padding: '16px 18px', borderLeft: `4px solid ${kpi.color}` }}>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>{kpi.label}</div>
-            <div style={{ fontSize: kpi.isCurrency ? '20px' : '26px', fontWeight: 800, color: kpi.color, marginTop: '4px', fontFamily: kpi.isCurrency ? 'var(--font-mono)' : undefined, display: 'flex', alignItems: 'baseline', gap: '6px' }}>
+            <div style={{ fontSize: kpi.isCurrency ? '20px' : '26px', fontWeight: 700, color: kpi.color, marginTop: '4px', fontFamily: kpi.isCurrency ? 'var(--font-mono)' : undefined, display: 'flex', alignItems: 'baseline', gap: '6px' }}>
               {kpi.isCurrency ? formatCurrency(kpi.value as number) : kpi.value}
               {kpi.sub && <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>{kpi.sub}</span>}
             </div>
@@ -536,11 +536,11 @@ export default function PosSessionsPage() {
           <div>
             <label className="form-label" style={{ fontSize: '11px', marginBottom: '4px', fontWeight: 600 }}>{locale === 'id' ? 'Filter Gudang' : 'Filter Warehouse'}</label>
             <select className="form-input" style={{ height: '38px', fontSize: '13px' }} value={selectedWarehouseId} onChange={(e) => { setSelectedWarehouseId(e.target.value); setCurrentPage(1); }}>
-              <option value="">📦 {locale === 'id' ? 'Semua Gudang' : 'All Warehouses'}</option>
+              <option value="">{locale === 'id' ? 'Semua Gudang' : 'All Warehouses'}</option>
               {(() => {
                 const t2 = activeOutlet && activeOutlet.id !== 'ALL' ? outletsData.find((o: any) => o.id === activeOutlet.id) : null;
                 const whs = t2 ? t2.warehouses || [] : outletsData.flatMap((o: any) => o.warehouses || []);
-                return whs.map((wh: any) => <option key={wh.id} value={wh.id}>📦 {wh.name} ({wh.code})</option>);
+                return whs.map((wh: any) => <option key={wh.id} value={wh.id}>{wh.name} ({wh.code})</option>);
               })()}
             </select>
           </div>
@@ -571,7 +571,6 @@ export default function PosSessionsPage() {
       {selectedSessionIds.length > 0 && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(37,141,203,0.12)', border: '1px solid var(--brand-ocean)', padding: '10px 16px', borderRadius: '8px', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '20px' }}>📑</span>
             <div>
               <strong style={{ color: 'var(--brand-ocean)', fontSize: '13px' }}>
                 {selectedSessionIds.length} {locale === 'id' ? 'Sesi Kasir Dipilih' : 'Shifts Selected'}
@@ -588,7 +587,7 @@ export default function PosSessionsPage() {
               style={{ fontWeight: 700 }}
               onClick={() => handleOpenCombinedReport(selectedSessionIds)}
             >
-              📊 {locale === 'id' ? `Buka Laporan Gabungan (${selectedSessionIds.length} Sesi)` : `Combined Report (${selectedSessionIds.length})`}
+              {locale === 'id' ? `Buka Laporan Gabungan (${selectedSessionIds.length} Sesi)` : `Combined Report (${selectedSessionIds.length})`}
             </button>
             <button
               type="button"
@@ -604,11 +603,11 @@ export default function PosSessionsPage() {
       {/* Tabs */}
       <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '8px' }}>
         <button type="button" className={`btn ${activeTab === 'ACTIVE' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => { setActiveTab('ACTIVE'); setCurrentPage(1); }} style={{ fontWeight: 700 }}>
-          🟢 {locale === 'id' ? 'Shift Aktif' : 'Active Shifts'}
+          {locale === 'id' ? 'Shift Aktif' : 'Active Shifts'}
           <span style={{ background: activeTab === 'ACTIVE' ? 'rgba(255,255,255,0.2)' : 'var(--bg-canvas)', padding: '2px 8px', borderRadius: '12px', fontSize: '12px', marginLeft: '6px' }}>{activeSessions.length}</span>
         </button>
         <button type="button" className={`btn ${activeTab === 'HISTORY' ? 'btn-primary' : 'btn-ghost'}`} onClick={() => { setActiveTab('HISTORY'); setCurrentPage(1); }} style={{ fontWeight: 700 }}>
-          📁 {locale === 'id' ? 'Riwayat Shift Ditutup' : 'Closed Shifts History'}
+          {locale === 'id' ? 'Riwayat Shift Ditutup' : 'Closed Shifts History'}
           <span style={{ background: activeTab === 'HISTORY' ? 'rgba(255,255,255,0.2)' : 'var(--bg-canvas)', padding: '2px 8px', borderRadius: '12px', fontSize: '12px', marginLeft: '6px' }}>{closedSessions.length}</span>
         </button>
       </div>
@@ -677,12 +676,12 @@ export default function PosSessionsPage() {
                     {s.cashier?.displayName && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.cashier.email}</div>}
                   </td>
                   <td>
-                    <div style={{ fontWeight: 600, fontSize: '13px' }}>🖥️ {s.register?.name || 'Register POS'}</div>
+                    <div style={{ fontWeight: 600, fontSize: '13px' }}>{s.register?.name || 'Register POS'}</div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.register?.code || '-'}</div>
                   </td>
                   <td>
-                    <div style={{ fontSize: '13px' }}>🏪 {s.outlet?.name || '-'}</div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>📦 {s.warehouse?.name || '-'}</div>
+                    <div style={{ fontSize: '13px' }}>{s.outlet?.name || '-'}</div>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.warehouse?.name || '-'}</div>
                   </td>
                   <td>
                     <div style={{ fontSize: '13px' }}>{fmtDate(s.openedAt)}</div>
@@ -698,20 +697,20 @@ export default function PosSessionsPage() {
                       onClick={() => handleOpenOrderDetails(s)}
                       title={locale === 'id' ? 'Klik untuk melihat rincian order sesi ini' : 'Click to inspect orders'}
                     >
-                      📦 {s.totalTransactions ?? (s as any)._count?.salesOrders ?? 0} {locale === 'id' ? 'Nota (Lihat)' : 'Receipts'}
+                      {s.totalTransactions ?? (s as any)._count?.salesOrders ?? 0} {locale === 'id' ? 'Nota (Lihat)' : 'Receipts'}
                     </button>
                   </td>
-                  <td><span className="badge badge-success" style={{ fontSize: '11px' }}>🟢 {locale === 'id' ? 'AKTIF' : 'ACTIVE'}</span></td>
+                  <td><span className="badge badge-success" style={{ fontSize: '11px' }}>{locale === 'id' ? 'AKTIF' : 'ACTIVE'}</span></td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'flex', gap: '5px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
                       {(s.cashierUserId === user?.id || s.cashier?.email === user?.email) && (
                         <Link href="/pos" className="btn btn-primary btn-xs">POS</Link>
                       )}
-                      <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenOrderDetails(s)}>📦 {locale === 'id' ? 'Detail Order' : 'Orders'}</button>
+                      <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenOrderDetails(s)}>{locale === 'id' ? 'Detail Order' : 'Orders'}</button>
                       <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenCashAdjustModal(s)}>{locale === 'id' ? 'Kas In/Out' : 'Cash Adjust'}</button>
-                      <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenReportModal(s, 'X_REPORT')}>📊 X-Report</button>
+                      <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenReportModal(s, 'X_REPORT')}>X-Report</button>
                       <button type="button" className="btn btn-ghost btn-xs" style={{ color: 'var(--color-danger)', border: '1px solid rgba(239,68,68,0.3)' }} onClick={() => handleOpenCloseModal(s)}>
-                        🔒 {locale === 'id' ? 'Tutup Shift' : 'Close Shift'}
+                        {locale === 'id' ? 'Tutup Shift' : 'Close Shift'}
                       </button>
                     </div>
                   </td>
@@ -742,8 +741,8 @@ export default function PosSessionsPage() {
                       {s.cashier?.displayName && <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.cashier.email}</div>}
                     </td>
                     <td>
-                      <div style={{ fontSize: '13px' }}>🖥️ {s.register?.name || 'Register'}</div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>🏪 {s.outlet?.name || '-'}</div>
+                      <div style={{ fontSize: '13px' }}>{s.register?.name || 'Register'}</div>
+                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{s.outlet?.name || '-'}</div>
                     </td>
                     <td>{s.closedAt ? <><div style={{ fontSize: '13px' }}>{fmtDate(s.closedAt)}</div><div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{fmtTime(s.closedAt)}</div></> : '-'}</td>
                     <td style={{ fontFamily: 'var(--font-mono)', fontSize: '13px' }}>{formatCurrency(s.openingBalance ?? s.openingCashFloat ?? 0)}</td>
@@ -756,7 +755,7 @@ export default function PosSessionsPage() {
                         onClick={() => handleOpenOrderDetails(s)}
                         title={locale === 'id' ? 'Klik untuk melihat rincian order sesi ini' : 'Click to inspect orders'}
                       >
-                        📦 {s.totalTransactions ?? (s as any)._count?.salesOrders ?? 0} {locale === 'id' ? 'Nota (Lihat)' : 'Orders'}
+                        {s.totalTransactions ?? (s as any)._count?.salesOrders ?? 0} {locale === 'id' ? 'Nota (Lihat)' : 'Orders'}
                       </button>
                     </td>
                     <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '13px' }}>{formatCurrency(closingCash)}</td>
@@ -765,11 +764,11 @@ export default function PosSessionsPage() {
                         : diff > 0 ? <span className="badge badge-warning">+{formatCurrency(diff)} ({locale === 'id' ? 'Lebih' : 'Surplus'})</span>
                         : <span className="badge badge-danger">{formatCurrency(diff)} ({locale === 'id' ? 'Kurang' : 'Short'})</span>}
                     </td>
-                    <td><span className="badge badge-neutral">🔒 {locale === 'id' ? 'DITUTUP' : 'CLOSED'}</span></td>
+                    <td><span className="badge badge-neutral">{locale === 'id' ? 'DITUTUP' : 'CLOSED'}</span></td>
                     <td style={{ textAlign: 'right' }}>
                       <div style={{ display: 'flex', gap: '5px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                        <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenOrderDetails(s)}>📦 {locale === 'id' ? 'Detail Order' : 'Orders'}</button>
-                        <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenReportModal(s, 'Z_REPORT')}>📄 Z-Report</button>
+                        <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenOrderDetails(s)}>{locale === 'id' ? 'Detail Order' : 'Orders'}</button>
+                        <button type="button" className="btn btn-secondary btn-xs" onClick={() => handleOpenReportModal(s, 'Z_REPORT')}>Z-Report</button>
                       </div>
                     </td>
                   </tr>
@@ -857,7 +856,7 @@ export default function PosSessionsPage() {
                     {xReportData.isCombined ? '📑' : (reportModalType === 'X_REPORT' ? '📊' : '📜')}
                   </div>
                   <div>
-                    <h3 style={{ fontSize: '18px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                       {xReportData.isCombined ? (
                         <>
                           <span>Laporan Gabungan ({xReportData.sessionCount} Sesi Kasir)</span>
@@ -887,7 +886,7 @@ export default function PosSessionsPage() {
                       style={{ fontWeight: reportContentType === 'SUMMARY' ? 700 : 500, borderRadius: '6px', fontSize: '11px', padding: '4px 10px' }}
                       onClick={() => setReportContentType('SUMMARY')}
                     >
-                      📊 {locale === 'id' ? 'Z-Report Kas' : 'Z-Report'}
+                      {locale === 'id' ? 'Z-Report Kas' : 'Z-Report'}
                     </button>
                     <button
                       type="button"
@@ -895,7 +894,7 @@ export default function PosSessionsPage() {
                       style={{ fontWeight: reportContentType === 'ITEM_SALES' ? 700 : 500, borderRadius: '6px', fontSize: '11px', padding: '4px 10px' }}
                       onClick={() => setReportContentType('ITEM_SALES')}
                     >
-                      📦 {locale === 'id' ? 'Totalan Per Item' : 'Item Sales Recap'}
+                      {locale === 'id' ? 'Totalan Per Item' : 'Item Sales Recap'}
                     </button>
                     <button
                       type="button"
@@ -903,7 +902,7 @@ export default function PosSessionsPage() {
                       style={{ fontWeight: reportContentType === 'DETAIL' ? 700 : 500, borderRadius: '6px', fontSize: '11px', padding: '4px 10px' }}
                       onClick={() => setReportContentType('DETAIL')}
                     >
-                      📋 {locale === 'id' ? 'Rincian Per Struk' : 'Itemized Ledger'}
+                      {locale === 'id' ? 'Rincian Per Struk' : 'Itemized Ledger'}
                     </button>
                   </div>
 
@@ -915,7 +914,7 @@ export default function PosSessionsPage() {
                       style={{ fontWeight: printFormat === 'THERMAL' ? 700 : 500, borderRadius: '6px', fontSize: '11px', padding: '4px 10px' }}
                       onClick={() => setPrintFormat('THERMAL')}
                     >
-                      🧾 {locale === 'id' ? 'Thermal (Struk)' : 'Thermal'}
+                      {locale === 'id' ? 'Thermal (Struk)' : 'Thermal'}
                     </button>
                     <button
                       type="button"
@@ -923,7 +922,7 @@ export default function PosSessionsPage() {
                       style={{ fontWeight: printFormat === 'A4' ? 700 : 500, borderRadius: '6px', fontSize: '11px', padding: '4px 10px' }}
                       onClick={() => setPrintFormat('A4')}
                     >
-                      📄 {locale === 'id' ? 'Dokumen (A4)' : 'A4 Document'}
+                      {locale === 'id' ? 'Dokumen (A4)' : 'A4 Document'}
                     </button>
                   </div>
 
@@ -938,12 +937,12 @@ export default function PosSessionsPage() {
                 <div className="printable-thermal" style={{ background: '#ffffff', color: '#000000', border: '1px dashed var(--border-strong)', padding: '16px', borderRadius: '8px', margin: '0 auto', maxWidth: '380px', fontFamily: 'var(--font-mono)', fontSize: '11px', lineHeight: 1.35 }}>
                   {/* Thermal Header */}
                   <div style={{ textAlign: 'center', marginBottom: '8px' }}>
-                    <div style={{ fontWeight: 800, fontSize: '14px', textTransform: 'uppercase' }}>{selectedSession.outlet?.name || 'RjPOS STORE'}</div>
+                    <div style={{ fontWeight: 700, fontSize: '14px', textTransform: 'uppercase' }}>{selectedSession.outlet?.name || 'RjPOS STORE'}</div>
                     <div style={{ fontSize: '10px', color: '#555' }}>
                       {xReportData.isCombined ? (isId ? `LAPORAN GABUNGAN ${xReportData.sessionCount} SESI KASIR` : `COMBINED REPORT ${xReportData.sessionCount} SESSIONS`) : (isId ? 'SISTEM KASIR & MANAJEMEN OPERASIONAL' : 'POS SYSTEM & OPERATIONS MANAGEMENT')}
                     </div>
                     <div className="thermal-double-divider" style={{ borderBottom: '2px solid #000', margin: '6px 0' }} />
-                    <div style={{ fontWeight: 800, fontSize: '12px' }}>
+                    <div style={{ fontWeight: 700, fontSize: '12px' }}>
                       {reportContentType === 'SUMMARY'
                         ? (xReportData.isCombined ? 'Z-REPORT (COMBINED RECAP)' : reportModalType === 'X_REPORT' ? 'X-REPORT (MID-SHIFT SUMMARY)' : 'Z-REPORT (CLOSING RECAP)')
                         : reportContentType === 'ITEM_SALES'
@@ -975,7 +974,7 @@ export default function PosSessionsPage() {
                   {reportContentType === 'SUMMARY' && (
                     <>
                       <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
-                      <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '4px' }}>
+                      <div style={{ fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
                         {isId ? '[ RINGKASAN PENJUALAN ]' : '[ SALES SUMMARY ]'}
                       </div>
 
@@ -991,7 +990,7 @@ export default function PosSessionsPage() {
                         <span>{isId ? 'Total Retur/Refund:' : 'Total Returns/Refunds:'}</span>
                         <span>-{formatCurrency(totalRefunds)}</span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '12px', marginTop: '2px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '12px', marginTop: '2px' }}>
                         <span>{isId ? 'PENJUALAN BERSIH:' : 'NET SALES:'}</span>
                         <span>{formatCurrency(totalNetSales)}</span>
                       </div>
@@ -1011,7 +1010,7 @@ export default function PosSessionsPage() {
                       ) && (
                         <>
                           <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
-                          <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '4px' }}>
+                          <div style={{ fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
                             {isId ? '[ OPERASIONAL RESTORAN (F&B) ]' : '[ RESTAURANT OPERATIONS (F&B) ]'}
                           </div>
                           {(xReportData.restaurantSummary.diningBreakdown?.dineIn?.orderCount || 0) > 0 && (
@@ -1060,7 +1059,7 @@ export default function PosSessionsPage() {
                       )}
 
                       <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
-                      <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '4px' }}>
+                      <div style={{ fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
                         {isId ? '[ RINCIAN PEMBAYARAN ]' : '[ PAYMENT BREAKDOWN ]'}
                       </div>
 
@@ -1072,7 +1071,7 @@ export default function PosSessionsPage() {
                       ))}
 
                       <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
-                      <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '4px' }}>
+                      <div style={{ fontWeight: 700, textTransform: 'uppercase', marginBottom: '4px' }}>
                         {isId ? '[ REKONSILIASI KAS LACI ]' : '[ CASH DRAWER RECONCILIATION ]'}
                       </div>
 
@@ -1092,18 +1091,18 @@ export default function PosSessionsPage() {
                         <span>{isId ? '(-) Kas Keluar (Out):' : '(-) Cash Out:'}</span>
                         <span>-{formatCurrency(modalCashOut)}</span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, borderTop: '1px dotted #000', paddingTop: '3px', marginTop: '2px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, borderTop: '1px dotted #000', paddingTop: '3px', marginTop: '2px' }}>
                         <span>{isId ? '(=) Ekspektasi Kas:' : '(=) Expected Cash:'}</span>
                         <span>{formatCurrency(expectedCash)}</span>
                       </div>
 
                       {actualCash != null && (
                         <>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
                             <span>{isId ? 'Kas Fisik Aktual:' : 'Actual Physical Cash:'}</span>
                             <span>{formatCurrency(actualCash)}</span>
                           </div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
                             <span>{isId ? 'Selisih Kas:' : 'Cash Discrepancy:'}</span>
                             <span>
                               {(cashDiff || 0) === 0 ? (isId ? 'Rp 0 (SESUAI)' : 'Rp 0 (EXACT)') : `${(cashDiff || 0) > 0 ? '+' : ''}${formatCurrency(cashDiff)} (${(cashDiff || 0) > 0 ? (isId ? 'LEBIH' : 'OVER') : (isId ? 'KURANG' : 'SHORT')})`}
@@ -1119,7 +1118,7 @@ export default function PosSessionsPage() {
                   {reportContentType === 'ITEM_SALES' && (
                     <>
                       <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
-                      <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '6px', textAlign: 'center' }}>
+                      <div style={{ fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px', textAlign: 'center' }}>
                         {isId ? '[ REKAP PENJUALAN PER PRODUK ]' : '[ PRODUCT SALES SUMMARY ]'}
                       </div>
                       <div style={{ textAlign: 'center', fontSize: '10px', color: '#555', marginBottom: '8px' }}>
@@ -1155,11 +1154,11 @@ export default function PosSessionsPage() {
                       )}
 
                       <div className="thermal-double-divider" style={{ borderBottom: '2px solid #000', margin: '8px 0' }} />
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
                         <span>{isId ? 'TOTAL ITEM TERJUAL:' : 'TOTAL UNITS SOLD:'}</span>
                         <span>{totalItemCountSold} Pcs</span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '12px', marginTop: '2px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '12px', marginTop: '2px' }}>
                         <span>{isId ? 'GRAND TOTAL OMZET:' : 'GRAND TOTAL REVENUE:'}</span>
                         <span>{formatCurrency(totalNetSales)}</span>
                       </div>
@@ -1170,7 +1169,7 @@ export default function PosSessionsPage() {
                   {reportContentType === 'DETAIL' && (
                     <>
                       <div className="thermal-divider" style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
-                      <div style={{ fontWeight: 800, textTransform: 'uppercase', marginBottom: '6px', textAlign: 'center' }}>
+                      <div style={{ fontWeight: 700, textTransform: 'uppercase', marginBottom: '6px', textAlign: 'center' }}>
                         {isId ? '[ RINCIAN STRUK & ITEM TRANSAKSI ]' : '[ ORDER RECEIPT & ITEM AUDIT ]'}
                       </div>
 
@@ -1203,7 +1202,7 @@ export default function PosSessionsPage() {
                               ))}
                             </div>
 
-                            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, borderTop: '1px dotted #ccc', paddingTop: '3px', marginTop: '4px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, borderTop: '1px dotted #ccc', paddingTop: '3px', marginTop: '4px' }}>
                               <span>{isId ? 'Total Order:' : 'Order Total:'}</span>
                               <span>{formatCurrency(tx.totalAmount)}</span>
                             </div>
@@ -1212,11 +1211,11 @@ export default function PosSessionsPage() {
                       )}
 
                       <div className="thermal-double-divider" style={{ borderBottom: '2px solid #000', margin: '8px 0' }} />
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
                         <span>{isId ? 'TOTAL TRANSAKSI:' : 'TOTAL TRANSACTIONS:'}</span>
                         <span>{totalOrderCount} {isId ? 'Struk' : 'Rcpt'}</span>
                       </div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '12px', marginTop: '2px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '12px', marginTop: '2px' }}>
                         <span>{isId ? 'GRAND TOTAL OMZET:' : 'GRAND TOTAL REVENUE:'}</span>
                         <span>{formatCurrency(totalNetSales)}</span>
                       </div>
@@ -1258,7 +1257,7 @@ export default function PosSessionsPage() {
                   {/* A4 Header */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2px solid #0f172a', paddingBottom: '12px', marginBottom: '14px' }}>
                     <div>
-                      <h2 style={{ fontSize: '18px', fontWeight: 800, margin: '0 0 2px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 2px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                         {selectedSession.outlet?.name || 'RjPOS Flagship Store'}
                       </h2>
                       <p style={{ margin: 0, fontSize: '11px', color: '#475569' }}>
@@ -1272,11 +1271,11 @@ export default function PosSessionsPage() {
                       </p>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontSize: '13px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>
+                      <div style={{ fontSize: '13px', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>
                         #{selectedSession.sessionNumber}
                       </div>
                       <span className={`badge ${selectedSession.status === 'CLOSED' ? 'badge-success' : 'badge-warning'}`} style={{ fontSize: '10px' }}>
-                        {xReportData.isCombined ? `GABUNGAN ${xReportData.sessionCount} SHIFT` : selectedSession.status === 'CLOSED' ? '✓ SHIFT SELESAI' : '⏳ SEDANG BERJALAN'}
+                        {xReportData.isCombined ? `GABUNGAN ${xReportData.sessionCount} SHIFT` : selectedSession.status === 'CLOSED' ? '✓ SHIFT SELESAI' : 'SEDANG BERJALAN'}
                       </span>
                     </div>
                   </div>
@@ -1304,7 +1303,7 @@ export default function PosSessionsPage() {
                     ].map((k, i) => (
                       <div key={i} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '8px 12px' }}>
                         <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 700 }}>{k.label}</div>
-                        <div style={{ fontSize: '13px', fontWeight: 800, color: k.color, marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+                        <div style={{ fontSize: '13px', fontWeight: 700, color: k.color, marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
                           {k.val}
                         </div>
                         <div style={{ fontSize: '10px', color: '#64748b', marginTop: '2px' }}>{k.sub}</div>
@@ -1319,8 +1318,8 @@ export default function PosSessionsPage() {
                       <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '14px', marginBottom: '14px' }}>
                         {/* Payment Breakdown */}
                         <div>
-                          <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '6px' }}>
-                            {isId ? '💳 Rincian Metode Pembayaran' : '💳 Payment Method Breakdown'}
+                          <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '6px' }}>
+                            {isId ? 'Rincian Metode Pembayaran' : 'Payment Method Breakdown'}
                           </div>
                           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', border: '1px solid #e2e8f0' }}>
                             <thead>
@@ -1344,8 +1343,8 @@ export default function PosSessionsPage() {
 
                         {/* Cash Drawer Reconciliation */}
                         <div>
-                          <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '6px' }}>
-                            {isId ? '🗄️ Rekonsiliasi Kas Laci (Cash Drawer)' : '🗄️ Cash Drawer Reconciliation'}
+                          <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '6px' }}>
+                            {isId ? 'Rekonsiliasi Kas Laci (Cash Drawer)' : 'Cash Drawer Reconciliation'}
                           </div>
                           <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '6px', padding: '8px 12px', display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -1364,17 +1363,17 @@ export default function PosSessionsPage() {
                               <span style={{ color: '#64748b' }}>{isId ? '(-) Kas Keluar:' : '(-) Cash Out:'}</span>
                               <span style={{ fontFamily: 'var(--font-mono)', color: '#dc2626' }}>-{formatCurrency(modalCashOut)}</span>
                             </div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed #cbd5e1', paddingTop: '4px', marginTop: '2px', fontWeight: 800 }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed #cbd5e1', paddingTop: '4px', marginTop: '2px', fontWeight: 700 }}>
                               <span>{isId ? '(=) Ekspektasi Kas:' : '(=) Expected Cash:'}</span>
                               <span style={{ color: '#0284c7', fontFamily: 'var(--font-mono)' }}>{formatCurrency(expectedCash)}</span>
                             </div>
                             {actualCash != null && (
                               <>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
                                   <span>{isId ? 'Kas Fisik Aktual:' : 'Actual Physical Cash:'}</span>
                                   <span style={{ fontFamily: 'var(--font-mono)' }}>{formatCurrency(actualCash)}</span>
                                 </div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}>
+                                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
                                   <span>{isId ? 'Selisih Kas:' : 'Cash Discrepancy:'}</span>
                                   <span style={{ fontFamily: 'var(--font-mono)', color: (cashDiff || 0) === 0 ? '#16a34a' : '#dc2626' }}>
                                     {(cashDiff || 0) === 0 ? (isId ? 'Rp 0 (Sesuai)' : 'Rp 0 (Exact)') : `${(cashDiff || 0) > 0 ? '+' : ''}${formatCurrency(cashDiff)} (${(cashDiff || 0) > 0 ? (isId ? 'Lebih' : 'Over') : (isId ? 'Kurang' : 'Short')})`}
@@ -1397,33 +1396,33 @@ export default function PosSessionsPage() {
                          (xReportData.restaurantSummary.voidedOrders?.totalCount || 0) > 0)
                       ) && (
                         <div style={{ background: 'var(--bg-card-subtle)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '10px 14px', marginBottom: '14px' }}>
-                          <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '8px', color: 'var(--text-main)' }}>
-                            {isId ? '🍽️ Rekapitulasi Operasional Restoran & F&B' : '🍽️ Restaurant & F&B Operations Summary'}
+                          <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '8px', color: 'var(--text-main)' }}>
+                            {isId ? 'Rekapitulasi Operasional Restoran & F&B' : 'Restaurant & F&B Operations Summary'}
                           </div>
                           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', fontSize: '11px' }}>
                             <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
                               <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>Dine-In ({xReportData.restaurantSummary.diningBreakdown?.dineIn?.orderCount || 0} Trx)</div>
-                              <div style={{ fontWeight: 800, color: '#0284c7', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.dineIn?.totalAmount || 0)}</div>
+                              <div style={{ fontWeight: 700, color: '#0284c7', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.dineIn?.totalAmount || 0)}</div>
                             </div>
                             <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
                               <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>Takeaway ({xReportData.restaurantSummary.diningBreakdown?.takeaway?.orderCount || 0} Trx)</div>
-                              <div style={{ fontWeight: 800, color: '#d97706', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.takeaway?.totalAmount || 0)}</div>
+                              <div style={{ fontWeight: 700, color: '#d97706', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.takeaway?.totalAmount || 0)}</div>
                             </div>
                             <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
                               <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>Delivery ({xReportData.restaurantSummary.diningBreakdown?.delivery?.orderCount || 0} Trx)</div>
-                              <div style={{ fontWeight: 800, color: '#7c3aed', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.delivery?.totalAmount || 0)}</div>
+                              <div style={{ fontWeight: 700, color: '#7c3aed', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.diningBreakdown?.delivery?.totalAmount || 0)}</div>
                             </div>
                             <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
                               <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>Service Charge</div>
-                              <div style={{ fontWeight: 800, color: '#16a34a', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.totalServiceCharge || 0)}</div>
+                              <div style={{ fontWeight: 700, color: '#16a34a', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.totalServiceCharge || 0)}</div>
                             </div>
                             <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
                               <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>{isId ? 'Biaya Kemasan Takeaway' : 'Takeaway Packaging Fee'}</div>
-                              <div style={{ fontWeight: 800, color: '#059669', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.totalPackagingFee || 0)}</div>
+                              <div style={{ fontWeight: 700, color: '#059669', marginTop: '2px' }}>{formatCurrency(xReportData.restaurantSummary.totalPackagingFee || 0)}</div>
                             </div>
                             <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '6px 8px', borderRadius: '6px' }}>
                               <div style={{ color: 'var(--text-muted)', fontSize: '10px' }}>{isId ? 'Limbah Dapur & Void' : 'Kitchen Waste & Void'}</div>
-                              <div style={{ fontWeight: 800, color: '#dc2626', marginTop: '2px' }}>
+                              <div style={{ fontWeight: 700, color: '#dc2626', marginTop: '2px' }}>
                                 {formatCurrency((xReportData.restaurantSummary.foodWaste?.totalCost || 0) + (xReportData.restaurantSummary.voidedOrders?.totalAmount || 0))}
                               </div>
                             </div>
@@ -1433,8 +1432,8 @@ export default function PosSessionsPage() {
 
                       {/* Brief Session Transactions Table */}
                       <div style={{ marginBottom: '14px' }}>
-                        <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '6px' }}>
-                          {isId ? `🧾 Buku Rekap Transaksi (${totalOrderCount} Transaksi)` : `🧾 Transaction Recap Ledger (${totalOrderCount} Transactions)`}
+                        <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '6px' }}>
+                          {isId ? `Buku Rekap Transaksi (${totalOrderCount} Transaksi)` : `Transaction Recap Ledger (${totalOrderCount} Transactions)`}
                         </div>
                         <div className="report-scroll-container-sm">
                           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '9.5px', tableLayout: 'fixed' }}>
@@ -1477,8 +1476,8 @@ export default function PosSessionsPage() {
                   {/* A4: 2. ITEM_SALES MODE (REKAP TOTALAN PENJUALAN PER PRODUK) */}
                   {reportContentType === 'ITEM_SALES' && (
                     <div style={{ marginBottom: '16px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
-                        <span>{isId ? `📦 Tabel Rekapitulasi Penjualan Per Produk (${totalVariants} Jenis Barang)` : `📦 Product Sales Summary Table (${totalVariants} Items)`}</span>
+                      <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
+                        <span>{isId ? `Tabel Rekapitulasi Penjualan Per Produk (${totalVariants} Jenis Barang)` : `Product Sales Summary Table (${totalVariants} Items)`}</span>
                         <span style={{ fontSize: '11px', color: '#475569', fontWeight: 600 }}>
                           Volume: <strong style={{ color: '#0f172a' }}>{totalItemCountSold} Pcs</strong> • {isId ? 'Total Omzet:' : 'Total Net Revenue:'} <strong style={{ color: '#16a34a' }}>{formatCurrency(totalNetSales)}</strong>
                         </span>
@@ -1518,7 +1517,7 @@ export default function PosSessionsPage() {
                                       {it.totalDiscount > 0 ? `-${formatCurrency(it.totalDiscount)}` : '-'}
                                     </td>
                                     <td style={{ padding: '5px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{formatCurrency(it.totalGross)}</td>
-                                    <td style={{ padding: '5px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 800, color: '#16a34a', whiteSpace: 'nowrap' }}>
+                                    <td style={{ padding: '5px 6px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#16a34a', whiteSpace: 'nowrap' }}>
                                       {formatCurrency(it.totalNet)}
                                     </td>
                                     <td style={{ padding: '5px 4px', textAlign: 'center', fontWeight: 700, fontSize: '9px' }}>
@@ -1531,7 +1530,7 @@ export default function PosSessionsPage() {
                           </tbody>
                           {itemSalesList.length > 0 && (
                             <tfoot>
-                              <tr style={{ background: '#f1f5f9', borderTop: '2px solid #0f172a', fontWeight: 800 }}>
+                              <tr style={{ background: '#f1f5f9', borderTop: '2px solid #0f172a', fontWeight: 700 }}>
                                 <td colSpan={3} style={{ padding: '6px 8px', textAlign: 'right' }}>TOTAL:</td>
                                 <td style={{ padding: '6px 4px', textAlign: 'center', color: '#0369a1' }}>{totalItemCountSold} Pcs</td>
                                 <td style={{ padding: '6px' }}>-</td>
@@ -1550,8 +1549,8 @@ export default function PosSessionsPage() {
                   {/* A4: 3. DETAIL MODE (RINCIAN STRUK LENGKAP) */}
                   {reportContentType === 'DETAIL' && (
                     <div style={{ marginBottom: '16px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: 800, marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
-                        <span>{isId ? `📋 Rincian Lengkap Seluruh Order & Item Terjual (${totalOrderCount} Transaksi)` : `📋 Complete Itemized Order Audit (${totalOrderCount} Transactions)`}</span>
+                      <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
+                        <span>{isId ? `Rincian Lengkap Seluruh Order & Item Terjual (${totalOrderCount} Transaksi)` : `Complete Itemized Order Audit (${totalOrderCount} Transactions)`}</span>
                         <span style={{ fontSize: '11px', color: '#64748b' }}>{isId ? 'Total Item Terjual:' : 'Total Units Sold:'} <strong>{totalItemCountSold} Pcs</strong></span>
                       </div>
 
@@ -1569,7 +1568,7 @@ export default function PosSessionsPage() {
                                 </div>
                                 <div style={{ textAlign: 'right' }}>
                                   <span style={{ background: '#e0f2fe', color: '#0369a1', padding: '2px 6px', borderRadius: '4px', fontWeight: 700, fontSize: '9px' }}>
-                                    💳 {tx.paymentMethodStr || 'CASH'}
+                                    {tx.paymentMethodStr || 'CASH'}
                                   </span>
                                 </div>
                               </div>
@@ -1650,7 +1649,7 @@ export default function PosSessionsPage() {
               {/* Modal Actions Footer */}
               <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', marginTop: '16px', flexWrap: 'wrap', gap: '8px' }}>
                 <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                  💡 Mode Aktif: <strong>
+                  Mode Aktif: <strong>
                     {reportContentType === 'SUMMARY'
                       ? 'Z-Report (Rekonsiliasi Kas)'
                       : reportContentType === 'ITEM_SALES'
@@ -1665,7 +1664,7 @@ export default function PosSessionsPage() {
                     onClick={() => handlePrint('THERMAL')}
                     style={{ fontWeight: 700 }}
                   >
-                    🧾 {locale === 'id' ? 'Cetak Struk Thermal' : 'Print Thermal'}
+                    {locale === 'id' ? 'Cetak Struk Thermal' : 'Print Thermal'}
                   </button>
                   <button
                     type="button"
@@ -1673,7 +1672,7 @@ export default function PosSessionsPage() {
                     onClick={() => handlePrint('A4')}
                     style={{ fontWeight: 700 }}
                   >
-                    📄 {locale === 'id' ? 'Cetak Dokumen A4' : 'Print A4'}
+                    {locale === 'id' ? 'Cetak Dokumen A4' : 'Print A4'}
                   </button>
                   <button
                     type="button"
@@ -1697,7 +1696,7 @@ export default function PosSessionsPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{ fontSize: '22px', background: 'rgba(239,68,68,0.1)', padding: '6px 10px', borderRadius: '8px' }}>🔒</div>
                 <div>
-                  <h3 style={{ fontSize: '17px', fontWeight: 800, margin: 0 }}>{locale === 'id' ? 'Tutup Shift Kasir (Z-Report)' : 'Close Cashier Shift (Z-Report)'}</h3>
+                  <h3 style={{ fontSize: '17px', fontWeight: 700, margin: 0 }}>{locale === 'id' ? 'Tutup Shift Kasir (Z-Report)' : 'Close Cashier Shift (Z-Report)'}</h3>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>#{sessionToClose.sessionNumber} • {sessionToClose.register?.name || 'POS Register'}</p>
                 </div>
               </div>
@@ -1709,7 +1708,7 @@ export default function PosSessionsPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Modal Awal:' : 'Opening Float:'}</span><strong>{formatCurrency(modalFloat)}</strong></div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Penjualan Tunai (+):' : 'Cash Sales (+):'}</span><strong style={{ color: 'var(--color-success)' }}>+{formatCurrency(modalCashSales)}</strong></div>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Kas Masuk / Keluar:' : 'Cash In / Out:'}</span><strong>+{formatCurrency(modalCashIn)} / -{formatCurrency(modalCashOut)}</strong></div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 800, borderTop: '1px dashed var(--border-subtle)', paddingTop: '6px', marginTop: '2px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: 700, borderTop: '1px dashed var(--border-subtle)', paddingTop: '6px', marginTop: '2px' }}>
                   <span>{locale === 'id' ? 'Ekspektasi Kas:' : 'Expected Cash:'}</span>
                   <span style={{ color: 'var(--brand-ocean)', fontSize: '16px', fontFamily: 'var(--font-mono)' }}>{formatCurrency(expectedCash)}</span>
                 </div>
@@ -1717,13 +1716,13 @@ export default function PosSessionsPage() {
 
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>{locale === 'id' ? 'Hitung Kas Fisik di Laci (Counted Cash)' : 'Physical Cash Count'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
-                <input type="number" className="form-input" style={{ height: '48px', fontSize: '20px', fontWeight: 800, fontFamily: 'var(--font-mono)' }} value={actualEndingCash} onChange={(e) => setActualEndingCash(e.target.value)} placeholder="0" required min="0" autoFocus />
+                <input type="number" className="form-input" style={{ height: '48px', fontSize: '20px', fontWeight: 700, fontFamily: 'var(--font-mono)' }} value={actualEndingCash} onChange={(e) => setActualEndingCash(e.target.value)} placeholder="0" required min="0" autoFocus />
               </div>
 
               {actualEndingCash !== '' && (
                 <div style={{ padding: '10px 14px', borderRadius: '8px', border: `1px solid ${closeDiscrepancy === 0 ? 'rgba(34,197,94,0.4)' : closeDiscrepancy > 0 ? 'rgba(234,179,8,0.4)' : 'rgba(239,68,68,0.4)'}`, background: `${closeDiscrepancy === 0 ? 'rgba(34,197,94,0.08)' : closeDiscrepancy > 0 ? 'rgba(234,179,8,0.08)' : 'rgba(239,68,68,0.08)'}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '13px', fontWeight: 700 }}>{closeDiscrepancy === 0 ? `✓ ${locale === 'id' ? 'Kas Seimbang' : 'Cash Balanced'}` : closeDiscrepancy > 0 ? `⚠️ ${locale === 'id' ? 'Kas Lebih (Surplus)' : 'Cash Surplus'}` : `❌ ${locale === 'id' ? 'Kas Kurang (Shortage)' : 'Cash Shortage'}`}</span>
-                  <span style={{ fontSize: '15px', fontWeight: 800, fontFamily: 'var(--font-mono)' }}>{closeDiscrepancy === 0 ? 'Rp 0' : `${closeDiscrepancy > 0 ? '+' : ''}${formatCurrency(closeDiscrepancy)}`}</span>
+                  <span style={{ fontSize: '13px', fontWeight: 700 }}>{closeDiscrepancy === 0 ? `✓ ${locale === 'id' ? 'Kas Seimbang' : 'Cash Balanced'}` : closeDiscrepancy > 0 ? `${locale === 'id' ? 'Kas Lebih (Surplus)' : 'Cash Surplus'}` : `${locale === 'id' ? 'Kas Kurang (Shortage)' : 'Cash Shortage'}`}</span>
+                  <span style={{ fontSize: '15px', fontWeight: 700, fontFamily: 'var(--font-mono)' }}>{closeDiscrepancy === 0 ? 'Rp 0' : `${closeDiscrepancy > 0 ? '+' : ''}${formatCurrency(closeDiscrepancy)}`}</span>
                 </div>
               )}
 
@@ -1753,8 +1752,8 @@ export default function PosSessionsPage() {
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', marginTop: '4px' }}>
                 <button type="button" className="btn btn-secondary" onClick={() => setCloseModalOpen(false)}>{t('common.cancel')}</button>
-                <button type="submit" className="btn btn-primary" disabled={closingInProgress || actualEndingCash === ''} style={{ fontWeight: 800 }}>
-                  {closingInProgress ? (locale === 'id' ? 'Menutup Shift...' : 'Closing Shift...') : `🔒 ${locale === 'id' ? 'Tutup Shift & Terbitkan Z-Report' : 'Close Shift & Issue Z-Report'}`}
+                <button type="submit" className="btn btn-primary" disabled={closingInProgress || actualEndingCash === ''} style={{ fontWeight: 700 }}>
+                  {closingInProgress ? (locale === 'id' ? 'Menutup Shift...' : 'Closing Shift...') : `${locale === 'id' ? 'Tutup Shift & Terbitkan Z-Report' : 'Close Shift & Issue Z-Report'}`}
                 </button>
               </div>
             </form>
@@ -1770,7 +1769,7 @@ export default function PosSessionsPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{ fontSize: '22px', background: 'rgba(37,141,203,0.1)', padding: '6px 10px', borderRadius: '8px' }}>💰</div>
                 <div>
-                  <h3 style={{ fontSize: '17px', fontWeight: 800, margin: 0 }}>{locale === 'id' ? 'Penyesuaian Kas Laci' : 'Cash Drawer Adjustment'}</h3>
+                  <h3 style={{ fontSize: '17px', fontWeight: 700, margin: 0 }}>{locale === 'id' ? 'Penyesuaian Kas Laci' : 'Cash Drawer Adjustment'}</h3>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>#{sessionToAdjust.sessionNumber} • {sessionToAdjust.register?.name || 'Register'}</p>
                 </div>
               </div>
@@ -1779,8 +1778,8 @@ export default function PosSessionsPage() {
 
             <form onSubmit={handleSubmitCashAdjust} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                <button type="button" className={`btn ${adjustType === 'CASH_IN' ? 'btn-primary' : 'btn-secondary'}`} style={{ fontWeight: 700 }} onClick={() => setAdjustType('CASH_IN')}>📥 {t('pos.cashIn')}</button>
-                <button type="button" className={`btn ${adjustType === 'CASH_OUT' ? 'btn-primary' : 'btn-secondary'}`} style={{ fontWeight: 700 }} onClick={() => setAdjustType('CASH_OUT')}>📤 {t('pos.cashOut')}</button>
+                <button type="button" className={`btn ${adjustType === 'CASH_IN' ? 'btn-primary' : 'btn-secondary'}`} style={{ fontWeight: 700 }} onClick={() => setAdjustType('CASH_IN')}>{t('pos.cashIn')}</button>
+                <button type="button" className={`btn ${adjustType === 'CASH_OUT' ? 'btn-primary' : 'btn-secondary'}`} style={{ fontWeight: 700 }} onClick={() => setAdjustType('CASH_OUT')}>{t('pos.cashOut')}</button>
               </div>
 
               <div className="form-group" style={{ margin: 0 }}>
@@ -1812,7 +1811,7 @@ export default function PosSessionsPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <div style={{ fontSize: '24px', background: 'rgba(234,179,8,0.12)', padding: '6px 10px', borderRadius: '8px' }}>⚡</div>
                 <div>
-                  <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>{locale === 'id' ? 'Buka Shift Baru Kasir POS' : 'Open New Cashier Shift'}</h2>
+                  <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>{locale === 'id' ? 'Buka Shift Baru Kasir POS' : 'Open New Cashier Shift'}</h2>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>{locale === 'id' ? 'Pilih register & gudang, lalu tentukan modal awal' : 'Select register & warehouse, then set opening float'}</p>
                 </div>
               </div>
@@ -1827,10 +1826,10 @@ export default function PosSessionsPage() {
               const isOutletNonActive = curOutlet?.status && curOutlet?.status !== 'ACTIVE';
 
               const statusNames: Record<string, string> = {
-                RENOVATION: locale === 'id' ? '🚧 Renovasi' : '🚧 Renovation',
-                TEMPORARILY_CLOSED: locale === 'id' ? '⛔ Tutup Sementara' : '⛔ Temp. Closed',
-                COMING_SOON: locale === 'id' ? '✨ Segera Hadir' : '✨ Coming Soon',
-                INACTIVE: locale === 'id' ? '📦 Diarsipkan' : '📦 Archived',
+                RENOVATION: locale === 'id' ? 'Renovasi' : 'Renovation',
+                TEMPORARILY_CLOSED: locale === 'id' ? 'Tutup Sementara' : 'Temp. Closed',
+                COMING_SOON: locale === 'id' ? 'Segera Hadir' : 'Coming Soon',
+                INACTIVE: locale === 'id' ? 'Diarsipkan' : 'Archived',
               };
 
               return (
@@ -1846,14 +1845,14 @@ export default function PosSessionsPage() {
                   }}>
                     <div>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.4px' }}>{locale === 'id' ? 'Outlet Toko (Mengikuti Header)' : 'Store Outlet (Locked to Header)'}</div>
-                      <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>🏪 {curOutlet?.name || activeOutlet?.name || 'Outlet'} <span style={{ fontSize: '12px', color: 'var(--text-subtle)', fontWeight: 500 }}>({curOutlet?.code || '-'})</span></div>
+                      <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>{curOutlet?.name || activeOutlet?.name || 'Outlet'} <span style={{ fontSize: '12px', color: 'var(--text-subtle)', fontWeight: 500 }}>({curOutlet?.code || '-'})</span></div>
                     </div>
                     {isOutletNonActive ? (
                       <span className="badge badge-danger" style={{ fontSize: '11px', padding: '4px 10px', fontWeight: 700 }}>
                         {statusNames[curOutlet.status] || curOutlet.status}
                       </span>
                     ) : (
-                      <span className="badge badge-primary" style={{ fontSize: '11px', padding: '3px 8px' }}>🔒 {locale === 'id' ? 'Otomatis' : 'Auto'}</span>
+                      <span className="badge badge-primary" style={{ fontSize: '11px', padding: '3px 8px' }}>{locale === 'id' ? 'Otomatis' : 'Auto'}</span>
                     )}
                   </div>
 
@@ -1872,7 +1871,6 @@ export default function PosSessionsPage() {
                         gap: '8px',
                       }}
                     >
-                      <span>⚠️</span>
                       <span>
                         {locale === 'id'
                           ? `Outlet ini sedang berstatus "${statusNames[curOutlet.status] || curOutlet.status}". Sesi kasir tidak dapat dibuka.`
@@ -1892,7 +1890,7 @@ export default function PosSessionsPage() {
                           const occupiedName = activeSess?.cashier?.displayName || activeSess?.cashier?.email || (locale === 'id' ? 'Kasir Lain' : 'Other Cashier');
                           return (
                             <option key={r.id} value={r.id} disabled={isOccupied}>
-                              🖥️ {r.name} ({r.code}) {isOccupied ? `— ⚠️ Sedang Digunakan (${occupiedName})` : `— ✅ ${locale === 'id' ? 'Tersedia' : 'Available'}`}
+                              {r.name} ({r.code}) {isOccupied ? `— Sedang Digunakan (${occupiedName})` : `— ${locale === 'id' ? 'Tersedia' : 'Available'}`}
                             </option>
                           );
                         })}
@@ -1902,7 +1900,7 @@ export default function PosSessionsPage() {
                       <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>{locale === 'id' ? 'Pilih Gudang Stok' : 'Select Warehouse'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
                       <select className="form-select" value={openForm.warehouseId} onChange={(e) => setOpenForm({ ...openForm, warehouseId: e.target.value })} required disabled={isOutletNonActive} style={{ height: '40px' }}>
                         <option value="">-- {locale === 'id' ? 'Pilih Gudang' : 'Select Warehouse'} --</option>
-                        {selWhs.map((w: any) => <option key={w.id} value={w.id}>📦 {w.name} {w.isSalesWarehouse ? '✓' : ''} {w.isDefault ? '⭐' : ''}</option>)}
+                        {selWhs.map((w: any) => <option key={w.id} value={w.id}>{w.name} {w.isSalesWarehouse ? '✓' : ''} {w.isDefault ? '⭐' : ''}</option>)}
                       </select>
                     </div>
                   </div>
@@ -1917,13 +1915,13 @@ export default function PosSessionsPage() {
                         </button>
                       ))}
                     </div>
-                    <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '8px 0 0' }}>💡 {locale === 'id' ? 'Uang kembalian awal di laci kasir.' : 'Initial change float in the cash drawer.'}</p>
+                    <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '8px 0 0' }}>{locale === 'id' ? 'Uang kembalian awal di laci kasir.' : 'Initial change float in the cash drawer.'}</p>
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', borderTop: '1px solid var(--border-subtle)', paddingTop: '16px', marginTop: '4px' }}>
                     <button type="button" className="btn btn-secondary" onClick={() => setOpenModalOpen(false)}>{t('common.cancel')}</button>
                     <button type="submit" className="btn btn-primary" disabled={openingInProgress || isOutletNonActive} style={{ padding: '8px 20px', fontWeight: 700 }}>
-                      {openingInProgress ? (locale === 'id' ? 'Membuka Shift...' : 'Opening Shift...') : isOutletNonActive ? (locale === 'id' ? 'Outlet Tidak Aktif' : 'Outlet Inactive') : `⚡ ${locale === 'id' ? 'Buka Shift Kasir' : 'Open Cashier Shift'}`}
+                      {openingInProgress ? (locale === 'id' ? 'Membuka Shift...' : 'Opening Shift...') : isOutletNonActive ? (locale === 'id' ? 'Outlet Tidak Aktif' : 'Outlet Inactive') : `${locale === 'id' ? 'Buka Shift Kasir' : 'Open Cashier Shift'}`}
                     </button>
                   </div>
                 </form>
@@ -1946,14 +1944,14 @@ export default function PosSessionsPage() {
                   📦
                 </div>
                 <div>
-                  <h3 style={{ fontSize: '18px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <h3 style={{ fontSize: '18px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span>{locale === 'id' ? 'Daftar & Detail Order Sesi' : 'Session Orders & Items'} #{orderDetailSession.sessionNumber}</span>
                     <span className={`badge ${orderDetailSession.status === 'CLOSED' ? 'badge-neutral' : 'badge-success'}`} style={{ fontSize: '11px' }}>
-                      {orderDetailSession.status === 'CLOSED' ? (locale === 'id' ? '🔒 Shift Ditutup' : 'Closed') : (locale === 'id' ? '🟢 Shift Aktif' : 'Active')}
+                      {orderDetailSession.status === 'CLOSED' ? (locale === 'id' ? 'Shift Ditutup' : 'Closed') : (locale === 'id' ? 'Shift Aktif' : 'Active')}
                     </span>
                   </h3>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                    🏪 {orderDetailSession.outlet?.name || '-'} • 🖥️ {orderDetailSession.register?.name || 'POS'} • 👤 Kasir: <strong>{orderDetailSession.cashier?.displayName || orderDetailSession.cashier?.email || '-'}</strong>
+                    {orderDetailSession.outlet?.name || '-'} • {orderDetailSession.register?.name || 'POS'} • Kasir: <strong>{orderDetailSession.cashier?.displayName || orderDetailSession.cashier?.email || '-'}</strong>
                   </p>
                 </div>
               </div>
@@ -1993,7 +1991,7 @@ export default function PosSessionsPage() {
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
                         {isId ? 'TOTAL STRUK / NOTA' : 'TOTAL RECEIPTS'}
                       </div>
-                      <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--text-main)', marginTop: '2px' }}>
+                      <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
                         {totalOrders} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>{isId ? 'Transaksi' : 'Orders'}</span>
                       </div>
                     </div>
@@ -2001,7 +1999,7 @@ export default function PosSessionsPage() {
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
                         {isId ? 'VOLUME ITEM TERJUAL' : 'ITEMS SOLD VOLUME'}
                       </div>
-                      <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '2px' }}>
+                      <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '2px' }}>
                         {totalVolume} <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--text-muted)' }}>Pcs</span>
                       </div>
                     </div>
@@ -2009,7 +2007,7 @@ export default function PosSessionsPage() {
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
                         {isId ? 'TOTAL DISKON DIBERIKAN' : 'TOTAL DISCOUNTS GIVEN'}
                       </div>
-                      <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--color-warning)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+                      <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-warning)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
                         {totalDisc > 0 ? `-${formatCurrency(totalDisc)}` : 'Rp 0'}
                       </div>
                     </div>
@@ -2017,7 +2015,7 @@ export default function PosSessionsPage() {
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
                         {isId ? 'TOTAL OMZET BERSIH' : 'TOTAL NET REVENUE'}
                       </div>
-                      <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--color-success)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+                      <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-success)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
                         {formatCurrency(totalNet)}
                       </div>
                     </div>
@@ -2030,7 +2028,7 @@ export default function PosSessionsPage() {
                         type="text"
                         className="form-input"
                         style={{ height: '36px', fontSize: '12px' }}
-                        placeholder={locale === 'id' ? '🔍 Cari no. order, pelanggan, nama produk, SKU, metode bayar...' : '🔍 Search order#, customer, product, SKU...'}
+                        placeholder={locale === 'id' ? 'Cari no. order, pelanggan, nama produk, SKU, metode bayar...' : 'Search order#, customer, product, SKU...'}
                         value={orderSearchQuery}
                         onChange={(e) => setOrderSearchQuery(e.target.value)}
                       />
@@ -2041,14 +2039,14 @@ export default function PosSessionsPage() {
                         className="btn btn-secondary btn-xs"
                         onClick={() => setExpandedOrderIds(filteredTxs.map((t) => t.id || t.orderNumber))}
                       >
-                        📂 {locale === 'id' ? 'Buka Semua Rincian' : 'Expand All'}
+                        {locale === 'id' ? 'Buka Semua Rincian' : 'Expand All'}
                       </button>
                       <button
                         type="button"
                         className="btn btn-ghost btn-xs"
                         onClick={() => setExpandedOrderIds([])}
                       >
-                        📁 {locale === 'id' ? 'Tutup Rincian' : 'Collapse All'}
+                        {locale === 'id' ? 'Tutup Rincian' : 'Collapse All'}
                       </button>
                     </div>
                   </div>
@@ -2083,16 +2081,16 @@ export default function PosSessionsPage() {
                                   #{idx + 1} {tx.orderNumber}
                                 </strong>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                  ⏱️ {fmtDateTime(tx.createdAt)}
+                                  {fmtDateTime(tx.createdAt)}
                                 </span>
                                 <span style={{ fontSize: '11px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', padding: '2px 8px', borderRadius: '12px' }}>
-                                  👤 {tx.customerName || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}
+                                  {tx.customerName || (locale === 'id' ? 'Pelanggan Umum' : 'Walk-in Customer')}
                                 </span>
                               </div>
 
                               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                                 <span className="badge badge-neutral" style={{ fontSize: '11px' }}>
-                                  💳 {tx.paymentMethodStr || 'CASH'}
+                                  {tx.paymentMethodStr || 'CASH'}
                                 </span>
                                 <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                                   {tx.totalQty || (tx.lines || []).reduce((s: number, l: any) => s + (l.quantity || 0), 0)} Pcs ({(tx.lines || []).length} Item)
@@ -2153,7 +2151,7 @@ export default function PosSessionsPage() {
                                 {/* Order Footer summary */}
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px dashed var(--border-subtle)', paddingTop: '8px', marginTop: '8px', fontSize: '12px' }}>
                                   <div style={{ color: 'var(--text-muted)' }}>
-                                    👤 Kasir: <strong>{tx.cashierName || orderDetailSession.cashier?.displayName || '-'}</strong>
+                                    Kasir: <strong>{tx.cashierName || orderDetailSession.cashier?.displayName || '-'}</strong>
                                   </div>
                                   <div style={{ display: 'flex', gap: '16px' }}>
                                     {tx.discountAmount > 0 && (
@@ -2180,7 +2178,7 @@ export default function PosSessionsPage() {
             {/* Modal Footer */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', marginTop: '14px' }}>
               <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                💡 Klik salah satu baris order untuk melihat atau menutup rincian item belanja.
+                Klik salah satu baris order untuk melihat atau menutup rincian item belanja.
               </div>
               <button type="button" className="btn btn-secondary" onClick={() => setOrderDetailModalOpen(false)}>
                 {locale === 'id' ? 'Tutup Rincian' : 'Close'}

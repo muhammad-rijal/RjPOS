@@ -139,7 +139,7 @@ export function ConfirmationModal({
             <h3
               style={{
                 fontSize: '17px',
-                fontWeight: 800,
+                fontWeight: 700,
                 color: 'var(--text-main)',
                 margin: '0 0 8px',
                 lineHeight: 1.3,

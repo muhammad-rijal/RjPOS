@@ -599,7 +599,7 @@ export default function StockOverviewPage() {
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              <span>{isExporting ? 'Mengexport...' : '📥 Export Saldo'}</span>
+              <span>{isExporting ? 'Mengexport...' : 'Export Saldo'}</span>
               <span style={{ fontSize: '10px', marginLeft: '2px' }}>▼</span>
             </button>
 
@@ -644,7 +644,6 @@ export default function StockOverviewPage() {
                     onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-subtle)')}
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
                   >
-                    <span>📊</span>
                     <span>Export Excel (.xlsx)</span>
                   </button>
                   <button
@@ -665,7 +664,6 @@ export default function StockOverviewPage() {
                     onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--bg-subtle)')}
                     onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
                   >
-                    <span>📄</span>
                     <span>Export CSV (.csv)</span>
                   </button>
                 </div>
@@ -678,7 +676,7 @@ export default function StockOverviewPage() {
             className="btn btn-warning"
             title="Lihat seluruh stok yang sedang ditahan/direservasi oleh keranjang aktif kasir"
           >
-            <span>🔒 Cek Stok Reserved</span>
+            <span>Cek Stok Reserved</span>
           </button>
           <button
             type="button"
@@ -687,7 +685,7 @@ export default function StockOverviewPage() {
             className="btn btn-primary"
             title="Sinkronisasi & Rekalkulasi Saldo Stok dari Buku Besar Ledger Mutasi (Single Source of Truth)"
           >
-            <span>{recalculating ? '🔄 Menyinkronkan...' : '⚡ Sinkronisasi Saldo'}</span>
+            <span>{recalculating ? 'Menyinkronkan...' : 'Sinkronisasi Saldo'}</span>
           </button>
           <button
             type="button"
@@ -764,7 +762,7 @@ export default function StockOverviewPage() {
               className={`btn btn-sm ${viewMode === 'BY_ITEM' ? 'btn-primary' : 'btn-ghost'}`}
               style={{ padding: '6px 14px', fontSize: '13px', fontWeight: 600 }}
             >
-              📦 Tampilan per Produk (View Items)
+              Tampilan per Produk (View Items)
             </button>
             <button
               type="button"
@@ -775,7 +773,7 @@ export default function StockOverviewPage() {
               className={`btn btn-sm ${viewMode === 'BY_LOT' ? 'btn-primary' : 'btn-ghost'}`}
               style={{ padding: '6px 14px', fontSize: '13px', fontWeight: 600 }}
             >
-              🏷️ Tampilan per Lot & Expired (View Lots & Expired)
+              Tampilan per Lot & Expired (View Lots & Expired)
             </button>
           </div>
 
@@ -797,7 +795,7 @@ export default function StockOverviewPage() {
                   .filter((w) => !activeOutlet?.id || activeOutlet.id === 'ALL' || (!w.outletId && !w.outlet?.id) || (w.outletId || w.outlet?.id) === activeOutlet.id)
                   .map((w: any) => ({
                   value: w.id,
-                  label: `📦 ${w.name}`,
+                  label: `${w.name}`,
                   subLabel: w.code,
                 })),
               ]}
@@ -849,11 +847,11 @@ export default function StockOverviewPage() {
                       : undefined,
                 }}
               >
-                <option value="ALL">🔍 {locale === 'id' ? 'Semua Status Expired' : 'All Expiry Statuses'}</option>
-                <option value="EXPIRING_SOON">⚠️ Hampir Expired (&lt; 30 Hari)</option>
-                <option value="EXPIRED">⛔ Sudah Expired</option>
-                <option value="SAFE">✅ Masih Aman (&gt; 30 Hari)</option>
-                <option value="NON_LOT">📦 Non-Lot / Tanpa Expired</option>
+                <option value="ALL">{locale === 'id' ? 'Semua Status Expired' : 'All Expiry Statuses'}</option>
+                <option value="EXPIRING_SOON">Hampir Expired (&lt; 30 Hari)</option>
+                <option value="EXPIRED">Sudah Expired</option>
+                <option value="SAFE">Masih Aman (&gt; 30 Hari)</option>
+                <option value="NON_LOT">Non-Lot / Tanpa Expired</option>
               </select>
             </div>
           )}
@@ -980,7 +978,7 @@ export default function StockOverviewPage() {
                                     fontWeight: 700,
                                   }}
                                 >
-                                  🧩 {item.variants.length} Varian
+                                  {item.variants.length} Varian
                                 </span>
                               )}
                             </div>
@@ -1008,7 +1006,7 @@ export default function StockOverviewPage() {
                                 style={{ cursor: 'pointer', border: 'none', padding: '3px 7px', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '3px', fontWeight: 700 }}
                                 title="Klik untuk melihat rincian kasir/cart yang menahan stok ini"
                               >
-                                🔒 {item.currentReserved.toLocaleString(currencyLocale)} (Detail)
+                                {item.currentReserved.toLocaleString(currencyLocale)} (Detail)
                               </button>
                             ) : (
                               <span style={{ color: 'var(--text-muted)' }}>0</span>
@@ -1036,7 +1034,7 @@ export default function StockOverviewPage() {
                                 className="btn btn-secondary btn-xs"
                                 title="Lihat sebaran stok produk ini di seluruh gudang"
                               >
-                                🏛️ Sebaran Gudang
+                                Sebaran Gudang
                               </button>
                             </div>
                           </td>
@@ -1074,19 +1072,18 @@ export default function StockOverviewPage() {
                                     }}
                                   >
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                      <span style={{ fontSize: '15px' }}>🌳</span>
-                                      <span style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                                      <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                                         {locale === 'id' ? 'Hirarki Struktur Stok: Produk > Varian > Batch / Lot' : 'Stock Hierarchy: Product > Variant > Batch / Lot'}
                                       </span>
                                       <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>({item.name})</span>
                                     </div>
                                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                                       <span className="badge badge-primary" style={{ fontSize: '11px', padding: '2px 8px' }}>
-                                        🧩 {item.variants.length} Varian Terdaftar
+                                        {item.variants.length} Varian Terdaftar
                                       </span>
                                       {item.isLotTracked && (
                                         <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '2px 8px' }}>
-                                          🏷️ {item.lots?.length || 0} Total Lot Terhubung
+                                          {item.lots?.length || 0} Total Lot Terhubung
                                         </span>
                                       )}
                                     </div>
@@ -1133,10 +1130,9 @@ export default function StockOverviewPage() {
                                                     {isParentOpen ? '▼' : '►'}
                                                   </button>
                                                 )}
-                                                <span style={{ fontSize: '15px' }}>📦</span>
                                                 <div>
                                                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                    <span style={{ fontWeight: 800, color: '#d97706', fontSize: '13px' }}>
+                                                    <span style={{ fontWeight: 700, color: '#d97706', fontSize: '13px' }}>
                                                       Saldo Induk (Non-Varian)
                                                     </span>
                                                     <span className="badge" style={{ fontSize: '10px', padding: '1px 6px', backgroundColor: 'rgba(217, 119, 6, 0.15)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.3)', fontWeight: 600 }}>
@@ -1144,7 +1140,7 @@ export default function StockOverviewPage() {
                                                     </span>
                                                     {item.isLotTracked && (
                                                       <span className="badge badge-primary" style={{ fontSize: '10px', padding: '1px 6px' }}>
-                                                        🏷️ {parentLots.length} Lot Induk
+                                                        {parentLots.length} Lot Induk
                                                       </span>
                                                     )}
                                                   </div>
@@ -1187,7 +1183,7 @@ export default function StockOverviewPage() {
                                                 {parentLots.length > 0 ? (
                                                   <div style={{ background: 'var(--bg-canvas)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '6px', overflow: 'hidden' }}>
                                                     <div style={{ padding: '6px 10px', backgroundColor: 'rgba(245, 158, 11, 0.1)', fontSize: '11px', fontWeight: 700, color: '#d97706', display: 'flex', justifyContent: 'space-between' }}>
-                                                      <span>🏷️ Rincian Lot Saldo Induk:</span>
+                                                      <span>Rincian Lot Saldo Induk:</span>
                                                       <span>{parentLots.length} lot fisik</span>
                                                     </div>
                                                     <table style={{ width: '100%', fontSize: '11.5px', borderCollapse: 'collapse' }}>
@@ -1214,16 +1210,16 @@ export default function StockOverviewPage() {
                                                           return (
                                                             <tr key={`parent-lot-${item.productId}-${l.lotId || 'nolot'}-${l.warehouseId || l.warehouseName || ''}-${lIdx}`} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
                                                               <td style={{ padding: '6px 10px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
-                                                                <span className="badge badge-primary" style={{ fontSize: '10.5px' }}>🏷️ {l.lotNumber}</span>
+                                                                <span className="badge badge-primary" style={{ fontSize: '10.5px' }}>{l.lotNumber}</span>
                                                               </td>
                                                               <td style={{ padding: '6px 10px' }}>
                                                                 {l.expiryDate ? formatDateDisplay(l.expiryDate) : '- (Non-Expiry)'}
                                                               </td>
                                                               <td style={{ padding: '6px 10px' }}>
                                                                 {isExp ? (
-                                                                  <span className="badge badge-danger" style={{ fontSize: '9.5px', padding: '1px 5px' }}>⛔ Expired</span>
+                                                                  <span className="badge badge-danger" style={{ fontSize: '9.5px', padding: '1px 5px' }}>Expired</span>
                                                                 ) : isSoon ? (
-                                                                  <span className="badge badge-warning" style={{ fontSize: '9.5px', padding: '1px 5px' }}>⚠️ &lt; {diffDays} hr</span>
+                                                                  <span className="badge badge-warning" style={{ fontSize: '9.5px', padding: '1px 5px' }}>&lt; {diffDays} hr</span>
                                                                 ) : l.expiryDate ? (
                                                                   <span className="badge badge-success" style={{ fontSize: '9.5px', padding: '1px 5px' }}>✓ Aman</span>
                                                                 ) : (
@@ -1253,7 +1249,7 @@ export default function StockOverviewPage() {
                                                   </div>
                                                 ) : (
                                                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic', padding: '4px 0' }}>
-                                                    ℹ️ Saldo stok induk ini belum memiliki alokasi batch/lot khusus.
+                                                    Saldo stok induk ini belum memiliki alokasi batch/lot khusus.
                                                   </div>
                                                 )}
                                               </div>
@@ -1307,7 +1303,6 @@ export default function StockOverviewPage() {
                                                   {isVarOpen ? '▼' : '►'}
                                                 </button>
                                               )}
-                                              <span style={{ fontSize: '15px' }}>🧩</span>
                                               <div>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                                                   <strong style={{ fontSize: '13px', color: 'var(--text-main)' }}>{v.variantName}</strong>
@@ -1323,7 +1318,7 @@ export default function StockOverviewPage() {
                                                       }}
                                                       title="Varian dinonaktifkan, tetap ditampilkan karena memiliki riwayat mutasi / saldo stok"
                                                     >
-                                                      🔒 Non-Aktif
+                                                      Non-Aktif
                                                     </span>
                                                   )}
                                                   {item.isLotTracked && (
@@ -1331,7 +1326,7 @@ export default function StockOverviewPage() {
                                                       className={vLots.length > 0 ? 'badge badge-primary' : 'badge badge-neutral'}
                                                       style={{ fontSize: '10px', padding: '1px 6px' }}
                                                     >
-                                                      {vLots.length > 0 ? `🏷️ ${vLots.length} Lot Terhubung` : '- Non-Lot'}
+                                                      {vLots.length > 0 ? `${vLots.length} Lot Terhubung` : '- Non-Lot'}
                                                     </span>
                                                   )}
                                                 </div>
@@ -1380,7 +1375,7 @@ export default function StockOverviewPage() {
                                               {vLots.length > 0 ? (
                                                 <div style={{ background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: '6px', overflow: 'hidden' }}>
                                                   <div style={{ padding: '6px 10px', backgroundColor: 'var(--bg-subtle)', fontSize: '11px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                                    <span>🏷️ Daftar Lot / Batch Terhubung untuk Varian <em>{v.variantName}</em>:</span>
+                                                    <span>Daftar Lot / Batch Terhubung untuk Varian <em>{v.variantName}</em>:</span>
                                                     <span style={{ fontSize: '10.5px', color: 'var(--text-muted)' }}>{vLots.length} lot fisik</span>
                                                   </div>
                                                   <table style={{ width: '100%', fontSize: '11.5px', borderCollapse: 'collapse' }}>
@@ -1407,7 +1402,7 @@ export default function StockOverviewPage() {
                                                         return (
                                                           <tr key={`var-lot-${vId}-${lot.lotId || 'nolot'}-${lot.warehouseId || lot.warehouseName || ''}-${lIdx}`} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
                                                             <td style={{ padding: '6px 10px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
-                                                              <span className="badge badge-primary" style={{ fontSize: '10.5px' }}>🏷️ {lot.lotNumber}</span>
+                                                              <span className="badge badge-primary" style={{ fontSize: '10.5px' }}>{lot.lotNumber}</span>
                                                             </td>
                                                             <td style={{ padding: '6px 10px' }}>
                                                               {lot.expiryDate ? (
@@ -1420,9 +1415,9 @@ export default function StockOverviewPage() {
                                                             </td>
                                                             <td style={{ padding: '6px 10px' }}>
                                                               {isExp ? (
-                                                                <span className="badge badge-danger" style={{ fontSize: '9.5px', padding: '1px 5px' }}>⛔ Expired</span>
+                                                                <span className="badge badge-danger" style={{ fontSize: '9.5px', padding: '1px 5px' }}>Expired</span>
                                                               ) : isSoon ? (
-                                                                <span className="badge badge-warning" style={{ fontSize: '9.5px', padding: '1px 5px' }}>⚠️ &lt; {diffDays} hr</span>
+                                                                <span className="badge badge-warning" style={{ fontSize: '9.5px', padding: '1px 5px' }}>&lt; {diffDays} hr</span>
                                                               ) : lot.expiryDate ? (
                                                                 <span className="badge badge-success" style={{ fontSize: '9.5px', padding: '1px 5px' }}>✓ Aman</span>
                                                               ) : (
@@ -1452,7 +1447,7 @@ export default function StockOverviewPage() {
                                                 </div>
                                               ) : (
                                                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic', padding: '4px 0' }}>
-                                                  ℹ️ Varian ini belum memiliki saldo batch/lot terdaftar.
+                                                  Varian ini belum memiliki saldo batch/lot terdaftar.
                                                 </div>
                                               )}
                                             </div>
@@ -1467,8 +1462,7 @@ export default function StockOverviewPage() {
                                 /* NON-VARIANT LOT-TRACKED PRODUCT: DIRECT LOT TABLE         */
                                 /* ========================================================= */
                                 <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', padding: '12px', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
-                                  <div style={{ fontSize: '12.5px', fontWeight: 800, marginBottom: '8px', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                    <span>🏷️</span>
+                                  <div style={{ fontSize: '12.5px', fontWeight: 700, marginBottom: '8px', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                     <span>Rincian Batch / Lot Terdaftar untuk {item.name}:</span>
                                   </div>
                                   <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
@@ -1496,7 +1490,7 @@ export default function StockOverviewPage() {
                                         return (
                                           <tr key={`item-lot-${item.productId}-${lot.lotId || 'nolot'}-${lot.warehouseId || lot.warehouseName || ''}-${lIdx}`} style={{ borderBottom: '1px dashed var(--border-subtle)' }}>
                                             <td style={{ padding: '6px 8px', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
-                                              <span className="badge badge-primary" style={{ fontSize: '11px' }}>🏷️ {lot.lotNumber}</span>
+                                              <span className="badge badge-primary" style={{ fontSize: '11px' }}>{lot.lotNumber}</span>
                                             </td>
                                             <td style={{ padding: '6px 8px' }}>
                                               {lot.expiryDate ? (
@@ -1590,7 +1584,7 @@ export default function StockOverviewPage() {
                                 fontWeight: row.isParentStock ? 700 : 500,
                               }}
                             >
-                              {row.isParentStock ? '📦 ' : '✨ Varian: '}{row.variantName}
+                              {row.isParentStock ? '' : 'Varian: '}{row.variantName}
                             </span>
                           )}
                         </div>
@@ -1600,7 +1594,7 @@ export default function StockOverviewPage() {
                       </td>
                       <td>
                         <div style={{ fontSize: '13px', fontWeight: 500 }}>{row.warehouseName}</div>
-                        <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>🏬 {row.outletName}</span>
+                        <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{row.outletName}</span>
                       </td>
                       <td>
                         {row.isLotTracked ? (
@@ -1623,12 +1617,12 @@ export default function StockOverviewPage() {
                       <td>
                         {row.expiryStatus === 'EXPIRED' && (
                           <span className="badge badge-danger">
-                            ⛔ Expired
+                            Expired
                           </span>
                         )}
                         {row.expiryStatus === 'EXPIRING_SOON' && (
                           <span className="badge badge-warning">
-                            ⚠️ &lt; {row.daysUntilExpiry} Hari
+                            &lt; {row.daysUntilExpiry} Hari
                           </span>
                         )}
                         {row.expiryStatus === 'SAFE' && (
@@ -1669,7 +1663,7 @@ export default function StockOverviewPage() {
                           className="btn btn-secondary btn-xs"
                           title="Lihat sebaran produk di seluruh gudang"
                         >
-                          🏛️ Sebaran
+                          Sebaran
                         </button>
                       </td>
                     </tr>
@@ -1758,7 +1752,7 @@ export default function StockOverviewPage() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                       <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span>🏛️</span> Rincian per Gudang ({displayedWarehouses.length} {breakdownOnlyWithStock ? 'Gudang Ada Stok' : 'Semua Gudang'})
+                        Rincian per Gudang ({displayedWarehouses.length} {breakdownOnlyWithStock ? 'Gudang Ada Stok' : 'Semua Gudang'})
                       </div>
 
                       <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-main)', cursor: 'pointer' }}>
@@ -1884,8 +1878,8 @@ export default function StockOverviewPage() {
         <div className="modal-card" style={{ maxWidth: '900px', width: '95vw', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '14px', marginBottom: '14px' }}>
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>🔒 Rincian Alokasi Stok Reserved (Hold Kasir)</span>
+              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span>Rincian Alokasi Stok Reserved (Hold Kasir)</span>
               </h2>
               <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)' }}>
                 {selectedResProduct
@@ -1946,7 +1940,7 @@ export default function StockOverviewPage() {
                         </td>
                         <td>
                           <div>{res.warehouse?.name}</div>
-                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>🏬 {res.warehouse?.outlet?.name || '-'}</span>
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>{res.warehouse?.outlet?.name || '-'}</span>
                         </td>
                         <td>
                           <div style={{ fontWeight: 600 }}>{res.cashier?.displayName || res.cashier?.email || (locale === 'id' ? 'Kasir' : 'Cashier')}</div>
@@ -1971,7 +1965,7 @@ export default function StockOverviewPage() {
                         <td>
                           <div style={{ fontSize: '11px' }}>Dibuat: {new Date(res.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</div>
                           <div style={{ fontSize: '10px', color: isExp ? 'var(--color-danger)' : 'var(--text-muted)' }}>
-                            {isExp ? '⚠️ Sudah Expired' : `Exp: ${new Date(res.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`}
+                            {isExp ? 'Sudah Expired' : `Exp: ${new Date(res.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`}
                           </div>
                         </td>
                         <td style={{ textAlign: 'center' }}>
@@ -1982,7 +1976,7 @@ export default function StockOverviewPage() {
                             className="btn btn-danger btn-xs"
                             title="Lepas reservasi ini agar stok kembali berstatus Available"
                           >
-                            {releasingResId === res.id ? 'Melepas...' : '⚡ Lepas'}
+                            {releasingResId === res.id ? 'Melepas...' : 'Lepas'}
                           </button>
                         </td>
                       </tr>

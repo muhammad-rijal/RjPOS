@@ -91,24 +91,24 @@ export const SOCIAL_PLATFORM_OPTIONS: Array<{
   category: string;
   placeholder: string;
 }> = [
-  { value: 'SHOPEE', label: '🟠 Shopee', category: 'Marketplace / Online Shop', placeholder: 'shopee.co.id/namatoko' },
-  { value: 'TOKOPEDIA', label: '🟢 Tokopedia', category: 'Marketplace / Online Shop', placeholder: 'tokopedia.com/namatoko' },
-  { value: 'TIKTOKSHOP', label: '🛍️ TikTok Shop', category: 'Marketplace / Online Shop', placeholder: '@namatoko / link toko' },
-  { value: 'LAZADA', label: '🔵 Lazada', category: 'Marketplace / Online Shop', placeholder: 'lazada.co.id/shop/namatoko' },
-  { value: 'BLIBLI', label: '🔷 Blibli', category: 'Marketplace / Online Shop', placeholder: 'blibli.com/merchant/namatoko' },
-  { value: 'GOFOOD', label: '🔴 GoFood', category: 'Food Delivery', placeholder: 'gofood.link/u/namaresto' },
-  { value: 'GRABFOOD', label: '🟢 GrabFood', category: 'Food Delivery', placeholder: 'food.grab.com/resto/namatoko' },
-  { value: 'SHOPEEFOOD', label: '🟠 ShopeeFood', category: 'Food Delivery', placeholder: 'shopee.co.id/now-food/shop/id' },
-  { value: 'INSTAGRAM', label: '📸 Instagram', category: 'Media Sosial', placeholder: '@nama_akun_instagram' },
-  { value: 'TIKTOK', label: '🎵 TikTok', category: 'Media Sosial', placeholder: '@nama_akun_tiktok' },
-  { value: 'WHATSAPP', label: '💬 WhatsApp', category: 'Chat & Kontak', placeholder: '08123456789 / wa.me/62812...' },
-  { value: 'FACEBOOK', label: '👥 Facebook', category: 'Media Sosial', placeholder: 'fb.com/namatoko' },
-  { value: 'WEBSITE', label: '🌐 Website', category: 'Website & Lainnya', placeholder: 'https://tokokita.com' },
-  { value: 'YOUTUBE', label: '🎥 YouTube', category: 'Media Sosial', placeholder: 'youtube.com/@namachannel' },
-  { value: 'TWITTER', label: '🐦 X / Twitter', category: 'Media Sosial', placeholder: '@nama_akun_x' },
-  { value: 'EMAIL', label: '✉️ Email', category: 'Chat & Kontak', placeholder: 'cs@tokokita.com' },
-  { value: 'PHONE', label: '📞 Telepon', category: 'Chat & Kontak', placeholder: '021-1234567 / 0812...' },
-  { value: 'OTHER', label: '🔗 Lainnya', category: 'Website & Lainnya', placeholder: 'Username / Tautan Akun' },
+  { value: 'SHOPEE', label: 'Shopee', category: 'Marketplace / Online Shop', placeholder: 'shopee.co.id/namatoko' },
+  { value: 'TOKOPEDIA', label: 'Tokopedia', category: 'Marketplace / Online Shop', placeholder: 'tokopedia.com/namatoko' },
+  { value: 'TIKTOKSHOP', label: 'TikTok Shop', category: 'Marketplace / Online Shop', placeholder: '@namatoko / link toko' },
+  { value: 'LAZADA', label: 'Lazada', category: 'Marketplace / Online Shop', placeholder: 'lazada.co.id/shop/namatoko' },
+  { value: 'BLIBLI', label: 'Blibli', category: 'Marketplace / Online Shop', placeholder: 'blibli.com/merchant/namatoko' },
+  { value: 'GOFOOD', label: 'GoFood', category: 'Food Delivery', placeholder: 'gofood.link/u/namaresto' },
+  { value: 'GRABFOOD', label: 'GrabFood', category: 'Food Delivery', placeholder: 'food.grab.com/resto/namatoko' },
+  { value: 'SHOPEEFOOD', label: 'ShopeeFood', category: 'Food Delivery', placeholder: 'shopee.co.id/now-food/shop/id' },
+  { value: 'INSTAGRAM', label: 'Instagram', category: 'Media Sosial', placeholder: '@nama_akun_instagram' },
+  { value: 'TIKTOK', label: 'TikTok', category: 'Media Sosial', placeholder: '@nama_akun_tiktok' },
+  { value: 'WHATSAPP', label: 'WhatsApp', category: 'Chat & Kontak', placeholder: '08123456789 / wa.me/62812...' },
+  { value: 'FACEBOOK', label: 'Facebook', category: 'Media Sosial', placeholder: 'fb.com/namatoko' },
+  { value: 'WEBSITE', label: 'Website', category: 'Website & Lainnya', placeholder: 'https://tokokita.com' },
+  { value: 'YOUTUBE', label: 'YouTube', category: 'Media Sosial', placeholder: 'youtube.com/@namachannel' },
+  { value: 'TWITTER', label: 'X / Twitter', category: 'Media Sosial', placeholder: '@nama_akun_x' },
+  { value: 'EMAIL', label: 'Email', category: 'Chat & Kontak', placeholder: 'cs@tokokita.com' },
+  { value: 'PHONE', label: 'Telepon', category: 'Chat & Kontak', placeholder: '021-1234567 / 0812...' },
+  { value: 'OTHER', label: 'Lainnya', category: 'Website & Lainnya', placeholder: 'Username / Tautan Akun' },
 ];
 
 export const parseSocialMediaList = (raw?: string | null): SocialMediaItem[] => {
@@ -483,28 +483,28 @@ export default function OutletsPage() {
     switch (status) {
       case 'RENOVATION':
         return {
-          label: locale === 'id' ? '🚧 Renovasi' : '🚧 Renovation',
+          label: locale === 'id' ? 'Renovasi' : 'Renovation',
           style: { background: 'rgba(245, 158, 11, 0.15)', color: '#d97706', border: '1px solid rgba(245, 158, 11, 0.35)', fontWeight: 700, fontSize: '10px' },
         };
       case 'TEMPORARILY_CLOSED':
         return {
-          label: locale === 'id' ? '⛔ Tutup Sementara' : '⛔ Temp. Closed',
+          label: locale === 'id' ? 'Tutup Sementara' : 'Temp. Closed',
           style: { background: 'rgba(239, 68, 68, 0.12)', color: '#dc2626', border: '1px solid rgba(239, 68, 68, 0.3)', fontWeight: 700, fontSize: '10px' },
         };
       case 'COMING_SOON':
         return {
-          label: locale === 'id' ? '✨ Segera Hadir' : '✨ Coming Soon',
+          label: locale === 'id' ? 'Segera Hadir' : 'Coming Soon',
           style: { background: 'rgba(139, 92, 246, 0.15)', color: '#7c3aed', border: '1px solid rgba(139, 92, 246, 0.35)', fontWeight: 700, fontSize: '10px' },
         };
       case 'INACTIVE':
         return {
-          label: locale === 'id' ? '📦 Diarsipkan' : '📦 Archived',
+          label: locale === 'id' ? 'Diarsipkan' : 'Archived',
           style: { background: 'rgba(107, 114, 128, 0.15)', color: '#6b7280', border: '1px solid rgba(107, 114, 128, 0.3)', fontWeight: 700, fontSize: '10px' },
         };
       case 'ACTIVE':
       default:
         return {
-          label: locale === 'id' ? '🟢 Aktif' : '🟢 Active',
+          label: locale === 'id' ? 'Aktif' : 'Active',
           style: { background: 'rgba(16, 185, 129, 0.15)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.35)', fontWeight: 700, fontSize: '10px' },
         };
     }
@@ -976,11 +976,11 @@ export default function OutletsPage() {
           {(
             [
               { key: 'ALL', label: locale === 'id' ? 'Semua Outlet' : 'All Outlets' },
-              { key: 'ACTIVE', label: locale === 'id' ? '🟢 Aktif' : '🟢 Active' },
-              { key: 'RENOVATION', label: locale === 'id' ? '🚧 Renovasi' : '🚧 Renovation' },
-              { key: 'TEMPORARILY_CLOSED', label: locale === 'id' ? '⛔ Tutup Sementara' : '⛔ Temp. Closed' },
-              { key: 'COMING_SOON', label: locale === 'id' ? '✨ Segera Hadir' : '✨ Coming Soon' },
-              { key: 'INACTIVE', label: locale === 'id' ? '📦 Diarsipkan' : '📦 Archived' },
+              { key: 'ACTIVE', label: locale === 'id' ? 'Aktif' : 'Active' },
+              { key: 'RENOVATION', label: locale === 'id' ? 'Renovasi' : 'Renovation' },
+              { key: 'TEMPORARILY_CLOSED', label: locale === 'id' ? 'Tutup Sementara' : 'Temp. Closed' },
+              { key: 'COMING_SOON', label: locale === 'id' ? 'Segera Hadir' : 'Coming Soon' },
+              { key: 'INACTIVE', label: locale === 'id' ? 'Diarsipkan' : 'Archived' },
             ] as const
           ).map((filter) => {
             const isSelected = statusFilter === filter.key;
@@ -1007,7 +1007,7 @@ export default function OutletsPage() {
           <input
             type="text"
             className="form-input form-input-sm"
-            placeholder={locale === 'id' ? '🔍 Cari nama, kode, alamat outlet...' : '🔍 Search outlet name, code, address...'}
+            placeholder={locale === 'id' ? 'Cari nama, kode, alamat outlet...' : 'Search outlet name, code, address...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -1081,7 +1081,7 @@ export default function OutletsPage() {
                           </strong>
                           {o.isHeadquarters && (
                             <span className="badge" style={{ fontSize: '9px', padding: '1px 5px', background: 'rgba(99, 102, 241, 0.15)', color: '#6366f1', border: '1px solid rgba(99, 102, 241, 0.3)', fontWeight: 700 }}>
-                              🏢 HQ
+                              HQ
                             </span>
                           )}
                         </div>
@@ -1099,7 +1099,7 @@ export default function OutletsPage() {
                               }}
                               title={locale === 'id' ? 'Mode Restoran / F&B (Meja, KDS, Open Bill)' : 'Restaurant / F&B Mode'}
                             >
-                              🍽️ {locale === 'id' ? 'Restoran / F&B' : 'Restaurant'}
+                              {locale === 'id' ? 'Restoran / F&B' : 'Restaurant'}
                             </span>
                           ) : (
                             <span
@@ -1113,14 +1113,14 @@ export default function OutletsPage() {
                               }}
                               title={locale === 'id' ? 'Mode Ritel (Scan & Bayar Langsung)' : 'Retail Mode'}
                             >
-                              🛍️ {locale === 'id' ? 'Retail' : 'Retail'}
+                              {locale === 'id' ? 'Retail' : 'Retail'}
                             </span>
                           )}
                           <span className="badge" style={statusBadge.style}>
                             {statusBadge.label}
                           </span>
                           <span className="badge" style={{ backgroundColor: 'rgba(37, 141, 203, 0.1)', color: 'var(--brand-ocean)', fontSize: '10px', fontWeight: 700 }}>
-                            🔄 {o.allocationPolicy || 'FIFO'}
+                            {o.allocationPolicy || 'FIFO'}
                           </span>
                           <span
                             className="badge"
@@ -1133,7 +1133,7 @@ export default function OutletsPage() {
                             }}
                             title={locale === 'id' ? `Zona Waktu: ${o.timezone || 'Asia/Makassar'}` : `Timezone: ${o.timezone || 'Asia/Makassar'}`}
                           >
-                            🕒 {(o.timezone || 'Asia/Makassar').replace('Asia/', '')}
+                            {(o.timezone || 'Asia/Makassar').replace('Asia/', '')}
                           </span>
                           {o.outletType === 'RESTAURANT' && (
                             <span
@@ -1147,8 +1147,8 @@ export default function OutletsPage() {
                               }}
                             >
                               {o.restaurantPaymentTiming === 'PAY_FIRST'
-                                ? (locale === 'id' ? '💳 Bayar di Awal (Pay First)' : '💳 Pay First')
-                                : (locale === 'id' ? '🧾 Open Bill (Pay Later)' : '🧾 Open Bill')}
+                                ? (locale === 'id' ? 'Bayar di Awal (Pay First)' : 'Pay First')
+                                : (locale === 'id' ? 'Open Bill (Pay Later)' : 'Open Bill')}
                               {o.enableServiceCharge && o.serviceChargeRate ? ` • SC ${o.serviceChargeRate}%` : ''}
                             </span>
                           )}
@@ -1163,16 +1163,16 @@ export default function OutletsPage() {
                         className="btn btn-ghost btn-sm"
                         style={{ flexShrink: 0 }}
                       >
-                        ✏️ {t('common.edit')}
+                        {t('common.edit')}
                       </button>
                     </div>
                   </div>
 
                   {/* Outlet Contact Details */}
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '16px', lineHeight: 1.6, overflow: 'hidden' }}>
-                    {o.address && <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={o.address}>📍 {o.address}</div>}
-                    {o.phone && <div>📞 {o.phone}</div>}
-                    {o.email && <div>✉️ {o.email}</div>}
+                    {o.address && <div style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={o.address}>{o.address}</div>}
+                    {o.phone && <div>{o.phone}</div>}
+                    {o.email && <div>{o.email}</div>}
 
                     {/* Social Media Badges */}
                     {(() => {
@@ -1209,7 +1209,7 @@ export default function OutletsPage() {
                   <div style={{ marginTop: '14px', borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>
-                        📦 {t('outlet.warehouses')} ({o.warehouses?.length || 0})
+                        {t('outlet.warehouses')} ({o.warehouses?.length || 0})
                       </span>
                       <button
                         type="button"
@@ -1255,12 +1255,12 @@ export default function OutletsPage() {
                                   </span>
                                   {w.isDefault && (
                                     <span className="badge badge-warning" style={{ fontSize: '9px', padding: '1px 5px' }}>
-                                      {locale === 'id' ? '⭐ Utama' : '⭐ Primary'}
+                                      {locale === 'id' ? 'Utama' : 'Primary'}
                                     </span>
                                   )}
                                   {w.isDistributionCenter && (
                                     <span className="badge badge-primary" style={{ fontSize: '9px', padding: '1px 5px', fontWeight: 700 }} title={locale === 'id' ? 'Distribution Center (DC / Gudang Pusat)' : 'Distribution Center'}>
-                                      🏢 DC
+                                      DC
                                     </span>
                                   )}
                                   {w.isSalesWarehouse ? (
@@ -1269,7 +1269,7 @@ export default function OutletsPage() {
                                     </span>
                                   ) : (
                                     <span className="badge" style={{ fontSize: '9px', padding: '1px 5px', background: 'var(--bg-canvas)', color: 'var(--text-subtle)' }} title={locale === 'id' ? 'Gudang penyimpanan / transit' : 'Storage warehouse'}>
-                                      📦 {locale === 'id' ? 'Simpan' : 'Storage'}
+                                      {locale === 'id' ? 'Simpan' : 'Storage'}
                                     </span>
                                   )}
                                   {isInactive && (
@@ -1313,7 +1313,7 @@ export default function OutletsPage() {
                   <div style={{ marginTop: '12px', borderTop: '1px solid var(--border-subtle)', paddingTop: '12px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>
-                        💻 {t('outlet.registers')} ({o.registers?.length || 0})
+                        {t('outlet.registers')} ({o.registers?.length || 0})
                       </span>
                       <button
                         type="button"
@@ -1469,10 +1469,10 @@ export default function OutletsPage() {
                   onChange={(e) => setOutletForm((prev) => ({ ...prev, outletType: e.target.value as OutletType }))}
                 >
                   <option value="RETAIL">
-                    🛍️ {locale === 'id' ? 'Retail / Toko Ritel (Default)' : 'Retail Store (Default)'}
+                    {locale === 'id' ? 'Retail / Toko Ritel (Default)' : 'Retail Store (Default)'}
                   </option>
                   <option value="RESTAURANT">
-                    🍽️ {locale === 'id' ? 'Restoran / Cafe / F&B' : 'Restaurant / Cafe / F&B'}
+                    {locale === 'id' ? 'Restoran / Cafe / F&B' : 'Restaurant / Cafe / F&B'}
                   </option>
                 </select>
               </div>
@@ -1498,7 +1498,7 @@ export default function OutletsPage() {
             {/* Zona Waktu Operasional Outlet */}
             <div className="form-group" style={{ marginBottom: '16px' }}>
               <label className="form-label" style={{ fontWeight: 600 }}>
-                {locale === 'id' ? '🕒 Zona Waktu Operasional (Timezone) *' : '🕒 Operational Timezone *'}
+                {locale === 'id' ? 'Zona Waktu Operasional (Timezone) *' : 'Operational Timezone *'}
               </label>
               <select
                 className="form-select"
@@ -1508,7 +1508,7 @@ export default function OutletsPage() {
               >
                 <optgroup label={locale === 'id' ? 'Indonesia' : 'Indonesia Timezones'}>
                   <option value="Asia/Makassar">
-                    ⭐ Asia/Makassar — WITA (UTC+8: Makassar, Bali, Balikpapan, Manado) [Default]
+                    Asia/Makassar — WITA (UTC+8: Makassar, Bali, Balikpapan, Manado) [Default]
                   </option>
                   <option value="Asia/Jakarta">
                     Asia/Jakarta — WIB (UTC+7: Jakarta, Bandung, Surabaya, Medan)
@@ -1545,8 +1545,7 @@ export default function OutletsPage() {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
-                  <span style={{ fontSize: '13px', fontWeight: 800, color: '#ea580c', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span>🍽️</span>
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#ea580c', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <span>{locale === 'id' ? 'Konfigurasi Operasional Restoran & F&B' : 'Restaurant & F&B Operational Configuration'}</span>
                   </span>
                   <span className="badge" style={{ background: 'rgba(249, 115, 22, 0.15)', color: '#ea580c', fontSize: '10px', fontWeight: 700 }}>
@@ -1571,10 +1570,10 @@ export default function OutletsPage() {
                     onChange={(e) => setOutletForm((prev) => ({ ...prev, restaurantPaymentTiming: e.target.value as RestaurantPaymentTiming }))}
                   >
                     <option value="PAY_LATER">
-                      🧾 {locale === 'id' ? 'Bayar di Akhir / Open Bill (Dine-in Meja makan dulu, bayar belakangan)' : 'Pay Later / Open Bill (Table Service)'}
+                      {locale === 'id' ? 'Bayar di Akhir / Open Bill (Dine-in Meja makan dulu, bayar belakangan)' : 'Pay Later / Open Bill (Table Service)'}
                     </option>
                     <option value="PAY_FIRST">
-                      💳 {locale === 'id' ? 'Bayar di Kasir / Pay First (Counter Service / Fast Casual — langsung bayar & masuk KDS)' : 'Pay First / Counter Service (Fast Casual)'}
+                      {locale === 'id' ? 'Bayar di Kasir / Pay First (Counter Service / Fast Casual — langsung bayar & masuk KDS)' : 'Pay First / Counter Service (Fast Casual)'}
                     </option>
                   </select>
                 </div>
@@ -1591,7 +1590,7 @@ export default function OutletsPage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: outletForm.enableServiceCharge ? '12px' : '0' }}>
                     <div>
                       <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)' }}>
-                        🛎️ {locale === 'id' ? 'Biaya Layanan Restoran (Service Charge)' : 'Restaurant Service Charge'}
+                        {locale === 'id' ? 'Biaya Layanan Restoran (Service Charge)' : 'Restaurant Service Charge'}
                       </div>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                         {locale === 'id'
@@ -1639,10 +1638,10 @@ export default function OutletsPage() {
                             onChange={(e) => setOutletForm((prev) => ({ ...prev, serviceChargeScope: e.target.value as ServiceChargeScope }))}
                           >
                             <option value="DINE_IN_ONLY">
-                              🍽️ {locale === 'id' ? 'Hanya Dine-In (Makan di Tempat)' : 'Dine-In Only'}
+                              {locale === 'id' ? 'Hanya Dine-In (Makan di Tempat)' : 'Dine-In Only'}
                             </option>
                             <option value="DINE_IN_AND_TAKEAWAY">
-                              🛍️ {locale === 'id' ? 'Dine-In + Takeaway (Bungkus)' : 'Dine-In + Takeaway'}
+                              {locale === 'id' ? 'Dine-In + Takeaway (Bungkus)' : 'Dine-In + Takeaway'}
                             </option>
                           </select>
                         </div>
@@ -1712,7 +1711,7 @@ export default function OutletsPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <div>
                   <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span>🛍️</span> {locale === 'id' ? 'Akun Marketplace, Food Delivery, Medsos & Kontak' : 'Marketplace, Food Delivery, Social & Contacts'}
+                    {locale === 'id' ? 'Akun Marketplace, Food Delivery, Medsos & Kontak' : 'Marketplace, Food Delivery, Social & Contacts'}
                   </span>
                   <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
                     {locale === 'id'
@@ -1741,14 +1740,14 @@ export default function OutletsPage() {
                   {locale === 'id' ? 'Tambah Cepat:' : 'Quick Add:'}
                 </span>
                 {[
-                  { platform: 'SHOPEE' as SocialPlatform, label: '🟠 Shopee' },
-                  { platform: 'TOKOPEDIA' as SocialPlatform, label: '🟢 Tokopedia' },
-                  { platform: 'TIKTOKSHOP' as SocialPlatform, label: '🛍️ TikTok Shop' },
-                  { platform: 'GOFOOD' as SocialPlatform, label: '🔴 GoFood' },
-                  { platform: 'GRABFOOD' as SocialPlatform, label: '🟢 GrabFood' },
-                  { platform: 'WHATSAPP' as SocialPlatform, label: '💬 WhatsApp' },
-                  { platform: 'INSTAGRAM' as SocialPlatform, label: '📸 Instagram' },
-                  { platform: 'TIKTOK' as SocialPlatform, label: '🎵 TikTok' },
+                  { platform: 'SHOPEE' as SocialPlatform, label: 'Shopee' },
+                  { platform: 'TOKOPEDIA' as SocialPlatform, label: 'Tokopedia' },
+                  { platform: 'TIKTOKSHOP' as SocialPlatform, label: 'TikTok Shop' },
+                  { platform: 'GOFOOD' as SocialPlatform, label: 'GoFood' },
+                  { platform: 'GRABFOOD' as SocialPlatform, label: 'GrabFood' },
+                  { platform: 'WHATSAPP' as SocialPlatform, label: 'WhatsApp' },
+                  { platform: 'INSTAGRAM' as SocialPlatform, label: 'Instagram' },
+                  { platform: 'TIKTOK' as SocialPlatform, label: 'TikTok' },
                 ].map((preset) => {
                   const alreadyAdded = outletForm.socialMediaList.some((sm) => sm.platform === preset.platform);
                   return (
@@ -1821,31 +1820,31 @@ export default function OutletsPage() {
                             setOutletForm((prev) => ({ ...prev, socialMediaList: nextList }));
                           }}
                         >
-                          <optgroup label="🛍️ Marketplace / Online Shop">
-                            <option value="SHOPEE">🟠 Shopee</option>
-                            <option value="TOKOPEDIA">🟢 Tokopedia</option>
-                            <option value="TIKTOKSHOP">🛍️ TikTok Shop</option>
-                            <option value="LAZADA">🔵 Lazada</option>
-                            <option value="BLIBLI">🔷 Blibli</option>
+                          <optgroup label="Marketplace / Online Shop">
+                            <option value="SHOPEE">Shopee</option>
+                            <option value="TOKOPEDIA">Tokopedia</option>
+                            <option value="TIKTOKSHOP">TikTok Shop</option>
+                            <option value="LAZADA">Lazada</option>
+                            <option value="BLIBLI">Blibli</option>
                           </optgroup>
-                          <optgroup label="🛵 Food Delivery">
-                            <option value="GOFOOD">🔴 GoFood</option>
-                            <option value="GRABFOOD">🟢 GrabFood</option>
-                            <option value="SHOPEEFOOD">🟠 ShopeeFood</option>
+                          <optgroup label="Food Delivery">
+                            <option value="GOFOOD">GoFood</option>
+                            <option value="GRABFOOD">GrabFood</option>
+                            <option value="SHOPEEFOOD">ShopeeFood</option>
                           </optgroup>
-                          <optgroup label="📱 Media Sosial">
-                            <option value="INSTAGRAM">📸 Instagram</option>
-                            <option value="TIKTOK">🎵 TikTok</option>
-                            <option value="FACEBOOK">👥 Facebook</option>
-                            <option value="YOUTUBE">🎥 YouTube</option>
-                            <option value="TWITTER">🐦 X / Twitter</option>
+                          <optgroup label="Media Sosial">
+                            <option value="INSTAGRAM">Instagram</option>
+                            <option value="TIKTOK">TikTok</option>
+                            <option value="FACEBOOK">Facebook</option>
+                            <option value="YOUTUBE">YouTube</option>
+                            <option value="TWITTER">X / Twitter</option>
                           </optgroup>
-                          <optgroup label="📞 Chat & Kontak">
-                            <option value="WHATSAPP">💬 WhatsApp</option>
-                            <option value="EMAIL">✉️ Email</option>
-                            <option value="PHONE">📞 Telepon</option>
-                            <option value="WEBSITE">🌐 Website</option>
-                            <option value="OTHER">🔗 Lainnya</option>
+                          <optgroup label="Chat & Kontak">
+                            <option value="WHATSAPP">WhatsApp</option>
+                            <option value="EMAIL">Email</option>
+                            <option value="PHONE">Telepon</option>
+                            <option value="WEBSITE">Website</option>
+                            <option value="OTHER">Lainnya</option>
                           </optgroup>
                         </select>
 
@@ -1938,8 +1937,8 @@ export default function OutletsPage() {
               {/* Live Preview of Badges */}
               {outletForm.socialMediaList.filter((s) => s.value.trim()).length > 0 && (
                 <div style={{ background: 'var(--bg-card)', padding: '10px 12px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-                  <div style={{ fontSize: '10px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 800, marginBottom: '6px', letterSpacing: '0.5px' }}>
-                    👀 {locale === 'id' ? 'Pratinjau Urutan Badge di Kartu Toko & Layar Pelanggan' : 'Live Badges Preview on Store Card & Customer Display'}
+                  <div style={{ fontSize: '10px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, marginBottom: '6px', letterSpacing: '0.5px' }}>
+                    {locale === 'id' ? 'Pratinjau Urutan Badge di Kartu Toko & Layar Pelanggan' : 'Live Badges Preview on Store Card & Customer Display'}
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                     {outletForm.socialMediaList
@@ -1993,7 +1992,7 @@ export default function OutletsPage() {
                   className="btn btn-secondary btn-sm"
                   onClick={() => logoFileRef.current?.click()}
                 >
-                  📁 {locale === 'id' ? 'Unggah Logo' : 'Upload Logo'}
+                  {locale === 'id' ? 'Unggah Logo' : 'Upload Logo'}
                 </button>
                 {outletForm.logoUrl && (
                   <button
@@ -2012,7 +2011,7 @@ export default function OutletsPage() {
             <div style={{ padding: '14px', borderRadius: 'var(--radius-md)', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                  📺 {locale === 'id' ? 'Media Promosi Layar Pelanggan (Customer Display)' : 'Customer Display Promo Media'}
+                  {locale === 'id' ? 'Media Promosi Layar Pelanggan (Customer Display)' : 'Customer Display Promo Media'}
                 </span>
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Tampil di Layar 2 POS' : 'Displays on POS 2nd Screen'}</span>
               </div>
@@ -2045,8 +2044,8 @@ export default function OutletsPage() {
                       });
                     }}
                   >
-                    <option value="IMAGE">🖼️ {locale === 'id' ? 'Gambar / Banner (Bisa > 1 Gambar)' : 'Image / Banner (Multiple Allowed)'}</option>
-                    <option value="VIDEO">🎥 {locale === 'id' ? 'Video Promosi (Dibatasi 1 Video)' : 'Promo Video (Limited to 1 Video)'}</option>
+                    <option value="IMAGE">{locale === 'id' ? 'Gambar / Banner (Bisa > 1 Gambar)' : 'Image / Banner (Multiple Allowed)'}</option>
+                    <option value="VIDEO">{locale === 'id' ? 'Video Promosi (Dibatasi 1 Video)' : 'Promo Video (Limited to 1 Video)'}</option>
                   </select>
                 </div>
 
@@ -2070,7 +2069,7 @@ export default function OutletsPage() {
                     style={{ width: '100%', height: '36px' }}
                     onClick={() => promoMediaFileRef.current?.click()}
                   >
-                    📁 {outletForm.promoMediaType === 'VIDEO'
+                    {outletForm.promoMediaType === 'VIDEO'
                       ? (locale === 'id' ? 'Pilih 1 Video (Maks. 25MB)' : 'Choose 1 Video (Max 25MB)')
                       : (locale === 'id' ? 'Pilih File Gambar (Bisa > 1)' : 'Choose Images (> 1 Allowed)')}
                   </button>
@@ -2100,16 +2099,16 @@ export default function OutletsPage() {
                       style={{ whiteSpace: 'nowrap' }}
                       onClick={handleAddPromoImageUrl}
                     >
-                      ➕ {locale === 'id' ? 'Tambah URL' : 'Add URL'}
+                      {locale === 'id' ? 'Tambah URL' : 'Add URL'}
                     </button>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      🖼️ {locale === 'id' ? `Total Gambar: ${outletForm.promoImageList.length}` : `Total Images: ${outletForm.promoImageList.length}`}
+                      {locale === 'id' ? `Total Gambar: ${outletForm.promoImageList.length}` : `Total Images: ${outletForm.promoImageList.length}`}
                       {outletForm.promoImageList.length > 1 && (
                         <span style={{ color: 'var(--brand-ocean)', fontWeight: 600, marginLeft: '6px' }}>
-                          ⚡ {locale === 'id' ? 'Otomatis berganti slide setiap 5 detik di Layar 2' : 'Auto-slides every 5s on Customer Display'}
+                          {locale === 'id' ? 'Otomatis berganti slide setiap 5 detik di Layar 2' : 'Auto-slides every 5s on Customer Display'}
                         </span>
                       )}
                     </div>
@@ -2120,7 +2119,7 @@ export default function OutletsPage() {
                         style={{ color: 'var(--color-danger)', fontSize: '11px', padding: '2px 6px' }}
                         onClick={handleClearAllPromoImages}
                       >
-                        🗑️ {locale === 'id' ? 'Hapus Semua' : 'Clear All'}
+                        {locale === 'id' ? 'Hapus Semua' : 'Clear All'}
                       </button>
                     )}
                   </div>
@@ -2192,7 +2191,7 @@ export default function OutletsPage() {
                               alignItems: 'center',
                               justifyContent: 'center',
                               fontSize: '11px',
-                              fontWeight: 800,
+                              fontWeight: 700,
                               padding: 0,
                               lineHeight: 1,
                             }}
@@ -2220,7 +2219,7 @@ export default function OutletsPage() {
                     />
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                    ⚠️ {locale === 'id' ? 'Media video dibatasi maksimal 1 video promosi. Video akan diputar otomatis tanpa suara (muted, loop) di layar pelanggan.' : 'Video media is strictly limited to 1 video. It will auto-play muted on loop in customer display.'}
+                    {locale === 'id' ? 'Media video dibatasi maksimal 1 video promosi. Video akan diputar otomatis tanpa suara (muted, loop) di layar pelanggan.' : 'Video media is strictly limited to 1 video. It will auto-play muted on loop in customer display.'}
                   </div>
 
                   {outletForm.promoMediaUrl && (
@@ -2239,7 +2238,7 @@ export default function OutletsPage() {
                         style={{ color: 'var(--color-danger)', marginTop: '8px' }}
                         onClick={() => setOutletForm((prev) => ({ ...prev, promoMediaUrl: '' }))}
                       >
-                        🗑️ {locale === 'id' ? 'Hapus Video Promosi' : 'Remove Promo Video'}
+                        {locale === 'id' ? 'Hapus Video Promosi' : 'Remove Promo Video'}
                       </button>
                     </div>
                   )}
@@ -2249,7 +2248,7 @@ export default function OutletsPage() {
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <label className="form-label" style={{ fontSize: '12px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                    📢 {locale === 'id' ? 'Daftar Slogan & Teks Running Banner (Layar Pelanggan)' : 'Customer Display Running Banner & Slogans'}
+                    {locale === 'id' ? 'Daftar Slogan & Teks Running Banner (Layar Pelanggan)' : 'Customer Display Running Banner & Slogans'}
                   </label>
                   <button
                     type="button"
@@ -2262,7 +2261,7 @@ export default function OutletsPage() {
                       }))
                     }
                   >
-                    🔄 {locale === 'id' ? 'Reset Pesan Bawaan' : 'Reset Defaults'}
+                    {locale === 'id' ? 'Reset Pesan Bawaan' : 'Reset Defaults'}
                   </button>
                 </div>
 
@@ -2451,7 +2450,7 @@ export default function OutletsPage() {
                     }));
                   }}
                 >
-                  ➕ {locale === 'id' ? 'Tambah Baris Pesan Slogan / Promo' : 'Add Slogan / Promo Line'}
+                  {locale === 'id' ? 'Tambah Baris Pesan Slogan / Promo' : 'Add Slogan / Promo Line'}
                 </button>
 
                 {/* Live Preview Box */}
@@ -2464,8 +2463,8 @@ export default function OutletsPage() {
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '10px', color: '#94A3B8', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.5px' }}>
-                      👀 {locale === 'id' ? 'Pratinjau Langsung Running Text' : 'Live Running Text Preview'}
+                    <span style={{ fontSize: '10px', color: '#94A3B8', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
+                      {locale === 'id' ? 'Pratinjau Langsung Running Text' : 'Live Running Text Preview'}
                     </span>
                     <span style={{ fontSize: '10px', color: '#38BDF8', fontWeight: 600 }}>
                       {outletForm.promoBannerList.filter((p) => p.text.trim()).length} {locale === 'id' ? 'pesan aktif' : 'active messages'}
@@ -2489,7 +2488,7 @@ export default function OutletsPage() {
                         background: 'linear-gradient(135deg, #FF6B00 0%, #FF007A 100%)',
                         color: '#FFFFFF',
                         fontSize: '10px',
-                        fontWeight: 900,
+                        fontWeight: 700,
                         padding: '2px 8px',
                         borderRadius: '4px',
                         display: 'inline-flex',
@@ -2498,7 +2497,6 @@ export default function OutletsPage() {
                         flexShrink: 0,
                       }}
                     >
-                      <span>📢</span>
                       <span>INFO & PROMO</span>
                     </span>
 
@@ -2529,7 +2527,7 @@ export default function OutletsPage() {
             <div style={{ padding: '14px', borderRadius: 'var(--radius-md)', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                  ⭐ {locale === 'id' ? 'Rating & Kepuasan Pelanggan (Customer Rating)' : 'Customer Satisfaction Rating'}
+                  {locale === 'id' ? 'Rating & Kepuasan Pelanggan (Customer Rating)' : 'Customer Satisfaction Rating'}
                 </span>
                 <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer', margin: 0 }}>
                   <input
@@ -2617,8 +2615,8 @@ export default function OutletsPage() {
 
                   <span style={{ fontSize: '10px', color: 'var(--text-muted)', display: 'block', marginTop: '6px' }}>
                     {locale === 'id'
-                      ? '⏱️ Durasi dapat disetel dari 5 detik hingga 180 detik (3 menit). Kasir tetap dapat menekan tombol lewati kapan saja.'
-                      : '⏱️ Duration can be set from 5s up to 180s (3 minutes). Cashier can click skip anytime.'}
+                      ? 'Durasi dapat disetel dari 5 detik hingga 180 detik (3 menit). Kasir tetap dapat menekan tombol lewati kapan saja.'
+                      : 'Duration can be set from 5s up to 180s (3 minutes). Cashier can click skip anytime.'}
                   </span>
                 </div>
               )}
@@ -2753,7 +2751,7 @@ export default function OutletsPage() {
                 />
                 <div>
                   <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', display: 'block' }}>
-                    🏢 {locale === 'id' ? 'Distribution Center (DC / Gudang Pusat)' : 'Distribution Center (DC / Central Hub)'}
+                    {locale === 'id' ? 'Distribution Center (DC / Gudang Pusat)' : 'Distribution Center (DC / Central Hub)'}
                   </span>
                   <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                     {locale === 'id'
@@ -2863,8 +2861,8 @@ export default function OutletsPage() {
                   value={editingWarehouse.status}
                   onChange={(e) => setEditingWarehouse({ ...editingWarehouse, status: e.target.value as any })}
                 >
-                  <option value="ACTIVE">{locale === 'id' ? '🟢 ACTIVE (Aktif Digunakan)' : '🟢 ACTIVE (Active)'}</option>
-                  <option value="INACTIVE">{locale === 'id' ? '📦 INACTIVE (Diarsipkan / Nonaktif - Hanya jika stok 0)' : '📦 INACTIVE (Archived / Inactive - Stock must be 0)'}</option>
+                  <option value="ACTIVE">{locale === 'id' ? 'ACTIVE (Aktif Digunakan)' : 'ACTIVE (Active)'}</option>
+                  <option value="INACTIVE">{locale === 'id' ? 'INACTIVE (Diarsipkan / Nonaktif - Hanya jika stok 0)' : 'INACTIVE (Archived / Inactive - Stock must be 0)'}</option>
                 </select>
               </div>
 
@@ -2902,7 +2900,7 @@ export default function OutletsPage() {
                   />
                   <div>
                     <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', display: 'block' }}>
-                      🏢 {locale === 'id' ? 'Distribution Center (DC / Gudang Pusat)' : 'Distribution Center (DC / Central Hub)'}
+                      {locale === 'id' ? 'Distribution Center (DC / Gudang Pusat)' : 'Distribution Center (DC / Central Hub)'}
                     </span>
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                       {locale === 'id'
@@ -2967,8 +2965,8 @@ export default function OutletsPage() {
                   value={editingRegister.status}
                   onChange={(e) => setEditingRegister({ ...editingRegister, status: e.target.value as any })}
                 >
-                  <option value="ACTIVE">{locale === 'id' ? '🟢 ACTIVE (Aktif Digunakan)' : '🟢 ACTIVE (Active)'}</option>
-                  <option value="INACTIVE">{locale === 'id' ? '🔒 INACTIVE (Nonaktif / Diarsipkan - Hanya jika shift tutup)' : '🔒 INACTIVE (Archived / Inactive - Shift must be closed)'}</option>
+                  <option value="ACTIVE">{locale === 'id' ? 'ACTIVE (Aktif Digunakan)' : 'ACTIVE (Active)'}</option>
+                  <option value="INACTIVE">{locale === 'id' ? 'INACTIVE (Nonaktif / Diarsipkan - Hanya jika shift tutup)' : 'INACTIVE (Archived / Inactive - Shift must be closed)'}</option>
                 </select>
               </div>
 

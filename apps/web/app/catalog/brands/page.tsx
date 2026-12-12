@@ -167,7 +167,7 @@ export default function BrandsPage() {
             <span style={{ color: 'var(--text-subtle)', fontSize: '12px' }}>/</span>
             <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{t('brand.title')}</span>
           </div>
-          <h1 style={{ fontSize: '24px', marginBottom: '4px', fontWeight: 800 }}>{t('brand.title')}</h1>
+          <h1 style={{ fontSize: '24px', marginBottom: '4px', fontWeight: 700 }}>{t('brand.title')}</h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
             {t('brand.subtitle')}
           </p>
@@ -333,7 +333,7 @@ export default function BrandsPage() {
                   fontWeight: 600,
                 }}
               >
-                ⚠️ {formError}
+                {formError}
               </div>
             )}
 

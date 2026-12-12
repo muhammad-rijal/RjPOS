@@ -236,7 +236,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                   borderRadius: '50%',
                   background: 'linear-gradient(135deg, var(--brand-ocean), var(--brand-sky))',
                   color: '#fff',
-                  fontWeight: 800,
+                  fontWeight: 700,
                   fontSize: '16px',
                   display: 'flex',
                   alignItems: 'center',
@@ -248,7 +248,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontWeight: 800, fontSize: '13px', color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {user.displayName || 'Pengguna'}
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -282,7 +282,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 transition: 'background 0.15s ease',
               }}
             >
-              <span>👤</span> {locale === 'id' ? 'Profil Saya & Pengaturan' : 'My Profile & Settings'}
+              {locale === 'id' ? 'Profil Saya & Pengaturan' : 'My Profile & Settings'}
             </Link>
 
             <Link
@@ -302,7 +302,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 transition: 'background 0.15s ease',
               }}
             >
-              <span>🔒</span> {locale === 'id' ? 'Ubah Kata Sandi' : 'Change Password'}
+              {locale === 'id' ? 'Ubah Kata Sandi' : 'Change Password'}
             </Link>
 
             <Link
@@ -322,7 +322,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 transition: 'background 0.15s ease',
               }}
             >
-              <span>🔑</span> {locale === 'id' ? 'PIN Supervisor / Kasir' : 'Supervisor PIN'}
+              {locale === 'id' ? 'PIN Supervisor / Kasir' : 'Supervisor PIN'}
             </Link>
 
             <Link
@@ -342,7 +342,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 transition: 'background 0.15s ease',
               }}
             >
-              <span>📖</span> {locale === 'id' ? 'Buku Panduan Sistem' : 'System Manual'}
+              {locale === 'id' ? 'Buku Panduan Sistem' : 'System Manual'}
             </Link>
 
             <div style={{ height: '1px', background: 'var(--border-subtle)', margin: '4px 6px' }} />
@@ -371,7 +371,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 transition: 'background 0.15s ease',
               }}
             >
-              <span>🚪</span> {locale === 'id' ? 'Keluar Akun (Sign Out)' : 'Sign Out'}
+              {locale === 'id' ? 'Keluar Akun (Sign Out)' : 'Sign Out'}
             </button>
           </div>
         </div>
@@ -533,7 +533,7 @@ function OutletSwitcherPopover({
               }}
               title={`Melihat data dari ${multiCount} cabang yang dicentang`}
             >
-              ☑ {allSelected ? 'Semua' : `${multiCount} Cabang`}
+              {allSelected ? 'Semua' : `${multiCount} Cabang`}
             </span>
           )}
         </div>
@@ -576,7 +576,7 @@ function OutletSwitcherPopover({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <strong style={{ fontSize: '13px', color: 'var(--text-main)' }}>
-                  🏬 Pilihan Outlet & Cabang
+                  Pilihan Outlet & Cabang
                 </strong>
                 <span style={{ fontSize: '10.5px', padding: '1px 6px', borderRadius: '10px', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                   {outlets.length} Diizinkan
@@ -594,7 +594,7 @@ function OutletSwitcherPopover({
                   style={{ fontSize: '11px', padding: '2px 6px' }}
                   title="Centang semua outlet yang diizinkan untuk melihat seluruh data"
                 >
-                  ☑ Pilih Semua
+                  Pilih Semua
                 </button>
                 <button
                   type="button"
@@ -612,7 +612,7 @@ function OutletSwitcherPopover({
               </div>
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.4 }}>
-              Gunakan <strong>centang ☑</strong> untuk memilih outlet yang ditampilkan di laporan/data, dan pilih <strong>radio ●</strong> untuk outlet transaksi aktif.
+              Gunakan <strong>centang</strong> untuk memilih outlet yang ditampilkan di laporan/data, dan pilih <strong>radio ●</strong> untuk outlet transaksi aktif.
             </div>
           </div>
 
@@ -737,7 +737,7 @@ function OutletSwitcherPopover({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ color: 'var(--color-success)', fontWeight: 700 }}>☑ Centang:</span>
+              <span style={{ color: 'var(--color-success)', fontWeight: 700 }}>Centang:</span>
               <span>Filter / tampilkan data & laporan dari cabang terpilih</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>

@@ -745,29 +745,14 @@ export function Sidebar() {
                       }}
                       className={`sidebar-nav-item ${isActive ? 'active' : ''}`}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                      <div className="sidebar-nav-main">
                         <span className="sidebar-icon">
                           {item.icon}
                         </span>
-                        <span>{t(item.key)}</span>
+                        <span className="sidebar-nav-label">{t(item.key)}</span>
                       </div>
 
-                      {item.badge && (
-                        <span
-                          style={{
-                            fontSize: '10px',
-                            fontWeight: 800,
-                            padding: '2px 6px',
-                            borderRadius: '4px',
-                            background: isActive
-                              ? 'rgba(255, 255, 255, 0.25)'
-                              : 'rgba(37, 141, 203, 0.15)',
-                            color: isActive ? '#FFFFFF' : 'var(--brand-ocean)',
-                          }}
-                        >
-                          {item.badge}
-                        </span>
-                      )}
+                      {item.badge && <span className="sidebar-nav-badge">{item.badge}</span>}
                     </Link>
                   );
                 })}
@@ -799,7 +784,7 @@ export function Sidebar() {
             <span
               style={{
                 fontSize: '10px',
-                fontWeight: 800,
+                fontWeight: 700,
                 padding: '2px 6px',
                 borderRadius: '4px',
                 background: pathname.startsWith('/guide')

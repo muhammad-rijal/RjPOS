@@ -320,10 +320,10 @@ function ProcurementPaymentsContent() {
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '10px' }}>
           <button type="button" className="btn btn-primary" onClick={() => handleOpenPayModal()}>
-            ➕ {locale === 'id' ? 'Catat Pembayaran Hutang' : 'Record AP Payment'}
+            {locale === 'id' ? 'Catat Pembayaran Hutang' : 'Record AP Payment'}
           </button>
           <Link href="/procurement/bills" className="btn btn-secondary">
-            📑 {locale === 'id' ? 'Daftar Tagihan Vendor' : 'Vendor Bills'}
+            {locale === 'id' ? 'Daftar Tagihan Vendor' : 'Vendor Bills'}
           </Link>
         </div>
       </div>
@@ -334,7 +334,7 @@ function ProcurementPaymentsContent() {
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
             {locale === 'id' ? 'TOTAL PENGELUARAN AP' : 'TOTAL AP DISBURSED'}
           </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: 'var(--success)' }}>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--success)' }}>
             {fmtCurrency(totalPaidVolume)}
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -346,7 +346,7 @@ function ProcurementPaymentsContent() {
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
             {locale === 'id' ? 'SISA TOTAL HUTANG TERBUKA' : 'TOTAL OPEN AP DEBT'}
           </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: totalOutstandingAP > 0 ? 'var(--danger)' : 'var(--success)' }}>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: totalOutstandingAP > 0 ? 'var(--danger)' : 'var(--success)' }}>
             {fmtCurrency(totalOutstandingAP)}
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -358,7 +358,7 @@ function ProcurementPaymentsContent() {
           <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
             {locale === 'id' ? 'METODE PEMBAYARAN AKTIF' : 'PAYMENT METHODS'}
           </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: 'var(--brand-ocean)' }}>
+          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>
             {paymentMethods.length} {locale === 'id' ? 'Metode' : 'Methods'}
           </div>
           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -474,7 +474,7 @@ function ProcurementPaymentsContent() {
                         onClick={() => handleOpenVoidPayment(alloc)}
                         title="Batalkan pembayaran ini dengan PIN Supervisor"
                       >
-                        ❌ {locale === 'id' ? 'Batal Bayar' : 'Void'}
+                        {locale === 'id' ? 'Batal Bayar' : 'Void'}
                       </button>
                     </td>
                   </tr>
@@ -499,7 +499,7 @@ function ProcurementPaymentsContent() {
         <ModalPortal isOpen={payModalOpen} onClose={() => setPayModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '520px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
                 {locale === 'id' ? 'Catat Pembayaran Hutang Supplier (AP)' : 'Record AP Payment'}
               </h3>
               <button
@@ -515,8 +515,8 @@ function ProcurementPaymentsContent() {
             <form onSubmit={handlePayBillSubmit}>
               <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
-                  <span>🏬 Cabang / Outlet Transaksi: <strong>{activeOutlet?.name || '-'}</strong></span>
-                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                  <span>Cabang / Outlet Transaksi: <strong>{activeOutlet?.name || '-'}</strong></span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
                 </div>
 
                 <div>
@@ -669,7 +669,7 @@ function ProcurementPaymentsContent() {
         <ModalPortal isOpen={voidModalOpen} onClose={() => setVoidModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '480px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--danger)' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--danger)' }}>
                 {locale === 'id' ? 'Otorisasi Batal Bayar (Void AP Payment)' : 'Void AP Payment Authorization'}
               </h3>
               <button
@@ -693,8 +693,8 @@ function ProcurementPaymentsContent() {
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--danger)', marginTop: '6px' }}>
                     {locale === 'id'
-                      ? '⚠️ Pembatalan pembayaran ini akan memulihkan sisa hutang pada tagihan vendor & kartu hutang supplier.'
-                      : '⚠️ Voiding this payment will restore the outstanding debt balance.'}
+                      ? 'Pembatalan pembayaran ini akan memulihkan sisa hutang pada tagihan vendor & kartu hutang supplier.'
+                      : 'Voiding this payment will restore the outstanding debt balance.'}
                   </div>
                 </div>
 

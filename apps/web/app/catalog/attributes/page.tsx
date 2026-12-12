@@ -276,7 +276,7 @@ export default function AttributesPage() {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+            <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
               Master Atribut Produk
             </h1>
             <p style={{ margin: '4px 0 0', fontSize: '14px', color: 'var(--text-muted)' }}>
@@ -286,7 +286,6 @@ export default function AttributesPage() {
 
           <div style={{ display: 'flex', gap: '10px' }}>
             <Link href="/catalog/variants" className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>📦</span>
               <span>Lihat Daftar Varian Produk</span>
             </Link>
             {canManage && (
@@ -296,7 +295,6 @@ export default function AttributesPage() {
                 className="btn btn-primary"
                 style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700 }}
               >
-                <span>➕</span>
                 <span>{locale === 'id' ? 'Tambah Atribut Baru' : 'Add New Attribute'}</span>
               </button>
             )}
@@ -319,7 +317,6 @@ export default function AttributesPage() {
         }}
       >
         <div style={{ position: 'relative', width: '100%', maxWidth: '360px' }}>
-          <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', opacity: 0.6 }}>🔍</span>
           <input
             type="text"
             placeholder={locale === 'id' ? 'Cari atribut atau nilai (contoh: Ukuran, Warna, S, M, XL)...' : 'Search attribute or value (e.g.: Size, Color, S, M, XL)...'}
@@ -543,7 +540,7 @@ export default function AttributesPage() {
             }}
           >
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
                 {editingId ? `Edit Atribut: ${formData.name}` : 'Tambah Atribut Produk Baru'}
               </h2>
               <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -574,7 +571,7 @@ export default function AttributesPage() {
                   fontWeight: 600,
                 }}
               >
-                ⚠️ {formError}
+                {formError}
               </div>
             )}
 
@@ -689,7 +686,6 @@ export default function AttributesPage() {
                   className="btn btn-secondary btn-sm"
                   style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
                 >
-                  <span>➕</span>
                   <span>Tambah Baris Nilai</span>
                 </button>
               </div>

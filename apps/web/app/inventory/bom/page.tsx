@@ -450,7 +450,7 @@ export default function BillOfMaterialsPage() {
       <div className="page-header-container">
         <div>
           <h1 style={{ fontSize: '24px', marginBottom: '4px' }}>
-            🍲 Master Resep & Bill of Materials (BoM)
+            Master Resep & Bill of Materials (BoM)
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
             Kelola resep masakan langsung per porsi (<strong>KiT / Phantom BoM</strong>) dan resep produksi dapur setengah jadi / dekonstruksi bahan (<strong>Manufacture & Multi-Output WIP</strong>).
@@ -459,7 +459,7 @@ export default function BillOfMaterialsPage() {
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <Link href="/inventory/manufacturing" className="btn btn-secondary">
-            🍳 Buka Produksi Dapur (MO)
+            Buka Produksi Dapur (MO)
           </Link>
           <button type="button" onClick={() => openCreateModal('MANUFACTURE')} className="btn btn-secondary">
             + Resep Produksi WIP (Manufacture)
@@ -476,8 +476,8 @@ export default function BillOfMaterialsPage() {
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {[
               { id: 'ALL', label: 'Semua Resep BoM' },
-              { id: 'KIT', label: '🍲 KiT (Masak Langsung per Porsi)' },
-              { id: 'MANUFACTURE', label: '🏭 Manufacture (WIP / Multi-Output / Sambal Meja)' },
+              { id: 'KIT', label: 'KiT (Masak Langsung per Porsi)' },
+              { id: 'MANUFACTURE', label: 'Manufacture (WIP / Multi-Output / Sambal Meja)' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -551,16 +551,16 @@ export default function BillOfMaterialsPage() {
                   <td>
                     {bom.bomType === 'KIT' ? (
                       <span className="badge" style={{ backgroundColor: 'rgba(16, 185, 129, 0.14)', color: '#059669', fontWeight: 700 }}>
-                        🍲 KiT (Phantom / Masak Langsung)
+                        KiT (Phantom / Masak Langsung)
                       </span>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
                         <span className="badge" style={{ backgroundColor: 'rgba(245, 158, 11, 0.16)', color: '#B45309', fontWeight: 700 }}>
-                          🏭 Manufacture (Produksi WIP)
+                          Manufacture (Produksi WIP)
                         </span>
                         {bom.expenseOnCompletion && (
                           <span className="badge badge-danger" style={{ fontSize: '10px' }}>
-                            🌶️ Habis Pakai di Meja (Expense)
+                            Habis Pakai di Meja (Expense)
                           </span>
                         )}
                       </div>
@@ -654,7 +654,7 @@ export default function BillOfMaterialsPage() {
                           className="btn btn-secondary btn-sm"
                           style={{ fontSize: '12px', padding: '4px 10px' }}
                         >
-                          🍳 Produksi
+                          Produksi
                         </Link>
                       )}
                       <button
@@ -663,7 +663,7 @@ export default function BillOfMaterialsPage() {
                         className="btn btn-ghost btn-sm"
                         style={{ fontSize: '12px', padding: '4px 8px' }}
                       >
-                        ✏️ Edit
+                        Edit
                       </button>
                       <button
                         type="button"
@@ -714,7 +714,7 @@ export default function BillOfMaterialsPage() {
           <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <h2 style={{ fontSize: '18px', margin: 0 }}>
-                {editingId ? '✏️ Edit Resep / Bill of Material' : '🍲 Buat Resep / Bill of Material Baru'}
+                {editingId ? 'Edit Resep / Bill of Material' : 'Buat Resep / Bill of Material Baru'}
               </h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
                 Konfigurasi takaran bahan baku, perhitungan HPP otomatis, dan alokasi biaya multi-output.
@@ -728,7 +728,7 @@ export default function BillOfMaterialsPage() {
           <form onSubmit={handleSaveBom} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {formError && (
               <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#FEE2E2', color: '#991B1B', fontSize: '13px', fontWeight: 600 }}>
-                ⚠️ {formError}
+                {formError}
               </div>
             )}
 
@@ -737,12 +737,12 @@ export default function BillOfMaterialsPage() {
               {[
                 {
                   type: 'KIT' as const,
-                  title: '🍲 KiT (Phantom BoM — Menu Masakan Langsung)',
+                  title: 'KiT (Phantom BoM — Menu Masakan Langsung)',
                   desc: 'Tidak menyimpan stok jadi. Saat menu dipesan & dimasak di KDS, sistem langsung memotong bahan baku mentah sesuai takaran.',
                 },
                 {
                   type: 'MANUFACTURE' as const,
-                  title: '🏭 Manufacture (Produksi WIP & Multi-Output)',
+                  title: 'Manufacture (Produksi WIP & Multi-Output)',
                   desc: 'Memasak batch bahan setengah jadi (kuah, ungkep, potong ayam utuh jadi dada/paha/kaldu) dengan nomor Lot & tanggal expired otomatis.',
                 },
               ].map((opt) => {
@@ -778,7 +778,7 @@ export default function BillOfMaterialsPage() {
                       backgroundColor: active ? 'rgba(37, 141, 203, 0.1)' : 'var(--bg-subtle)',
                     }}
                   >
-                    <div style={{ fontWeight: 800, fontSize: '13px', color: active ? 'var(--brand-ocean)' : 'var(--text-main)' }}>
+                    <div style={{ fontWeight: 700, fontSize: '13px', color: active ? 'var(--brand-ocean)' : 'var(--text-main)' }}>
                       {opt.title}
                     </div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>{opt.desc}</div>
@@ -861,7 +861,7 @@ export default function BillOfMaterialsPage() {
                   />
                   <div>
                     <strong style={{ fontSize: '13px', color: '#B45309' }}>
-                      🌶️ Habis Pakai di Meja / Direct-to-Floor Expense (Contoh: Sambal Meja / Acar Gratis)
+                      Habis Pakai di Meja / Direct-to-Floor Expense (Contoh: Sambal Meja / Acar Gratis)
                     </strong>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                       Jika dicentang, saat produksi selesai bahan baku dipotong dan langsung dicatat sebagai beban dapur tanpa menambah stok jualan.
@@ -987,7 +987,7 @@ export default function BillOfMaterialsPage() {
             <div style={{ padding: '14px', borderRadius: '10px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <div>
-                  <strong style={{ fontSize: '14px' }}>🥩 Komponen Bahan Baku (Input Resep)</strong>
+                  <strong style={{ fontSize: '14px' }}>Komponen Bahan Baku (Input Resep)</strong>
                   <span style={{ fontSize: '12px', color: 'var(--brand-ocean)', fontWeight: 700, marginLeft: '12px' }}>
                     Estimasi Total Bahan per Batch: {formatCurrency(liveBatchCost)}
                   </span>

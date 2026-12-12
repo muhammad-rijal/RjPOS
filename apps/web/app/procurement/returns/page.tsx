@@ -343,7 +343,7 @@ function PurchaseReturnsContent() {
           <div style={{ flex: '1 1 280px', maxWidth: '450px' }}>
             <input
               type="text"
-              placeholder="🔍 Cari nomor retur, nomor PO, nomor GRN, supplier, gudang..."
+              placeholder="Cari nomor retur, nomor PO, nomor GRN, supplier, gudang..."
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -353,7 +353,7 @@ function PurchaseReturnsContent() {
             />
           </div>
           <button type="button" onClick={loadData} className="btn btn-secondary btn-sm" title="Muat ulang">
-            🔄 Refresh
+            Refresh
           </button>
         </div>
       </div>
@@ -408,7 +408,7 @@ function PurchaseReturnsContent() {
                             href={`/procurement/orders/${item.purchaseOrderId}`}
                             style={{ color: 'var(--brand-ocean)', fontWeight: 700, fontFamily: 'var(--font-mono)' }}
                           >
-                            {item.poNumber} ↗
+                            {item.poNumber}
                           </Link>
                         ) : (
                           <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{item.poNumber}</span>
@@ -474,7 +474,7 @@ function PurchaseReturnsContent() {
         <ModalPortal isOpen={!!detailModalItem} onClose={() => setDetailModalItem(null)}>
           <div className="card" style={{ maxWidth: '680px', width: '96vw', padding: '24px', boxShadow: 'var(--shadow-xl)' }}>
             <div className="no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>🔄 Dokumen Retur Pembelian</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>Dokumen Retur Pembelian</h3>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
@@ -486,7 +486,7 @@ function PurchaseReturnsContent() {
 
             <div className="printable-a4" style={{ background: '#ffffff', color: '#000000', padding: '16px', borderRadius: '8px' }}>
               <div style={{ textAlign: 'center', borderBottom: '2px solid #000', paddingBottom: '8px', marginBottom: '14px' }}>
-                <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, textTransform: 'uppercase' }}>
+                <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, textTransform: 'uppercase' }}>
                   {locale === 'id' ? 'NOTA RETUR PEMBELIAN' : 'PURCHASE DEBIT MEMO'}
                 </h2>
                 <div style={{ fontSize: '12px', fontWeight: 700 }}>#{detailModalItem.returnNumber}</div>
@@ -534,7 +534,7 @@ function PurchaseReturnsContent() {
                     ))}
                   </tbody>
                   <tfoot>
-                    <tr style={{ borderTop: '2px solid #000', fontWeight: 800 }}>
+                    <tr style={{ borderTop: '2px solid #000', fontWeight: 700 }}>
                       <td colSpan={5} style={{ padding: '8px', textAlign: 'right' }}>Total Nilai Retur:</td>
                       <td style={{ padding: '8px', textAlign: 'right', fontSize: '13px', color: '#b91c1c' }}>
                         {fmtCurrency(detailModalItem.totalAmount)}
@@ -575,7 +575,7 @@ function PurchaseReturnsContent() {
                 className="btn btn-secondary btn-sm"
                 onClick={() => window.print()}
               >
-                🖨️ Cetak Dokumen
+                Cetak Dokumen
               </button>
               <button
                 type="button"
@@ -594,7 +594,7 @@ function PurchaseReturnsContent() {
         <ModalPortal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
           <div className="card" style={{ maxWidth: '850px', width: '96vw', padding: '24px', boxShadow: 'var(--shadow-xl)', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
-              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>🔄 Buat Retur Pembelian ke Supplier</h3>
+              <h3 style={{ fontSize: '18px', fontWeight: 700 }}>Buat Retur Pembelian ke Supplier</h3>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
@@ -613,8 +613,8 @@ function PurchaseReturnsContent() {
                     1. Pilih Nomor Surat Penerimaan Barang (GRN) *
                   </label>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
-                    <span>🏬 Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
-                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                    <span>Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
+                    <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>Otomatis</span>
                   </div>
                 </div>
                 <SearchableSelect
@@ -666,11 +666,11 @@ function PurchaseReturnsContent() {
                   {/* AP Billing Guard Alert */}
                   {returnableInfo.isBilled ? (
                     <div className="alert alert-warning" style={{ fontSize: '12px' }}>
-                      ⚠️ <strong>Perhatian Penjagaan Faktur & Hutang (AP):</strong> GRN ini sudah terbit Faktur Pembelian (No. Faktur: {returnableInfo.billingInfo?.invoiceNumber}). Retur ini akan otomatis memotong sisa hutang dagang pada faktur tersebut (Sisa Hutang: {fmtCurrency(returnableInfo.billingInfo?.debtRemaining || 0)}).
+                      <strong>Perhatian Penjagaan Faktur & Hutang (AP):</strong> GRN ini sudah terbit Faktur Pembelian (No. Faktur: {returnableInfo.billingInfo?.invoiceNumber}). Retur ini akan otomatis memotong sisa hutang dagang pada faktur tersebut (Sisa Hutang: {fmtCurrency(returnableInfo.billingInfo?.debtRemaining || 0)}).
                     </div>
                   ) : (
                     <div className="alert alert-info" style={{ fontSize: '12px' }}>
-                      ℹ️ GRN ini belum difakturkan. Pengembalian barang akan langsung memotong sisa barang yang dapat difakturkan di masa mendatang.
+                      GRN ini belum difakturkan. Pengembalian barang akan langsung memotong sisa barang yang dapat difakturkan di masa mendatang.
                     </div>
                   )}
 
@@ -775,7 +775,7 @@ function PurchaseReturnsContent() {
 
                     <div style={{ padding: '14px', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)', textAlign: 'right' }}>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Total Nilai Retur</div>
-                      <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
+                      <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-danger)', fontFamily: 'var(--font-mono)' }}>
                         {fmtCurrency(totalCalculatedReturn)}
                       </div>
                       <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>

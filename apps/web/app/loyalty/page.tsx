@@ -379,10 +379,10 @@ export default function LoyaltyPage() {
       {/* Tabs */}
       <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-color)', paddingBottom: '8px' }}>
         {[
-          { key: 'CONFIG', label: '⚙️ Konfigurasi Dasar Program' },
-          { key: 'TIERS', label: `🏆 Tingkatan Member Tier (${tiers.length})` },
-          { key: 'EVALUATION', label: '🔄 Evaluasi & Siklus Tier' },
-          { key: 'LEDGER', label: '📜 Riwayat Mutasi Ledger Poin' },
+          { key: 'CONFIG', label: 'Konfigurasi Dasar Program' },
+          { key: 'TIERS', label: `Tingkatan Member Tier (${tiers.length})` },
+          { key: 'EVALUATION', label: 'Evaluasi & Siklus Tier' },
+          { key: 'LEDGER', label: 'Riwayat Mutasi Ledger Poin' },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -661,7 +661,7 @@ export default function LoyaltyPage() {
                   disabled={evaluating}
                   onClick={handleRunEvaluation}
                 >
-                  {evaluating ? 'Memproses Evaluasi...' : evalDryRun ? '▶ Jalankan Simulasi Evaluasi' : '⚡ Eksekusi Evaluasi Tier & Terapkan'}
+                  {evaluating ? 'Memproses Evaluasi...' : evalDryRun ? '▶ Jalankan Simulasi Evaluasi' : 'Eksekusi Evaluasi Tier & Terapkan'}
                 </button>
               </div>
 
@@ -793,7 +793,7 @@ export default function LoyaltyPage() {
         <ModalPortal isOpen={tierModalOpen} onClose={() => setTierModalOpen(false)}>
           <div className="modal-card modal-card-lg" style={{ maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>
+              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
                 {editingTier ? `Edit Member Tier: ${editingTier.name}` : 'Tambah Member Tier Baru'}
               </h2>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTierModalOpen(false)}>✕</button>
@@ -956,7 +956,7 @@ export default function LoyaltyPage() {
         <ModalPortal isOpen={adjustModalOpen} onClose={() => setAdjustModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '520px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>{locale === 'id' ? 'Penyesuaian Poin Manual' : 'Manual Point Adjustment'}</h2>
+              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>{locale === 'id' ? 'Penyesuaian Poin Manual' : 'Manual Point Adjustment'}</h2>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAdjustModalOpen(false)}>✕</button>
             </div>
 
