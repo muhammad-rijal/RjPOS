@@ -630,7 +630,7 @@ export default function KdsKioskPage() {
                                         textAlign: 'center',
                                         fontSize: '13px',
                                         fontWeight: 700,
-                                        color: '#ea580c',
+                                        color: 'var(--color-warning-text)',
                                       }}
                                     >
                                       {isId ? 'Sedang Dimasak' : 'Cooking in Progress'}{' '}

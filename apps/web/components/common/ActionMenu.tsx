@@ -159,7 +159,7 @@ export function ActionMenu({
             whiteSpace: 'nowrap',
           }}
         >
-          {single.icon && <span>{single.icon}</span>}
+          {single.icon && typeof single.icon !== 'string' && <span>{single.icon}</span>}
           <span>{single.label}</span>
         </Link>
       );
@@ -186,7 +186,7 @@ export function ActionMenu({
           whiteSpace: 'nowrap',
         }}
       >
-        {single.icon && <span>{single.icon}</span>}
+        {single.icon && typeof single.icon !== 'string' && <span>{single.icon}</span>}
         <span>{single.label}</span>
       </button>
     );
@@ -326,7 +326,7 @@ export function ActionMenu({
                       e.currentTarget.style.background = 'transparent';
                     }}
                   >
-                    {item.icon && <span style={{ fontSize: '14px', flexShrink: 0 }}>{item.icon}</span>}
+                    {item.icon && typeof item.icon !== 'string' && <span style={{ fontSize: '14px', flexShrink: 0 }}>{item.icon}</span>}
                     <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {item.label}
                     </span>
@@ -373,7 +373,7 @@ export function ActionMenu({
                     e.currentTarget.style.background = 'transparent';
                   }}
                 >
-                  {item.icon && <span style={{ fontSize: '14px', flexShrink: 0 }}>{item.icon}</span>}
+                  {item.icon && typeof item.icon !== 'string' && <span style={{ fontSize: '14px', flexShrink: 0 }}>{item.icon}</span>}
                   <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {item.label}
                   </span>

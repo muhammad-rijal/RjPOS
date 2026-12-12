@@ -10,6 +10,7 @@ import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
 import { Pagination } from '@/components/common/Pagination';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 type TableShape = 'SQUARE' | 'RECTANGLE' | 'ROUND';
 type TableStatus = 'AVAILABLE' | 'OCCUPIED' | 'RESERVED' | 'CLEANING' | 'BLOCKED';
@@ -67,34 +68,34 @@ const STATUS_META: Record<
 > = {
   AVAILABLE: {
     label: 'Tersedia',
-    bg: 'rgba(16, 185, 129, 0.12)',
-    border: '#10b981',
-    text: '#059669',
-    dot: '#10b981',
+    bg: 'var(--color-success-bg)',
+    border: 'var(--color-success)',
+    text: 'var(--color-success-text)',
+    dot: 'var(--color-success)',
     icon: '🟢',
   },
   OCCUPIED: {
     label: 'Terisi / Makan',
-    bg: 'rgba(239, 68, 68, 0.14)',
-    border: '#ef4444',
-    text: '#dc2626',
-    dot: '#ef4444',
+    bg: 'var(--color-danger-bg)',
+    border: 'var(--color-danger)',
+    text: 'var(--color-danger-text)',
+    dot: 'var(--color-danger)',
     icon: '🍽️',
   },
   RESERVED: {
     label: 'Reservasi',
-    bg: 'rgba(245, 158, 11, 0.14)',
-    border: '#f59e0b',
-    text: '#d97706',
-    dot: '#f59e0b',
+    bg: 'var(--color-warning-bg)',
+    border: 'var(--color-warning)',
+    text: 'var(--color-warning-text)',
+    dot: 'var(--color-warning)',
     icon: '📅',
   },
   CLEANING: {
     label: 'Dibersihkan',
-    bg: 'rgba(59, 130, 246, 0.14)',
-    border: '#3b82f6',
-    text: '#2563eb',
-    dot: '#3b82f6',
+    bg: 'var(--color-info-bg)',
+    border: 'var(--brand-ocean)',
+    text: 'var(--brand-ocean)',
+    dot: 'var(--brand-ocean)',
     icon: '🧹',
   },
   BLOCKED: {
@@ -737,10 +738,10 @@ export default function RestaurantTablesPage() {
                   borderRadius: '999px',
                   background:
                     (currentOutlet as any).outletType === 'RESTAURANT'
-                      ? 'rgba(16, 185, 129, 0.15)'
-                      : 'rgba(245, 158, 11, 0.15)',
+                      ? 'var(--color-success-bg)'
+                      : 'var(--color-warning-bg)',
                   color:
-                    (currentOutlet as any).outletType === 'RESTAURANT' ? '#059669' : '#d97706',
+                    (currentOutlet as any).outletType === 'RESTAURANT' ? 'var(--color-success-text)' : 'var(--color-warning-text)',
                 }}
               >
                 {(currentOutlet as any).outletType === 'RESTAURANT'
@@ -813,127 +814,33 @@ export default function RestaurantTablesPage() {
       </div>
 
       {/* KPI Cards */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '12px',
-        }}
-      >
-        <div
-          className="card"
-          style={{
-            padding: '16px 18px',
-            borderRadius: '14px',
-            border: '1px solid var(--border-subtle)',
-            background: 'var(--bg-surface)',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.03)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.04em' }}>
-              {locale === 'id' ? 'TOTAL MEJA & KURSI' : 'TOTAL TABLES & SEATS'}
-            </span>
-            <span style={{ fontSize: '18px' }}>🏢</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '6px', color: 'var(--text-main)' }}>
-            {kpi.totalTables}{' '}
-            <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>
-              {locale === 'id' ? 'Meja' : 'Tables'} ({kpi.totalSeats} Pax)
-            </span>
-          </div>
-        </div>
-
-        <div
-          className="card"
-          style={{
-            padding: '16px 18px',
-            borderRadius: '14px',
-            border: '1px solid rgba(16, 185, 129, 0.25)',
-            background: 'linear-gradient(180deg, rgba(16, 185, 129, 0.05) 0%, var(--bg-surface) 100%)',
-            boxShadow: '0 2px 10px rgba(16, 185, 129, 0.06)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: '#10b981', letterSpacing: '0.04em' }}>
-              {locale === 'id' ? 'TERSEDIA' : 'AVAILABLE'}
-            </span>
-            <span style={{ fontSize: '18px' }}>🟢</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '6px', color: '#10b981' }}>
-            {kpi.available}{' '}
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
-              ({kpi.totalTables > 0 ? Math.round((kpi.available / kpi.totalTables) * 100) : 0}%)
-            </span>
-          </div>
-        </div>
-
-        <div
-          className="card"
-          style={{
-            padding: '16px 18px',
-            borderRadius: '14px',
-            border: '1px solid rgba(239, 68, 68, 0.25)',
-            background: 'linear-gradient(180deg, rgba(239, 68, 68, 0.05) 0%, var(--bg-surface) 100%)',
-            boxShadow: '0 2px 10px rgba(239, 68, 68, 0.06)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: '#ef4444', letterSpacing: '0.04em' }}>
-              {locale === 'id' ? 'TERISI / MAKAN' : 'OCCUPIED'}
-            </span>
-            <span style={{ fontSize: '18px' }}>🍽️</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '6px', color: '#ef4444' }}>
-            {kpi.occupied}{' '}
-            <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
-              ({kpi.totalTables > 0 ? Math.round((kpi.occupied / kpi.totalTables) * 100) : 0}%)
-            </span>
-          </div>
-        </div>
-
-        <div
-          className="card"
-          style={{
-            padding: '16px 18px',
-            borderRadius: '14px',
-            border: '1px solid rgba(245, 158, 11, 0.25)',
-            background: 'linear-gradient(180deg, rgba(245, 158, 11, 0.05) 0%, var(--bg-surface) 100%)',
-            boxShadow: '0 2px 10px rgba(245, 158, 11, 0.06)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: '#f59e0b', letterSpacing: '0.04em' }}>
-              {locale === 'id' ? 'RESERVASI' : 'RESERVED'}
-            </span>
-            <span style={{ fontSize: '18px' }}>📅</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '6px', color: '#f59e0b' }}>
-            {kpi.reserved}
-          </div>
-        </div>
-
-        <div
-          className="card"
-          style={{
-            padding: '16px 18px',
-            borderRadius: '14px',
-            border: '1px solid rgba(59, 130, 246, 0.25)',
-            background: 'linear-gradient(180deg, rgba(59, 130, 246, 0.05) 0%, var(--bg-surface) 100%)',
-            boxShadow: '0 2px 10px rgba(59, 130, 246, 0.06)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: '#3b82f6', letterSpacing: '0.04em' }}>
-              {locale === 'id' ? 'DIBERSIHKAN / BLOKIR' : 'CLEANING / BLOCKED'}
-            </span>
-            <span style={{ fontSize: '18px' }}>🧹</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '6px', color: '#3b82f6' }}>
-            {kpi.cleaningOrBlocked}
-          </div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard
+          label={locale === 'id' ? 'Total Meja & Kursi' : 'Total Tables & Seats'}
+          value={kpi.totalTables}
+          hint={`${locale === 'id' ? 'Meja' : 'Tables'} · ${kpi.totalSeats} pax`}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Tersedia' : 'Available'}
+          value={kpi.available}
+          hint={`${kpi.totalTables > 0 ? Math.round((kpi.available / kpi.totalTables) * 100) : 0}%`}
+          tone="success"
+        />
+        <StatCard
+          label={locale === 'id' ? 'Terisi' : 'Occupied'}
+          value={kpi.occupied}
+          hint={`${kpi.totalTables > 0 ? Math.round((kpi.occupied / kpi.totalTables) * 100) : 0}%`}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Reservasi' : 'Reserved'}
+          value={kpi.reserved}
+          tone={kpi.reserved > 0 ? 'warning' : 'neutral'}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Dibersihkan / Blokir' : 'Cleaning / Blocked'}
+          value={kpi.cleaningOrBlocked}
+        />
+      </StatGrid>
 
       {/* Section Tabs & Toolbar */}
       <div
@@ -962,7 +869,7 @@ export default function RestaurantTablesPage() {
                   border: isSelected
                     ? '2px solid var(--brand-ocean)'
                     : '1px solid var(--border-subtle)',
-                  background: isSelected ? 'rgba(37, 141, 203, 0.12)' : 'var(--bg-surface)',
+                  background: isSelected ? 'var(--color-info-bg)' : 'var(--bg-surface)',
                   overflow: 'hidden',
                 }}
               >
@@ -996,7 +903,7 @@ export default function RestaurantTablesPage() {
                       color: 'var(--text-muted)',
                     }}
                   >
-                    ✏️
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
                   </button>
                 )}
               </div>
@@ -1014,7 +921,7 @@ export default function RestaurantTablesPage() {
                     : '1px solid var(--border-subtle)',
                 background:
                   selectedSectionId === 'ALL'
-                    ? 'rgba(37, 141, 203, 0.12)'
+                    ? 'var(--color-info-bg)'
                     : 'var(--bg-surface)',
                 padding: '7px 12px',
                 borderRadius: '8px',
@@ -1188,7 +1095,7 @@ export default function RestaurantTablesPage() {
               <div
                 style={{
                   padding: '10px 16px',
-                  background: 'rgba(37, 141, 203, 0.12)',
+                  background: 'var(--color-info-bg)',
                   borderBottom: '1px solid rgba(37, 141, 203, 0.25)',
                   fontSize: '12px',
                   fontWeight: 700,
@@ -1343,7 +1250,7 @@ export default function RestaurantTablesPage() {
                           color: meta.text,
                         }}
                       >
-                        {meta.icon} {locale === 'id' ? meta.label : (table.status === 'AVAILABLE' ? 'Available' : table.status === 'OCCUPIED' ? 'Occupied' : table.status === 'RESERVED' ? 'Reserved' : table.status === 'CLEANING' ? 'Cleaning' : 'Blocked')}
+                        {locale === 'id' ? meta.label : (table.status === 'AVAILABLE' ? 'Available' : table.status === 'OCCUPIED' ? 'Occupied' : table.status === 'RESERVED' ? 'Reserved' : table.status === 'CLEANING' ? 'Cleaning' : 'Blocked')}
                       </div>
 
                       {/* Direct Canvas Resize Handle */}
@@ -1401,7 +1308,6 @@ export default function RestaurantTablesPage() {
                       color: STATUS_META[selectedTable.status].text,
                     }}
                   >
-                    {STATUS_META[selectedTable.status].icon}{' '}
                     {locale === 'id' ? STATUS_META[selectedTable.status].label : (selectedTable.status === 'AVAILABLE' ? 'Available' : selectedTable.status === 'OCCUPIED' ? 'Occupied' : selectedTable.status === 'RESERVED' ? 'Reserved' : selectedTable.status === 'CLEANING' ? 'Cleaning' : 'Blocked')}
                   </span>
                   <h3 style={{ margin: '8px 0 2px', fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>
@@ -1465,7 +1371,7 @@ export default function RestaurantTablesPage() {
                   <button
                     type="button"
                     className="btn btn-primary"
-                    style={{ width: '100%', background: '#10b981', borderColor: '#10b981', fontWeight: 700, padding: '10px 14px' }}
+                    style={{ width: '100%', background: 'var(--color-success)', borderColor: 'var(--color-success)', fontWeight: 700, padding: '10px 14px' }}
                     onClick={() => handleQuickStatusChange(selectedTable, 'AVAILABLE')}
                   >
                     {locale === 'id' ? 'Selesai Bersih (Ubah ke Tersedia)' : 'Mark Cleaned (Set to Available)'}
@@ -1479,7 +1385,7 @@ export default function RestaurantTablesPage() {
                   <button
                     type="button"
                     className="btn btn-secondary"
-                    style={{ width: '100%', borderColor: '#f59e0b', color: '#d97706', fontWeight: 700, padding: '10px 14px' }}
+                    style={{ width: '100%', borderColor: 'var(--color-warning)', color: 'var(--color-warning-text)', fontWeight: 700, padding: '10px 14px' }}
                     onClick={() => router.push('/restaurant/reservations')}
                   >
                     {locale === 'id' ? 'Buka Buku Reservasi / Check-in Tamu' : 'Open Reservations / Check-in Guest'}
@@ -1535,7 +1441,7 @@ export default function RestaurantTablesPage() {
                           textAlign: 'left',
                         }}
                       >
-                        {m.icon} {m.label}
+                        {m.label}
                       </button>
                     );
                   })}
@@ -1742,7 +1648,7 @@ export default function RestaurantTablesPage() {
                     <button
                       type="button"
                       className="btn btn-secondary"
-                      style={{ color: '#dc2626' }}
+                      style={{ color: 'var(--color-danger-text)' }}
                       title={locale === 'id' ? 'Hapus Meja' : 'Delete Table'}
                       onClick={() =>
                         setConfirmDelete({
@@ -1753,7 +1659,7 @@ export default function RestaurantTablesPage() {
                         })
                       }
                     >
-                      🗑️
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                     </button>
                   </div>
                 </div>
@@ -1859,7 +1765,7 @@ export default function RestaurantTablesPage() {
                               color: meta.text,
                             }}
                           >
-                            {meta.icon} {meta.label}
+                            {meta.label}
                           </span>
                         </td>
                         <td style={{ textAlign: 'right' }}>
@@ -1945,7 +1851,7 @@ export default function RestaurantTablesPage() {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  style={{ color: '#dc2626' }}
+                  style={{ color: 'var(--color-danger-text)' }}
                   onClick={() => {
                     setSectionModalOpen(false);
                     setConfirmDelete({

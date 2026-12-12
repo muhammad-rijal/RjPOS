@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast-context';
 import { Pagination } from '@/components/common/Pagination';
 import { ModalPortal } from '@/components/common/Modal';
+import { StatCard } from '@/components/common/StatCard';
 
 interface ApAllocationItem {
   id: string;
@@ -330,41 +331,31 @@ function ProcurementPaymentsContent() {
 
       {/* KPI Stat Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'TOTAL PENGELUARAN AP' : 'TOTAL AP DISBURSED'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--success)' }}>
-            {fmtCurrency(totalPaidVolume)}
-          </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {allocations.length} {locale === 'id' ? 'transaksi pembayaran dicatat' : 'payment transactions'}
-          </div>
-        </div>
+        <StatCard
+          label={<>{locale === 'id' ? 'TOTAL PENGELUARAN AP' : 'TOTAL AP DISBURSED'}</>}
+          value={<>{fmtCurrency(totalPaidVolume)}</>}
+          hint={<>{allocations.length} {locale === 'id' ? 'transaksi pembayaran dicatat' : 'payment transactions'}</>}
+        />
 
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'SISA TOTAL HUTANG TERBUKA' : 'TOTAL OPEN AP DEBT'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: totalOutstandingAP > 0 ? 'var(--danger)' : 'var(--success)' }}>
-            {fmtCurrency(totalOutstandingAP)}
-          </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {unpaidBills.length} {locale === 'id' ? 'faktur tagihan belum lunas' : 'unpaid vendor bills'}
-          </div>
-        </div>
+        <StatCard
 
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'METODE PEMBAYARAN AKTIF' : 'PAYMENT METHODS'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>
-            {paymentMethods.length} {locale === 'id' ? 'Metode' : 'Methods'}
-          </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Bank Transfer, Giro, Kas Tunai
-          </div>
-        </div>
+          label={<>{locale === 'id' ? 'SISA TOTAL HUTANG TERBUKA' : 'TOTAL OPEN AP DEBT'}</>}
+
+          value={<>{fmtCurrency(totalOutstandingAP)}</>}
+
+          hint={<>{unpaidBills.length} {locale === 'id' ? 'faktur tagihan belum lunas' : 'unpaid vendor bills'}</>}
+
+        />
+
+        <StatCard
+
+          label={<>{locale === 'id' ? 'METODE PEMBAYARAN AKTIF' : 'PAYMENT METHODS'}</>}
+
+          value={<>{paymentMethods.length} {locale === 'id' ? 'Metode' : 'Methods'}</>}
+
+          hint={<>Bank Transfer, Giro, Kas Tunai</>}
+
+        />
       </div>
 
       {/* Filter Bar */}

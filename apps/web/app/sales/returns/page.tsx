@@ -11,6 +11,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
+import { StatCard } from '@/components/common/StatCard';
 
 interface SalesReturnLineItem {
   id: string;
@@ -331,33 +332,21 @@ function SalesReturnsContent() {
 
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'TOTAL NILAI RETUR (REFUND)' : 'TOTAL REFUND VALUE'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-danger)' }}>{fmtCurrency(totalRefundAmountAll)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {returns.length} {locale === 'id' ? 'transaksi retur tercatat' : 'returns recorded'}
-          </div>
-        </div>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'TOTAL KUANTITAS BARANG DIRETUR' : 'TOTAL ITEMS RETURNED'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-warning)' }}>{totalItemsReturnedAll} Unit</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {locale === 'id' ? 'Stok otomatis dikembalikan ke gudang' : 'Restocked to warehouse inventory'}
-          </div>
-        </div>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'STATUS OTORISASI SUPERVISOR' : 'SUPERVISOR AUTHORIZATION'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-success)' }}>100% Terverifikasi</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {locale === 'id' ? 'Setiap retur diaudit dengan PIN Supervisor' : 'All returns validated with PIN'}
-          </div>
-        </div>
+        <StatCard
+          label={<>{locale === 'id' ? 'TOTAL NILAI RETUR (REFUND)' : 'TOTAL REFUND VALUE'}</>}
+          value={<>{fmtCurrency(totalRefundAmountAll)}</>}
+          hint={<>{returns.length} {locale === 'id' ? 'transaksi retur tercatat' : 'returns recorded'}</>}
+        />
+        <StatCard
+          label={<>{locale === 'id' ? 'TOTAL KUANTITAS BARANG DIRETUR' : 'TOTAL ITEMS RETURNED'}</>}
+          value={<>{totalItemsReturnedAll} Unit</>}
+          hint={<>{locale === 'id' ? 'Stok otomatis dikembalikan ke gudang' : 'Restocked to warehouse inventory'}</>}
+        />
+        <StatCard
+          label={<>{locale === 'id' ? 'STATUS OTORISASI SUPERVISOR' : 'SUPERVISOR AUTHORIZATION'}</>}
+          value={<>100% Terverifikasi</>}
+          hint={<>{locale === 'id' ? 'Setiap retur diaudit dengan PIN Supervisor' : 'All returns validated with PIN'}</>}
+        />
       </div>
 
       {/* Filter & Search Bar */}
@@ -596,7 +585,7 @@ function SalesReturnsContent() {
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
-                  <div style={{ background: 'rgba(239, 68, 68, 0.08)', padding: '10px 16px', borderRadius: '8px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+                  <div style={{ background: 'var(--color-danger-bg)', padding: '10px 16px', borderRadius: '8px', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
                     <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Total Nilai Refund: </span>
                     <strong style={{ fontSize: '18px', color: 'var(--color-danger)', marginLeft: '8px' }}>
                       {fmtCurrency(calculateTotalRefund())}
@@ -657,7 +646,7 @@ function SalesReturnsContent() {
               />
             </div>
 
-            <div style={{ background: 'rgba(59, 130, 246, 0.05)', border: '1px solid rgba(59, 130, 246, 0.2)', padding: '12px', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ background: 'var(--color-info-bg)', border: '1px solid rgba(59, 130, 246, 0.2)', padding: '12px', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '4px' }}>
                   Pilih Supervisor / Otorisator <span style={{ color: 'var(--color-danger)' }}>*</span>
@@ -752,7 +741,7 @@ function SalesReturnsContent() {
 
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', marginBottom: '14px' }}>
                   <thead>
-                    <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+                    <tr style={{ background: 'var(--bg-card-subtle)', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
                       <th style={{ padding: '6px 8px', textAlign: 'left' }}>{locale === 'id' ? 'Item Produk' : 'Product Item'}</th>
                       <th style={{ padding: '6px 8px', textAlign: 'center', width: '80px' }}>{locale === 'id' ? 'Jumlah' : 'Quantity'}</th>
                       <th style={{ padding: '6px 8px', textAlign: 'right', width: '120px' }}>{locale === 'id' ? 'Harga Satuan' : 'Unit Price'}</th>
@@ -764,11 +753,11 @@ function SalesReturnsContent() {
                       <tr key={line.id} style={{ borderBottom: '1px solid #e2e8f0' }}>
                         <td style={{ padding: '6px 8px' }}>
                           <strong>{line.product?.name || 'Produk'}</strong>
-                          <div style={{ fontSize: '10px', color: '#64748b' }}>SKU: {line.product?.sku || '-'}</div>
+                          <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>SKU: {line.product?.sku || '-'}</div>
                         </td>
                         <td style={{ padding: '6px 8px', textAlign: 'center', fontWeight: 700 }}>{line.quantity} {(line as any).uom?.name || (line as any).uom?.code || (line.product as any)?.baseUom?.name || (line.product as any)?.baseUom?.code || 'Unit'}</td>
                         <td style={{ padding: '6px 8px', textAlign: 'right' }}>{fmtCurrency(line.unitPrice)}</td>
-                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700, color: '#b91c1c' }}>
+                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700, color: 'var(--color-danger-text)' }}>
                           {fmtCurrency(line.subtotal || line.quantity * line.unitPrice)}
                         </td>
                       </tr>
@@ -777,7 +766,7 @@ function SalesReturnsContent() {
                   <tfoot>
                     <tr style={{ borderTop: '2px solid #000', fontWeight: 700 }}>
                       <td colSpan={3} style={{ padding: '8px', textAlign: 'right' }}>Total Pengembalian Dana:</td>
-                      <td style={{ padding: '8px', textAlign: 'right', fontSize: '13px', color: '#b91c1c' }}>
+                      <td style={{ padding: '8px', textAlign: 'right', fontSize: '13px', color: 'var(--color-danger-text)' }}>
                         {fmtCurrency(selectedReturn.refundAmount)}
                       </td>
                     </tr>
@@ -785,7 +774,7 @@ function SalesReturnsContent() {
                 </table>
 
                 {selectedReturn.notes && (
-                  <div style={{ fontSize: '11px', color: '#475569', marginBottom: '16px' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '16px' }}>
                     <strong>Catatan:</strong> {selectedReturn.notes}
                   </div>
                 )}

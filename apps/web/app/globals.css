@@ -3824,6 +3824,8 @@ h3 { font-size: 15px; line-height: 1.4; }
 .btn-primary:hover { background: var(--brand-gradient-hover); box-shadow: none; transform: none; }
 .btn-secondary { border-color: var(--border-subtle); }
 .btn-secondary:hover { background: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-main); }
+.btn-outline { background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border-subtle); }
+.btn-outline:hover { background: var(--bg-subtle); border-color: var(--border-strong); color: var(--text-main); }
 .btn-sm { padding: 5px 10px; font-size: 12.5px; }
 .btn-lg { padding: 11px 20px; font-size: 15px; border-radius: var(--radius-md); }
 
@@ -3850,6 +3852,16 @@ h3 { font-size: 15px; line-height: 1.4; }
 .data-table td [style*="font-mono"], .table td [style*="font-mono"],
 .data-table td[style*="font-mono"], .table td[style*="font-mono"],
 .data-table td code, .table td code { white-space: nowrap; }
+/* Angka & kode di tabel: font utama + tabular-nums (lebih bersih dari monospace, tetap rata) */
+.data-table td [style*="monospace"], .table td [style*="monospace"],
+.data-table td [style*="font-mono"], .table td [style*="font-mono"],
+.data-table td[style*="font-mono"], .table td[style*="font-mono"],
+.data-table td[style*="monospace"], .table td[style*="monospace"] {
+  font-family: var(--font-sans) !important;
+  font-variant-numeric: tabular-nums;
+}
+/* Sel angka (rata kanan) jangan terpotong jadi "Rp" / "1.000" di dua baris */
+.data-table td[style*="text-align: right"], .table td[style*="text-align: right"] { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .data-table tr:hover td, .table tbody tr:hover { background: var(--bg-card-hover); }
 
 /* StatCard (components/common/StatCard.tsx) — KPI standar seluruh halaman */
@@ -3867,3 +3879,45 @@ h3 { font-size: 15px; line-height: 1.4; }
 .stat-tone-success { color: var(--color-success-text); }
 .stat-tone-warning { color: var(--color-warning-text); }
 .stat-tone-danger { color: var(--color-danger-text); }
+
+/* Alias token lama/tidak baku yang masih dipakai halaman -> token resmi (berlaku Light & Dark) */
+:root, [data-theme="light"], [data-theme="dark"] {
+  --border-color: var(--border-subtle);
+  --border-base: var(--border-subtle);
+  --shadow-xs: var(--shadow-sm);
+  --shadow-xl: var(--shadow-lg);
+  --radius-xs: 4px;
+  --color-primary: var(--brand-ocean);
+  --color-primary-subtle: var(--color-info-bg);
+  --brand-ocean-subtle: var(--color-info-bg);
+  --brand-ocean-light: var(--brand-sky);
+  --brand-cyan: var(--brand-sky);
+  --danger: var(--color-danger);
+  --success: var(--color-success);
+  --success-text: var(--color-success-text);
+  --warning-text: var(--color-warning-text);
+  --color-danger-subtle: var(--color-danger-bg);
+  --bg-secondary: var(--bg-subtle);
+  --bg-hover: var(--bg-card-hover);
+  --text-primary: var(--text-main);
+  --text-secondary: var(--text-muted);
+}
+
+/* Varian tombol yang dipakai halaman tetapi sebelumnya tidak terdefinisi */
+.btn-xs { padding: 3px 8px; font-size: 11.5px; border-radius: var(--radius-sm, 6px); }
+.btn-success { background: var(--color-success); color: #FFFFFF; }
+.btn-success:hover { filter: brightness(0.95); }
+.btn-warning { background: var(--color-warning); color: #FFFFFF; }
+.btn-warning:hover { filter: brightness(0.95); }
+.btn-outline-primary, .btn-primary-outline { background: transparent; color: var(--brand-ocean); border: 1px solid var(--brand-ocean); }
+.btn-outline-primary:hover, .btn-primary-outline:hover { background: var(--color-info-bg); }
+.btn-danger-outline { background: transparent; color: var(--color-danger); border: 1px solid var(--color-danger); }
+.btn-danger-outline:hover { background: var(--color-danger-bg); }
+
+/* Tabel di kartu kolom (grid-2/3/4): jangan paksa min-width 600px, rapatkan padding */
+.grid-2 .data-table, .grid-3 .data-table, .grid-4 .data-table,
+.grid-2 .table, .grid-3 .table, .grid-4 .table { min-width: 0; }
+.grid-2 .data-table th, .grid-2 .data-table td,
+.grid-3 .data-table th, .grid-3 .data-table td,
+.grid-2 .table th, .grid-2 .table td,
+.grid-3 .table th, .grid-3 .table td { padding-left: 10px; padding-right: 10px; }

@@ -9,6 +9,7 @@ import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
 import { useToast } from '@/lib/toast-context';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 interface VariantStockCardSummaryItem {
   variantId: string;
@@ -323,47 +324,30 @@ export default function StockCardPage() {
       </div>
 
       {/* KPI Cards Summary */}
-      <div className="kpi-grid">
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>{locale === 'id' ? 'TOTAL STOK AWAL' : 'TOTAL BEGINNING STOCK'}</span>
-            <span>🏁</span>
-          </div>
-          <div className="kpi-value">{totalBeginning.toLocaleString(currencyLocale)}</div>
-          <div className="kpi-subtext">{locale === 'id' ? `Per tgl ${new Date(startDate).toLocaleDateString(currencyLocale)}` : `As of ${new Date(startDate).toLocaleDateString(currencyLocale)}`}</div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>{locale === 'id' ? 'TOTAL MASUK (+IN)' : 'TOTAL INFLOW (+IN)'}</span>
-            <span>📥</span>
-          </div>
-          <div className="kpi-value text-primary">+{totalIn.toLocaleString(currencyLocale)}</div>
-          <div className="kpi-subtext">{locale === 'id' ? 'Penerimaan PO & Transfer Masuk' : 'PO Receipts & Transfers In'}</div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>{locale === 'id' ? 'TOTAL KELUAR (-OUT)' : 'TOTAL OUTFLOW (-OUT)'}</span>
-            <span>📤</span>
-          </div>
-          <div className="kpi-value text-warning">-{totalOut.toLocaleString(currencyLocale)}</div>
-          <div className="kpi-subtext">{locale === 'id' ? 'Penjualan POS & Transfer Keluar' : 'POS Sales & Transfers Out'}</div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>{locale === 'id' ? 'TOTAL STOK AKHIR' : 'TOTAL ENDING STOCK'}</span>
-            <span>🏁</span>
-          </div>
-          <div className="kpi-value" style={{ color: 'var(--brand-ocean)' }}>
-            {totalEnding.toLocaleString(currencyLocale)}
-          </div>
-          <div className="kpi-subtext">
-            {locale === 'id' ? 'Valuasi: ' : 'Valuation: '}<strong>Rp {Math.round(totalValuation).toLocaleString(currencyLocale)}</strong>
-          </div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard
+          label={locale === 'id' ? 'Total Stok Awal' : 'Total Beginning Stock'}
+          value={totalBeginning.toLocaleString(currencyLocale)}
+          hint={locale === 'id' ? `Per tgl ${new Date(startDate).toLocaleDateString(currencyLocale)}` : `As of ${new Date(startDate).toLocaleDateString(currencyLocale)}`}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Total Masuk (+IN)' : 'Total Inflow (+IN)'}
+          value={`+${totalIn.toLocaleString(currencyLocale)}`}
+          hint={locale === 'id' ? 'Penerimaan PO & Transfer Masuk' : 'PO Receipts & Transfers In'}
+          tone="success"
+        />
+        <StatCard
+          label={locale === 'id' ? 'Total Keluar (-OUT)' : 'Total Outflow (-OUT)'}
+          value={`-${totalOut.toLocaleString(currencyLocale)}`}
+          hint={locale === 'id' ? 'Penjualan POS & Transfer Keluar' : 'POS Sales & Transfers Out'}
+          tone="warning"
+        />
+        <StatCard
+          label={locale === 'id' ? 'Total Stok Akhir' : 'Total Ending Stock'}
+          value={totalEnding.toLocaleString(currencyLocale)}
+          hint={<>{locale === 'id' ? 'Valuasi: ' : 'Valuation: '}Rp {Math.round(totalValuation).toLocaleString(currencyLocale)}</>}
+        />
+      </StatGrid>
 
       {/* Date Range & Filter Bar */}
       <div className="card" style={{ padding: '16px 20px' }}>
@@ -450,28 +434,27 @@ export default function StockCardPage() {
               <tr>
                 <th style={{ width: '40px' }}></th>
                 <th style={{ minWidth: '180px' }}>{locale === 'id' ? 'Produk & SKU' : 'Product & SKU'}</th>
-                <th>{locale === 'id' ? 'Kategori' : 'Category'}</th>
                 <th>{locale === 'id' ? 'Satuan' : 'UoM'}</th>
-                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Stok Awal' : 'Beginning Stock'} ({new Date(startDate).toLocaleDateString(currencyLocale)})</th>
-                <th style={{ textAlign: 'right', color: 'var(--color-success)' }}>{locale === 'id' ? '+ Masuk' : '+ Inflow'}</th>
-                <th style={{ textAlign: 'right', color: 'var(--color-danger)' }}>{locale === 'id' ? '- Keluar' : '- Outflow'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Stok Awal' : 'Beginning'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Masuk' : 'In'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Keluar' : 'Out'}</th>
                 <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Penyesuaian' : 'Adjustment'}</th>
-                <th style={{ textAlign: 'right', fontWeight: 700 }}>{locale === 'id' ? 'Stok Akhir' : 'Ending Stock'} ({new Date(endDate).toLocaleDateString(currencyLocale)})</th>
-                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'HPP (Avg Cost)' : 'COGS (Avg Cost)'}</th>
-                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Total Valuasi' : 'Total Valuation'}</th>
+                <th style={{ textAlign: 'right', fontWeight: 700 }}>{locale === 'id' ? 'Stok Akhir' : 'Ending'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'HPP Rata-rata' : 'Avg Cost'}</th>
+                <th style={{ textAlign: 'right' }}>{locale === 'id' ? 'Valuasi' : 'Valuation'}</th>
                 <th style={{ textAlign: 'center' }}>{locale === 'id' ? 'Buku Besar' : 'Ledger'}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={12} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                  <td colSpan={11} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
                     {t('common.loading')}
                   </td>
                 </tr>
               ) : summaryList.length === 0 ? (
                 <tr>
-                  <td colSpan={12} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
+                  <td colSpan={11} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
                     {locale === 'id' ? 'Tidak ada pergerakan stok pada periode tanggal ini.' : 'No stock movements recorded in this date range.'}
                   </td>
                 </tr>
@@ -491,7 +474,7 @@ export default function StockCardPage() {
                                 onClick={() => toggleExpansion(item.productId)}
                                 className="btn btn-ghost btn-xs"
                                 style={{ width: '26px', height: '26px', padding: 0, fontSize: '12px' }}
-                                title="Tampilkan / Sembunyikan Rincian Varian"
+                                title={locale === 'id' ? 'Tampilkan / sembunyikan varian' : 'Show / hide variants'}
                               >
                                 {isExpanded ? '▼' : '►'}
                               </button>
@@ -506,22 +489,19 @@ export default function StockCardPage() {
                                     fontSize: '10px',
                                     padding: '2px 6px',
                                     borderRadius: '4px',
-                                    backgroundColor: 'rgba(37, 141, 203, 0.1)',
+                                    backgroundColor: 'var(--color-info-bg)',
                                     border: '1px solid var(--brand-ocean)',
                                     color: 'var(--brand-ocean)',
                                     fontWeight: 700,
                                   }}
                                 >
-                                  {item.variants!.length} Varian
+                                  {item.variants!.length} {locale === 'id' ? 'Varian' : 'Variants'}
                                 </span>
                               )}
                             </div>
                             <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                              {item.sku}
+                              {item.sku}{item.categoryName ? ` · ${item.categoryName}` : ''}
                             </div>
-                          </td>
-                          <td>
-                            <span style={{ fontSize: '13px' }}>{item.categoryName}</span>
                           </td>
                           <td>
                             <span className="badge badge-neutral">{item.uomName}</span>
@@ -565,7 +545,7 @@ export default function StockCardPage() {
                         {isExpanded && hasVars && (
                           <tr style={{ background: 'var(--bg-canvas)' }}>
                             <td></td>
-                            <td colSpan={11} style={{ padding: '10px 16px' }}>
+                            <td colSpan={10} style={{ padding: '10px 16px' }}>
                               <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: '8px', overflow: 'hidden' }}>
                                 <div style={{ padding: '8px 12px', backgroundColor: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-subtle)', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
                                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -652,7 +632,7 @@ export default function StockCardPage() {
                                                   fontSize: '9.5px',
                                                   padding: '1px 5px',
                                                   backgroundColor: 'rgba(100, 116, 139, 0.15)',
-                                                  color: '#64748b',
+                                                  color: 'var(--text-muted)',
                                                   border: '1px solid rgba(100, 116, 139, 0.3)',
                                                 }}
                                                 title="Varian dinonaktifkan, tetap ditampilkan karena memiliki riwayat mutasi / saldo stok"

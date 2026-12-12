@@ -1063,21 +1063,21 @@ export default function GoodsReceiptPage() {
                             : `Not Received (0 / ${remainingInPoUom} ${displayPoUom})`;
                         } else if (Math.abs(diffBase) < 0.001) {
                           statusColor = 'var(--color-success, #10b981)';
-                          badgeBg = 'rgba(16, 185, 129, 0.12)';
+                          badgeBg = 'var(--color-success-bg)';
                           badgeBorder = 'rgba(16, 185, 129, 0.35)';
                           badgeText = locale === 'id'
                             ? `✓ Pas (${totalReceivedInPoUom} / ${remainingInPoUom} ${displayPoUom})`
                             : `✓ Matched (${totalReceivedInPoUom} / ${remainingInPoUom} ${displayPoUom})`;
                         } else if (diffBase > 0) {
                           statusColor = 'var(--color-warning, #d97706)';
-                          badgeBg = 'rgba(245, 158, 11, 0.12)';
+                          badgeBg = 'var(--color-warning-bg)';
                           badgeBorder = 'rgba(245, 158, 11, 0.35)';
                           badgeText = locale === 'id'
                             ? `Kurang ${diffInPoUom} ${displayPoUom} (${totalReceivedInPoUom} / ${remainingInPoUom})`
                             : `Short by ${diffInPoUom} ${displayPoUom} (${totalReceivedInPoUom} / ${remainingInPoUom})`;
                         } else {
                           statusColor = 'var(--color-danger, #ef4444)';
-                          badgeBg = 'rgba(239, 68, 68, 0.12)';
+                          badgeBg = 'var(--color-danger-bg)';
                           badgeBorder = 'rgba(239, 68, 68, 0.35)';
                           badgeText = locale === 'id'
                             ? `Melebihi PO (+${Math.abs(diffInPoUom)} ${displayPoUom})`
@@ -1195,7 +1195,7 @@ export default function GoodsReceiptPage() {
                                           fontWeight: 700,
                                           padding: '1px 6px',
                                           borderRadius: '4px',
-                                          background: 'rgba(59, 130, 246, 0.12)',
+                                          background: 'var(--color-info-bg)',
                                           color: 'var(--brand-ocean, #2563eb)',
                                           border: '1px solid rgba(59, 130, 246, 0.3)',
                                         }}

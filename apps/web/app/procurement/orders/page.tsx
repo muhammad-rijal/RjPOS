@@ -967,9 +967,9 @@ export default function PurchaseOrdersPage() {
                                       style={{
                                         fontSize: '12px',
                                         padding: '4px 8px',
-                                        borderColor: !line.variantId ? '#f59e0b' : 'var(--border-color)',
-                                        backgroundColor: !line.variantId ? 'rgba(245, 158, 11, 0.08)' : 'var(--bg-surface)',
-                                        color: !line.variantId ? '#d97706' : 'var(--text-main)',
+                                        borderColor: !line.variantId ? 'var(--color-warning)' : 'var(--border-color)',
+                                        backgroundColor: !line.variantId ? 'var(--color-warning-bg)' : 'var(--bg-surface)',
+                                        color: !line.variantId ? 'var(--color-warning-text)' : 'var(--text-main)',
                                         fontWeight: 500,
                                         width: '100%',
                                       }}
@@ -987,7 +987,7 @@ export default function PurchaseOrdersPage() {
                                       })}
                                     </select>
                                     {!line.variantId && (
-                                      <div style={{ fontSize: '11px', color: '#d97706', marginTop: '2px', fontWeight: 500 }}>
+                                      <div style={{ fontSize: '11px', color: 'var(--color-warning-text)', marginTop: '2px', fontWeight: 500 }}>
                                         Produk memiliki varian. Harap pilih varian.
                                       </div>
                                     )}
@@ -1249,10 +1249,10 @@ export default function PurchaseOrdersPage() {
                       <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 2px', textTransform: 'uppercase' }}>
                         {activeOutlet?.name || 'RjPOS ENTERPRISE'}
                       </h2>
-                      <p style={{ margin: 0, fontSize: '9pt', color: '#475569' }}>
+                      <p style={{ margin: 0, fontSize: '9pt', color: 'var(--text-muted)' }}>
                         {activeOutlet?.address || 'Pusat Logistik & Backoffice'}
                       </p>
-                      <p style={{ margin: 0, fontSize: '8.5pt', color: '#64748b' }}>
+                      <p style={{ margin: 0, fontSize: '8.5pt', color: 'var(--text-muted)' }}>
                         Telp: {activeOutlet?.phone || '-'} | Email: {activeOutlet?.email || '-'}
                       </p>
                     </div>
@@ -1263,7 +1263,7 @@ export default function PurchaseOrdersPage() {
                       <div style={{ fontSize: '12pt', fontWeight: 700, fontFamily: 'monospace', marginTop: '2px' }}>
                         PO #{detailPo.poNumber}
                       </div>
-                      <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>
+                      <div style={{ fontSize: '8.5pt', color: 'var(--text-muted)', marginTop: '2px' }}>
                         Status: <b style={{ textTransform: 'uppercase' }}>{detailPo.status}</b>
                       </div>
                     </div>
@@ -1272,23 +1272,23 @@ export default function PurchaseOrdersPage() {
                   {/* Metadata Grid */}
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', fontSize: '9pt', marginBottom: '14px' }}>
                     <div style={{ border: '1px solid #cbd5e1', borderRadius: '4px', padding: '10px' }}>
-                      <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: '#64748b', fontWeight: 700, marginBottom: '4px' }}>
+                      <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>
                         Pemasok / Vendor (Supplier):
                       </div>
                       <div style={{ fontSize: '11pt', fontWeight: 700 }}>{detailPo.supplier?.name || '-'}</div>
-                      <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>Kode: {detailPo.supplier?.code || '-'}</div>
+                      <div style={{ fontSize: '8.5pt', color: 'var(--text-muted)', marginTop: '2px' }}>Kode: {detailPo.supplier?.code || '-'}</div>
                     </div>
 
                     <div style={{ border: '1px solid #cbd5e1', borderRadius: '4px', padding: '10px' }}>
-                      <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: '#64748b', fontWeight: 700, marginBottom: '4px' }}>
+                      <div style={{ fontSize: '8pt', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, marginBottom: '4px' }}>
                         Pengiriman & Penerimaan:
                       </div>
                       <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '3px', fontSize: '8.5pt' }}>
-                        <span style={{ color: '#64748b' }}>Tanggal PO:</span>
+                        <span style={{ color: 'var(--text-muted)' }}>Tanggal PO:</span>
                         <strong>{new Date(detailPo.orderDate || detailPo.createdAt).toLocaleDateString('id-ID')}</strong>
-                        <span style={{ color: '#64748b' }}>Estimasi Kirim:</span>
+                        <span style={{ color: 'var(--text-muted)' }}>Estimasi Kirim:</span>
                         <strong>{detailPo.expectedDate ? new Date(detailPo.expectedDate).toLocaleDateString('id-ID') : '-'}</strong>
-                        <span style={{ color: '#64748b' }}>Gudang Tujuan:</span>
+                        <span style={{ color: 'var(--text-muted)' }}>Gudang Tujuan:</span>
                         <strong>{detailPo.warehouse?.name || '-'}</strong>
                       </div>
                     </div>
@@ -1297,7 +1297,7 @@ export default function PurchaseOrdersPage() {
                   {/* Tabel Barang Pesanan */}
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '8.5pt', marginBottom: '16px' }}>
                     <thead>
-                      <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+                      <tr style={{ background: 'var(--bg-card-subtle)', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
                         <th style={{ padding: '6px', textAlign: 'center', width: '30px' }}>No</th>
                         <th style={{ padding: '6px', textAlign: 'left' }}>{locale === 'id' ? 'Deskripsi Barang' : 'Item Description'}</th>
                         <th style={{ padding: '6px', textAlign: 'left', width: '110px' }}>SKU</th>
@@ -1343,7 +1343,7 @@ export default function PurchaseOrdersPage() {
                   </table>
 
                   {detailPo.notes && (
-                    <div style={{ fontSize: '8.5pt', color: '#475569', marginBottom: '20px' }}>
+                    <div style={{ fontSize: '8.5pt', color: 'var(--text-muted)', marginBottom: '20px' }}>
                       <strong>Instruksi Pengiriman & Catatan:</strong> {detailPo.notes}
                     </div>
                   )}

@@ -388,7 +388,7 @@ export default function SuppliersPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <strong style={{ color: 'var(--text-main)', display: 'block' }}>{s.name}</strong>
                       {s.isArchived && (
-                        <span className="badge" style={{ background: '#F1F5F9', color: '#64748B', border: '1px solid #CBD5E1', fontSize: '10px', fontWeight: 700 }}>
+                        <span className="badge" style={{ background: 'var(--bg-card-subtle)', color: 'var(--text-muted)', border: '1px solid #CBD5E1', fontSize: '10px', fontWeight: 700 }}>
                           DIARSIPKAN
                         </span>
                       )}
@@ -679,7 +679,7 @@ export default function SuppliersPage() {
               </button>
             </div>
 
-            <div style={{ padding: '12px 14px', background: '#FEF3C7', border: '1px solid #FCD34D', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: '#92400E' }}>
+            <div style={{ padding: '12px 14px', background: 'var(--color-warning-bg)', border: '1px solid #FCD34D', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: 'var(--color-warning-text)' }}>
               <strong>Soft Delete:</strong> Pemasok ini <strong>tidak akan dihapus permanen</strong>. Pemasok akan dipindahkan ke tab arsip dan tidak dapat dipilih dalam pembuatan pesanan pengadaan (Purchase Order) baru. Seluruh data historis pembelian dan pelunasan utang tetap aman dan dapat dipulihkan sewaktu-waktu.
             </div>
 
@@ -704,7 +704,7 @@ export default function SuppliersPage() {
                 type="button"
                 onClick={handleConfirmArchive}
                 className="btn"
-                style={{ backgroundColor: '#D97706', color: '#ffffff', fontWeight: 700 }}
+                style={{ backgroundColor: 'var(--color-warning-text)', color: '#ffffff', fontWeight: 700 }}
                 disabled={isArchiving}
               >
                 {isArchiving ? t('common.loading') : (locale === 'id' ? 'Ya, Arsipkan Supplier' : 'Confirm Archive')}
@@ -720,7 +720,7 @@ export default function SuppliersPage() {
           <div className="modal-card" style={{ maxWidth: '480px', margin: 'auto' }}>
             <div className="card-header" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ fontSize: '18px', margin: 0, color: '#DC2626' }}>
+                <h2 style={{ fontSize: '18px', margin: 0, color: 'var(--color-danger-text)' }}>
                   {locale === 'id' ? 'Hapus Pemasok Permanen' : 'Delete Supplier Permanently'}
                 </h2>
               </div>
@@ -729,7 +729,7 @@ export default function SuppliersPage() {
               </button>
             </div>
 
-            <div style={{ padding: '12px 14px', background: '#FEE2E2', border: '1px solid #FCA5A5', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: '#991B1B', lineHeight: '1.5' }}>
+            <div style={{ padding: '12px 14px', background: 'var(--color-danger-bg)', border: '1px solid #FCA5A5', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: 'var(--color-danger-text)', lineHeight: '1.5' }}>
               <strong>Perhatian:</strong> Data pemasok akan <strong>dihapus permanen</strong> dari sistem dan tidak dapat dipulihkan.
               <br />
               <span style={{ marginTop: '6px', display: 'block' }}>
@@ -758,7 +758,7 @@ export default function SuppliersPage() {
                 type="button"
                 onClick={handleConfirmDelete}
                 className="btn"
-                style={{ backgroundColor: '#DC2626', color: '#ffffff', fontWeight: 700 }}
+                style={{ backgroundColor: 'var(--color-danger-text)', color: '#ffffff', fontWeight: 700 }}
                 disabled={isDeleting}
               >
                 {isDeleting ? t('common.loading') : (locale === 'id' ? 'Ya, Hapus Permanen' : 'Delete Permanently')}

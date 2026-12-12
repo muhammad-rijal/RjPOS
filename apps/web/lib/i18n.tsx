@@ -615,7 +615,7 @@ export const translations = {
     // Roles & RBAC
     'role.title': 'Roles & RBAC Access Control',
     'role.subtitle': 'Configure role-based access permissions, cashier limits, and supervisor authorization matrices.',
-    'role.create': '+ Add Role',
+    'role.create': 'Add Role',
     'role.edit': 'Edit Role',
     'role.delete': 'Delete Role',
     'role.name': 'Role Name',
@@ -1349,7 +1349,7 @@ export const translations = {
     // Roles & RBAC
     'role.title': 'Peran & Hak Akses (RBAC)',
     'role.subtitle': 'Konfigurasi matriks perizinan modul, limit kasir, dan wewenang otorisasi supervisor.',
-    'role.create': '+ Tambah Peran',
+    'role.create': 'Tambah Peran',
     'role.edit': 'Ubah Peran',
     'role.delete': 'Hapus Peran',
     'role.name': 'Nama Peran / Role',

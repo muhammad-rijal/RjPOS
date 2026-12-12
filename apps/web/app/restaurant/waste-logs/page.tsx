@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth-context';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast-context';
 import { Pagination } from '@/components/common/Pagination';
+import { StatCard } from '@/components/common/StatCard';
 
 interface OutletOption {
   id: string;
@@ -133,8 +134,8 @@ export default function RestaurantWasteLogsPage() {
                 fontWeight: 700,
                 padding: '3px 8px',
                 borderRadius: '999px',
-                background: 'rgba(239, 68, 68, 0.15)',
-                color: '#dc2626',
+                background: 'var(--color-danger-bg)',
+                color: 'var(--color-danger-text)',
               }}
             >
               {locale === 'id' ? 'Audit Kerugian F&B (M12-019 / M12-026)' : 'F&B Loss Audit (M12-019 / M12-026)'}
@@ -183,41 +184,25 @@ export default function RestaurantWasteLogsPage() {
           gap: '12px',
         }}
       >
-        <div className="card" style={{ padding: '16px', borderLeft: '4px solid #ef4444' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#dc2626' }}>
-            {locale === 'id' ? 'TOTAL KERUGIAN FINANSIAL (HPP)' : 'TOTAL FINANCIAL LOSS (COGS)'}
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '4px', color: '#dc2626' }}>
-            Rp {summary.totalWasteCost.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}
-          </div>
-          <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-            {locale === 'id' ? 'Beban operasional pengurang laba kotor' : 'Operating loss deducting gross profit'}
-          </div>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'TOTAL KERUGIAN FINANSIAL (HPP)' : 'TOTAL FINANCIAL LOSS (COGS)'}
+          value={<>Rp {summary.totalWasteCost.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}</>}
+          hint={locale === 'id' ? 'Beban operasional pengurang laba kotor' : 'Operating loss deducting gross profit'}
+          tone="danger"
+        />
 
-        <div className="card" style={{ padding: '16px', borderLeft: '4px solid #f59e0b' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#d97706' }}>
-            {locale === 'id' ? 'TOTAL KUANTITAS MAKANAN DIBUANG' : 'TOTAL QUANTITY WASTED'}
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '4px', color: '#d97706' }}>
-            {summary.totalWasteQty.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')} {locale === 'id' ? 'Porsi' : 'Portions'}
-          </div>
-          <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-            {locale === 'id' ? 'Akumulasi fisik porsi menu yang terbuang' : 'Cumulative physical food items wasted'}
-          </div>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'TOTAL KUANTITAS MAKANAN DIBUANG' : 'TOTAL QUANTITY WASTED'}
+          value={<>{summary.totalWasteQty.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')} {locale === 'id' ? 'Porsi' : 'Portions'}</>}
+          hint={locale === 'id' ? 'Akumulasi fisik porsi menu yang terbuang' : 'Cumulative physical food items wasted'}
+          tone="warning"
+        />
 
-        <div className="card" style={{ padding: '16px', borderLeft: '4px solid #3b82f6' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#2563eb' }}>
-            {locale === 'id' ? 'TOTAL KEJADIAN PEMBUANGAN' : 'TOTAL WASTE INCIDENTS'}
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, marginTop: '4px', color: '#2563eb' }}>
-            {summary.totalRecords} {locale === 'id' ? 'Insiden' : 'Incidents'}
-          </div>
-          <div style={{ fontSize: '11px', color: 'var(--text-secondary)', marginTop: '2px' }}>
-            {locale === 'id' ? 'Frekuensi void / waste yang tercatat' : 'Recorded void / waste frequency'}
-          </div>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'TOTAL KEJADIAN PEMBUANGAN' : 'TOTAL WASTE INCIDENTS'}
+          value={<>{summary.totalRecords} {locale === 'id' ? 'Insiden' : 'Incidents'}</>}
+          hint={locale === 'id' ? 'Frekuensi void / waste yang tercatat' : 'Recorded void / waste frequency'}
+        />
       </div>
 
       {/* Filter Bar */}
@@ -313,11 +298,11 @@ export default function RestaurantWasteLogsPage() {
                           {log.warehouse?.name || 'Gudang Dapur'}
                         </div>
                       </td>
-                      <td style={{ textAlign: 'center', fontWeight: 700, color: '#dc2626' }}>
+                      <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--color-danger-text)' }}>
                         {log.quantity} {log.product?.baseUom?.code || log.product?.baseUom?.name || 'Porsi'}
                       </td>
                       <td style={{ textAlign: 'right' }}>
-                        <div style={{ fontWeight: 700, color: '#dc2626' }}>
+                        <div style={{ fontWeight: 700, color: 'var(--color-danger-text)' }}>
                           Rp {log.totalCost.toLocaleString('id-ID')}
                         </div>
                         <div style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>
@@ -329,11 +314,11 @@ export default function RestaurantWasteLogsPage() {
                           style={{
                             padding: '4px 8px',
                             borderRadius: '6px',
-                            background: 'rgba(239, 68, 68, 0.08)',
+                            background: 'var(--color-danger-bg)',
                             border: '1px solid rgba(239, 68, 68, 0.2)',
                             fontSize: '12px',
                             fontWeight: 600,
-                            color: '#dc2626',
+                            color: 'var(--color-danger-text)',
                           }}
                         >
                           {log.reason}

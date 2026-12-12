@@ -311,9 +311,9 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 fontWeight: 700,
                 padding: '4px 10px',
                 borderRadius: '20px',
-                backgroundColor: settings.connectionType === 'SYSTEM_DIALOG' ? 'rgba(100, 116, 139, 0.15)' : '#ecfdf5',
-                color: settings.connectionType === 'SYSTEM_DIALOG' ? '#475569' : '#059669',
-                border: `1px solid ${settings.connectionType === 'SYSTEM_DIALOG' ? '#cbd5e1' : '#10b981'}`,
+                backgroundColor: settings.connectionType === 'SYSTEM_DIALOG' ? 'rgba(100, 116, 139, 0.15)' : 'var(--color-success-bg)',
+                color: settings.connectionType === 'SYSTEM_DIALOG' ? 'var(--text-muted)' : 'var(--color-success-text)',
+                border: `1px solid ${settings.connectionType === 'SYSTEM_DIALOG' ? 'var(--border-strong)' : 'var(--color-success)'}`,
               }}
             >
               {settings.connectionType === 'WEB_USB' && `USB: ${settings.pairedDeviceName || 'Connected'}`}
@@ -729,7 +729,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                         fontFamily: 'var(--font-mono, monospace)',
                         padding: '3px 8px',
                         borderRadius: '6px',
-                        background: '#ecfdf5',
+                        background: 'var(--color-success-bg)',
                         color: '#065f46',
                         border: '1px solid #10b981',
                         display: 'inline-flex',
@@ -860,8 +860,8 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
               {/* Kop Outlet Sample */}
               <div style={{ textAlign: 'center', marginBottom: '8px' }}>
                 <div style={{ fontWeight: 700, fontSize: '14px', letterSpacing: '0.5px' }}>OUTLET SAMPLE RJPOS</div>
-                <div style={{ fontSize: '9px', color: '#475569' }}>Jl. Sample No. XX, Kota Sample</div>
-                <div style={{ fontSize: '9px', color: '#475569' }}>Telp: 08XX-XXXX-XXXX</div>
+                <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>Jl. Sample No. XX, Kota Sample</div>
+                <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>Telp: 08XX-XXXX-XXXX</div>
               </div>
 
               <div style={{ borderBottom: '1px dashed #000', margin: '6px 0' }} />
@@ -914,10 +914,10 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                     <span>Product Sample A [PROMO]</span>
                     <span>Rp. XX.XXX</span>
                   </div>
-                  <div style={{ fontSize: '9px', color: '#475569' }}>
-                    1 x Rp. XX.XXX <span style={{ textDecoration: 'line-through', color: '#94a3b8' }}>(Normal: Rp. XX.XXX)</span>
+                  <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>
+                    1 x Rp. XX.XXX <span style={{ textDecoration: 'line-through', color: 'var(--text-subtle)' }}>(Normal: Rp. XX.XXX)</span>
                   </div>
-                  <div style={{ fontSize: '8.5px', color: '#334155', paddingLeft: '8px' }}>
+                  <div style={{ fontSize: '8.5px', color: 'var(--text-main)', paddingLeft: '8px' }}>
                     ↳ + Add-on Sample (Rp. XX.XXX)
                   </div>
                 </div>
@@ -928,7 +928,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                     <span>Kit Sample B</span>
                     <span>Rp. XX.XXX</span>
                   </div>
-                  <div style={{ fontSize: '9px', color: '#475569' }}>1 x Rp. XX.XXX</div>
+                  <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>1 x Rp. XX.XXX</div>
                 </div>
 
                 {/* Item 3: Combo Sample -> Combo bundle displays child menu package components */}
@@ -937,14 +937,14 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                     <span>Combo Paket Sample C</span>
                     <span>Rp. XX.XXX</span>
                   </div>
-                  <div style={{ fontSize: '9px', color: '#475569' }}>1 x Rp. XX.XXX</div>
-                  <div style={{ fontSize: '8.5px', color: '#334155', paddingLeft: '8px' }}>
+                  <div style={{ fontSize: '9px', color: 'var(--text-muted)' }}>1 x Rp. XX.XXX</div>
+                  <div style={{ fontSize: '8.5px', color: 'var(--text-main)', paddingLeft: '8px' }}>
                     ↳ Isi Combo: 1x Sample Ayam Goreng
                   </div>
-                  <div style={{ fontSize: '8.5px', color: '#334155', paddingLeft: '8px' }}>
+                  <div style={{ fontSize: '8.5px', color: 'var(--text-main)', paddingLeft: '8px' }}>
                     ↳ Isi Combo: 1x Sample Nasi Putih
                   </div>
-                  <div style={{ fontSize: '8.5px', color: '#334155', paddingLeft: '8px' }}>
+                  <div style={{ fontSize: '8.5px', color: 'var(--text-main)', paddingLeft: '8px' }}>
                     ↳ Isi Combo: 1x Sample Es Teh Manis
                   </div>
                 </div>
@@ -1011,7 +1011,7 @@ export function HardwareSettingsModal({ isOpen, onClose, locale: propLocale, isR
                 <div style={{ marginTop: '6px', fontWeight: 700, fontSize: '10px' }}>
                   *** UJI CETAK STRUK BERHASIL ***
                 </div>
-                <div style={{ fontSize: '8px', color: '#64748b' }}>
+                <div style={{ fontSize: '8px', color: 'var(--text-muted)' }}>
                   Thermal Printer {settings.paperWidth}mm Normal
                 </div>
               </div>

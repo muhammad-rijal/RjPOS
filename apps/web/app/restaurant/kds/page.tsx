@@ -9,6 +9,7 @@ import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { hardwareManager } from '@/lib/hardware/hardware-manager';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 async function apiFetch<T = any>(path: string, options?: RequestInit): Promise<T> {
   const method = (options?.method || 'GET').toUpperCase();
@@ -773,80 +774,36 @@ export default function KitchenDisplaySystemPage() {
       {activeTab === 'KDS' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* KPI SUMMARY STRIP */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-              gap: '12px',
-            }}
-          >
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'ANTRIAN BARU (NEW)' : 'NEW ORDERS'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                {kdsSummary.newTickets}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isId ? 'Menunggu mulai dimasak' : 'Waiting to start cooking'}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'SEDANG DIMASAK (COOKING)' : 'COOKING NOW'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--color-warning)', marginTop: '4px' }}>
-                {kdsSummary.cookingTickets}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isId ? 'Bahan baku BoM KiT terpotong' : 'KiT BoM ingredients deducted'}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'SIAP SAJI (DONE / PASS)' : 'READY TO SERVE'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--color-success)', marginTop: '4px' }}>
-                {kdsSummary.doneTickets}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isId ? 'Siap diantar oleh Waiter' : 'Ready for waiter pickup'}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'PESANAN TAMBAHAN (ROUND #2+)' : 'ADDITIONAL ROUNDS (#2+)'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                {kdsSummary.additionalRoundTickets}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isId ? 'Tambahan dari meja aktif' : 'Delta orders from occupied tables'}
-              </div>
-            </div>
-
-            <div
-              className="card"
-              style={{
-                padding: '16px',
-                borderColor: kdsSummary.overdueTickets > 0 ? 'var(--color-danger)' : 'var(--border-subtle)',
-                background: kdsSummary.overdueTickets > 0 ? 'var(--color-danger-bg)' : 'var(--bg-surface)',
-              }}
-            >
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-danger)' }}>
-                {isId ? 'MELEWATI TARGET (>15 MNT)' : 'OVERDUE (>15 MINS)'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px' }}>
-                {kdsSummary.overdueTickets}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isId ? 'Prioritaskan penyelesaian' : 'Prioritize completion'}
-              </div>
-            </div>
-          </div>
+          <StatGrid>
+            <StatCard
+              label={isId ? 'Antrian Baru' : 'New Orders'}
+              value={kdsSummary.newTickets}
+              hint={isId ? 'Menunggu mulai dimasak' : 'Waiting to start cooking'}
+            />
+            <StatCard
+              label={isId ? 'Sedang Dimasak' : 'Cooking Now'}
+              value={kdsSummary.cookingTickets}
+              hint={isId ? 'Bahan baku BoM KiT terpotong' : 'KiT BoM ingredients deducted'}
+              tone="warning"
+            />
+            <StatCard
+              label={isId ? 'Siap Saji' : 'Ready to Serve'}
+              value={kdsSummary.doneTickets}
+              hint={isId ? 'Siap diantar oleh Waiter' : 'Ready for waiter pickup'}
+              tone="success"
+            />
+            <StatCard
+              label={isId ? 'Pesanan Tambahan (Round #2+)' : 'Additional Rounds (#2+)'}
+              value={kdsSummary.additionalRoundTickets}
+              hint={isId ? 'Tambahan dari meja aktif' : 'Delta orders from occupied tables'}
+            />
+            <StatCard
+              label={isId ? 'Melewati Target (>15 mnt)' : 'Overdue (>15 mins)'}
+              value={kdsSummary.overdueTickets}
+              hint={isId ? 'Prioritaskan penyelesaian' : 'Prioritize completion'}
+              tone={kdsSummary.overdueTickets > 0 ? 'danger' : 'neutral'}
+            />
+          </StatGrid>
 
           {/* FILTER BAR: STATION SELECTOR + SEARCH */}
           <div
@@ -1060,15 +1017,15 @@ export default function KitchenDisplaySystemPage() {
                             padding: '3px 10px',
                             borderRadius: '999px',
                             background: ticket.isOverdue
-                              ? 'rgba(239, 68, 68, 0.15)'
+                              ? 'var(--color-danger-bg)'
                               : ticket.isWarning
-                              ? 'rgba(245, 158, 11, 0.15)'
-                              : 'rgba(16, 185, 129, 0.15)',
+                              ? 'var(--color-warning-bg)'
+                              : 'var(--color-success-bg)',
                             color: ticket.isOverdue
-                              ? '#dc2626'
+                              ? 'var(--color-danger-text)'
                               : ticket.isWarning
-                              ? '#d97706'
-                              : '#059669',
+                              ? 'var(--color-warning-text)'
+                              : 'var(--color-success-text)',
                             border: ticket.isOverdue
                               ? '1px solid rgba(239, 68, 68, 0.4)'
                               : ticket.isWarning
@@ -1263,7 +1220,7 @@ export default function KitchenDisplaySystemPage() {
                                         </span>
                                       )}
                                       {item.status === 'COOKING' && (
-                                        <span style={{ fontSize: '11.5px', color: '#ea580c', fontWeight: 700 }}>
+                                        <span style={{ fontSize: '11.5px', color: 'var(--color-warning-text)', fontWeight: 700 }}>
                                           {isId ? 'Sedang Dimasak' : 'Cooking in Progress'}{' '}
                                           {item.stationName ? `(${item.stationName})` : ''}
                                         </span>
@@ -1307,7 +1264,7 @@ export default function KitchenDisplaySystemPage() {
                                         <button
                                           type="button"
                                           className="btn btn-primary"
-                                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: 700, borderRadius: '8px', background: '#10b981', borderColor: '#10b981' }}
+                                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: 700, borderRadius: '8px', background: 'var(--color-success)', borderColor: 'var(--color-success)' }}
                                           disabled={busyItemId === item.id}
                                           onClick={() => handleItemStatusChange(item, 'CHECKED')}
                                         >
@@ -1435,7 +1392,7 @@ export default function KitchenDisplaySystemPage() {
                               <button
                                 type="button"
                                 className="btn btn-primary"
-                                style={{ padding: '8px 16px', fontSize: '12px', fontWeight: 700, borderRadius: '8px', background: '#10b981', borderColor: '#10b981' }}
+                                style={{ padding: '8px 16px', fontSize: '12px', fontWeight: 700, borderRadius: '8px', background: 'var(--color-success)', borderColor: 'var(--color-success)' }}
                                 disabled={busyTicketId === ticket.id}
                                 onClick={() =>
                                   setBumpConfirm({ ticket, targetStatus: 'CHECKED' })
@@ -1654,40 +1611,11 @@ export default function KitchenDisplaySystemPage() {
           </div>
 
           {/* Summary KPIs */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: '12px',
-            }}
-          >
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'TOTAL KEJADIAN VOID / WASTE' : 'TOTAL WASTE INCIDENTS'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
-                {wasteSummary.totalRecords}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'TOTAL PORSI / QTY TERBUANG' : 'TOTAL WASTED QUANTITY'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--color-warning)', marginTop: '4px' }}>
-                {wasteSummary.totalWasteQty}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'ESTIMASI KERUGIAN HPP (COGS WASTE)' : 'ESTIMATED COGS WASTE VALUE'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px' }}>
-                {formatCurrency(wasteSummary.totalWasteCost)}
-              </div>
-            </div>
-          </div>
+          <StatGrid>
+            <StatCard label={isId ? 'Total Kejadian Void / Waste' : 'Total Waste Incidents'} value={wasteSummary.totalRecords} />
+            <StatCard label={isId ? 'Total Porsi / Qty Terbuang' : 'Total Wasted Quantity'} value={wasteSummary.totalWasteQty} tone="warning" />
+            <StatCard label={isId ? 'Estimasi Kerugian HPP' : 'Estimated COGS Waste'} value={formatCurrency(wasteSummary.totalWasteCost)} tone="danger" />
+          </StatGrid>
 
           {/* Food Waste Table */}
           <div className="card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -2026,7 +1954,7 @@ export default function KitchenDisplaySystemPage() {
                   style={{
                     textAlign: 'center',
                     fontWeight: 700,
-                    color: '#dc2626',
+                    color: 'var(--color-danger-text)',
                     marginTop: '4px',
                   }}
                 >

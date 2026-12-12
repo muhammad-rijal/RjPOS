@@ -10,6 +10,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 interface TaxOption {
   id: string;
@@ -119,12 +120,12 @@ interface PurchaseInvoiceItem {
   createdAt: string;
 }
 
-const STATUS_MAP: Record<string, { label: string; badge: string }> = {
-  UNPAID: { label: 'Belum Lunas', badge: 'badge-danger' },
-  PARTIALLY_PAID: { label: 'Dibayar Sebagian', badge: 'badge-warning' },
-  PAID: { label: 'Lunas', badge: 'badge-success' },
-  CANCELLED: { label: 'Dibatalkan (VOID)', badge: 'badge-neutral' },
-  VOIDED: { label: 'Dibatalkan (VOID)', badge: 'badge-neutral' },
+const STATUS_MAP: Record<string, { label: string; en: string; badge: string }> = {
+  UNPAID: { label: 'Belum Lunas', en: 'Unpaid', badge: 'badge-danger' },
+  PARTIALLY_PAID: { label: 'Dibayar Sebagian', en: 'Partially Paid', badge: 'badge-warning' },
+  PAID: { label: 'Lunas', en: 'Paid', badge: 'badge-success' },
+  CANCELLED: { label: 'Dibatalkan (VOID)', en: 'Voided', badge: 'badge-neutral' },
+  VOIDED: { label: 'Dibatalkan (VOID)', en: 'Voided', badge: 'badge-neutral' },
 };
 
 function VendorBillsContent() {
@@ -604,7 +605,7 @@ function VendorBillsContent() {
         label: `Lewat ${Math.abs(diffDays)} Hari`,
         isOverdue: true,
         color: 'var(--color-danger, #ef4444)',
-        bg: 'rgba(239, 68, 68, 0.1)',
+        bg: 'var(--color-danger-bg)',
         border: 'rgba(239, 68, 68, 0.3)',
         icon: '🚨',
       };
@@ -613,7 +614,7 @@ function VendorBillsContent() {
       return {
         label: 'Jatuh Tempo Hari Ini',
         isDueToday: true,
-        color: '#f97316',
+        color: 'var(--color-warning)',
         bg: 'rgba(249, 115, 22, 0.12)',
         border: 'rgba(249, 115, 22, 0.35)',
         icon: '⚠️',
@@ -623,7 +624,7 @@ function VendorBillsContent() {
       return {
         label: `Sisa ${diffDays} Hari`,
         isUrgent: true,
-        color: '#ca8a04',
+        color: 'var(--color-warning-text)',
         bg: 'rgba(234, 179, 8, 0.12)',
         border: 'rgba(234, 179, 8, 0.35)',
         icon: '⏳',
@@ -699,7 +700,7 @@ function VendorBillsContent() {
       {overdueBills.length > 0 && (
         <div
           style={{
-            background: 'rgba(239, 68, 68, 0.08)',
+            background: 'var(--color-danger-bg)',
             border: '1px solid rgba(239, 68, 68, 0.25)',
             borderRadius: '8px',
             padding: '12px 16px',
@@ -729,29 +730,24 @@ function VendorBillsContent() {
       )}
 
       {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'TOTAL TAGIHAN FAKTUR' : 'TOTAL INVOICED'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--text-primary)' }}>{fmtCurrency(totalInvoiced)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{invoices.length} dokumen invoice</div>
-        </div>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'SISA HUTANG DAGANG (AP)' : 'OUTSTANDING BALANCE'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--danger)' }}>{fmtCurrency(totalOutstanding)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Hutang aktif ke supplier</div>
-        </div>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'TOTAL TELAH DIBAYAR' : 'TOTAL PAID'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--success)' }}>{fmtCurrency(totalPaid)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Alokasi pembayaran AP</div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard
+          label={locale === 'id' ? 'Total Tagihan Faktur' : 'Total Invoiced'}
+          value={fmtCurrency(totalInvoiced)}
+          hint={locale === 'id' ? `${invoices.length} dokumen faktur` : `${invoices.length} invoice documents`}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Sisa Hutang Dagang (AP)' : 'Outstanding Payables (AP)'}
+          value={fmtCurrency(totalOutstanding)}
+          tone={overdueBills.length > 0 ? 'danger' : totalOutstanding > 0 ? 'warning' : 'neutral'}
+          hint={locale === 'id' ? 'Hutang aktif ke supplier' : 'Active payables to suppliers'}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Total Telah Dibayar' : 'Total Paid'}
+          value={fmtCurrency(totalPaid)}
+          hint={locale === 'id' ? 'Alokasi pembayaran AP' : 'AP payment allocations'}
+        />
+      </StatGrid>
 
       {/* Filters */}
       <div className="card" style={{ padding: '16px' }}>
@@ -773,7 +769,7 @@ function VendorBillsContent() {
                 className={`btn btn-sm ${statusFilter === st ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setStatusFilter(st)}
               >
-                {st === 'ALL' ? (locale === 'id' ? 'Semua' : 'All') : STATUS_MAP[st]?.label || st}
+                {st === 'ALL' ? (locale === 'id' ? 'Semua' : 'All') : (locale === 'id' ? STATUS_MAP[st]?.label : STATUS_MAP[st]?.en) || st}
               </button>
             ))}
             {overdueBills.length > 0 && (
@@ -829,7 +825,7 @@ function VendorBillsContent() {
                 </tr>
               ) : (
                 paginatedInvoices.map((inv) => {
-                  const st = STATUS_MAP[inv.status] || { label: inv.status, badge: 'badge-neutral' };
+                  const st = STATUS_MAP[inv.status] || { label: inv.status, en: inv.status, badge: 'badge-neutral' };
                   const canPay = inv.status !== 'PAID' && inv.status !== 'CANCELLED' && inv.status !== 'VOIDED' && inv.outstandingAmount > 0;
                   const isSettled = inv.status === 'PAID' || inv.status === 'CANCELLED' || inv.status === 'VOIDED' || (inv.outstandingAmount || 0) <= 0.001;
                   const dueStatus = getDueDateStatus(inv.dueDate, isSettled);
@@ -862,13 +858,12 @@ function VendorBillsContent() {
                               marginTop: '3px',
                             }}
                           >
-                            <span>{dueStatus.icon}</span>
                             <span>{dueStatus.label}</span>
                           </div>
                         )}
                       </td>
                       <td>
-                        <span className={`badge ${st.badge}`}>{st.label}</span>
+                        <span className={`badge ${st.badge}`}>{locale === 'id' ? st.label : st.en}</span>
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 600 }}>
                         {fmtCurrency(inv.totalAmount)}
@@ -1065,7 +1060,7 @@ function VendorBillsContent() {
                               }, 0);
 
                               return (
-                                <tr key={line.poLineId} style={{ background: qtyToBill > 0 ? 'rgba(37, 141, 203, 0.04)' : undefined }}>
+                                <tr key={line.poLineId} style={{ background: qtyToBill > 0 ? 'var(--color-info-bg)' : undefined }}>
                                   <td>
                                     <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{line.productName}</div>
                                     {line.variantName && (
@@ -1401,7 +1396,7 @@ function VendorBillsContent() {
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>STATUS</div>
                   <div>
                     <span className={`badge ${STATUS_MAP[detailInvoice.status]?.badge || 'badge-neutral'}`}>
-                      {STATUS_MAP[detailInvoice.status]?.label || detailInvoice.status}
+                      {(locale === 'id' ? STATUS_MAP[detailInvoice.status]?.label : STATUS_MAP[detailInvoice.status]?.en) || detailInvoice.status}
                     </span>
                   </div>
                 </div>

@@ -9,6 +9,7 @@ import { exportReportToExcel, exportReportToCsv, ReportMetadata, ExcelSheetData 
 import { Pagination } from '@/components/common/Pagination';
 import { ModalPortal } from '@/components/common/Modal';
 import { useToast } from '@/lib/toast-context';
+import { StatCard } from '@/components/common/StatCard';
 
 type ReportTab =
   | 'SALES'
@@ -1468,20 +1469,20 @@ export default function ReportsCenterPage() {
             <h1 style={{ fontSize: '20px', fontWeight: 700, margin: 0, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               {meta.reportTitle}
             </h1>
-            <div style={{ fontSize: '13px', fontWeight: 700, color: '#334155', marginTop: '4px' }}>
+            <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
               {meta.outletName}
             </div>
             {meta.outletAddress && (
-              <div style={{ fontSize: '11px', color: '#64748b' }}>{meta.outletAddress}</div>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{meta.outletAddress}</div>
             )}
             {(meta.outletPhone || meta.outletEmail) && (
-              <div style={{ fontSize: '11px', color: '#64748b' }}>
+              <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                 {meta.outletPhone && `Telp: ${meta.outletPhone} `}
                 {meta.outletEmail && `| Email: ${meta.outletEmail}`}
               </div>
             )}
           </div>
-          <div style={{ textAlign: 'right', fontSize: '11px', color: '#475569' }}>
+          <div style={{ textAlign: 'right', fontSize: '11px', color: 'var(--text-muted)' }}>
             <div><strong>{locale === 'id' ? 'Periode:' : 'Period:'}</strong> {meta.periodLabel}</div>
             <div><strong>{locale === 'id' ? 'Dicetak:' : 'Printed:'}</strong> {meta.printedAt}</div>
             <div><strong>{locale === 'id' ? 'Oleh:' : 'By:'}</strong> {meta.printedBy}</div>
@@ -1729,7 +1730,6 @@ export default function ReportsCenterPage() {
                   marginBottom: '-2px',
                 }}
               >
-                <span style={{ fontSize: '15px' }}>{category.icon}</span>
                 <span>{category.label[locale === 'id' ? 'id' : 'en']}</span>
               </button>
             );
@@ -1763,10 +1763,9 @@ export default function ReportsCenterPage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '6px',
-                  boxShadow: isTabActive ? '0 2px 8px rgba(14, 165, 233, 0.25)' : 'none',
+                  boxShadow: 'none',
                 }}
               >
-                <span>{tab.icon}</span>
                 <span>{tab.label[locale === 'id' ? 'id' : 'en']}</span>
               </button>
             );
@@ -1833,53 +1832,29 @@ export default function ReportsCenterPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {salesData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(56, 189, 248, 0.02) 100%)', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  Total Penjualan Bersih (Net Sales)
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  Rp {(salesData.summary.totalSalesNet || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Kotor: Rp ' : 'Gross: Rp '}{(salesData.summary.totalSalesGross || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
+              <StatCard
+                label={<>Total Penjualan Bersih (Net Sales)</>}
+                value={<>Rp {(salesData.summary.totalSalesNet || 0).toLocaleString('id-ID')}</>}
+                hint={<>{locale === 'id' ? 'Kotor: Rp ' : 'Gross: Rp '}{(salesData.summary.totalSalesGross || 0).toLocaleString('id-ID')}</>}
+              />
 
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Diskon Promosi' : 'Total Promo Discounts'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px' }}>
-                  Rp {(salesData.summary.totalDiscount || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Pajak (PPN): Rp ' : 'Tax (VAT): Rp '}{(salesData.summary.totalTax || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Diskon Promosi' : 'Total Promo Discounts'}
+                value={<>Rp {(salesData.summary.totalDiscount || 0).toLocaleString('id-ID')}</>}
+                hint={<>{locale === 'id' ? 'Pajak (PPN): Rp ' : 'Tax (VAT): Rp '}{(salesData.summary.totalTax || 0).toLocaleString('id-ID')}</>}
+              />
 
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Rata-rata per Struk (AOV)' : 'Average Order Value (AOV)'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-                  Rp {(salesData.summary.avgOrderValue || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? `Keranjang: ~${salesData.summary.avgBasketSize || 0} item / transaksi` : `Basket: ~${salesData.summary.avgBasketSize || 0} items / order`}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Rata-rata per Struk (AOV)' : 'Average Order Value (AOV)'}
+                value={<>Rp {Math.round(salesData.summary.avgOrderValue || 0).toLocaleString('id-ID')}</>}
+                hint={<>{locale === 'id' ? `Keranjang: ~${salesData.summary.avgBasketSize || 0} item / transaksi` : `Basket: ~${salesData.summary.avgBasketSize || 0} items / order`}</>}
+              />
 
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Volume & Transaksi' : 'Total Volume & Orders'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
-                  {salesData.summary.orderCount || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>{locale === 'id' ? 'Nota' : 'Orders'}</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {salesData.summary.totalItemsSold || 0} {locale === 'id' ? 'Unit produk terjual' : 'Items sold'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Volume & Transaksi' : 'Total Volume & Orders'}
+                value={<>{salesData.summary.orderCount || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>{locale === 'id' ? 'Nota' : 'Orders'}</span></>}
+                hint={<>{salesData.summary.totalItemsSold || 0} {locale === 'id' ? 'Unit produk terjual' : 'Items sold'}</>}
+              />
             </div>
           )}
 
@@ -1915,7 +1890,7 @@ export default function ReportsCenterPage() {
                               Rp {c.net.toLocaleString('id-ID')}
                             </td>
                             <td style={{ textAlign: 'right' }}>
-                              Rp {c.avgOrderValue.toLocaleString('id-ID')}
+                              Rp {Math.round(c.avgOrderValue || 0).toLocaleString('id-ID')}
                             </td>
                           </tr>
                         ))}
@@ -2163,59 +2138,37 @@ export default function ReportsCenterPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {/* Audit Top KPI Cards */}
               <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-                <div className="card" style={{ padding: '16px', borderLeft: '4px solid var(--color-danger)' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                    {locale === 'id' ? 'Total Nota Dibatalkan (Void)' : 'Total Voided Orders'}
-                  </div>
-                  <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px' }}>
-                    {discountVoidData?.summary?.voidOrderCount || 0} <span style={{ fontSize: '13px', fontWeight: 600 }}>{locale === 'id' ? 'Nota' : 'Orders'}</span>
-                  </div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                    {locale === 'id' ? 'Nominal batal: ' : 'Voided value: '}
-                    <strong>Rp {(discountVoidData?.summary?.totalVoidAmount || 0).toLocaleString('id-ID')}</strong>
-                  </div>
-                </div>
+                <StatCard
+                  label={locale === 'id' ? 'Total Nota Dibatalkan (Void)' : 'Total Voided Orders'}
+                  value={<>{discountVoidData?.summary?.voidOrderCount || 0} <span style={{ fontSize: '13px', fontWeight: 600 }}>{locale === 'id' ? 'Nota' : 'Orders'}</span></>}
+                  hint={<>{locale === 'id' ? 'Nominal batal: ' : 'Voided value: '}
+                    <strong>Rp {(discountVoidData?.summary?.totalVoidAmount || 0).toLocaleString('id-ID')}</strong></>}
+                  tone="danger"
+                />
 
-                <div className="card" style={{ padding: '16px', borderLeft: '4px solid #f59e0b' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                    {locale === 'id' ? 'Total Diskon Kasir Diberikan' : 'Total Cashier Discounts'}
-                  </div>
-                  <div style={{ fontSize: '22px', fontWeight: 700, color: '#f59e0b', marginTop: '4px' }}>
-                    Rp {(discountVoidData?.summary?.totalDiscountGiven || 0).toLocaleString('id-ID')}
-                  </div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                    {locale === 'id' ? 'Diberikan pada ' : 'Applied on '}
-                    <strong>{discountVoidData?.summary?.discountOrderCount || 0} {locale === 'id' ? 'transaksi' : 'orders'}</strong>
-                  </div>
-                </div>
+                <StatCard
+                  label={locale === 'id' ? 'Total Diskon Kasir Diberikan' : 'Total Cashier Discounts'}
+                  value={<>Rp {(discountVoidData?.summary?.totalDiscountGiven || 0).toLocaleString('id-ID')}</>}
+                  hint={<>{locale === 'id' ? 'Diberikan pada ' : 'Applied on '}
+                    <strong>{discountVoidData?.summary?.discountOrderCount || 0} {locale === 'id' ? 'transaksi' : 'orders'}</strong></>}
+                  tone="warning"
+                />
 
-                <div className="card" style={{ padding: '16px' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                    {locale === 'id' ? 'Rasio Nota Void' : 'Void Order Ratio'}
-                  </div>
-                  <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
-                    {(
+                <StatCard
+                  label={locale === 'id' ? 'Rasio Nota Void' : 'Void Order Ratio'}
+                  value={<>{(
                       ((discountVoidData?.summary?.voidOrderCount || 0) /
                         Math.max(1, (salesData?.summary?.orderCount || 0) + (discountVoidData?.summary?.voidOrderCount || 0))) *
                       100
-                    ).toFixed(1)}%
-                  </div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                    {locale === 'id' ? 'Dari total seluruh nota terbit' : 'Of total generated tickets'}
-                  </div>
-                </div>
+                    ).toFixed(1)}%</>}
+                  hint={locale === 'id' ? 'Dari total seluruh nota terbit' : 'Of total generated tickets'}
+                />
 
-                <div className="card" style={{ padding: '16px' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                    {locale === 'id' ? 'Fungsi Pengawasan' : 'Internal Control'}
-                  </div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-teal)', marginTop: '6px' }}>
-                    {locale === 'id' ? 'Pencegahan Kecurangan Kasir' : 'Cashier Fraud Prevention'}
-                  </div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                    {locale === 'id' ? 'Audit pembatalan & diskon tidak wajar' : 'Audit suspicious cancellations & discounts'}
-                  </div>
-                </div>
+                <StatCard
+                  label={locale === 'id' ? 'Fungsi Pengawasan' : 'Internal Control'}
+                  value={locale === 'id' ? 'Pencegahan Kecurangan Kasir' : 'Cashier Fraud Prevention'}
+                  hint={locale === 'id' ? 'Audit pembatalan & diskon tidak wajar' : 'Audit suspicious cancellations & discounts'}
+                />
               </div>
 
               {/* TABLE 1: VOID ORDERS */}
@@ -2367,7 +2320,7 @@ export default function ReportsCenterPage() {
                                   <span className="badge badge-ghost">{d.cashier}</span>
                                 </td>
                                 <td style={{ textAlign: 'right' }}>Rp {(d.subtotal || 0).toLocaleString('id-ID')}</td>
-                                <td style={{ textAlign: 'right', fontWeight: 700, color: '#f59e0b' }}>
+                                <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-warning)' }}>
                                   -Rp {(d.discountAmount || 0).toLocaleString('id-ID')}
                                 </td>
                                 <td style={{ textAlign: 'right' }}>
@@ -2417,53 +2370,29 @@ export default function ReportsCenterPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {paymentReconciliationData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Penerimaan Bruto' : 'Gross Payments Collected'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-                  Rp {(paymentReconciliationData.summary.totalGrossCollected || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {paymentReconciliationData.summary.totalTransactions || 0} {locale === 'id' ? 'transaksi pembayaran sukses' : 'successful payments'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Penerimaan Bruto' : 'Gross Payments Collected'}
+                value={<>Rp {(paymentReconciliationData.summary.totalGrossCollected || 0).toLocaleString('id-ID')}</>}
+                hint={<>{paymentReconciliationData.summary.totalTransactions || 0} {locale === 'id' ? 'transaksi pembayaran sukses' : 'successful payments'}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0.02) 100%)', border: '1px solid rgba(59, 130, 246, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Penerimaan Tunai (Kas Fisik)' : 'Cash Receipts (Drawer)'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#3b82f6', marginTop: '4px' }}>
-                  Rp {(paymentReconciliationData.summary.totalCashAmount || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {paymentReconciliationData.summary.cashSharePercent || 0}% {locale === 'id' ? 'dari total pembayaran' : 'of total payments'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Penerimaan Tunai (Kas Fisik)' : 'Cash Receipts (Drawer)'}
+                value={<>Rp {(paymentReconciliationData.summary.totalCashAmount || 0).toLocaleString('id-ID')}</>}
+                hint={<>{paymentReconciliationData.summary.cashSharePercent || 0}% {locale === 'id' ? 'dari total pembayaran' : 'of total payments'}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(139, 92, 246, 0.02) 100%)', border: '1px solid rgba(139, 92, 246, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Penerimaan Non-Tunai (Digital)' : 'Non-Cash Receipts (Digital)'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#8b5cf6', marginTop: '4px' }}>
-                  Rp {(paymentReconciliationData.summary.totalCashlessAmount || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {paymentReconciliationData.summary.cashlessSharePercent || 0}% {locale === 'id' ? 'QRIS, Kartu & Transfer' : 'QRIS, Cards & Transfer'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Penerimaan Non-Tunai (Digital)' : 'Non-Cash Receipts (Digital)'}
+                value={<>Rp {(paymentReconciliationData.summary.totalCashlessAmount || 0).toLocaleString('id-ID')}</>}
+                hint={<>{paymentReconciliationData.summary.cashlessSharePercent || 0}% {locale === 'id' ? 'QRIS, Kartu & Transfer' : 'QRIS, Cards & Transfer'}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(14, 165, 233, 0.02) 100%)', border: '1px solid rgba(14, 165, 233, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Estimasi Bersih Cair ke Bank' : 'Estimated Net Settlement'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  Rp {(paymentReconciliationData.summary.totalNetSettlement || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--color-danger)', marginTop: '4px', fontWeight: 600 }}>
-                  -Rp {(paymentReconciliationData.summary.totalEstimatedMdrFee || 0).toLocaleString('id-ID')} {locale === 'id' ? '(potongan MDR)' : '(MDR fees)'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Estimasi Bersih Cair ke Bank' : 'Estimated Net Settlement'}
+                value={<>Rp {(paymentReconciliationData.summary.totalNetSettlement || 0).toLocaleString('id-ID')}</>}
+                hint={<>-Rp {(paymentReconciliationData.summary.totalEstimatedMdrFee || 0).toLocaleString('id-ID')} {locale === 'id' ? '(potongan MDR)' : '(MDR fees)'}</>}
+              />
             </div>
           )}
 
@@ -2472,7 +2401,7 @@ export default function ReportsCenterPage() {
             <div className="card" style={{ padding: '16px 20px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', fontSize: '13px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontWeight: 700, color: '#3b82f6' }}>Tunai: {paymentReconciliationData.summary.cashSharePercent || 0}%</span>
+                  <span style={{ fontWeight: 700, color: 'var(--brand-ocean)' }}>Tunai: {paymentReconciliationData.summary.cashSharePercent || 0}%</span>
                   <span style={{ color: 'var(--text-muted)' }}>(Rp {(paymentReconciliationData.summary.totalCashAmount || 0).toLocaleString('id-ID')})</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -2481,7 +2410,7 @@ export default function ReportsCenterPage() {
                 </div>
               </div>
               <div style={{ height: '10px', width: '100%', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-full)', overflow: 'hidden', display: 'flex' }}>
-                <div style={{ width: `${paymentReconciliationData.summary.cashSharePercent || 0}%`, background: '#3b82f6', height: '100%', transition: 'width 0.4s ease' }} />
+                <div style={{ width: `${paymentReconciliationData.summary.cashSharePercent || 0}%`, background: 'var(--brand-ocean)', height: '100%', transition: 'width 0.4s ease' }} />
                 <div style={{ width: `${paymentReconciliationData.summary.cashlessSharePercent || 0}%`, background: '#8b5cf6', height: '100%', transition: 'width 0.4s ease' }} />
               </div>
             </div>
@@ -2571,8 +2500,8 @@ export default function ReportsCenterPage() {
                                 style={{
                                   fontSize: '11px',
                                   fontWeight: 600,
-                                  background: m.type === 'CASH' ? 'rgba(16, 185, 129, 0.12)' : m.type === 'CARD' ? 'rgba(59, 130, 246, 0.12)' : 'rgba(139, 92, 246, 0.12)',
-                                  color: m.type === 'CASH' ? '#10b981' : m.type === 'CARD' ? '#3b82f6' : '#8b5cf6',
+                                  background: m.type === 'CASH' ? 'var(--color-success-bg)' : m.type === 'CARD' ? 'var(--color-info-bg)' : 'rgba(139, 92, 246, 0.12)',
+                                  color: m.type === 'CASH' ? 'var(--color-success)' : m.type === 'CARD' ? 'var(--brand-ocean)' : '#8b5cf6',
                                 }}
                               >
                                 {m.type}
@@ -2585,7 +2514,7 @@ export default function ReportsCenterPage() {
                             <td style={{ textAlign: 'right', color: m.estimatedMdrFee > 0 ? 'var(--color-danger)' : 'var(--text-muted)', fontWeight: 600 }}>
                               {m.estimatedMdrFee > 0 ? `-Rp ${(m.estimatedMdrFee || 0).toLocaleString('id-ID')}` : 'Rp 0'}
                             </td>
-                            <td style={{ textAlign: 'right', fontWeight: 700, color: '#10b981' }}>
+                            <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
                               Rp {(m.netSettlement || 0).toLocaleString('id-ID')}
                             </td>
                           </tr>
@@ -2642,7 +2571,7 @@ export default function ReportsCenterPage() {
                             <td style={{ textAlign: 'right', color: p.estimatedMdrFee > 0 ? 'var(--color-danger)' : 'var(--text-muted)' }}>
                               {p.estimatedMdrFee > 0 ? `-Rp ${(p.estimatedMdrFee || 0).toLocaleString('id-ID')}` : '-'}
                             </td>
-                            <td style={{ textAlign: 'right', fontWeight: 700, color: '#10b981' }}>
+                            <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
                               Rp {(p.netSettlement || 0).toLocaleString('id-ID')}
                             </td>
                           </tr>
@@ -2680,40 +2609,23 @@ export default function ReportsCenterPage() {
           {/* Top KPI Cards (P&L & Margin Overview) */}
           {(profitLossData?.summary || marginData?.summary) && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
+              <StatCard
+                label={locale === 'id' ? 'Total Penjualan Bersih (Net Turnover)' : 'Net Turnover / Sales'}
+                value={<>Rp {(profitLossData?.summary?.totalNetTurnover ?? marginData?.summary?.totalRevenue ?? 0).toLocaleString('id-ID')}</>}
+                hint={locale === 'id' ? 'Termasuk Service Charge & Kemasan' : 'Incl. Service Charge & Packaging'}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Beban Pokok Penjualan (HPP / COGS)' : 'Total Cost of Sales (COGS)'}
+                value={<>Rp {(profitLossData?.summary?.totalCostOfSales ?? marginData?.summary?.totalCOGS ?? 0).toLocaleString('id-ID')}</>}
+                hint={locale === 'id' ? 'HPP Produk Terjual + Waste Dapur' : 'Product COGS + Waste Loss'}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Laba Kotor (Gross Profit)' : 'Total Gross Profit'}
+                value={<>Rp {(profitLossData?.summary?.grossProfit ?? marginData?.summary?.totalGrossProfit ?? 0).toLocaleString('id-ID')}</>}
+                hint={<>{(profitLossData?.summary?.grossMarginPercent ?? profitLossData?.summary?.grossProfitMarginPercent ?? marginData?.summary?.overallMarginPercent ?? 0).toFixed(1)}% {locale === 'id' ? 'margin kotor' : 'gross margin'}</>}
+                tone="success"
+              />
               <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Penjualan Bersih (Net Turnover)' : 'Net Turnover / Sales'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  Rp {(profitLossData?.summary?.totalNetTurnover ?? marginData?.summary?.totalRevenue ?? 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px' }}>
-                  {locale === 'id' ? 'Termasuk Service Charge & Kemasan' : 'Incl. Service Charge & Packaging'}
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Beban Pokok Penjualan (HPP / COGS)' : 'Total Cost of Sales (COGS)'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: '#ea580c', marginTop: '4px' }}>
-                  Rp {(profitLossData?.summary?.totalCostOfSales ?? marginData?.summary?.totalCOGS ?? 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px' }}>
-                  {locale === 'id' ? 'HPP Produk Terjual + Waste Dapur' : 'Product COGS + Waste Loss'}
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Laba Kotor (Gross Profit)' : 'Total Gross Profit'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-success)', marginTop: '4px' }}>
-                  Rp {(profitLossData?.summary?.grossProfit ?? marginData?.summary?.totalGrossProfit ?? 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11px', color: 'var(--color-success)', marginTop: '3px', fontWeight: 600 }}>
-                  {(profitLossData?.summary?.grossMarginPercent ?? profitLossData?.summary?.grossProfitMarginPercent ?? marginData?.summary?.overallMarginPercent ?? 0).toFixed(1)}% {locale === 'id' ? 'margin kotor' : 'gross margin'}
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0.02) 100%)', border: '1px solid rgba(59, 130, 246, 0.25)' }}>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
                   {locale === 'id' ? 'Laba Operasional Bersih (EBIT)' : 'Net Operating Profit (EBIT)'}
                 </div>
@@ -2969,7 +2881,7 @@ export default function ReportsCenterPage() {
                                 </td>
                                 <td style={{ textAlign: 'right' }}>{qty}</td>
                                 <td style={{ textAlign: 'right' }}>Rp {rev.toLocaleString('id-ID')}</td>
-                                <td style={{ textAlign: 'right', color: '#ea580c' }}>Rp {cogs.toLocaleString('id-ID')}</td>
+                                <td style={{ textAlign: 'right', color: 'var(--color-warning-text)' }}>Rp {cogs.toLocaleString('id-ID')}</td>
                                 <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
                                   Rp {profit.toLocaleString('id-ID')}
                                 </td>
@@ -3045,7 +2957,7 @@ export default function ReportsCenterPage() {
                               </td>
                               <td style={{ textAlign: 'right' }}>{cat.qtySold?.toLocaleString('id-ID') || 0}</td>
                               <td style={{ textAlign: 'right' }}>Rp {(cat.revenue || 0).toLocaleString('id-ID')}</td>
-                              <td style={{ textAlign: 'right', color: '#ea580c' }}>Rp {(cat.cogs || 0).toLocaleString('id-ID')}</td>
+                              <td style={{ textAlign: 'right', color: 'var(--color-warning-text)' }}>Rp {(cat.cogs || 0).toLocaleString('id-ID')}</td>
                               <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
                                 Rp {(cat.grossProfit || 0).toLocaleString('id-ID')}
                               </td>
@@ -3093,53 +3005,29 @@ export default function ReportsCenterPage() {
                 {/* Tax & Service KPI Cards */}
                 {taxServiceData?.summary && (
                   <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px', marginBottom: '24px' }}>
-                    <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(234, 88, 12, 0.08) 0%, rgba(234, 88, 12, 0.02) 100%)', border: '1px solid rgba(234, 88, 12, 0.25)' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                        {locale === 'id' ? 'Total Pajak Terhimpun (PPN)' : 'Total Tax Collected'}
-                      </div>
-                      <div style={{ fontSize: '20px', fontWeight: 700, color: '#ea580c', marginTop: '4px' }}>
-                        Rp {(taxServiceData.summary.totalTaxAmount || 0).toLocaleString('id-ID')}
-                      </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px' }}>
-                        {locale === 'id' ? 'Titipan Kewajiban Fiskal SPT' : 'Fiscal Tax Liability'}
-                      </div>
-                    </div>
+                    <StatCard
+                      label={locale === 'id' ? 'Total Pajak Terhimpun (PPN)' : 'Total Tax Collected'}
+                      value={<>Rp {(taxServiceData.summary.totalTaxAmount || 0).toLocaleString('id-ID')}</>}
+                      hint={locale === 'id' ? 'Titipan Kewajiban Fiskal SPT' : 'Fiscal Tax Liability'}
+                    />
 
-                    <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                        {locale === 'id' ? 'Total Service Charge' : 'Total Service Charge'}
-                      </div>
-                      <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-success)', marginTop: '4px' }}>
-                        Rp {(taxServiceData.summary.totalServiceCharge || 0).toLocaleString('id-ID')}
-                      </div>
-                      <div style={{ fontSize: '11px', color: 'var(--color-success)', marginTop: '3px', fontWeight: 600 }}>
-                        {locale === 'id' ? 'Alokasi Service Point Karyawan' : 'Staff Service Point Pool'}
-                      </div>
-                    </div>
+                    <StatCard
+                      label={locale === 'id' ? 'Total Service Charge' : 'Total Service Charge'}
+                      value={<>Rp {(taxServiceData.summary.totalServiceCharge || 0).toLocaleString('id-ID')}</>}
+                      hint={locale === 'id' ? 'Alokasi Service Point Karyawan' : 'Staff Service Point Pool'}
+                    />
 
-                    <div className="card" style={{ padding: '16px' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                        {locale === 'id' ? 'Biaya Kemasan (Packaging Fee)' : 'Packaging Fees'}
-                      </div>
-                      <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                        Rp {(taxServiceData.summary.totalPackagingFee || 0).toLocaleString('id-ID')}
-                      </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px' }}>
-                        {locale === 'id' ? 'Penjualan Takeaway & Delivery' : 'Takeaway & Delivery Sales'}
-                      </div>
-                    </div>
+                    <StatCard
+                      label={locale === 'id' ? 'Biaya Kemasan (Packaging Fee)' : 'Packaging Fees'}
+                      value={<>Rp {(taxServiceData.summary.totalPackagingFee || 0).toLocaleString('id-ID')}</>}
+                      hint={locale === 'id' ? 'Penjualan Takeaway & Delivery' : 'Takeaway & Delivery Sales'}
+                    />
 
-                    <div className="card" style={{ padding: '16px' }}>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                        {locale === 'id' ? 'Penjualan Kena Pajak' : 'Taxable Sales'}
-                      </div>
-                      <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
-                        Rp {(taxServiceData.summary.totalTaxableSales || 0).toLocaleString('id-ID')}
-                      </div>
-                      <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px' }}>
-                        {locale === 'id' ? 'Bebas Pajak: Rp ' : 'Non-taxable: Rp '}{(taxServiceData.summary.totalNonTaxableSales || 0).toLocaleString('id-ID')}
-                      </div>
-                    </div>
+                    <StatCard
+                      label={locale === 'id' ? 'Penjualan Kena Pajak' : 'Taxable Sales'}
+                      value={<>Rp {(taxServiceData.summary.totalTaxableSales || 0).toLocaleString('id-ID')}</>}
+                      hint={<>{locale === 'id' ? 'Bebas Pajak: Rp ' : 'Non-taxable: Rp '}{(taxServiceData.summary.totalNonTaxableSales || 0).toLocaleString('id-ID')}</>}
+                    />
                   </div>
                 )}
 
@@ -3177,7 +3065,7 @@ export default function ReportsCenterPage() {
                                 <strong>{out.outletName}</strong>
                               </td>
                               <td style={{ textAlign: 'right' }}>Rp {(out.taxableSales || 0).toLocaleString('id-ID')}</td>
-                              <td style={{ textAlign: 'right', fontWeight: 700, color: '#ea580c' }}>
+                              <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-warning-text)' }}>
                                 Rp {(out.taxAmount || 0).toLocaleString('id-ID')}
                               </td>
                               <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
@@ -3242,7 +3130,7 @@ export default function ReportsCenterPage() {
                                 <td>{new Date(o.date).toLocaleString('id-ID')}</td>
                                 <td>{o.outlet}</td>
                                 <td style={{ textAlign: 'right' }}>Rp {(o.subtotal || 0).toLocaleString('id-ID')}</td>
-                                <td style={{ textAlign: 'right', color: '#ea580c', fontWeight: 600 }}>
+                                <td style={{ textAlign: 'right', color: 'var(--color-warning-text)', fontWeight: 600 }}>
                                   Rp {(o.tax || 0).toLocaleString('id-ID')}
                                 </td>
                                 <td style={{ textAlign: 'right', color: 'var(--color-success)', fontWeight: 600 }}>
@@ -3287,50 +3175,23 @@ export default function ReportsCenterPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {sessionData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Sesi Shift' : 'Total Shift Sessions'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  {sessionData.summary.totalSessions || 0} {locale === 'id' ? 'Sesi' : 'Shifts'} ({sessionData.summary.totalOrdersProcessed || 0} {locale === 'id' ? 'Trx' : 'Tx'})
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Modal Awal (Float)' : 'Total Opening Float'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-teal)', marginTop: '4px' }}>
-                  Rp {(sessionData.summary.totalOpeningFloat || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Penjualan Sesi' : 'Total Session Sales'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-success)', marginTop: '4px' }}>
-                  Rp {(sessionData.summary.totalSalesThroughSessions || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Net Selisih Fisik Kas' : 'Net Cash Discrepancy'}
-                </div>
-                <div
-                  style={{
-                    fontSize: '20px',
-                    fontWeight: 700,
-                    color:
-                      (sessionData.summary.totalNetDiscrepancy || 0) < 0
-                        ? 'var(--color-danger)'
-                        : (sessionData.summary.totalNetDiscrepancy || 0) > 0
-                        ? 'var(--color-success)'
-                        : 'var(--brand-ocean)',
-                    marginTop: '4px',
-                  }}
-                >
-                  Rp {(sessionData.summary.totalNetDiscrepancy || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Sesi Shift' : 'Total Shift Sessions'}
+                value={<>{sessionData.summary.totalSessions || 0} {locale === 'id' ? 'Sesi' : 'Shifts'} ({sessionData.summary.totalOrdersProcessed || 0} {locale === 'id' ? 'Trx' : 'Tx'})</>}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Total Modal Awal (Float)' : 'Total Opening Float'}
+                value={<>Rp {(sessionData.summary.totalOpeningFloat || 0).toLocaleString('id-ID')}</>}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Total Penjualan Sesi' : 'Total Session Sales'}
+                value={<>Rp {(sessionData.summary.totalSalesThroughSessions || 0).toLocaleString('id-ID')}</>}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Net Selisih Fisik Kas' : 'Net Cash Discrepancy'}
+                value={<>Rp {(sessionData.summary.totalNetDiscrepancy || 0).toLocaleString('id-ID')}</>}
+                tone={(sessionData.summary.totalNetDiscrepancy || 0) < 0 ? 'danger' : (sessionData.summary.totalNetDiscrepancy || 0) > 0 ? 'success' : 'neutral'}
+              />
             </div>
           )}
 
@@ -3443,31 +3304,19 @@ export default function ReportsCenterPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {pettyCashData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Kas Masuk (In)' : 'Total Cash In'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-                  +Rp {(pettyCashData.summary.totalCashIn || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {pettyCashData.summary.cashInCount || 0} {locale === 'id' ? 'transaksi masuk' : 'inflow transactions'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Kas Masuk (In)' : 'Total Cash In'}
+                value={<>+Rp {(pettyCashData.summary.totalCashIn || 0).toLocaleString('id-ID')}</>}
+                hint={<>{pettyCashData.summary.cashInCount || 0} {locale === 'id' ? 'transaksi masuk' : 'inflow transactions'}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(239, 68, 68, 0.02) 100%)', border: '1px solid rgba(239, 68, 68, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Kas Keluar (Out)' : 'Total Cash Out'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px' }}>
-                  -Rp {(pettyCashData.summary.totalCashOut || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {pettyCashData.summary.cashOutCount || 0} {locale === 'id' ? 'pengeluaran' : 'outflow transactions'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Kas Keluar (Out)' : 'Total Cash Out'}
+                value={<>-Rp {(pettyCashData.summary.totalCashOut || 0).toLocaleString('id-ID')}</>}
+                hint={<>{pettyCashData.summary.cashOutCount || 0} {locale === 'id' ? 'pengeluaran' : 'outflow transactions'}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(56, 189, 248, 0.02) 100%)', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
+              <div className="card" style={{ padding: '16px' }}>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
                   {locale === 'id' ? 'Net Perubahan Kas Fisik' : 'Net Cash Adjustment'}
                 </div>
@@ -3486,17 +3335,11 @@ export default function ReportsCenterPage() {
                 </div>
               </div>
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(139, 92, 246, 0.02) 100%)', border: '1px solid rgba(139, 92, 246, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Frekuensi Penyesuaian' : 'Adjustment Frequency'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: '#8b5cf6', marginTop: '4px' }}>
-                  {(pettyCashData.summary.cashInCount || 0) + (pettyCashData.summary.cashOutCount || 0)} <span style={{ fontSize: '13px', fontWeight: 600 }}>aktivitas</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Audit log cash in & cash out' : 'Cash in & out audit logs'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Frekuensi Penyesuaian' : 'Adjustment Frequency'}
+                value={<>{(pettyCashData.summary.cashInCount || 0) + (pettyCashData.summary.cashOutCount || 0)} <span style={{ fontSize: '13px', fontWeight: 600 }}>aktivitas</span></>}
+                hint={locale === 'id' ? 'Audit log cash in & cash out' : 'Cash in & out audit logs'}
+              />
             </div>
           )}
 
@@ -3572,7 +3415,7 @@ export default function ReportsCenterPage() {
                               textAlign: 'right',
                               fontWeight: 700,
                               fontFamily: 'var(--font-mono)',
-                              color: p.type === 'CASH_IN' ? '#10b981' : 'var(--color-danger)',
+                              color: p.type === 'CASH_IN' ? 'var(--color-success)' : 'var(--color-danger)',
                             }}
                           >
                             {p.type === 'CASH_IN' ? '+' : '-'}Rp {(p.amount || 0).toLocaleString('id-ID')}
@@ -3657,38 +3500,22 @@ export default function ReportsCenterPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {inventoryData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Jenis Produk' : 'Total Product Types'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  {inventoryData.summary.totalItems || 0} SKU
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Fisik Stok (On-Hand)' : 'Physical Stock (On-Hand)'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-teal)', marginTop: '4px' }}>
-                  {(inventoryData.summary.totalOnHandQty || 0).toLocaleString('id-ID')} {locale === 'id' ? 'Unit' : 'Units'}
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Stok Tersedia (Available)' : 'Available Stock'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-success)', marginTop: '4px' }}>
-                  {(inventoryData.summary.totalAvailableQty || 0).toLocaleString('id-ID')} {locale === 'id' ? 'Unit' : 'Units'}
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(56, 189, 248, 0.02) 100%)', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Nilai Valuasi Modal Aset' : 'Total Inventory Asset Valuation'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  Rp {(inventoryData.summary.totalValuation || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Jenis Produk' : 'Total Product Types'}
+                value={<>{inventoryData.summary.totalItems || 0} SKU</>}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Total Fisik Stok (On-Hand)' : 'Physical Stock (On-Hand)'}
+                value={<>{(inventoryData.summary.totalOnHandQty || 0).toLocaleString('id-ID')} {locale === 'id' ? 'Unit' : 'Units'}</>}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Total Stok Tersedia (Available)' : 'Available Stock'}
+                value={<>{(inventoryData.summary.totalAvailableQty || 0).toLocaleString('id-ID')} {locale === 'id' ? 'Unit' : 'Units'}</>}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Total Nilai Valuasi Modal Aset' : 'Total Inventory Asset Valuation'}
+                value={<>Rp {(inventoryData.summary.totalValuation || 0).toLocaleString('id-ID')}</>}
+              />
             </div>
           )}
 
@@ -3777,52 +3604,30 @@ export default function ReportsCenterPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {procurementData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Purchase Order (PO)' : 'Total Purchase Orders (PO)'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  {(procurementData.summary.totalOrders || 0).toLocaleString('id-ID')} PO
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Dipesan: ' : 'Ordered: '}
-                  {(procurementData.summary.totalQtyOrdered || 0).toLocaleString('id-ID')} unit
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Belanja Pengadaan' : 'Total Procurement Spending'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
-                  Rp {(procurementData.summary.totalSpend || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Diterima: ' : 'Received: '}
-                  {(procurementData.summary.totalQtyReceived || 0).toLocaleString('id-ID')} unit
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Tingkat Pemenuhan Pemasok' : 'Supplier Fulfillment Rate'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-                  {procurementData.summary.fulfillmentRate || 0}%
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--color-success)', marginTop: '4px', fontWeight: 600 }}>
-                  {locale === 'id' ? 'Rasio barang diterima vs dipesan' : 'Received vs ordered ratio'}
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Tingkat Retur Pembelian' : 'Purchase Return Rate'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: (procurementData.summary.returnRate || 0) > 3 ? '#ef4444' : '#10b981', marginTop: '4px' }}>
-                  {procurementData.summary.returnRate || 0}%
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {(procurementData.summary.totalQtyReturned || 0).toLocaleString('id-ID')} {locale === 'id' ? 'unit diretur' : 'units returned'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Purchase Order (PO)' : 'Total Purchase Orders (PO)'}
+                value={<>{(procurementData.summary.totalOrders || 0).toLocaleString('id-ID')} PO</>}
+                hint={<>{locale === 'id' ? 'Dipesan: ' : 'Ordered: '}
+                  {(procurementData.summary.totalQtyOrdered || 0).toLocaleString('id-ID')} unit</>}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Total Belanja Pengadaan' : 'Total Procurement Spending'}
+                value={<>Rp {(procurementData.summary.totalSpend || 0).toLocaleString('id-ID')}</>}
+                hint={<>{locale === 'id' ? 'Diterima: ' : 'Received: '}
+                  {(procurementData.summary.totalQtyReceived || 0).toLocaleString('id-ID')} unit</>}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Tingkat Pemenuhan Pemasok' : 'Supplier Fulfillment Rate'}
+                value={<>{procurementData.summary.fulfillmentRate || 0}%</>}
+                hint={locale === 'id' ? 'Rasio barang diterima vs dipesan' : 'Received vs ordered ratio'}
+                tone="success"
+              />
+              <StatCard
+                label={locale === 'id' ? 'Tingkat Retur Pembelian' : 'Purchase Return Rate'}
+                value={<>{procurementData.summary.returnRate || 0}%</>}
+                hint={<>{(procurementData.summary.totalQtyReturned || 0).toLocaleString('id-ID')} {locale === 'id' ? 'unit diretur' : 'units returned'}</>}
+                tone={(procurementData.summary.returnRate || 0) > 3 ? 'danger' : 'success'}
+              />
             </div>
           )}
 
@@ -3868,8 +3673,8 @@ export default function ReportsCenterPage() {
                           Rp {(s.totalSpend || 0).toLocaleString('id-ID')}
                         </td>
                         <td style={{ textAlign: 'right' }}>{(s.qtyOrdered || 0).toLocaleString('id-ID')}</td>
-                        <td style={{ textAlign: 'right', color: '#10b981' }}>{(s.qtyReceived || 0).toLocaleString('id-ID')}</td>
-                        <td style={{ textAlign: 'right', color: s.qtyReturned > 0 ? '#ef4444' : 'inherit' }}>
+                        <td style={{ textAlign: 'right', color: 'var(--color-success)' }}>{(s.qtyReceived || 0).toLocaleString('id-ID')}</td>
+                        <td style={{ textAlign: 'right', color: s.qtyReturned > 0 ? 'var(--color-danger)' : 'inherit' }}>
                           {(s.qtyReturned || 0).toLocaleString('id-ID')}
                         </td>
                         <td style={{ textAlign: 'center' }}>
@@ -3963,50 +3768,34 @@ export default function ReportsCenterPage() {
       {activeTab === 'RATINGS' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-            <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0.02) 100%)', border: '1px solid rgba(245, 158, 11, 0.25)' }}>
+            <div className="card" style={{ padding: '16px' }}>
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
                 {locale === 'id' ? 'Skor Kepuasan Rata-rata (CSAT)' : 'Average Satisfaction Score (CSAT)'}
               </div>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginTop: '6px' }}>
-                <span style={{ fontSize: '28px', fontWeight: 700, color: '#f59e0b', fontFamily: 'var(--font-mono)' }}>
+                <span style={{ fontSize: '28px', fontWeight: 700, color: 'var(--color-warning)', fontFamily: 'var(--font-mono)' }}>
                   {ratingsData?.summary?.averageRating ? Number(ratingsData.summary.averageRating).toFixed(2) : '0.00'}
                 </span>
                 <span style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: 600 }}>/ 5.0</span>
               </div>
             </div>
 
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                {locale === 'id' ? 'Total Ulasan Diterima' : 'Total Reviews Received'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '6px' }}>
-                {(ratingsData?.summary?.ratedTransactions || 0).toLocaleString('id-ID')} {locale === 'id' ? 'Ulasan' : 'Reviews'}
-              </div>
-            </div>
+            <StatCard
+              label={locale === 'id' ? 'Total Ulasan Diterima' : 'Total Reviews Received'}
+              value={<>{(ratingsData?.summary?.ratedTransactions || 0).toLocaleString('id-ID')} {locale === 'id' ? 'Ulasan' : 'Reviews'}</>}
+            />
 
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                {locale === 'id' ? 'Tingkat Partisipasi Ulasan' : 'Review Response Rate'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-teal)', marginTop: '6px' }}>
-                {(ratingsData?.summary?.responseRatePercent || 0).toFixed(1)}%
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                {locale === 'id' ? `dari ${ratingsData?.summary?.totalTransactions || 0} total penjualan` : `of ${ratingsData?.summary?.totalTransactions || 0} total sales`}
-              </div>
-            </div>
+            <StatCard
+              label={locale === 'id' ? 'Tingkat Partisipasi Ulasan' : 'Review Response Rate'}
+              value={<>{(ratingsData?.summary?.responseRatePercent || 0).toFixed(1)}%</>}
+              hint={<>{locale === 'id' ? `dari ${ratingsData?.summary?.totalTransactions || 0} total penjualan` : `of ${ratingsData?.summary?.totalTransactions || 0} total sales`}</>}
+            />
 
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                {locale === 'id' ? 'Persentase Bintang 5 (Sangat Puas)' : '5-Star Rate (Highly Satisfied)'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--color-success)', marginTop: '6px' }}>
-                {(ratingsData?.summary?.starDistribution?.star5?.percent || 0).toFixed(1)}%
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                {(ratingsData?.summary?.starDistribution?.star5?.count || 0)} {locale === 'id' ? 'pelanggan' : 'customers'}
-              </div>
-            </div>
+            <StatCard
+              label={locale === 'id' ? 'Persentase Bintang 5 (Sangat Puas)' : '5-Star Rate (Highly Satisfied)'}
+              value={<>{(ratingsData?.summary?.starDistribution?.star5?.percent || 0).toFixed(1)}%</>}
+              hint={<>{(ratingsData?.summary?.starDistribution?.star5?.count || 0)} {locale === 'id' ? 'pelanggan' : 'customers'}</>}
+            />
           </div>
 
           <div className="card">
@@ -4096,38 +3885,22 @@ export default function ReportsCenterPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {cohortData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Member Terdaftar' : 'Total Registered Members'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  {(cohortData.summary.totalRegisteredMembers || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Member Aktif Belanja' : 'Active Purchasing Members'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-                  {(cohortData.summary.activeMembersInPeriod || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Omset dari Member' : 'Member Sales Revenue'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
-                  Rp {(cohortData.summary.totalSalesFromMembers || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
-              <div className="card" style={{ padding: '16px' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Liabilitas Poin Reward' : 'Reward Points Liability'}
-                </div>
-                <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px' }}>
-                  Rp {(cohortData.summary.totalPointsLiability || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Member Terdaftar' : 'Total Registered Members'}
+                value={(cohortData.summary.totalRegisteredMembers || 0).toLocaleString('id-ID')}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Member Aktif Belanja' : 'Active Purchasing Members'}
+                value={(cohortData.summary.activeMembersInPeriod || 0).toLocaleString('id-ID')}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Omset dari Member' : 'Member Sales Revenue'}
+                value={<>Rp {(cohortData.summary.totalSalesFromMembers || 0).toLocaleString('id-ID')}</>}
+              />
+              <StatCard
+                label={locale === 'id' ? 'Liabilitas Poin Reward' : 'Reward Points Liability'}
+                value={<>Rp {(cohortData.summary.totalPointsLiability || 0).toLocaleString('id-ID')}</>}
+              />
             </div>
           )}
 
@@ -4224,7 +3997,7 @@ export default function ReportsCenterPage() {
                               <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                                 Rp {(c.periodSpent || 0).toLocaleString('id-ID')}
                               </td>
-                              <td style={{ textAlign: 'right', fontWeight: 600, color: '#eab308' }}>
+                              <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--color-warning)' }}>
                                 {(c.redeemablePoints || 0).toLocaleString('id-ID')}
                               </td>
                             </tr>
@@ -4263,41 +4036,23 @@ export default function ReportsCenterPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {loyaltyData?.summary && (
                 <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-                  <div className="card" style={{ padding: '16px' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                      {locale === 'id' ? 'Total Poin Diperoleh (Earned)' : 'Total Points Earned'}
-                    </div>
-                    <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-                      +{(loyaltyData.summary.totalPointsEarned || 0).toLocaleString('id-ID')}
-                    </div>
-                  </div>
-                  <div className="card" style={{ padding: '16px' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                      {locale === 'id' ? 'Total Poin Ditukarkan (Redeemed)' : 'Total Points Redeemed'}
-                    </div>
-                    <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px' }}>
-                      -{(loyaltyData.summary.totalPointsRedeemed || 0).toLocaleString('id-ID')}
-                    </div>
-                  </div>
-                  <div className="card" style={{ padding: '16px' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                      {locale === 'id' ? 'Diskon dari Poin (Reward)' : 'Discount from Points'}
-                    </div>
-                    <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                      Rp {(loyaltyData.summary.totalDiscountsFromPoints || 0).toLocaleString('id-ID')}
-                    </div>
-                  </div>
-                  <div className="card" style={{ padding: '16px' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                      {locale === 'id' ? 'Liabilitas Poin Beredar' : 'Outstanding Points Liability'}
-                    </div>
-                    <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
-                      Rp {(loyaltyData.summary.totalOutstandingLiability || 0).toLocaleString('id-ID')}
-                    </div>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                      {(loyaltyData.summary.totalOutstandingPoints || 0).toLocaleString('id-ID')} {locale === 'id' ? 'poin aktif' : 'active points'}
-                    </div>
-                  </div>
+                  <StatCard
+                    label={locale === 'id' ? 'Total Poin Diperoleh (Earned)' : 'Total Points Earned'}
+                    value={<>+{(loyaltyData.summary.totalPointsEarned || 0).toLocaleString('id-ID')}</>}
+                  />
+                  <StatCard
+                    label={locale === 'id' ? 'Total Poin Ditukarkan (Redeemed)' : 'Total Points Redeemed'}
+                    value={<>-{(loyaltyData.summary.totalPointsRedeemed || 0).toLocaleString('id-ID')}</>}
+                  />
+                  <StatCard
+                    label={locale === 'id' ? 'Diskon dari Poin (Reward)' : 'Discount from Points'}
+                    value={<>Rp {(loyaltyData.summary.totalDiscountsFromPoints || 0).toLocaleString('id-ID')}</>}
+                  />
+                  <StatCard
+                    label={locale === 'id' ? 'Liabilitas Poin Beredar' : 'Outstanding Points Liability'}
+                    value={<>Rp {(loyaltyData.summary.totalOutstandingLiability || 0).toLocaleString('id-ID')}</>}
+                    hint={<>{(loyaltyData.summary.totalOutstandingPoints || 0).toLocaleString('id-ID')} {locale === 'id' ? 'poin aktif' : 'active points'}</>}
+                  />
                 </div>
               )}
 
@@ -4385,7 +4140,7 @@ export default function ReportsCenterPage() {
                                   {l.type}
                                 </span>
                               </td>
-                              <td style={{ textAlign: 'right', fontWeight: 700, color: l.points > 0 ? '#10b981' : 'var(--color-danger)' }}>
+                              <td style={{ textAlign: 'right', fontWeight: 700, color: l.points > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
                                 {l.points > 0 ? `+${l.points.toLocaleString('id-ID')}` : l.points.toLocaleString('id-ID')}
                               </td>
                               <td style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: 'var(--brand-ocean)' }}>
@@ -4428,52 +4183,28 @@ export default function ReportsCenterPage() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               {promotionData?.summary && (
                 <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-                  <div className="card" style={{ padding: '16px' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                      {locale === 'id' ? 'Total Penukaran Promo & Voucher' : 'Total Promo Redemptions'}
-                    </div>
-                    <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                      {(promotionData.summary.totalRedemptions || 0).toLocaleString('id-ID')} {locale === 'id' ? 'kali' : 'times'}
-                    </div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                      {locale === 'id' ? 'Klaim oleh member & pelanggan' : 'Claimed by members'}
-                    </div>
-                  </div>
-                  <div className="card" style={{ padding: '16px' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                      {locale === 'id' ? 'Total Biaya Diskon Diberikan' : 'Total Promo Discounts'}
-                    </div>
-                    <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px' }}>
-                      Rp {(promotionData.summary.totalDiscountsGiven || 0).toLocaleString('id-ID')}
-                    </div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                      {locale === 'id' ? 'Beban pengeluaran promosi' : 'Promotional expenditure'}
-                    </div>
-                  </div>
-                  <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                      {locale === 'id' ? 'Omzet Penjualan Terstimulasi' : 'Stimulated Sales Revenue'}
-                    </div>
-                    <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-                      Rp {(promotionData.summary.totalSalesGenerated || 0).toLocaleString('id-ID')}
-                    </div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--color-success)', marginTop: '4px', fontWeight: 600 }}>
-                      {locale === 'id' ? 'Gross sales transaksi promo' : 'Gross sales from promo tickets'}
-                    </div>
-                  </div>
-                  <div className="card" style={{ padding: '16px' }}>
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                      {locale === 'id' ? 'Efektivitas Rata-rata (ROI)' : 'Average Promo ROI'}
-                    </div>
-                    <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--brand-teal)', marginTop: '4px' }}>
-                      {(promotionData.summary.totalDiscountsGiven > 0
+                  <StatCard
+                    label={locale === 'id' ? 'Total Penukaran Promo & Voucher' : 'Total Promo Redemptions'}
+                    value={<>{(promotionData.summary.totalRedemptions || 0).toLocaleString('id-ID')} {locale === 'id' ? 'kali' : 'times'}</>}
+                    hint={locale === 'id' ? 'Klaim oleh member & pelanggan' : 'Claimed by members'}
+                  />
+                  <StatCard
+                    label={locale === 'id' ? 'Total Biaya Diskon Diberikan' : 'Total Promo Discounts'}
+                    value={<>Rp {(promotionData.summary.totalDiscountsGiven || 0).toLocaleString('id-ID')}</>}
+                    hint={locale === 'id' ? 'Beban pengeluaran promosi' : 'Promotional expenditure'}
+                  />
+                  <StatCard
+                    label={locale === 'id' ? 'Omzet Penjualan Terstimulasi' : 'Stimulated Sales Revenue'}
+                    value={<>Rp {(promotionData.summary.totalSalesGenerated || 0).toLocaleString('id-ID')}</>}
+                    hint={locale === 'id' ? 'Gross sales transaksi promo' : 'Gross sales from promo tickets'}
+                  />
+                  <StatCard
+                    label={locale === 'id' ? 'Efektivitas Rata-rata (ROI)' : 'Average Promo ROI'}
+                    value={<>{(promotionData.summary.totalDiscountsGiven > 0
                         ? (promotionData.summary.totalSalesGenerated / promotionData.summary.totalDiscountsGiven).toFixed(1)
-                        : '0')}x
-                    </div>
-                    <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                      {locale === 'id' ? 'Hasil omzet per Rp 1 diskon' : 'Sales generated per Rp 1 discount'}
-                    </div>
-                  </div>
+                        : '0')}x</>}
+                    hint={locale === 'id' ? 'Hasil omzet per Rp 1 diskon' : 'Sales generated per Rp 1 discount'}
+                  />
                 </div>
               )}
 
@@ -4528,7 +4259,7 @@ export default function ReportsCenterPage() {
                               <td style={{ textAlign: 'right', color: 'var(--color-danger)' }}>
                                 Rp {(p.totalDiscount || 0).toLocaleString('id-ID')}
                               </td>
-                              <td style={{ textAlign: 'right', color: '#10b981', fontWeight: 700 }}>
+                              <td style={{ textAlign: 'right', color: 'var(--color-success)', fontWeight: 700 }}>
                                 Rp {(p.salesGenerated || 0).toLocaleString('id-ID')}
                               </td>
                               <td style={{ textAlign: 'center' }}>
@@ -4620,31 +4351,19 @@ export default function ReportsCenterPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {stockMovementData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Stok Masuk' : 'Total Stock In'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-                  +{(stockMovementData.summary.totalInQty || 0).toLocaleString('id-ID')} <span style={{ fontSize: '13px', fontWeight: 600 }}>unit</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Rp {(stockMovementData.summary.totalInCost || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Stok Masuk' : 'Total Stock In'}
+                value={<>+{(stockMovementData.summary.totalInQty || 0).toLocaleString('id-ID')} <span style={{ fontSize: '13px', fontWeight: 600 }}>unit</span></>}
+                hint={<>Rp {(stockMovementData.summary.totalInCost || 0).toLocaleString('id-ID')}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0.02) 100%)', border: '1px solid rgba(245, 158, 11, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Stok Keluar' : 'Total Stock Out'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#f59e0b', marginTop: '4px' }}>
-                  -{(stockMovementData.summary.totalOutQty || 0).toLocaleString('id-ID')} <span style={{ fontSize: '13px', fontWeight: 600 }}>unit</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Rp {(stockMovementData.summary.totalOutCost || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Stok Keluar' : 'Total Stock Out'}
+                value={<>-{(stockMovementData.summary.totalOutQty || 0).toLocaleString('id-ID')} <span style={{ fontSize: '13px', fontWeight: 600 }}>unit</span></>}
+                hint={<>Rp {(stockMovementData.summary.totalOutCost || 0).toLocaleString('id-ID')}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(56, 189, 248, 0.02) 100%)', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
+              <div className="card" style={{ padding: '16px' }}>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
                   {locale === 'id' ? 'Mutasi Bersih (Net Change)' : 'Net Stock Change'}
                 </div>
@@ -4656,17 +4375,11 @@ export default function ReportsCenterPage() {
                 </div>
               </div>
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(139, 92, 246, 0.02) 100%)', border: '1px solid rgba(139, 92, 246, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Selisih Hasil Opname' : 'Opname Discrepancies'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#8b5cf6', marginTop: '4px' }}>
-                  {stockMovementData.summary.totalOpnameDiscrepancies || 0} <span style={{ fontSize: '13px', fontWeight: 600 }}>SKU selisih</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Dampak Selisih: Rp ' : 'Variance Value: Rp '}{(stockMovementData.summary.totalOpnameVarianceCost || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Selisih Hasil Opname' : 'Opname Discrepancies'}
+                value={<>{stockMovementData.summary.totalOpnameDiscrepancies || 0} <span style={{ fontSize: '13px', fontWeight: 600 }}>SKU selisih</span></>}
+                hint={<>{locale === 'id' ? 'Dampak Selisih: Rp ' : 'Variance Value: Rp '}{(stockMovementData.summary.totalOpnameVarianceCost || 0).toLocaleString('id-ID')}</>}
+              />
             </div>
           )}
 
@@ -4751,8 +4464,8 @@ export default function ReportsCenterPage() {
                             <td style={{ fontWeight: 700 }}>{p.productName}</td>
                             <td>{p.categoryName}</td>
                             <td>{p.warehouseName}</td>
-                            <td style={{ textAlign: 'right', fontWeight: 700, color: '#10b981' }}>+{(p.inQty || 0).toLocaleString('id-ID')}</td>
-                            <td style={{ textAlign: 'right', fontWeight: 700, color: '#f59e0b' }}>-{(p.outQty || 0).toLocaleString('id-ID')}</td>
+                            <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>+{(p.inQty || 0).toLocaleString('id-ID')}</td>
+                            <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-warning)' }}>-{(p.outQty || 0).toLocaleString('id-ID')}</td>
                             <td style={{ textAlign: 'right', fontWeight: 700, color: (p.netQty || 0) >= 0 ? 'var(--brand-ocean)' : 'var(--color-danger)' }}>
                               {(p.netQty || 0) > 0 ? '+' : ''}{(p.netQty || 0).toLocaleString('id-ID')}
                             </td>
@@ -4809,8 +4522,8 @@ export default function ReportsCenterPage() {
                                   style={{
                                     fontSize: '11px',
                                     fontWeight: 700,
-                                    background: isPositive ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
-                                    color: isPositive ? '#10b981' : '#ef4444',
+                                    background: isPositive ? 'var(--color-success-bg)' : 'var(--color-danger-bg)',
+                                    color: isPositive ? 'var(--color-success)' : 'var(--color-danger)',
                                   }}
                                 >
                                   {m.movementType}
@@ -4821,7 +4534,7 @@ export default function ReportsCenterPage() {
                                 <div style={{ fontWeight: 700 }}>{m.productName}</div>
                                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>{m.sku}</div>
                               </td>
-                              <td style={{ textAlign: 'right', fontWeight: 700, color: isPositive ? '#10b981' : 'var(--color-danger)' }}>
+                              <td style={{ textAlign: 'right', fontWeight: 700, color: isPositive ? 'var(--color-success)' : 'var(--color-danger)' }}>
                                 {isPositive ? '+' : ''}{m.quantity}
                               </td>
                               <td style={{ textAlign: 'right' }}>Rp {(m.unitCost || 0).toLocaleString('id-ID')}</td>
@@ -4879,7 +4592,7 @@ export default function ReportsCenterPage() {
                               </td>
                               <td style={{ textAlign: 'right' }}>{o.expectedQty}</td>
                               <td style={{ textAlign: 'right', fontWeight: 600 }}>{o.actualQty}</td>
-                              <td style={{ textAlign: 'right', fontWeight: 700, color: isZero ? 'var(--text-muted)' : o.varianceQty > 0 ? '#10b981' : 'var(--color-danger)' }}>
+                              <td style={{ textAlign: 'right', fontWeight: 700, color: isZero ? 'var(--text-muted)' : o.varianceQty > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
                                 {o.varianceQty > 0 ? `+${o.varianceQty}` : o.varianceQty}
                               </td>
                               <td style={{ textAlign: 'right', fontWeight: 700, color: isZero ? 'var(--text-muted)' : 'var(--color-danger)' }}>
@@ -4923,53 +4636,29 @@ export default function ReportsCenterPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {tableOccupancyData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(59, 130, 246, 0.02) 100%)', border: '1px solid rgba(59, 130, 246, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Tamu / Pax Dilayani' : 'Total Guests Served (Pax)'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#3b82f6', marginTop: '4px' }}>
-                  {(tableOccupancyData.summary.totalGuestsServed || 0).toLocaleString('id-ID')} <span style={{ fontSize: '13px', fontWeight: 600 }}>Orang / Pax</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {tableOccupancyData.summary.totalDineInOrders || 0} {locale === 'id' ? 'pesanan meja makan di tempat' : 'dine-in table orders'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Tamu / Pax Dilayani' : 'Total Guests Served (Pax)'}
+                value={<>{(tableOccupancyData.summary.totalGuestsServed || 0).toLocaleString('id-ID')} <span style={{ fontSize: '13px', fontWeight: 600 }}>Orang / Pax</span></>}
+                hint={<>{tableOccupancyData.summary.totalDineInOrders || 0} {locale === 'id' ? 'pesanan meja makan di tempat' : 'dine-in table orders'}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(139, 92, 246, 0.02) 100%)', border: '1px solid rgba(139, 92, 246, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Rata-rata Durasi Meja' : 'Avg Table Turnaround'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#8b5cf6', marginTop: '4px' }}>
-                  ~{tableOccupancyData.summary.avgTurnaroundMinutes || 0} <span style={{ fontSize: '13px', fontWeight: 600 }}>Menit / Sesi</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {tableOccupancyData.summary.activeTablesCount || 0} {locale === 'id' ? 'meja aktif menghasilkan omset' : 'active tables with sales'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Rata-rata Durasi Meja' : 'Avg Table Turnaround'}
+                value={<>~{tableOccupancyData.summary.avgTurnaroundMinutes || 0} <span style={{ fontSize: '13px', fontWeight: 600 }}>Menit / Sesi</span></>}
+                hint={<>{tableOccupancyData.summary.activeTablesCount || 0} {locale === 'id' ? 'meja aktif menghasilkan omset' : 'active tables with sales'}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Rata-rata Belanja / Tamu' : 'Spend per Guest (RevPASH)'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-                  Rp {(tableOccupancyData.summary.avgSpendPerGuest || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Rata-rata pengeluaran tiap tamu' : 'Average spending per pax'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Rata-rata Belanja / Tamu' : 'Spend per Guest (RevPASH)'}
+                value={<>Rp {(tableOccupancyData.summary.avgSpendPerGuest || 0).toLocaleString('id-ID')}</>}
+                hint={locale === 'id' ? 'Rata-rata pengeluaran tiap tamu' : 'Average spending per pax'}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(14, 165, 233, 0.02) 100%)', border: '1px solid rgba(14, 165, 233, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Omset Makan di Tempat (Dine-In)' : 'Dine-In Table Revenue'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  Rp {(tableOccupancyData.summary.totalDineInSales || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Takeaway: Rp ' : 'Takeaway: Rp '}{(tableOccupancyData.summary.totalTakeawaySales || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Omset Makan di Tempat (Dine-In)' : 'Dine-In Table Revenue'}
+                value={<>Rp {(tableOccupancyData.summary.totalDineInSales || 0).toLocaleString('id-ID')}</>}
+                hint={<>{locale === 'id' ? 'Takeaway: Rp ' : 'Takeaway: Rp '}{(tableOccupancyData.summary.totalTakeawaySales || 0).toLocaleString('id-ID')}</>}
+              />
             </div>
           )}
 
@@ -5059,7 +4748,7 @@ export default function ReportsCenterPage() {
                             <td style={{ textAlign: 'center' }}>{t.capacity} Pax</td>
                             <td style={{ textAlign: 'right', fontWeight: 600 }}>{(t.orderCount || 0).toLocaleString('id-ID')}x</td>
                             <td style={{ textAlign: 'right', fontWeight: 600 }}>{(t.totalGuests || 0).toLocaleString('id-ID')} Pax</td>
-                            <td style={{ textAlign: 'right', fontWeight: 700, color: '#10b981' }}>
+                            <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
                               Rp {(t.totalRevenue || 0).toLocaleString('id-ID')}
                             </td>
                             <td style={{ textAlign: 'right', color: 'var(--text-muted)', fontWeight: 600 }}>
@@ -5111,7 +4800,7 @@ export default function ReportsCenterPage() {
                             Rp {(d.totalSales || 0).toLocaleString('id-ID')}
                           </td>
                           <td style={{ textAlign: 'right', fontWeight: 700 }}>
-                            Rp {(d.avgOrderValue || 0).toLocaleString('id-ID')}
+                            Rp {Math.round(d.avgOrderValue || 0).toLocaleString('id-ID')}
                           </td>
                         </tr>
                       ))
@@ -5148,7 +4837,7 @@ export default function ReportsCenterPage() {
                           <td style={{ fontWeight: 700 }}>{s.sectionName}</td>
                           <td style={{ textAlign: 'right', fontWeight: 600 }}>{(s.orderCount || 0).toLocaleString('id-ID')}x</td>
                           <td style={{ textAlign: 'right' }}>{(s.totalGuests || 0).toLocaleString('id-ID')} Pax</td>
-                          <td style={{ textAlign: 'right', fontWeight: 700, color: '#10b981' }}>
+                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>
                             Rp {(s.totalRevenue || 0).toLocaleString('id-ID')}
                           </td>
                         </tr>
@@ -5187,53 +4876,31 @@ export default function ReportsCenterPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {kitchenSpeedData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(14, 165, 233, 0.02) 100%)', border: '1px solid rgba(14, 165, 233, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Rata-rata Waktu Masak (Prep Time)' : 'Avg Kitchen Prep Time'}
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  ~{kitchenSpeedData.summary.avgPrepTimeMinutes || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>Menit / Menu</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Target kecepatan standar: <= 15 menit' : 'Standard target: <= 15 minutes'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Rata-rata Waktu Masak (Prep Time)' : 'Avg Kitchen Prep Time'}
+                value={<>~{kitchenSpeedData.summary.avgPrepTimeMinutes || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>Menit / Menu</span></>}
+                hint={locale === 'id' ? 'Target kecepatan standar: <= 15 menit' : 'Standard target: <= 15 minutes'}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Tingkat Tepat Waktu (<= 15 Min)' : 'On-Time Speed Rate (<= 15 Min)'}
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-                  {kitchenSpeedData.summary.onTimeRatePercent || 0}%
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {kitchenSpeedData.summary.completedItems || 0} {locale === 'id' ? 'menu selesai dimasak' : 'dishes completed'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Tingkat Tepat Waktu (<= 15 Min)' : 'On-Time Speed Rate (<= 15 Min)'}
+                value={<>{kitchenSpeedData.summary.onTimeRatePercent || 0}%</>}
+                hint={<>{kitchenSpeedData.summary.completedItems || 0} {locale === 'id' ? 'menu selesai dimasak' : 'dishes completed'}</>}
+                tone="success"
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(239, 68, 68, 0.02) 100%)', border: '1px solid rgba(239, 68, 68, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Pesanan Tertunda (> 25 Min)' : 'Delayed Dishes (> 25 Min)'}
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px' }}>
-                  {kitchenSpeedData.summary.delayedCount || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>Item</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Memerlukan evaluasi bottleneck stasiun' : 'Station bottleneck evaluation needed'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Pesanan Tertunda (> 25 Min)' : 'Delayed Dishes (> 25 Min)'}
+                value={<>{kitchenSpeedData.summary.delayedCount || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>Item</span></>}
+                hint={locale === 'id' ? 'Memerlukan evaluasi bottleneck stasiun' : 'Station bottleneck evaluation needed'}
+                tone="danger"
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(139, 92, 246, 0.02) 100%)', border: '1px solid rgba(139, 92, 246, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Tiket & Menu Masuk' : 'Total Tickets & Items'}
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: '#8b5cf6', marginTop: '4px' }}>
-                  {kitchenSpeedData.summary.totalTickets || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>Tiket</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {kitchenSpeedData.summary.totalItems || 0} {locale === 'id' ? 'total menu diproses' : 'total items processed'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Tiket & Menu Masuk' : 'Total Tickets & Items'}
+                value={<>{kitchenSpeedData.summary.totalTickets || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>Tiket</span></>}
+                hint={<>{kitchenSpeedData.summary.totalItems || 0} {locale === 'id' ? 'total menu diproses' : 'total items processed'}</>}
+              />
             </div>
           )}
 
@@ -5315,7 +4982,7 @@ export default function ReportsCenterPage() {
                           <td>{st.outletName}</td>
                           <td style={{ textAlign: 'right', fontWeight: 600 }}>{st.totalTickets}</td>
                           <td style={{ textAlign: 'right' }}>{st.totalItems}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 600, color: '#10b981' }}>{st.completedItems}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--color-success)' }}>{st.completedItems}</td>
                           <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                             ~{st.avgPrepMinutes} Menit
                           </td>
@@ -5382,7 +5049,7 @@ export default function ReportsCenterPage() {
                             <td style={{ fontWeight: 600, color: 'var(--text-main)' }}>{item.productName}</td>
                             <td>{item.variantName !== '-' ? <span className="badge badge-ghost">{item.variantName}</span> : '-'}</td>
                             <td style={{ textAlign: 'right', fontWeight: 600 }}>{item.totalOrdered}</td>
-                            <td style={{ textAlign: 'right', color: '#10b981', fontWeight: 600 }}>{item.completedCount}</td>
+                            <td style={{ textAlign: 'right', color: 'var(--color-success)', fontWeight: 600 }}>{item.completedCount}</td>
                             <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                               ~{item.avgPrepMinutes} Menit
                             </td>
@@ -5499,7 +5166,7 @@ export default function ReportsCenterPage() {
                             </td>
                             <td style={{ textAlign: 'right', fontWeight: 700 }}>
                               {l.prepDurationMinutes != null ? (
-                                <span style={{ color: l.prepDurationMinutes <= 15 ? '#10b981' : l.prepDurationMinutes <= 25 ? '#f59e0b' : 'var(--color-danger)' }}>
+                                <span style={{ color: l.prepDurationMinutes <= 15 ? 'var(--color-success)' : l.prepDurationMinutes <= 25 ? 'var(--color-warning)' : 'var(--color-danger)' }}>
                                   ~{l.prepDurationMinutes} Min
                                 </span>
                               ) : (
@@ -5542,35 +5209,23 @@ export default function ReportsCenterPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {manufacturingData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(14, 165, 233, 0.02) 100%)', border: '1px solid rgba(14, 165, 233, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total SPK Perintah Kerja' : 'Total Manufacturing Orders'}
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  {manufacturingData.summary.totalOrders || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>MO</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {manufacturingData.summary.completedOrders || 0} {locale === 'id' ? 'selesai' : 'completed'} &bull; {manufacturingData.summary.inProgressOrders || 0} {locale === 'id' ? 'berjalan' : 'active'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total SPK Perintah Kerja' : 'Total Manufacturing Orders'}
+                value={<>{manufacturingData.summary.totalOrders || 0} <span style={{ fontSize: '14px', fontWeight: 600 }}>MO</span></>}
+                hint={<>{manufacturingData.summary.completedOrders || 0} {locale === 'id' ? 'selesai' : 'completed'} &bull; {manufacturingData.summary.inProgressOrders || 0} {locale === 'id' ? 'berjalan' : 'active'}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%)', border: '1px solid rgba(16, 185, 129, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Biaya Bahan Aktual' : 'Actual Material Cost'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-                  Rp {(manufacturingData.summary.totalActualCost || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Rencana: Rp ' : 'Planned: Rp '}{(manufacturingData.summary.totalPlannedCost || 0).toLocaleString('id-ID')}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Biaya Bahan Aktual' : 'Actual Material Cost'}
+                value={<>Rp {(manufacturingData.summary.totalActualCost || 0).toLocaleString('id-ID')}</>}
+                hint={<>{locale === 'id' ? 'Rencana: Rp ' : 'Planned: Rp '}{(manufacturingData.summary.totalPlannedCost || 0).toLocaleString('id-ID')}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(239, 68, 68, 0.02) 100%)', border: '1px solid rgba(239, 68, 68, 0.25)' }}>
+              <div className="card" style={{ padding: '16px' }}>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
                   {locale === 'id' ? 'Selisih Biaya (Cost Variance)' : 'Cost Variance (Actual vs Planned)'}
                 </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: manufacturingData.summary.costVariance > 0 ? 'var(--color-danger)' : '#10b981', marginTop: '4px' }}>
+                <div style={{ fontSize: '22px', fontWeight: 700, color: manufacturingData.summary.costVariance > 0 ? 'var(--color-danger)' : 'var(--color-success)', marginTop: '4px' }}>
                   {manufacturingData.summary.costVariance > 0 ? '+' : ''}Rp {(manufacturingData.summary.costVariance || 0).toLocaleString('id-ID')}
                 </div>
                 <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -5578,17 +5233,11 @@ export default function ReportsCenterPage() {
                 </div>
               </div>
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(139, 92, 246, 0.02) 100%)', border: '1px solid rgba(139, 92, 246, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Rata-rata Rendemen Hasil (Yield)' : 'Average Recipe Yield Rate'}
-                </div>
-                <div style={{ fontSize: '26px', fontWeight: 700, color: '#8b5cf6', marginTop: '4px' }}>
-                  {manufacturingData.summary.avgYieldRatePercent || 100}%
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Efisiensi output target vs aktual' : 'Target vs actual output efficiency'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Rata-rata Rendemen Hasil (Yield)' : 'Average Recipe Yield Rate'}
+                value={<>{manufacturingData.summary.avgYieldRatePercent || 100}%</>}
+                hint={locale === 'id' ? 'Efisiensi output target vs aktual' : 'Target vs actual output efficiency'}
+              />
             </div>
           )}
 
@@ -5716,7 +5365,7 @@ export default function ReportsCenterPage() {
                               style={{
                                 textAlign: 'right',
                                 fontWeight: 700,
-                                color: mo.costVariance > 0 ? 'var(--color-danger)' : mo.costVariance < 0 ? '#10b981' : 'var(--text-muted)',
+                                color: mo.costVariance > 0 ? 'var(--color-danger)' : mo.costVariance < 0 ? 'var(--color-success)' : 'var(--text-muted)',
                               }}
                             >
                               {mo.costVariance > 0 ? `+Rp ${mo.costVariance.toLocaleString('id-ID')}` : `Rp ${mo.costVariance.toLocaleString('id-ID')}`}
@@ -5810,7 +5459,7 @@ export default function ReportsCenterPage() {
                               style={{
                                 textAlign: 'right',
                                 fontWeight: 700,
-                                color: m.varianceQty > 0 ? 'var(--color-danger)' : m.varianceQty < 0 ? '#10b981' : 'var(--text-muted)',
+                                color: m.varianceQty > 0 ? 'var(--color-danger)' : m.varianceQty < 0 ? 'var(--color-success)' : 'var(--text-muted)',
                               }}
                             >
                               {m.varianceQty > 0 ? `+${m.varianceQty}` : m.varianceQty} {m.uomSymbol}
@@ -5862,14 +5511,14 @@ export default function ReportsCenterPage() {
                           <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 600 }}>{b.bomCode}</td>
                           <td style={{ fontWeight: 700, color: 'var(--text-main)' }}>{b.bomName}</td>
                           <td style={{ textAlign: 'right', fontWeight: 600 }}>{b.totalRuns}x</td>
-                          <td style={{ textAlign: 'right', color: '#10b981', fontWeight: 600 }}>{b.completedRuns}x</td>
+                          <td style={{ textAlign: 'right', color: 'var(--color-success)', fontWeight: 600 }}>{b.completedRuns}x</td>
                           <td style={{ textAlign: 'right' }}>Rp {(b.totalPlannedCost || 0).toLocaleString('id-ID')}</td>
                           <td style={{ textAlign: 'right', fontWeight: 600 }}>Rp {(b.totalActualCost || 0).toLocaleString('id-ID')}</td>
                           <td
                             style={{
                               textAlign: 'right',
                               fontWeight: 700,
-                              color: b.costVariance > 0 ? 'var(--color-danger)' : b.costVariance < 0 ? '#10b981' : 'var(--text-muted)',
+                              color: b.costVariance > 0 ? 'var(--color-danger)' : b.costVariance < 0 ? 'var(--color-success)' : 'var(--text-muted)',
                             }}
                           >
                             {b.costVariance > 0 ? `+Rp ${b.costVariance.toLocaleString('id-ID')}` : `Rp ${b.costVariance.toLocaleString('id-ID')}`}
@@ -5918,53 +5567,30 @@ export default function ReportsCenterPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {kitchenWasteData?.summary && (
             <div className={`grid-4 ${loading ? 'loading-pulse' : ''}`} style={{ gap: '14px' }}>
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(239, 68, 68, 0.02) 100%)', border: '1px solid rgba(239, 68, 68, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Kerugian Limbah' : 'Total Waste Loss'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px' }}>
-                  Rp {(kitchenWasteData.summary.totalWasteCost || 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Estimasi kerugian HPP bahan/hidangan' : 'Estimated COGS loss from wasted food'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Kerugian Limbah' : 'Total Waste Loss'}
+                value={<>Rp {(kitchenWasteData.summary.totalWasteCost || 0).toLocaleString('id-ID')}</>}
+                hint={locale === 'id' ? 'Estimasi kerugian HPP bahan/hidangan' : 'Estimated COGS loss from wasted food'}
+                tone="danger"
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(245, 158, 11, 0.02) 100%)', border: '1px solid rgba(245, 158, 11, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Total Qty Terbuang' : 'Total Wasted Quantity'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: '#f59e0b', marginTop: '4px' }}>
-                  {(kitchenWasteData.summary.totalWasteQuantity || 0).toLocaleString('id-ID')} <span style={{ fontSize: '13px', fontWeight: 600 }}>porsi/unit</span>
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {(kitchenWasteData.logs || []).length} {locale === 'id' ? 'kejadian limbah' : 'waste incident logs'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Total Qty Terbuang' : 'Total Wasted Quantity'}
+                value={<>{(kitchenWasteData.summary.totalWasteQuantity || 0).toLocaleString('id-ID')} <span style={{ fontSize: '13px', fontWeight: 600 }}>porsi/unit</span></>}
+                hint={<>{(kitchenWasteData.logs || []).length} {locale === 'id' ? 'kejadian limbah' : 'waste incident logs'}</>}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.08) 0%, rgba(56, 189, 248, 0.02) 100%)', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Rata-rata Kerugian / Log' : 'Average Loss / Incident'}
-                </div>
-                <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                  Rp {((kitchenWasteData.logs || []).length > 0 ? Math.round((kitchenWasteData.summary.totalWasteCost || 0) / kitchenWasteData.logs.length) : 0).toLocaleString('id-ID')}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {locale === 'id' ? 'Nilai per pemborosan tercatat' : 'Average cost per reported waste'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Rata-rata Kerugian / Log' : 'Average Loss / Incident'}
+                value={<>Rp {((kitchenWasteData.logs || []).length > 0 ? Math.round((kitchenWasteData.summary.totalWasteCost || 0) / kitchenWasteData.logs.length) : 0).toLocaleString('id-ID')}</>}
+                hint={locale === 'id' ? 'Nilai per pemborosan tercatat' : 'Average cost per reported waste'}
+              />
 
-              <div className="card" style={{ padding: '16px', background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(139, 92, 246, 0.02) 100%)', border: '1px solid rgba(139, 92, 246, 0.25)' }}>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
-                  {locale === 'id' ? 'Kategori Alasan Terbanyak' : 'Top Waste Reason'}
-                </div>
-                <div style={{ fontSize: '17px', fontWeight: 700, color: '#8b5cf6', marginTop: '6px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {(kitchenWasteData.summary.reasonBreakdown && kitchenWasteData.summary.reasonBreakdown[0]?.reason) || '-'}
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  {((kitchenWasteData.summary.reasonBreakdown && kitchenWasteData.summary.reasonBreakdown[0]?.count) || 0)} {locale === 'id' ? 'kejadian' : 'incidents'}
-                </div>
-              </div>
+              <StatCard
+                label={locale === 'id' ? 'Kategori Alasan Terbanyak' : 'Top Waste Reason'}
+                value={(kitchenWasteData.summary.reasonBreakdown && kitchenWasteData.summary.reasonBreakdown[0]?.reason) || '-'}
+                hint={<>{((kitchenWasteData.summary.reasonBreakdown && kitchenWasteData.summary.reasonBreakdown[0]?.count) || 0)} {locale === 'id' ? 'kejadian' : 'incidents'}</>}
+              />
             </div>
           )}
 
@@ -6148,7 +5774,7 @@ export default function ReportsCenterPage() {
                           <td style={{ fontWeight: 600 }}>{out.productName}</td>
                           <td><span className="badge badge-ghost">{out.uomSymbol}</span></td>
                           <td style={{ textAlign: 'right' }}>{out.targetQuantity}</td>
-                          <td style={{ textAlign: 'right', fontWeight: 700, color: '#10b981' }}>{out.actualQuantity}</td>
+                          <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-success)' }}>{out.actualQuantity}</td>
                           <td style={{ textAlign: 'center' }}>
                             <span className={`badge ${out.yieldRate >= 98 ? 'badge-success' : 'badge-warning'}`}>
                               {out.yieldRate}%
@@ -6192,7 +5818,7 @@ export default function ReportsCenterPage() {
                             style={{
                               textAlign: 'right',
                               fontWeight: 700,
-                              color: l.varianceQty > 0 ? 'var(--color-danger)' : l.varianceQty < 0 ? '#10b981' : 'var(--text-muted)',
+                              color: l.varianceQty > 0 ? 'var(--color-danger)' : l.varianceQty < 0 ? 'var(--color-success)' : 'var(--text-muted)',
                             }}
                           >
                             {l.varianceQty > 0 ? `+${l.varianceQty}` : l.varianceQty}
@@ -6235,28 +5861,28 @@ export default function ReportsCenterPage() {
       >
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px', textAlign: 'center' }}>
           <div>
-            <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>{locale === 'id' ? 'Dibuat Oleh:' : 'Prepared By:'}</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>{locale === 'id' ? 'Dibuat Oleh:' : 'Prepared By:'}</div>
             <div style={{ height: '60px' }} />
             <div style={{ fontSize: '12px', fontWeight: 700, borderTop: '1px dotted #94a3b8', paddingTop: '4px' }}>
               {meta.printedBy || (locale === 'id' ? 'Staff Kasir' : 'Cashier Staff')}
             </div>
-            <div style={{ fontSize: '10px', color: '#94a3b8' }}>{locale === 'id' ? 'Kasir / Operator' : 'Cashier / Operator'}</div>
+            <div style={{ fontSize: '10px', color: 'var(--text-subtle)' }}>{locale === 'id' ? 'Kasir / Operator' : 'Cashier / Operator'}</div>
           </div>
           <div>
-            <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>{locale === 'id' ? 'Diperiksa Oleh:' : 'Reviewed By:'}</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>{locale === 'id' ? 'Diperiksa Oleh:' : 'Reviewed By:'}</div>
             <div style={{ height: '60px' }} />
             <div style={{ fontSize: '12px', fontWeight: 700, borderTop: '1px dotted #94a3b8', paddingTop: '4px' }}>
               ( _______________________ )
             </div>
-            <div style={{ fontSize: '10px', color: '#94a3b8' }}>{locale === 'id' ? 'Supervisor / Head Store' : 'Supervisor / Store Head'}</div>
+            <div style={{ fontSize: '10px', color: 'var(--text-subtle)' }}>{locale === 'id' ? 'Supervisor / Head Store' : 'Supervisor / Store Head'}</div>
           </div>
           <div>
-            <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>{locale === 'id' ? 'Disetujui Oleh:' : 'Approved By:'}</div>
+            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>{locale === 'id' ? 'Disetujui Oleh:' : 'Approved By:'}</div>
             <div style={{ height: '60px' }} />
             <div style={{ fontSize: '12px', fontWeight: 700, borderTop: '1px dotted #94a3b8', paddingTop: '4px' }}>
               ( _______________________ )
             </div>
-            <div style={{ fontSize: '10px', color: '#94a3b8' }}>{locale === 'id' ? 'Store Manager / Finance' : 'Store Manager / Finance'}</div>
+            <div style={{ fontSize: '10px', color: 'var(--text-subtle)' }}>{locale === 'id' ? 'Store Manager / Finance' : 'Store Manager / Finance'}</div>
           </div>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useToast } from '@/lib/toast-context';
+import { StatCard } from '@/components/common/StatCard';
 
 interface RoleOption {
   id: string;
@@ -456,7 +457,7 @@ export default function UsersPage() {
       case 'CASHIER':
         return { backgroundColor: '#DCFCE7', color: '#166534', border: '1px solid #86EFAC' };
       case 'WAREHOUSE':
-        return { backgroundColor: '#FEF3C7', color: '#92400E', border: '1px solid #FCD34D' };
+        return { backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', border: '1px solid #FCD34D' };
       case 'PROCUREMENT':
         return { backgroundColor: '#FFEDD5', color: '#9A3412', border: '1px solid #FDBA74' };
       case 'FINANCE':
@@ -491,37 +492,31 @@ export default function UsersPage() {
 
       {/* Metrics Summary Cards */}
       <div className="grid-4">
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>{locale === 'id' ? 'TOTAL PENGGUNA' : 'TOTAL USERS'}</span>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
-            {users.length}
-          </div>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Akun terdaftar' : 'Registered accounts'}</span>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'TOTAL PENGGUNA' : 'TOTAL USERS'}
+          value={users.length}
+          hint={locale === 'id' ? 'Akun terdaftar' : 'Registered accounts'}
+        />
 
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: '12px', color: '#166534', fontWeight: 600 }}>{locale === 'id' ? 'PENGGUNA AKTIF' : 'ACTIVE USERS'}</span>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: '#166534', marginTop: '4px' }}>
-            {users.filter((u) => u.status === 'ACTIVE').length}
-          </div>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Dapat login & bertransaksi' : 'Can login & transact'}</span>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'PENGGUNA AKTIF' : 'ACTIVE USERS'}
+          value={users.filter((u) => u.status === 'ACTIVE').length}
+          hint={locale === 'id' ? 'Dapat login & bertransaksi' : 'Can login & transact'}
+          tone="success"
+        />
 
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: '12px', color: '#991B1B', fontWeight: 600 }}>{locale === 'id' ? 'NON-AKTIF / DIBEKUKAN' : 'INACTIVE / FROZEN'}</span>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: '#991B1B', marginTop: '4px' }}>
-            {users.filter((u) => u.status === 'INACTIVE').length}
-          </div>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Akses dibekukan' : 'Access frozen'}</span>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'NON-AKTIF / DIBEKUKAN' : 'INACTIVE / FROZEN'}
+          value={users.filter((u) => u.status === 'INACTIVE').length}
+          hint={locale === 'id' ? 'Akses dibekukan' : 'Access frozen'}
+          tone={users.some((u) => u.status === 'INACTIVE') ? 'danger' : 'neutral'}
+        />
 
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: '12px', color: 'var(--color-primary)', fontWeight: 600 }}>{locale === 'id' ? 'ROLE SISTEM TERSEDIA' : 'AVAILABLE ROLES'}</span>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--color-primary)', marginTop: '4px' }}>
-            {roles.length}
-          </div>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Dapat diatur di menu RBAC' : 'Configurable in RBAC'}</span>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'ROLE SISTEM TERSEDIA' : 'AVAILABLE ROLES'}
+          value={roles.length}
+          hint={locale === 'id' ? 'Dapat diatur di menu RBAC' : 'Configurable in RBAC'}
+        />
       </div>
 
       {/* Filters Bar */}
@@ -796,9 +791,9 @@ export default function UsersPage() {
                 style={{
                   padding: '10px 14px',
                   borderRadius: 'var(--radius-md)',
-                  backgroundColor: '#FEE2E2',
+                  backgroundColor: 'var(--color-danger-bg)',
                   border: '1px solid #F87171',
-                  color: '#991B1B',
+                  color: 'var(--color-danger-text)',
                   fontSize: '13px',
                   marginBottom: '16px',
                 }}

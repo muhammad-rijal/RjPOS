@@ -11,6 +11,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
 import * as XLSX from 'xlsx';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 interface OpnameLine {
   id: string;
@@ -1329,46 +1330,25 @@ export default function StockOpnamePage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="kpi-grid">
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>TOTAL OPNAME SESSIONS</span>
-            <span>📋</span>
-          </div>
-          <div className="kpi-value">{totalOpnames}</div>
-          <div className="kpi-subtext">Recorded count sessions</div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>RECONCILED & POSTED</span>
-            <span>✅</span>
-          </div>
-          <div className="kpi-value" style={{ color: 'var(--color-success)' }}>
-            {reconciledOpnames}
-          </div>
-          <div className="kpi-subtext">Ledger adjustments synchronized</div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>NET VARIANCE VALUATION</span>
-            <span>⚖️</span>
-          </div>
-          <div
-            className="kpi-value"
-            style={{
-              color: totalNetVarianceValue < 0 ? 'var(--color-danger)' : 'var(--brand-ocean)',
-            }}
-          >
-            Rp {Math.abs(totalNetVarianceValue).toLocaleString('id-ID')}
-            <span style={{ fontSize: '14px', marginLeft: '6px' }}>
-              {totalNetVarianceValue < 0 ? '(Loss)' : '(Gain)'}
-            </span>
-          </div>
-          <div className="kpi-subtext">Total financial discrepancy impact</div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard
+          label={locale === 'id' ? 'Total Sesi Opname' : 'Total Opname Sessions'}
+          value={totalOpnames}
+          hint={locale === 'id' ? 'Sesi hitung tercatat' : 'Recorded count sessions'}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Direkonsiliasi & Diposting' : 'Reconciled & Posted'}
+          value={reconciledOpnames}
+          hint={locale === 'id' ? 'Penyesuaian ledger tersinkron' : 'Ledger adjustments synchronized'}
+          tone="success"
+        />
+        <StatCard
+          label={locale === 'id' ? 'Nilai Selisih Bersih' : 'Net Variance Value'}
+          value={<>Rp {Math.abs(totalNetVarianceValue).toLocaleString('id-ID')} <span style={{ fontSize: '13px', fontWeight: 500 }}>{totalNetVarianceValue < 0 ? (locale === 'id' ? '(Rugi)' : '(Loss)') : (locale === 'id' ? '(Lebih)' : '(Gain)')}</span></>}
+          hint={locale === 'id' ? 'Total dampak selisih finansial' : 'Total financial discrepancy impact'}
+          tone={totalNetVarianceValue < 0 ? 'danger' : 'neutral'}
+        />
+      </StatGrid>
 
       {/* Filter Bar with Outlet -> Warehouse Hierarchy */}
       <div className="card" style={{ marginBottom: '20px', padding: '16px' }}>
@@ -1695,7 +1675,7 @@ export default function StockOpnamePage() {
             <div
               style={{
                 padding: '10px 14px',
-                background: diffCount > 0 ? 'rgba(239, 68, 68, 0.08)' : 'var(--bg-canvas)',
+                background: diffCount > 0 ? 'var(--color-danger-bg)' : 'var(--bg-canvas)',
                 border: diffCount > 0 ? '1px solid rgba(239, 68, 68, 0.25)' : '1px solid var(--border-subtle)',
                 borderRadius: 'var(--radius-md)',
               }}
@@ -1881,7 +1861,7 @@ export default function StockOpnamePage() {
                       const isLot = Boolean(line.lotNumber || line.newLotNumber || line.lotId);
 
                       return (
-                        <tr key={line.id || `line-${line.productId}-${idx}`} style={{ background: line.isManualAdded ? 'rgba(37, 141, 203, 0.03)' : undefined }}>
+                        <tr key={line.id || `line-${line.productId}-${idx}`} style={{ background: line.isManualAdded ? 'var(--color-info-bg)' : undefined }}>
                           <td style={{ fontWeight: 600 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                               <span>{line.productName}</span>
@@ -1894,7 +1874,7 @@ export default function StockOpnamePage() {
                             {line.variantName && (
                               <div style={{ marginTop: '2px' }}>
                                 {line.variantName.includes('Saldo Induk') ? (
-                                  <span className="badge" style={{ fontSize: '10px', padding: '1px 6px', backgroundColor: 'rgba(217, 119, 6, 0.1)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.3)', fontWeight: 600 }}>
+                                  <span className="badge" style={{ fontSize: '10px', padding: '1px 6px', backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', border: '1px solid rgba(217, 119, 6, 0.3)', fontWeight: 600 }}>
                                     {line.variantName}
                                   </span>
                                 ) : (
@@ -1942,7 +1922,7 @@ export default function StockOpnamePage() {
                                   padding: '4px 8px',
                                   height: '32px',
                                   fontWeight: 700,
-                                  borderColor: variance !== 0 ? (variance < 0 ? '#DC2626' : '#059669') : undefined,
+                                  borderColor: variance !== 0 ? (variance < 0 ? 'var(--color-danger-text)' : 'var(--color-success-text)') : undefined,
                                 }}
                                 value={line.actualQty}
                                 onChange={(e) => handleLineActualQtyChange(line.id, Number(e.target.value))}
@@ -1990,7 +1970,7 @@ export default function StockOpnamePage() {
                                 onClick={() => handleRemoveManualLine(line.id)}
                                 title="Hapus baris hitung ini"
                               >
-                                🗑️
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                               </button>
                             )}
                           </td>
@@ -2198,7 +2178,7 @@ export default function StockOpnamePage() {
                     return (
                       <>
                         {parentStock > 0 && (
-                          <option value="__PARENT__" style={{ fontWeight: 'bold', color: '#d97706' }}>
+                          <option value="__PARENT__" style={{ fontWeight: 'bold', color: 'var(--color-warning-text)' }}>
                             [Saldo Induk Non-Varian / Sebelum Dipecah] • Stok Buku: {parentStock} pcs
                           </option>
                         )}
@@ -2220,23 +2200,23 @@ export default function StockOpnamePage() {
                     <span
                       className="badge"
                       style={{
-                        backgroundColor: (selectedVariantStockMap[addSelectedVariantId] ?? 0) > 0 ? 'rgba(5, 150, 105, 0.1)' : 'rgba(220, 38, 38, 0.1)',
-                        color: (selectedVariantStockMap[addSelectedVariantId] ?? 0) > 0 ? '#059669' : '#dc2626',
+                        backgroundColor: (selectedVariantStockMap[addSelectedVariantId] ?? 0) > 0 ? 'var(--color-success-bg)' : 'var(--color-danger-bg)',
+                        color: (selectedVariantStockMap[addSelectedVariantId] ?? 0) > 0 ? 'var(--color-success-text)' : 'var(--color-danger-text)',
                         fontWeight: 700,
                         fontSize: '11px',
                         padding: '3px 8px',
-                        border: `1px solid ${(selectedVariantStockMap[addSelectedVariantId] ?? 0) > 0 ? '#059669' : '#dc2626'}`,
+                        border: `1px solid ${(selectedVariantStockMap[addSelectedVariantId] ?? 0) > 0 ? 'var(--color-success-text)' : 'var(--color-danger-text)'}`,
                       }}
                     >
                       Stok Buku Sistem: {selectedVariantStockMap[addSelectedVariantId] ?? 0} pcs
                     </span>
                   </div>
                 ) : (selectedVariantStockMap['__PARENT__'] ?? 0) > 0 ? (
-                  <div style={{ fontSize: '11px', color: '#d97706', marginTop: '6px', fontWeight: 600, padding: '6px 10px', backgroundColor: 'rgba(245, 158, 11, 0.1)', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--color-warning-text)', marginTop: '6px', fontWeight: 600, padding: '6px 10px', backgroundColor: 'var(--color-warning-bg)', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
                     <strong>Perhatian:</strong> Produk ini masih memiliki sisa saldo stok induk non-varian sebesar <strong>{selectedVariantStockMap['__PARENT__']} pcs</strong>. Anda dapat memilih <em>[Saldo Induk Non-Varian]</em> di atas untuk menghitung fisik saldo tersebut.
                   </div>
                 ) : (
-                  <span style={{ fontSize: '11px', color: '#d97706', marginTop: '4px', display: 'block', fontWeight: 600 }}>
+                  <span style={{ fontSize: '11px', color: 'var(--color-warning-text)', marginTop: '4px', display: 'block', fontWeight: 600 }}>
                     Produk ini memiliki varian. Pastikan memilih varian untuk melihat stok sistem dan mencatat hasil fisik.
                   </span>
                 )}
@@ -2642,7 +2622,7 @@ export default function StockOpnamePage() {
             {/* Info Banner */}
             <div
               style={{
-                background: 'rgba(59, 130, 246, 0.08)',
+                background: 'var(--color-info-bg)',
                 border: '1px solid rgba(59, 130, 246, 0.3)',
                 borderRadius: 'var(--radius-sm)',
                 padding: '12px 14px',
@@ -2773,7 +2753,7 @@ export default function StockOpnamePage() {
             {importErrors.length > 0 && (
               <div
                 style={{
-                  background: 'rgba(239, 68, 68, 0.08)',
+                  background: 'var(--color-danger-bg)',
                   border: '1px solid rgba(239, 68, 68, 0.3)',
                   borderRadius: 'var(--radius-sm)',
                   padding: '10px 14px',
@@ -2827,7 +2807,7 @@ export default function StockOpnamePage() {
                     </thead>
                     <tbody>
                       {importParsedLines.map((line, idx) => (
-                        <tr key={idx} style={{ background: line.isValid ? 'transparent' : 'rgba(239, 68, 68, 0.08)' }}>
+                        <tr key={idx} style={{ background: line.isValid ? 'transparent' : 'var(--color-danger-bg)' }}>
                           <td>{line.rowNum}</td>
                           <td>
                             {line.isValid ? (

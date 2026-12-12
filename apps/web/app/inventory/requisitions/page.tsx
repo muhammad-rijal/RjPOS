@@ -10,6 +10,7 @@ import { ActionMenu } from '@/components/common/ActionMenu';
 import { Pagination } from '@/components/common/Pagination';
 import { QuantityWithUomInput } from '@/components/common/QuantityWithUomInput';
 import { useI18n } from '@/lib/i18n';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 interface RequisitionLine {
   id?: string;
@@ -557,20 +558,17 @@ export default function StockRequisitionsPage() {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-              Permintaan Barang Toko ke DC
+              {locale === 'id' ? 'Permintaan Barang Toko ke DC' : 'Store-to-DC Stock Requisitions'}
             </h1>
-            <span className="badge badge-primary" style={{ fontSize: '11px' }}>
-              Stock Requisitions
-            </span>
           </div>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-            Pengajuan stok dari toko ke Distribution Center dengan otorisasi ganda (Dual Role Approval) dan penerbitan otomatis dokumen berpasangan (Dual Document).
+            {locale === 'id' ? 'Pengajuan stok dari toko ke Distribution Center dengan persetujuan dua tingkat dan dokumen transfer otomatis.' : 'Store stock requests to the Distribution Center with two-level approval and automatic transfer documents.'}
           </p>
         </div>
 
         <div className="page-header-actions">
           <Link href="/inventory/transfers" className="btn btn-secondary">
-            ⇄ Dokumen Transfer
+            {locale === 'id' ? 'Dokumen Transfer' : 'Transfer Documents'}
           </Link>
           <button
             type="button"
@@ -581,61 +579,36 @@ export default function StockRequisitionsPage() {
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            <span>+ Buat Permintaan Barang</span>
+            <span>{locale === 'id' ? 'Buat Permintaan Barang' : 'New Requisition'}</span>
           </button>
         </div>
       </div>
 
       {/* KPI Metric Summary Cards */}
-      <div className="kpi-grid">
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em' }}>
-            Total Permintaan
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', marginTop: '4px' }}>
-            {total}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Dokumen permintaan toko
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--warning-text, #f59e0b)', fontWeight: 700, letterSpacing: '0.05em' }}>
-            Menunggu SPV Toko (L1)
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--warning-text, #f59e0b)', marginTop: '4px' }}>
-            {requisitions.filter((r) => r.status === 'WAITING_REQUESTER_APPROVAL').length}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Otorisasi supervisor toko peminta
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--brand-ocean)', fontWeight: 700, letterSpacing: '0.05em' }}>
-            Menunggu Gudang DC (L2)
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-            {requisitions.filter((r) => r.status === 'WAITING_SENDER_APPROVAL').length}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Verifikasi fisik & persetujuan DC
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--success-text, #10b981)', fontWeight: 700, letterSpacing: '0.05em' }}>
-            ✓ Disetujui & Selesai
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--success-text, #10b981)', marginTop: '4px' }}>
-            {requisitions.filter((r) => ['APPROVED', 'FULFILLED', 'PARTIALLY_FULFILLED'].includes(r.status)).length}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Terbit Dual Document OUT & IN
-          </div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard
+          label={locale === 'id' ? 'Total Permintaan' : 'Total Requests'}
+          value={total}
+          hint={locale === 'id' ? 'Dokumen permintaan toko' : 'Store requisition documents'}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Menunggu SPV Toko (L1)' : 'Awaiting Store SPV (L1)'}
+          value={requisitions.filter((r) => r.status === 'WAITING_REQUESTER_APPROVAL').length}
+          hint={locale === 'id' ? 'Otorisasi supervisor toko peminta' : 'Requesting store supervisor approval'}
+          tone="warning"
+        />
+        <StatCard
+          label={locale === 'id' ? 'Menunggu Gudang DC (L2)' : 'Awaiting DC Warehouse (L2)'}
+          value={requisitions.filter((r) => r.status === 'WAITING_SENDER_APPROVAL').length}
+          hint={locale === 'id' ? 'Verifikasi fisik & persetujuan DC' : 'Physical check & DC approval'}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Disetujui & Selesai' : 'Approved & Completed'}
+          value={requisitions.filter((r) => ['APPROVED', 'FULFILLED', 'PARTIALLY_FULFILLED'].includes(r.status)).length}
+          hint={locale === 'id' ? 'Terbit dokumen OUT & IN' : 'OUT & IN documents issued'}
+          tone="success"
+        />
+      </StatGrid>
 
       {/* Filter Bar */}
       <div className="card" style={{ padding: '16px' }}>
@@ -662,11 +635,11 @@ export default function StockRequisitionsPage() {
               }}
               className="form-select"
             >
-              <option value="ALL">Semua Status Otorisasi</option>
-              <option value="WAITING_REQUESTER_APPROVAL">Menunggu Otorisasi Toko (Level 1)</option>
-              <option value="WAITING_SENDER_APPROVAL">Menunggu Otorisasi DC (Level 2)</option>
-              <option value="APPROVED">✓ Disetujui (Dual Document Terbit)</option>
-              <option value="FULFILLED">✓ Selesai Terpenuhi</option>
+              <option value="ALL">{locale === 'id' ? 'Semua Status Otorisasi' : 'All Approval Statuses'}</option>
+              <option value="WAITING_REQUESTER_APPROVAL">{locale === 'id' ? 'Menunggu Otorisasi Toko (L1)' : 'Awaiting Store Approval (L1)'}</option>
+              <option value="WAITING_SENDER_APPROVAL">{locale === 'id' ? 'Menunggu Otorisasi DC (L2)' : 'Awaiting DC Approval (L2)'}</option>
+              <option value="APPROVED">{locale === 'id' ? 'Disetujui' : 'Approved'}</option>
+              <option value="FULFILLED">{locale === 'id' ? 'Selesai Terpenuhi' : 'Fulfilled'}</option>
               <option value="DRAFT">Draft</option>
               <option value="REJECTED">Ditolak</option>
             </select>
@@ -674,7 +647,7 @@ export default function StockRequisitionsPage() {
 
           {currentOutlet && (
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', background: 'var(--bg-surface)', borderRadius: '6px', border: '1px solid var(--border-subtle)', fontSize: '12px' }}>
-              <span style={{ color: 'var(--text-muted)' }}>Konteks Toko:</span>
+              <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Toko:' : 'Store:'}</span>
               <strong style={{ color: 'var(--brand-ocean)' }}>{currentOutlet.name}</strong>
               <span className="badge badge-success" style={{ fontSize: '9px' }}>SSoT Kunci</span>
             </div>
@@ -685,7 +658,7 @@ export default function StockRequisitionsPage() {
             onClick={() => fetchRequisitions()}
             className="btn btn-secondary btn-sm"
           >
-            Muat Ulang
+            {locale === 'id' ? 'Muat Ulang' : 'Reload'}
           </button>
         </div>
       </div>
@@ -715,8 +688,8 @@ export default function StockRequisitionsPage() {
             ) : requisitions.length === 0 ? (
               <tr>
                 <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                  <p style={{ fontWeight: 600, color: 'var(--text-main)', marginBottom: '4px' }}>Belum ada dokumen permintaan barang</p>
-                  <p style={{ fontSize: '12px', margin: 0 }}>Klik "+ Buat Permintaan Barang Baru" untuk memulai pengajuan stok toko.</p>
+                  <p style={{ fontWeight: 600, color: 'var(--text-main)', marginBottom: '4px' }}>{locale === 'id' ? 'Belum ada dokumen permintaan barang' : 'No requisitions yet'}</p>
+                  <p style={{ fontSize: '12px', margin: 0 }}>{locale === 'id' ? 'Klik "Buat Permintaan Barang" untuk memulai pengajuan stok toko.' : 'Click "New Requisition" to start a store stock request.'}</p>
                 </td>
               </tr>
             ) : (
@@ -1400,7 +1373,7 @@ export default function StockRequisitionsPage() {
                       color: detailItem.approvedRequesterAt
                         ? 'var(--color-success)'
                         : detailItem.status === 'WAITING_REQUESTER_APPROVAL'
-                        ? '#D97706'
+                        ? 'var(--color-warning-text)'
                         : 'var(--text-muted)',
                       fontWeight: detailItem.approvedRequesterAt || detailItem.status === 'WAITING_REQUESTER_APPROVAL' ? 700 : 500,
                     }}
@@ -1549,7 +1522,7 @@ export default function StockRequisitionsPage() {
                     Daftar Item Permintaan
                   </h3>
                   {detailItem.status === 'WAITING_SENDER_APPROVAL' && (
-                    <span style={{ fontSize: '12px', color: '#D97706', fontWeight: 600 }}>
+                    <span style={{ fontSize: '12px', color: 'var(--color-warning-text)', fontWeight: 600 }}>
                       Kepala Gudang DC dapat menyesuaikan kuantitas yang disetujui (Approved Qty) di bawah ini.
                     </span>
                   )}
@@ -1580,7 +1553,7 @@ export default function StockRequisitionsPage() {
                           </td>
                           <td>
                             {line.variant ? (
-                              <span style={{ fontWeight: 600, color: '#D97706' }}>
+                              <span style={{ fontWeight: 600, color: 'var(--color-warning-text)' }}>
                                 {line.variant.variantName}
                               </span>
                             ) : (
@@ -1774,7 +1747,7 @@ export default function StockRequisitionsPage() {
                   height: '38px',
                   borderRadius: '10px',
                   background: 'var(--color-warning-bg)',
-                  color: '#D97706',
+                  color: 'var(--color-warning-text)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',

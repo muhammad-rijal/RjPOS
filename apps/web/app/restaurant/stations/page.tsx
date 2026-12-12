@@ -113,8 +113,8 @@ function getStationTypeMeta(type: KitchenStationType, locale: string) {
     case 'PRINT':
       return {
         label: isEn ? 'PRINT (Kitchen Thermal Printer)' : 'PRINT (Thermal Printer Dapur)',
-        badgeBg: 'rgba(59, 130, 246, 0.14)',
-        badgeText: '#2563eb',
+        badgeBg: 'var(--color-info-bg)',
+        badgeText: 'var(--brand-ocean)',
         desc: isEn ? 'Only prints order slips to physical printer. Stock deducted upon order sent or payment.' : 'Hanya mencetak slip order ke printer fisik. Pemotongan stok saat kirim order atau saat bayar.',
       };
     case 'KITCHEN_PRINT':
@@ -128,8 +128,8 @@ function getStationTypeMeta(type: KitchenStationType, locale: string) {
     default:
       return {
         label: isEn ? 'KITCHEN (Kitchen KDS Display)' : 'KITCHEN (Layar KDS Dapur)',
-        badgeBg: 'rgba(16, 185, 129, 0.14)',
-        badgeText: '#059669',
+        badgeBg: 'var(--color-success-bg)',
+        badgeText: 'var(--color-success-text)',
         desc: isEn ? 'Cook KDS screen. Raw ingredient deduction locked to Cook start.' : 'Layar KDS koki memasak. Waktu potong stok bahan baku (BoM) terkunci saat koki menekan "Mulai Masak".',
       };
   }
@@ -142,20 +142,20 @@ function getDeductTriggerMeta(trigger: StockDeductTrigger, locale: string) {
       return {
         label: isEn ? 'On Order Sent to Kitchen' : 'Saat Pesanan Dikirim ke Dapur (Send Order)',
         shortLabel: isEn ? 'On Order Sent' : 'Saat Kirim Order',
-        color: '#2563eb',
+        color: 'var(--brand-ocean)',
       };
     case 'ON_PAYMENT':
       return {
         label: isEn ? 'On Full Payment at Cashier' : 'Saat Pembayaran Lunas di Kasir',
         shortLabel: isEn ? 'On Payment' : 'Saat Bayar Lunas',
-        color: '#059669',
+        color: 'var(--color-success-text)',
       };
     case 'ON_START_COOKING':
     default:
       return {
         label: isEn ? 'When Cook Starts Cooking on KDS' : 'Saat Koki Klik "Mulai Masak" di KDS',
         shortLabel: isEn ? 'On Start Cooking' : 'Saat Mulai Masak',
-        color: '#ea580c',
+        color: 'var(--color-warning-text)',
       };
   }
 }
@@ -1150,8 +1150,8 @@ export default function KitchenStationsPage() {
                     fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: '6px',
-                    background: printTableRunnerSlip ? 'rgba(16, 185, 129, 0.12)' : 'rgba(100, 116, 139, 0.12)',
-                    color: printTableRunnerSlip ? '#059669' : 'var(--text-muted)',
+                    background: printTableRunnerSlip ? 'var(--color-success-bg)' : 'rgba(100, 116, 139, 0.12)',
+                    color: printTableRunnerSlip ? 'var(--color-success-text)' : 'var(--text-muted)',
                   }}
                 >
                   {printTableRunnerSlip
@@ -1579,8 +1579,8 @@ export default function KitchenStationsPage() {
                             fontWeight: 700,
                             padding: '2px 8px',
                             borderRadius: '999px',
-                            background: 'rgba(239, 68, 68, 0.12)',
-                            color: '#dc2626',
+                            background: 'var(--color-danger-bg)',
+                            color: 'var(--color-danger-text)',
                           }}
                         >
                           NONAKTIF
@@ -1625,7 +1625,7 @@ export default function KitchenStationsPage() {
                       <div>
                         <strong>{locale === 'id' ? 'Koneksi Printer:' : 'Printer Connection:'}</strong>{' '}
                         {st.printerInterface === 'WEB_USB' ? (
-                          <span style={{ fontWeight: 600, color: '#2563eb' }}>
+                          <span style={{ fontWeight: 600, color: 'var(--brand-ocean)' }}>
                             WebUSB: {st.printerDeviceName || 'USB Thermal'}
                           </span>
                         ) : st.printerInterface === 'WEB_BLUETOOTH' ? (
@@ -1671,8 +1671,8 @@ export default function KitchenStationsPage() {
                           style={{
                             padding: '8px 10px',
                             borderRadius: '8px',
-                            background: 'rgba(16, 185, 129, 0.1)',
-                            color: '#059669',
+                            background: 'var(--color-success-bg)',
+                            color: 'var(--color-success-text)',
                             fontSize: '12px',
                             fontWeight: 700,
                           }}
@@ -1688,7 +1688,7 @@ export default function KitchenStationsPage() {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
                           {st.includedCategoryIds.length > 0 && (
                             <div>
-                              <span style={{ fontWeight: 700, color: '#059669' }}>{locale === 'id' ? 'Kategori Masuk: ' : 'Included Categories: '}</span>
+                              <span style={{ fontWeight: 700, color: 'var(--color-success-text)' }}>{locale === 'id' ? 'Kategori Masuk: ' : 'Included Categories: '}</span>
                               {st.includedCategoryIds
                                 .map((id) => categoryNameMap.get(id) || id)
                                 .join(', ')}
@@ -1696,7 +1696,7 @@ export default function KitchenStationsPage() {
                           )}
                           {st.includedProductIds.length > 0 && (
                             <div>
-                              <span style={{ fontWeight: 700, color: '#2563eb' }}>{locale === 'id' ? 'Produk Spesifik: ' : 'Specific Products: '}</span>
+                              <span style={{ fontWeight: 700, color: 'var(--brand-ocean)' }}>{locale === 'id' ? 'Produk Spesifik: ' : 'Specific Products: '}</span>
                               {st.includedProductIds
                                 .map((id) => productNameMap.get(id) || id)
                                 .join(', ')}
@@ -1704,7 +1704,7 @@ export default function KitchenStationsPage() {
                           )}
                           {st.excludedCategoryIds.length > 0 && (
                             <div>
-                              <span style={{ fontWeight: 700, color: '#d97706' }}>{locale === 'id' ? 'Kecuali Kategori: ' : 'Excluded Categories: '}</span>
+                              <span style={{ fontWeight: 700, color: 'var(--color-warning-text)' }}>{locale === 'id' ? 'Kecuali Kategori: ' : 'Excluded Categories: '}</span>
                               {st.excludedCategoryIds
                                 .map((id) => categoryNameMap.get(id) || id)
                                 .join(', ')}
@@ -1712,7 +1712,7 @@ export default function KitchenStationsPage() {
                           )}
                           {st.excludedProductIds.length > 0 && (
                             <div>
-                              <span style={{ fontWeight: 700, color: '#dc2626' }}>{locale === 'id' ? 'Kecuali Produk: ' : 'Excluded Products: '}</span>
+                              <span style={{ fontWeight: 700, color: 'var(--color-danger-text)' }}>{locale === 'id' ? 'Kecuali Produk: ' : 'Excluded Products: '}</span>
                               {st.excludedProductIds
                                 .map((id) => productNameMap.get(id) || id)
                                 .join(', ')}
@@ -1878,8 +1878,8 @@ export default function KitchenStationsPage() {
                                   fontWeight: 700,
                                   padding: '4px 8px',
                                   borderRadius: '6px',
-                                  background: 'rgba(245, 158, 11, 0.15)',
-                                  color: '#d97706',
+                                  background: 'var(--color-warning-bg)',
+                                  color: 'var(--color-warning-text)',
                                 }}
                               >
                                 Tidak Masuk ke Stasiun Dapur Mana Pun
@@ -1892,12 +1892,12 @@ export default function KitchenStationsPage() {
                                     style={{
                                       padding: '4px 10px',
                                       borderRadius: '8px',
-                                      background: 'rgba(16, 185, 129, 0.12)',
+                                      background: 'var(--color-success-bg)',
                                       border: '1px solid rgba(16, 185, 129, 0.3)',
                                       fontSize: '11px',
                                     }}
                                   >
-                                    <strong style={{ color: '#059669' }}>
+                                    <strong style={{ color: 'var(--color-success-text)' }}>
                                       [{ms.code}] {ms.name}
                                     </strong>{' '}
                                     <span style={{ color: 'var(--text-muted)' }}>
@@ -2052,7 +2052,7 @@ export default function KitchenStationsPage() {
                       <select className="form-input" value="ON_START_COOKING" disabled style={{ opacity: 0.85, background: 'var(--bg-subtle)' }}>
                         <option value="ON_START_COOKING">{locale === 'id' ? 'Saat Mulai Memasak di KDS (ON_START_COOKING)' : 'On Start Cooking in KDS (ON_START_COOKING)'}</option>
                       </select>
-                      <div style={{ fontSize: '11px', color: '#ea580c', fontWeight: 600, marginTop: '4px' }}>
+                      <div style={{ fontSize: '11px', color: 'var(--color-warning-text)', fontWeight: 600, marginTop: '4px' }}>
                         {locale === 'id' ? 'Terkunci: Stasiun KITCHEN selalu memotong stok bahan saat koki klik "Mulai Masak".' : 'Locked: KITCHEN station always deducts ingredients when cook clicks "Start Cooking".'}
                       </div>
                     </div>
@@ -2260,14 +2260,14 @@ export default function KitchenStationsPage() {
                     style={{
                       padding: '12px',
                       borderRadius: '8px',
-                      background: 'rgba(59, 130, 246, 0.06)',
+                      background: 'var(--color-info-bg)',
                       border: '1px solid rgba(59, 130, 246, 0.2)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '8px',
                     }}
                   >
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#2563eb' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                       {locale === 'id' ? 'Konfigurasi IP Printer Thermal LAN / WiFi' : 'LAN / WiFi Thermal Printer IP Configuration'}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '8px' }}>
@@ -2354,7 +2354,7 @@ export default function KitchenStationsPage() {
                     style={{
                       padding: '12px',
                       borderRadius: '8px',
-                      background: 'rgba(59, 130, 246, 0.06)',
+                      background: 'var(--color-info-bg)',
                       border: '1px solid rgba(59, 130, 246, 0.2)',
                       display: 'flex',
                       flexDirection: 'column',
@@ -2362,7 +2362,7 @@ export default function KitchenStationsPage() {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: 700, color: '#2563eb' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                         {locale === 'id' ? 'Koneksi WebUSB Langsung (Kabel USB)' : 'Direct WebUSB Connection (USB Cable)'}
                       </div>
                       <button
@@ -2562,7 +2562,7 @@ export default function KitchenStationsPage() {
                 {/* Included & Excluded Categories */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                   <div>
-                    <label className="form-label" style={{ color: '#059669' }}>
+                    <label className="form-label" style={{ color: 'var(--color-success-text)' }}>
                       {locale === 'id' ? `Kategori Menu yang Masuk (${form.includedCategoryIds.length})` : `Included Categories (${form.includedCategoryIds.length})`}
                     </label>
                     <div
@@ -2603,9 +2603,9 @@ export default function KitchenStationsPage() {
                                 ? '1px solid #10b981'
                                 : '1px solid var(--border-subtle)',
                               background: selected
-                                ? 'rgba(16, 185, 129, 0.16)'
+                                ? 'var(--color-success-bg)'
                                 : 'transparent',
-                              color: selected ? '#059669' : 'var(--text-main)',
+                              color: selected ? 'var(--color-success-text)' : 'var(--text-main)',
                             }}
                           >
                             {selected ? '✓ ' : '+ '}
@@ -2617,7 +2617,7 @@ export default function KitchenStationsPage() {
                   </div>
 
                   <div>
-                    <label className="form-label" style={{ color: '#d97706' }}>
+                    <label className="form-label" style={{ color: 'var(--color-warning-text)' }}>
                       {locale === 'id' ? `Pengecualian Kategori (${form.excludedCategoryIds.length})` : `Excluded Categories (${form.excludedCategoryIds.length})`}
                     </label>
                     <div
@@ -2658,9 +2658,9 @@ export default function KitchenStationsPage() {
                                 ? '1px solid #f59e0b'
                                 : '1px solid var(--border-subtle)',
                               background: selected
-                                ? 'rgba(245, 158, 11, 0.16)'
+                                ? 'var(--color-warning-bg)'
                                 : 'transparent',
-                              color: selected ? '#d97706' : 'var(--text-main)',
+                              color: selected ? 'var(--color-warning-text)' : 'var(--text-main)',
                             }}
                           >
                             {selected ? '✕ ' : '+ '}
@@ -2685,7 +2685,7 @@ export default function KitchenStationsPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                   <div>
-                    <label className="form-label" style={{ color: '#2563eb' }}>
+                    <label className="form-label" style={{ color: 'var(--brand-ocean)' }}>
                       {locale === 'id' ? `Produk Spesifik Masuk (${form.includedProductIds.length})` : `Specific Included Products (${form.includedProductIds.length})`}
                     </label>
                     <div
@@ -2726,9 +2726,9 @@ export default function KitchenStationsPage() {
                                 ? '1px solid #3b82f6'
                                 : '1px solid var(--border-subtle)',
                               background: selected
-                                ? 'rgba(59, 130, 246, 0.16)'
+                                ? 'var(--color-info-bg)'
                                 : 'transparent',
-                              color: selected ? '#2563eb' : 'var(--text-main)',
+                              color: selected ? 'var(--brand-ocean)' : 'var(--text-main)',
                             }}
                           >
                             {selected ? '✓ ' : '+ '}
@@ -2740,7 +2740,7 @@ export default function KitchenStationsPage() {
                   </div>
 
                   <div>
-                    <label className="form-label" style={{ color: '#dc2626' }}>
+                    <label className="form-label" style={{ color: 'var(--color-danger-text)' }}>
                       {locale === 'id' ? `Pengecualian Produk Spesifik (${form.excludedProductIds.length})` : `Excluded Specific Products (${form.excludedProductIds.length})`}
                     </label>
                     <div
@@ -2781,9 +2781,9 @@ export default function KitchenStationsPage() {
                                 ? '1px solid #ef4444'
                                 : '1px solid var(--border-subtle)',
                               background: selected
-                                ? 'rgba(239, 68, 68, 0.16)'
+                                ? 'var(--color-danger-bg)'
                                 : 'transparent',
-                              color: selected ? '#dc2626' : 'var(--text-main)',
+                              color: selected ? 'var(--color-danger-text)' : 'var(--text-main)',
                             }}
                           >
                             {selected ? '' : '+ '}
@@ -2922,7 +2922,7 @@ export default function KitchenStationsPage() {
                   <div style={{ fontWeight: 700, fontSize: '15px', letterSpacing: '0.5px' }}>
                     [ STASIUN: {(sampleStationTicketModal.station.name || 'SAMPLE').toUpperCase()} ]
                   </div>
-                  <div style={{ fontSize: '9px', color: '#475569', marginTop: '2px' }}>
+                  <div style={{ fontSize: '9px', color: 'var(--text-muted)', marginTop: '2px' }}>
                     *** UJI COBA TIKET DAPUR ***
                   </div>
                 </div>
@@ -2965,7 +2965,7 @@ export default function KitchenStationsPage() {
                     <div style={{ fontSize: '13px', fontWeight: 700 }}>
                       1x Product Sample A (Goreng)
                     </div>
-                    <div style={{ fontSize: '9.5px', color: '#334155', paddingLeft: '8px' }}>
+                    <div style={{ fontSize: '9.5px', color: 'var(--text-main)', paddingLeft: '8px' }}>
                       * Catatan: Sample Pedas Level XX
                     </div>
                   </div>
@@ -2974,7 +2974,7 @@ export default function KitchenStationsPage() {
                     <div style={{ fontSize: '13px', fontWeight: 700 }}>
                       2x Kit Sample B (Rebus)
                     </div>
-                    <div style={{ fontSize: '9.5px', color: '#334155', paddingLeft: '8px' }}>
+                    <div style={{ fontSize: '9.5px', color: 'var(--text-main)', paddingLeft: '8px' }}>
                       * Catatan: Sample Tanpa Bawang
                     </div>
                   </div>
@@ -2985,7 +2985,7 @@ export default function KitchenStationsPage() {
                 {/* Footer */}
                 <div style={{ textAlign: 'center', marginTop: '6px', fontSize: '9px' }}>
                   <div style={{ fontWeight: 700 }}>*** TIKET DAPUR SAMPLE BERHASIL ***</div>
-                  <div style={{ color: '#64748b' }}>KDS & Printer Stasiun Terintegrasi Normal</div>
+                  <div style={{ color: 'var(--text-muted)' }}>KDS & Printer Stasiun Terintegrasi Normal</div>
                 </div>
               </div>
             </div>

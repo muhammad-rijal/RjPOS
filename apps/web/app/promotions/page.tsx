@@ -736,12 +736,12 @@ export default function PromotionsPage() {
                             </span>
                           ) : null}
                           {p.restaurantOrderType === 'DINE_IN' && (
-                            <span className="badge badge-neutral" style={{ fontSize: '10px', color: '#2563eb' }}>
+                            <span className="badge badge-neutral" style={{ fontSize: '10px', color: 'var(--brand-ocean)' }}>
                               Resto Dine-In
                             </span>
                           )}
                           {p.restaurantOrderType === 'TAKE_AWAY' && (
-                            <span className="badge badge-neutral" style={{ fontSize: '10px', color: '#ea580c' }}>
+                            <span className="badge badge-neutral" style={{ fontSize: '10px', color: 'var(--color-warning-text)' }}>
                               Resto Take-Away
                             </span>
                           )}

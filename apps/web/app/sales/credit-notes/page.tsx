@@ -9,6 +9,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
+import { StatCard } from '@/components/common/StatCard';
 
 interface CreditNoteItem {
   id: string;
@@ -415,7 +416,7 @@ export default function SalesCreditNotesPage() {
             zIndex: 999999,
             padding: '12px 20px',
             borderRadius: '8px',
-            background: toastMsg.type === 'success' ? '#10B981' : '#EF4444',
+            background: toastMsg.type === 'success' ? 'var(--color-success)' : 'var(--color-danger)',
             color: '#FFFFFF',
             fontWeight: 600,
             boxShadow: '0 4px 14px rgba(0,0,0,0.2)',
@@ -541,45 +542,41 @@ export default function SalesCreditNotesPage() {
 
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'Total Saldo Kredit Diterbitkan' : 'Total Issued Credit'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--text-main)' }}>{fmtCurrency(totalIssuedAmount)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {creditNotes.length} {locale === 'id' ? 'total nota diterbitkan' : 'total credit notes'}
-          </div>
-        </div>
+        <StatCard
+          label={<>{locale === 'id' ? 'Total Saldo Kredit Diterbitkan' : 'Total Issued Credit'}</>}
+          value={<>{fmtCurrency(totalIssuedAmount)}</>}
+          hint={<>{creditNotes.length} {locale === 'id' ? 'total nota diterbitkan' : 'total credit notes'}</>}
+        />
 
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'Auto Kasir POS (Retur Ritel)' : 'POS Retail Returns'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-warning, #D97706)' }}>{fmtCurrency(posRefundAmount)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {locale === 'id' ? 'Otomatis dari modul Kasir POS' : 'Auto-generated from POS'}
-          </div>
-        </div>
+        <StatCard
 
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'Faktur TOP (Piutang AR)' : 'TOP Invoices'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>{fmtCurrency(topRefundAmount)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {locale === 'id' ? 'Potongan faktur kredit pelanggan' : 'B2B credit invoice deductions'}
-          </div>
-        </div>
+          label={<>{locale === 'id' ? 'Auto Kasir POS (Retur Ritel)' : 'POS Retail Returns'}</>}
 
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'Sisa Saldo Kredit Tersedia' : 'Available Unapplied Credit'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-success, #10B981)' }}>{fmtCurrency(totalRemainingCredit)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {locale === 'id' ? 'Siap diaplikasikan ke faktur' : 'Ready to apply towards debts'}
-          </div>
-        </div>
+          value={<>{fmtCurrency(posRefundAmount)}</>}
+
+          hint={<>{locale === 'id' ? 'Otomatis dari modul Kasir POS' : 'Auto-generated from POS'}</>}
+
+        />
+
+        <StatCard
+
+          label={<>{locale === 'id' ? 'Faktur TOP (Piutang AR)' : 'TOP Invoices'}</>}
+
+          value={<>{fmtCurrency(topRefundAmount)}</>}
+
+          hint={<>{locale === 'id' ? 'Potongan faktur kredit pelanggan' : 'B2B credit invoice deductions'}</>}
+
+        />
+
+        <StatCard
+
+          label={<>{locale === 'id' ? 'Sisa Saldo Kredit Tersedia' : 'Available Unapplied Credit'}</>}
+
+          value={<>{fmtCurrency(totalRemainingCredit)}</>}
+
+          hint={<>{locale === 'id' ? 'Siap diaplikasikan ke faktur' : 'Ready to apply towards debts'}</>}
+
+        />
       </div>
 
       {/* Filter Bar */}
@@ -965,7 +962,7 @@ export default function SalesCreditNotesPage() {
                     {selectedInvoiceObj ? (
                       <div
                         style={{
-                          background: 'rgba(37, 141, 203, 0.08)',
+                          background: 'var(--color-info-bg)',
                           border: '1px solid var(--brand-ocean)',
                           borderRadius: 'var(--radius-md)',
                           padding: '12px 16px',
@@ -1625,7 +1622,7 @@ export default function SalesCreditNotesPage() {
                   <div>
                     <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>Pilih Faktur Penjualan Terbuka (AR) *</label>
                     {openInvoices.length === 0 ? (
-                      <div style={{ color: 'var(--color-danger)', fontSize: '13px', padding: '10px', background: 'rgba(239, 68, 68, 0.08)', borderRadius: 'var(--radius-md)' }}>
+                      <div style={{ color: 'var(--color-danger)', fontSize: '13px', padding: '10px', background: 'var(--color-danger-bg)', borderRadius: 'var(--radius-md)' }}>
                         Pelanggan ini tidak memiliki faktur tagihan terbuka di outlet saat ini.
                       </div>
                     ) : (

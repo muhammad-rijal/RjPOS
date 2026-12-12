@@ -527,7 +527,7 @@ function OutletSwitcherPopover({
                 fontSize: '10px',
                 padding: '1px 6px',
                 borderRadius: '4px',
-                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                backgroundColor: 'var(--color-success-bg)',
                 color: 'var(--color-success)',
                 fontWeight: 700,
               }}

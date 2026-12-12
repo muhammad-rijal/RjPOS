@@ -10,6 +10,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
+import { StatCard } from '@/components/common/StatCard';
 
 type TableReservationStatus = 'PENDING' | 'CONFIRMED' | 'SEATED' | 'CANCELLED' | 'NO_SHOW';
 
@@ -75,26 +76,26 @@ const STATUS_META: Record<
 > = {
   PENDING: {
     label: 'Menunggu Konfirmasi',
-    bg: 'rgba(245, 158, 11, 0.15)',
-    text: '#d97706',
+    bg: 'var(--color-warning-bg)',
+    text: 'var(--color-warning-text)',
     icon: '⏳',
   },
   CONFIRMED: {
     label: 'Dikonfirmasi',
-    bg: 'rgba(59, 130, 246, 0.15)',
-    text: '#2563eb',
+    bg: 'var(--color-info-bg)',
+    text: 'var(--brand-ocean)',
     icon: '📅',
   },
   SEATED: {
     label: 'Hadir / Duduk',
-    bg: 'rgba(16, 185, 129, 0.15)',
-    text: '#059669',
+    bg: 'var(--color-success-bg)',
+    text: 'var(--color-success-text)',
     icon: '🍽️',
   },
   CANCELLED: {
     label: 'Dibatalkan',
-    bg: 'rgba(239, 68, 68, 0.14)',
-    text: '#dc2626',
+    bg: 'var(--color-danger-bg)',
+    text: 'var(--color-danger-text)',
     icon: '✕',
   },
   NO_SHOW: {
@@ -415,8 +416,8 @@ export default function RestaurantReservationsPage() {
                 fontWeight: 700,
                 padding: '3px 8px',
                 borderRadius: '999px',
-                background: 'rgba(59, 130, 246, 0.15)',
-                color: '#2563eb',
+                background: 'var(--color-info-bg)',
+                color: 'var(--brand-ocean)',
               }}
             >
               F&B Restaurant Mode
@@ -474,50 +475,32 @@ export default function RestaurantReservationsPage() {
           gap: '12px',
         }}
       >
-        <div className="card" style={{ padding: '14px 16px' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-            {locale === 'id' ? 'TOTAL RESERVASI' : 'TOTAL RESERVATIONS'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 700, marginTop: '4px', color: 'var(--text-main)' }}>
-            {kpi.total}
-          </div>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'TOTAL RESERVASI' : 'TOTAL RESERVATIONS'}
+          value={kpi.total}
+        />
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #2563eb' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#2563eb' }}>
-            {locale === 'id' ? 'DIKONFIRMASI (CONFIRMED)' : 'CONFIRMED'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 700, marginTop: '4px', color: '#2563eb' }}>
-            {kpi.confirmed}
-          </div>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'DIKONFIRMASI (CONFIRMED)' : 'CONFIRMED'}
+          value={kpi.confirmed}
+        />
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #10b981' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#059669' }}>
-            {locale === 'id' ? 'HADIR / SEATED' : 'SEATED'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 700, marginTop: '4px', color: '#059669' }}>
-            {kpi.seated}
-          </div>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'HADIR / SEATED' : 'SEATED'}
+          value={kpi.seated}
+          tone="success"
+        />
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #f59e0b' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#d97706' }}>
-            {locale === 'id' ? 'MENUNGGU (PENDING)' : 'PENDING'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 700, marginTop: '4px', color: '#d97706' }}>
-            {kpi.pending}
-          </div>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'MENUNGGU (PENDING)' : 'PENDING'}
+          value={kpi.pending}
+          tone="warning"
+        />
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #6b7280' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#4b5563' }}>
-            ✕ {locale === 'id' ? 'BATAL / NO-SHOW' : 'CANCELLED / NO-SHOW'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 700, marginTop: '4px', color: '#4b5563' }}>
-            {kpi.cancelledOrNoShow}
-          </div>
-        </div>
+        <StatCard
+          label={<>{locale === 'id' ? 'BATAL / NO-SHOW' : 'CANCELLED / NO-SHOW'}</>}
+          value={kpi.cancelledOrNoShow}
+        />
       </div>
 
       {/* Filter Toolbar */}
@@ -564,7 +547,7 @@ export default function RestaurantReservationsPage() {
             <option value="CONFIRMED">{locale === 'id' ? 'Dikonfirmasi' : 'Confirmed'}</option>
             <option value="SEATED">{locale === 'id' ? 'Hadir / Duduk' : 'Seated'}</option>
             <option value="PENDING">{locale === 'id' ? 'Menunggu' : 'Pending'}</option>
-            <option value="CANCELLED">{locale === 'id' ? '✕ Dibatalkan' : '✕ Cancelled'}</option>
+            <option value="CANCELLED">{locale === 'id' ? 'Dibatalkan' : 'Cancelled'}</option>
             <option value="NO_SHOW">{locale === 'id' ? 'No Show' : 'No Show'}</option>
           </select>
 
@@ -663,7 +646,7 @@ export default function RestaurantReservationsPage() {
                                 fontWeight: 700,
                                 padding: '2px 6px',
                                 borderRadius: '4px',
-                                background: 'rgba(37, 141, 203, 0.12)',
+                                background: 'var(--color-info-bg)',
                                 color: 'var(--brand-ocean)',
                               }}
                             >
@@ -689,8 +672,8 @@ export default function RestaurantReservationsPage() {
                                 fontWeight: 700,
                                 padding: '1px 6px',
                                 borderRadius: '4px',
-                                background: 'rgba(245, 158, 11, 0.15)',
-                                color: '#d97706',
+                                background: 'var(--color-warning-bg)',
+                                color: 'var(--color-warning-text)',
                                 border: '1px solid rgba(245, 158, 11, 0.35)',
                               }}
                               title={rsv.customer?.name ? `Member: ${rsv.customer.name}` : 'Member Terdaftar'}
@@ -720,7 +703,7 @@ export default function RestaurantReservationsPage() {
                           <div
                             style={{
                               fontSize: '11px',
-                              color: '#d97706',
+                              color: 'var(--color-warning-text)',
                               marginTop: '2px',
                               fontStyle: 'italic',
                             }}
@@ -744,8 +727,8 @@ export default function RestaurantReservationsPage() {
                                 fontWeight: 700,
                                 padding: '1px 6px',
                                 borderRadius: '4px',
-                                background: rsv.depositPaid ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.14)',
-                                color: rsv.depositPaid ? '#059669' : '#dc2626',
+                                background: rsv.depositPaid ? 'var(--color-success-bg)' : 'var(--color-danger-bg)',
+                                color: rsv.depositPaid ? 'var(--color-success-text)' : 'var(--color-danger-text)',
                               }}
                             >
                               {rsv.depositPaid
@@ -771,7 +754,7 @@ export default function RestaurantReservationsPage() {
                             gap: '4px',
                           }}
                         >
-                          {meta.icon} {meta.label}
+                          {meta.label}
                         </span>
                       </td>
                       <td style={{ textAlign: 'center' }}>
@@ -811,7 +794,7 @@ export default function RestaurantReservationsPage() {
                                       }),
                                   },
                                   {
-                                    label: '✕ Batalkan Reservasi',
+                                    label: locale === 'id' ? 'Batalkan Reservasi' : 'Cancel Reservation',
                                     danger: true,
                                     onClick: () =>
                                       setConfirmStatus({
@@ -892,7 +875,7 @@ export default function RestaurantReservationsPage() {
                       padding: '10px 14px',
                       borderRadius: '8px',
                       border: form.customerType === 'NON_MEMBER' ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                      background: form.customerType === 'NON_MEMBER' ? 'rgba(37, 141, 203, 0.12)' : 'var(--bg-canvas)',
+                      background: form.customerType === 'NON_MEMBER' ? 'var(--color-info-bg)' : 'var(--bg-canvas)',
                       color: form.customerType === 'NON_MEMBER' ? 'var(--brand-ocean)' : 'var(--text-main)',
                       fontWeight: form.customerType === 'NON_MEMBER' ? 800 : 600,
                       cursor: 'pointer',
@@ -919,8 +902,8 @@ export default function RestaurantReservationsPage() {
                       padding: '10px 14px',
                       borderRadius: '8px',
                       border: form.customerType === 'MEMBER' ? '2px solid #f59e0b' : '1px solid var(--border-subtle)',
-                      background: form.customerType === 'MEMBER' ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-canvas)',
-                      color: form.customerType === 'MEMBER' ? '#d97706' : 'var(--text-main)',
+                      background: form.customerType === 'MEMBER' ? 'var(--color-warning-bg)' : 'var(--bg-canvas)',
+                      color: form.customerType === 'MEMBER' ? 'var(--color-warning-text)' : 'var(--text-main)',
                       fontWeight: form.customerType === 'MEMBER' ? 800 : 600,
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
@@ -946,7 +929,7 @@ export default function RestaurantReservationsPage() {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <label style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: '#d97706' }}>
+                    <label style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: 'var(--color-warning-text)' }}>
                       {locale === 'id' ? 'Pilih Akun Member dari Database Master' : 'Select Registered Member'}
                     </label>
                     {form.customerId && (
@@ -1012,7 +995,7 @@ export default function RestaurantReservationsPage() {
                           display: 'flex',
                           alignItems: 'center',
                           gap: '10px',
-                          background: 'rgba(245, 158, 11, 0.08)',
+                          background: 'var(--color-warning-bg)',
                           padding: '8px 12px',
                           borderRadius: '6px',
                           border: '1px dashed #f59e0b',
@@ -1023,7 +1006,7 @@ export default function RestaurantReservationsPage() {
                           <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                             {selectedMember.name}{' '}
                             {selectedMember.memberLevel && (
-                              <span style={{ fontSize: '10.5px', color: '#d97706', fontWeight: 700 }}>
+                              <span style={{ fontSize: '10.5px', color: 'var(--color-warning-text)', fontWeight: 700 }}>
                                 ({selectedMember.memberLevel.name})
                               </span>
                             )}
@@ -1225,7 +1208,7 @@ export default function RestaurantReservationsPage() {
               style={{
                 padding: '12px',
                 borderRadius: '8px',
-                background: 'rgba(37, 141, 203, 0.08)',
+                background: 'var(--color-info-bg)',
                 border: '1px solid rgba(37, 141, 203, 0.25)',
               }}
             >
@@ -1238,8 +1221,8 @@ export default function RestaurantReservationsPage() {
                       fontWeight: 700,
                       padding: '1px 6px',
                       borderRadius: '4px',
-                      background: 'rgba(245, 158, 11, 0.15)',
-                      color: '#d97706',
+                      background: 'var(--color-warning-bg)',
+                      color: 'var(--color-warning-text)',
                       border: '1px solid rgba(245, 158, 11, 0.35)',
                     }}
                   >
@@ -1253,7 +1236,7 @@ export default function RestaurantReservationsPage() {
                 {checkInModal.item?.customerPhone}
               </div>
               {checkInModal.item?.specialRequests && (
-                <div style={{ fontSize: '12px', color: '#d97706', marginTop: '6px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--color-warning-text)', marginTop: '6px' }}>
                   {locale === 'id' ? 'Catatan Tamu:' : 'Guest Note:'} &quot;{checkInModal.item.specialRequests}&quot;
                 </div>
               )}

@@ -550,12 +550,12 @@ export default function BillOfMaterialsPage() {
 
                   <td>
                     {bom.bomType === 'KIT' ? (
-                      <span className="badge" style={{ backgroundColor: 'rgba(16, 185, 129, 0.14)', color: '#059669', fontWeight: 700 }}>
+                      <span className="badge" style={{ backgroundColor: 'var(--color-success-bg)', color: 'var(--color-success-text)', fontWeight: 700 }}>
                         KiT (Phantom / Masak Langsung)
                       </span>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
-                        <span className="badge" style={{ backgroundColor: 'rgba(245, 158, 11, 0.16)', color: '#B45309', fontWeight: 700 }}>
+                        <span className="badge" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', fontWeight: 700 }}>
                           Manufacture (Produksi WIP)
                         </span>
                         {bom.expenseOnCompletion && (
@@ -671,7 +671,7 @@ export default function BillOfMaterialsPage() {
                         className="btn btn-ghost btn-sm"
                         style={{ fontSize: '12px', padding: '4px 8px', color: 'var(--color-danger)' }}
                       >
-                        🗑️
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                       </button>
                     </div>
                   </td>
@@ -727,7 +727,7 @@ export default function BillOfMaterialsPage() {
 
           <form onSubmit={handleSaveBom} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {formError && (
-              <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#FEE2E2', color: '#991B1B', fontSize: '13px', fontWeight: 600 }}>
+              <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'var(--color-danger-bg)', color: 'var(--color-danger-text)', fontSize: '13px', fontWeight: 600 }}>
                 {formError}
               </div>
             )}
@@ -775,7 +775,7 @@ export default function BillOfMaterialsPage() {
                       textAlign: 'left',
                       cursor: 'pointer',
                       border: active ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                      backgroundColor: active ? 'rgba(37, 141, 203, 0.1)' : 'var(--bg-subtle)',
+                      backgroundColor: active ? 'var(--color-info-bg)' : 'var(--bg-subtle)',
                     }}
                   >
                     <div style={{ fontWeight: 700, fontSize: '13px', color: active ? 'var(--brand-ocean)' : 'var(--text-main)' }}>
@@ -851,7 +851,7 @@ export default function BillOfMaterialsPage() {
                 </div>
               </div>
             ) : (
-              <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: 'rgba(245, 158, 11, 0.06)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+              <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: 'var(--color-warning-bg)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', marginBottom: formData.expenseOnCompletion ? 0 : '12px' }}>
                   <input
                     type="checkbox"
@@ -860,7 +860,7 @@ export default function BillOfMaterialsPage() {
                     style={{ width: '16px', height: '16px' }}
                   />
                   <div>
-                    <strong style={{ fontSize: '13px', color: '#B45309' }}>
+                    <strong style={{ fontSize: '13px', color: 'var(--color-warning-text)' }}>
                       Habis Pakai di Meja / Direct-to-Floor Expense (Contoh: Sambal Meja / Acar Gratis)
                     </strong>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>

@@ -338,7 +338,7 @@ export default function BrandsPage() {
             )}
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Kode Brand' : 'Brand Code'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Kode Brand' : 'Brand Code'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
@@ -355,7 +355,7 @@ export default function BrandsPage() {
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Nama Brand / Merek' : 'Brand Name'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Nama Brand / Merek' : 'Brand Name'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"

@@ -9,6 +9,7 @@ import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Pagination } from '@/components/common/Pagination';
 import { useToast } from '@/lib/toast-context';
 import { exportReportToExcel, exportReportToCsv } from '@/lib/report-export';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 
 interface ProductLotDetail {
@@ -704,49 +705,31 @@ export default function StockOverviewPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="kpi-grid">
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>{locale === 'id' ? 'TOTAL STOK FISIK (ON-HAND)' : 'TOTAL ON-HAND STOCK'}</span>
-            <span>📦</span>
-          </div>
-          <div className="kpi-value">{totalOnHand.toLocaleString(currencyLocale)}</div>
-          <div className="kpi-subtext">{locale === 'id' ? `${stockList.length} SKU terdaftar` : `${stockList.length} SKUs registered`}</div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>{locale === 'id' ? 'TOTAL LOT / BATCH AKTIF' : 'ACTIVE LOTS / BATCHES'}</span>
-            <span>🏷️</span>
-          </div>
-          <div className="kpi-value" style={{ color: 'var(--brand-ocean)' }}>{totalLotsCount.toLocaleString(currencyLocale)}</div>
-          <div className="kpi-subtext">{locale === 'id' ? 'Jumlah lot fisik di gudang' : 'Physical lots in warehouses'}</div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>{locale === 'id' ? 'HAMPIR / SUDAH EXPIRED' : 'EXPIRING / EXPIRED'}</span>
-            <span>⚠️</span>
-          </div>
-          <div className="kpi-value" style={{ color: (totalExpiringSoonCount + totalExpiredCount) > 0 ? 'var(--color-danger)' : 'var(--color-success)' }}>
-            {totalExpiringSoonCount + totalExpiredCount}
-          </div>
-          <div className="kpi-subtext">
-            {totalExpiredCount > 0 ? `${totalExpiredCount} expired, ${totalExpiringSoonCount} < 30 hari` : `${totalExpiringSoonCount} lot mendekati kadaluarsa`}
-          </div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-label">
-            <span>{locale === 'id' ? 'TOTAL VALUASI STOK (HPP)' : 'TOTAL VALUATION (COGS)'}</span>
-            <span>💰</span>
-          </div>
-          <div className="kpi-value" style={{ color: 'var(--brand-ocean)' }}>
-            Rp {Math.round(totalValuation).toLocaleString(currencyLocale)}
-          </div>
-          <div className="kpi-subtext">{locale === 'id' ? 'Berdasarkan Moving Average Cost' : 'Based on Moving Average Cost'}</div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard
+          label={locale === 'id' ? 'Total Stok Fisik' : 'Total On-Hand Stock'}
+          value={totalOnHand.toLocaleString(currencyLocale)}
+          hint={locale === 'id' ? `${stockList.length} SKU terdaftar` : `${stockList.length} SKUs registered`}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Lot / Batch Aktif' : 'Active Lots / Batches'}
+          value={totalLotsCount.toLocaleString(currencyLocale)}
+          hint={locale === 'id' ? 'Jumlah lot fisik di gudang' : 'Physical lots in warehouses'}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Hampir / Sudah Kedaluwarsa' : 'Expiring / Expired'}
+          value={totalExpiringSoonCount + totalExpiredCount}
+          tone={totalExpiredCount > 0 ? 'danger' : totalExpiringSoonCount > 0 ? 'warning' : 'neutral'}
+          hint={locale === 'id'
+            ? `${totalExpiredCount} kedaluwarsa · ${totalExpiringSoonCount} < 30 hari`
+            : `${totalExpiredCount} expired · ${totalExpiringSoonCount} < 30 days`}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Valuasi Stok (HPP)' : 'Stock Valuation (COGS)'}
+          value={`Rp ${Math.round(totalValuation).toLocaleString(currencyLocale)}`}
+          hint={locale === 'id' ? 'Berdasarkan Moving Average Cost' : 'Based on Moving Average Cost'}
+        />
+      </StatGrid>
 
       {/* View Switcher & Filter Bar */}
       <div className="card" style={{ padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
@@ -762,7 +745,7 @@ export default function StockOverviewPage() {
               className={`btn btn-sm ${viewMode === 'BY_ITEM' ? 'btn-primary' : 'btn-ghost'}`}
               style={{ padding: '6px 14px', fontSize: '13px', fontWeight: 600 }}
             >
-              Tampilan per Produk (View Items)
+              {locale === 'id' ? 'Per Produk' : 'By Product'}
             </button>
             <button
               type="button"
@@ -773,14 +756,14 @@ export default function StockOverviewPage() {
               className={`btn btn-sm ${viewMode === 'BY_LOT' ? 'btn-primary' : 'btn-ghost'}`}
               style={{ padding: '6px 14px', fontSize: '13px', fontWeight: 600 }}
             >
-              Tampilan per Lot & Expired (View Lots & Expired)
+              {locale === 'id' ? 'Per Lot & Kedaluwarsa' : 'By Lot & Expiry'}
             </button>
           </div>
 
           <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
             {viewMode === 'BY_ITEM'
-              ? `Menampilkan ${stockList.length} produk master`
-              : `Menampilkan ${filteredFlatLotRows.length} baris lot & item`}
+              ? (locale === 'id' ? `Menampilkan ${stockList.length} produk` : `Showing ${stockList.length} products`)
+              : (locale === 'id' ? `Menampilkan ${filteredFlatLotRows.length} baris lot` : `Showing ${filteredFlatLotRows.length} lot rows`)}
           </div>
         </div>
 
@@ -868,7 +851,7 @@ export default function StockOverviewPage() {
                 fontSize: '12.5px',
                 fontWeight: 600,
                 color: showZeroStockLots ? 'var(--brand-ocean)' : 'var(--text-muted)',
-                background: showZeroStockLots ? 'rgba(37, 141, 203, 0.08)' : 'var(--bg-canvas)',
+                background: showZeroStockLots ? 'var(--color-info-bg)' : 'var(--bg-canvas)',
                 border: `1px solid ${showZeroStockLots ? 'var(--brand-ocean)' : 'var(--border-subtle)'}`,
                 borderRadius: '8px',
                 padding: '8px 12px',
@@ -972,7 +955,7 @@ export default function StockOverviewPage() {
                                     fontSize: '10px',
                                     padding: '2px 6px',
                                     borderRadius: '4px',
-                                    backgroundColor: 'rgba(37, 141, 203, 0.1)',
+                                    backgroundColor: 'var(--color-info-bg)',
                                     border: '1px solid var(--brand-ocean)',
                                     color: 'var(--brand-ocean)',
                                     fontWeight: 700,
@@ -1105,7 +1088,7 @@ export default function StockOverviewPage() {
                                         const isParentOpen = !collapsedVariantIds.has(`${item.productId}-parent`);
 
                                         return (
-                                          <div style={{ borderBottom: '1px solid var(--border-subtle)', backgroundColor: 'rgba(245, 158, 11, 0.03)' }}>
+                                          <div style={{ borderBottom: '1px solid var(--border-subtle)', backgroundColor: 'var(--color-warning-bg)' }}>
                                             {/* Saldo Induk Header Banner */}
                                             <div
                                               style={{
@@ -1124,7 +1107,7 @@ export default function StockOverviewPage() {
                                                     type="button"
                                                     onClick={() => toggleVariantCollapse(`${item.productId}-parent`)}
                                                     className="btn btn-ghost btn-xs"
-                                                    style={{ width: '22px', height: '22px', padding: 0, fontSize: '10px', color: '#d97706' }}
+                                                    style={{ width: '22px', height: '22px', padding: 0, fontSize: '10px', color: 'var(--color-warning-text)' }}
                                                     title="Buka / Tutup Lot Saldo Induk"
                                                   >
                                                     {isParentOpen ? '▼' : '►'}
@@ -1132,10 +1115,10 @@ export default function StockOverviewPage() {
                                                 )}
                                                 <div>
                                                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                                    <span style={{ fontWeight: 700, color: '#d97706', fontSize: '13px' }}>
+                                                    <span style={{ fontWeight: 700, color: 'var(--color-warning-text)', fontSize: '13px' }}>
                                                       Saldo Induk (Non-Varian)
                                                     </span>
-                                                    <span className="badge" style={{ fontSize: '10px', padding: '1px 6px', backgroundColor: 'rgba(217, 119, 6, 0.15)', color: '#d97706', border: '1px solid rgba(217, 119, 6, 0.3)', fontWeight: 600 }}>
+                                                    <span className="badge" style={{ fontSize: '10px', padding: '1px 6px', backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', border: '1px solid rgba(217, 119, 6, 0.3)', fontWeight: 600 }}>
                                                       Belum Dipecah
                                                     </span>
                                                     {item.isLotTracked && (
@@ -1154,13 +1137,13 @@ export default function StockOverviewPage() {
                                               <div style={{ display: 'flex', gap: '16px', alignItems: 'center', fontSize: '12px' }}>
                                                 <div>
                                                   <span style={{ color: 'var(--text-muted)' }}>Fisik (On-Hand): </span>
-                                                  <strong style={{ color: '#d97706', fontSize: '13px' }}>
+                                                  <strong style={{ color: 'var(--color-warning-text)', fontSize: '13px' }}>
                                                     {unallocatedOnHand.toLocaleString(currencyLocale)} {item.uomName}
                                                   </strong>
                                                 </div>
                                                 <div>
                                                   <span style={{ color: 'var(--text-muted)' }}>Tersedia: </span>
-                                                  <strong style={{ color: '#d97706', fontSize: '13px' }}>
+                                                  <strong style={{ color: 'var(--color-warning-text)', fontSize: '13px' }}>
                                                     {unallocatedAvail.toLocaleString(currencyLocale)} {item.uomName}
                                                   </strong>
                                                 </div>
@@ -1170,7 +1153,7 @@ export default function StockOverviewPage() {
                                                 </div>
                                                 <div>
                                                   <span style={{ color: 'var(--text-muted)' }}>Total Valuasi: </span>
-                                                  <strong style={{ color: '#d97706' }}>
+                                                  <strong style={{ color: 'var(--color-warning-text)' }}>
                                                     Rp {Math.round(unallocatedOnHand * item.avgCost).toLocaleString(currencyLocale)}
                                                   </strong>
                                                 </div>
@@ -1182,7 +1165,7 @@ export default function StockOverviewPage() {
                                               <div style={{ padding: '8px 14px 10px 40px' }}>
                                                 {parentLots.length > 0 ? (
                                                   <div style={{ background: 'var(--bg-canvas)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: '6px', overflow: 'hidden' }}>
-                                                    <div style={{ padding: '6px 10px', backgroundColor: 'rgba(245, 158, 11, 0.1)', fontSize: '11px', fontWeight: 700, color: '#d97706', display: 'flex', justifyContent: 'space-between' }}>
+                                                    <div style={{ padding: '6px 10px', backgroundColor: 'var(--color-warning-bg)', fontSize: '11px', fontWeight: 700, color: 'var(--color-warning-text)', display: 'flex', justifyContent: 'space-between' }}>
                                                       <span>Rincian Lot Saldo Induk:</span>
                                                       <span>{parentLots.length} lot fisik</span>
                                                     </div>
@@ -1313,7 +1296,7 @@ export default function StockOverviewPage() {
                                                         fontSize: '10px',
                                                         padding: '1px 6px',
                                                         backgroundColor: 'rgba(100, 116, 139, 0.15)',
-                                                        color: '#64748b',
+                                                        color: 'var(--text-muted)',
                                                         border: '1px solid rgba(100, 116, 139, 0.3)',
                                                       }}
                                                       title="Varian dinonaktifkan, tetap ditampilkan karena memiliki riwayat mutasi / saldo stok"
@@ -1578,8 +1561,8 @@ export default function StockOverviewPage() {
                               style={{
                                 fontSize: '10.5px',
                                 padding: '1px 6px',
-                                backgroundColor: row.isParentStock ? 'rgba(217, 119, 6, 0.1)' : undefined,
-                                color: row.isParentStock ? '#d97706' : undefined,
+                                backgroundColor: row.isParentStock ? 'var(--color-warning-bg)' : undefined,
+                                color: row.isParentStock ? 'var(--color-warning-text)' : undefined,
                                 border: row.isParentStock ? '1px solid rgba(217, 119, 6, 0.3)' : undefined,
                                 fontWeight: row.isParentStock ? 700 : 500,
                               }}

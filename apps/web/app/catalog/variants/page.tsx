@@ -560,7 +560,7 @@ export default function VariantsPage() {
                                   padding: '3px 8px',
                                   borderRadius: '6px',
                                   fontSize: '11px',
-                                  backgroundColor: 'rgba(37, 141, 203, 0.08)',
+                                  backgroundColor: 'var(--color-info-bg)',
                                   border: '1px solid rgba(37, 141, 203, 0.25)',
                                   color: 'var(--brand-ocean)',
                                   fontWeight: 600,
@@ -641,7 +641,7 @@ export default function VariantsPage() {
                         <span
                           style={{
                             fontWeight: 700,
-                            color: extraNum > 0 ? '#10B981' : extraNum < 0 ? '#EF4444' : 'var(--text-muted)',
+                            color: extraNum > 0 ? 'var(--color-success)' : extraNum < 0 ? 'var(--color-danger)' : 'var(--text-muted)',
                           }}
                         >
                           {extraNum > 0 ? `+Rp ${extraNum.toLocaleString('id-ID')}` : extraNum < 0 ? `-Rp ${Math.abs(extraNum).toLocaleString('id-ID')}` : 'Rp 0'}
@@ -655,7 +655,7 @@ export default function VariantsPage() {
 
                       {/* Stock on hand */}
                       <td style={{ padding: '14px 18px', textAlign: 'center', fontSize: '13px' }}>
-                        <span style={{ fontWeight: 700, color: stockNum > 0 ? '#10B981' : '#EF4444' }}>
+                        <span style={{ fontWeight: 700, color: stockNum > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
                           {stockNum}
                         </span>
                       </td>
@@ -668,8 +668,8 @@ export default function VariantsPage() {
                             borderRadius: '20px',
                             fontSize: '11px',
                             fontWeight: 700,
-                            color: v.isActive ? '#10B981' : '#EF4444',
-                            backgroundColor: v.isActive ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                            color: v.isActive ? 'var(--color-success)' : 'var(--color-danger)',
+                            backgroundColor: v.isActive ? 'var(--color-success-bg)' : 'var(--color-danger-bg)',
                           }}
                         >
                           {v.isActive ? 'Aktif' : 'Nonaktif'}
@@ -773,9 +773,9 @@ export default function VariantsPage() {
                 style={{
                   padding: '12px 16px',
                   borderRadius: '8px',
-                  backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                  backgroundColor: 'var(--color-danger-bg)',
                   border: '1px solid #EF4444',
-                  color: '#EF4444',
+                  color: 'var(--color-danger)',
                   fontSize: '13px',
                   fontWeight: 600,
                 }}
@@ -786,7 +786,7 @@ export default function VariantsPage() {
 
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                SKU Varian <span style={{ color: '#EF4444' }}>*</span>
+                SKU Varian <span style={{ color: 'var(--color-danger)' }}>*</span>
               </label>
               <input
                 type="text"
@@ -860,7 +860,7 @@ export default function VariantsPage() {
                         position: 'absolute',
                         top: '-6px',
                         right: '-6px',
-                        background: '#EF4444',
+                        background: 'var(--color-danger)',
                         color: '#fff',
                         border: 'none',
                         borderRadius: '50%',
@@ -1079,7 +1079,7 @@ export default function VariantsPage() {
                     }}
                   >
                     {/* Nilai Valuasi HPP Outlet */}
-                    <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'rgba(37, 141, 203, 0.06)', border: '1px solid rgba(37, 141, 203, 0.2)' }}>
+                    <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'var(--color-info-bg)', border: '1px solid rgba(37, 141, 203, 0.2)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                         <label style={{ fontSize: '12.5px', fontWeight: 700, margin: 0, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                           Nilai Valuasi HPP Outlet ({curOutletName})
@@ -1311,7 +1311,7 @@ export default function VariantsPage() {
               style={{
                 padding: '12px 14px',
                 borderRadius: '8px',
-                backgroundColor: 'rgba(37, 141, 203, 0.08)',
+                backgroundColor: 'var(--color-info-bg)',
                 border: '1px solid rgba(37, 141, 203, 0.25)',
                 fontSize: '11.5px',
                 color: 'var(--brand-ocean)',

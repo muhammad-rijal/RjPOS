@@ -572,7 +572,7 @@ export default function ManufacturingOrdersPage() {
               <div
                 style={{
                   padding: '12px 14px',
-                  backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                  backgroundColor: 'var(--color-danger-bg)',
                   border: '1px solid rgba(239, 68, 68, 0.25)',
                   borderRadius: '8px',
                   color: 'var(--text-main)',
@@ -718,7 +718,7 @@ export default function ManufacturingOrdersPage() {
                     padding: '8px 12px',
                     borderRadius: 'var(--radius-md)',
                     border: '1px solid var(--border-subtle)',
-                    background: enrichedBom.maxBatchesAvailable > 0 ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.08)',
+                    background: enrichedBom.maxBatchesAvailable > 0 ? 'var(--color-success-bg)' : 'var(--color-danger-bg)',
                     fontSize: '12px',
                   }}
                 >

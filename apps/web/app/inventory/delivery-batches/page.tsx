@@ -10,6 +10,7 @@ import { ActionMenu } from '@/components/common/ActionMenu';
 import { Pagination } from '@/components/common/Pagination';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useI18n } from '@/lib/i18n';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 interface TransferSummary {
   id: string;
@@ -554,67 +555,30 @@ export default function DeliveryBatchesPage() {
       </div>
 
       {/* KPI Metrics */}
-      <div className="kpi-grid">
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em' }}>
-              Total Batch Armada
-            </span>
-            <span style={{ fontSize: '16px' }}>📋</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '6px' }}>
-            {total}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            {batches.length} batch terdaftar pada filter ini
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--warning-text, #f59e0b)', fontWeight: 700, letterSpacing: '0.05em' }}>
-              Siap Berangkat / Muat
-            </span>
-            <span style={{ fontSize: '16px' }}>⏳</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--warning-text, #f59e0b)', marginTop: '6px' }}>
-            {totalReady}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Draft & persiapan manifes muatan
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--brand-ocean)', fontWeight: 700, letterSpacing: '0.05em' }}>
-              Sedang di Jalan (In Transit)
-            </span>
-            <span style={{ fontSize: '16px' }}>🚚</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '6px' }}>
-            {totalInTransit}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Armada sedang kirim ke outlet cabang
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--success-text, #10b981)', fontWeight: 700, letterSpacing: '0.05em' }}>
-              ✓ Selesai Terkirim
-            </span>
-            <span style={{ fontSize: '16px' }}>✓</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--success-text, #10b981)', marginTop: '6px' }}>
-            {totalCompleted}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Seluruh surat jalan tuntas diterima
-          </div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard
+          label={locale === 'id' ? 'Total Batch Armada' : 'Total Fleet Batches'}
+          value={total}
+          hint={locale === 'id' ? `${batches.length} batch pada filter ini` : `${batches.length} batches in this filter`}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Siap Berangkat / Muat' : 'Ready to Load / Depart'}
+          value={totalReady}
+          hint={locale === 'id' ? 'Draft & persiapan manifes muatan' : 'Draft & manifest preparation'}
+          tone="warning"
+        />
+        <StatCard
+          label={locale === 'id' ? 'Dalam Perjalanan' : 'In Transit'}
+          value={totalInTransit}
+          hint={locale === 'id' ? 'Armada sedang kirim ke outlet' : 'Fleet delivering to outlets'}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Selesai Terkirim' : 'Delivered'}
+          value={totalCompleted}
+          hint={locale === 'id' ? 'Surat jalan tuntas diterima' : 'Delivery notes fully received'}
+          tone="success"
+        />
+      </StatGrid>
 
       {/* Filter Card */}
       <div className="card" style={{ padding: '16px' }}>
@@ -1417,10 +1381,10 @@ export default function DeliveryBatchesPage() {
                   <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 2px', textTransform: 'uppercase' }}>
                     {detailItem.sourceWarehouse?.outlet?.name || 'PUSAT DISTRIBUSI LOGISTIK'}
                   </h2>
-                  <p style={{ margin: 0, fontSize: '9pt', color: '#475569' }}>
+                  <p style={{ margin: 0, fontSize: '9pt', color: 'var(--text-muted)' }}>
                     Gudang Pengirim: <b>{detailItem.sourceWarehouse?.name}</b>
                   </p>
-                  <p style={{ margin: 0, fontSize: '8.5pt', color: '#64748b' }}>
+                  <p style={{ margin: 0, fontSize: '8.5pt', color: 'var(--text-muted)' }}>
                     Waktu Cetak: {new Date().toLocaleString('id-ID')}
                   </p>
                 </div>
@@ -1431,7 +1395,7 @@ export default function DeliveryBatchesPage() {
                   <div style={{ fontSize: '11pt', fontWeight: 700, fontFamily: 'monospace', marginTop: '2px' }}>
                     BATCH #{detailItem.batchNumber}
                   </div>
-                  <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>
+                  <div style={{ fontSize: '8.5pt', color: 'var(--text-muted)', marginTop: '2px' }}>
                     Status: <b style={{ textTransform: 'uppercase' }}>{detailItem.status}</b>
                   </div>
                 </div>
@@ -1440,15 +1404,15 @@ export default function DeliveryBatchesPage() {
               {/* Info Armada & Pengemudi */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '8.5pt', marginBottom: '14px' }}>
                 <div>
-                  <span style={{ color: '#64748b' }}>Kendaraan / Plat No:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Kendaraan / Plat No:</span>
                   <div style={{ fontWeight: 700, fontSize: '10pt', fontFamily: 'monospace' }}>{detailItem.vehicleNumber} ({detailItem.vehicleType})</div>
                 </div>
                 <div>
-                  <span style={{ color: '#64748b' }}>Sopir / Kurir:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Sopir / Kurir:</span>
                   <div style={{ fontWeight: 700 }}>{detailItem.driverName} ({detailItem.driverPhone || 'No telp -'})</div>
                 </div>
                 <div>
-                  <span style={{ color: '#64748b' }}>Waktu Berangkat:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Waktu Berangkat:</span>
                   <div style={{ fontWeight: 600 }}>
                     {detailItem.departureTime ? new Date(detailItem.departureTime).toLocaleString('id-ID') : 'Menunggu Keberangkatan'}
                   </div>
@@ -1462,7 +1426,7 @@ export default function DeliveryBatchesPage() {
                 </div>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '8.5pt' }}>
                   <thead>
-                    <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+                    <tr style={{ background: 'var(--bg-card-subtle)', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
                       <th style={{ padding: '6px', textAlign: 'center', width: '30px' }}>No</th>
                       <th style={{ padding: '6px', textAlign: 'left', width: '130px' }}>{locale === 'id' ? 'No. Transfer' : 'Transfer #'}</th>
                       <th style={{ padding: '6px', textAlign: 'left' }}>{locale === 'id' ? 'Outlet / Gudang Tujuan' : 'Destination Outlet/Warehouse'}</th>
@@ -1493,7 +1457,7 @@ export default function DeliveryBatchesPage() {
                 </div>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '8pt' }}>
                   <thead>
-                    <tr style={{ background: '#f8fafc', borderTop: '1px solid #cbd5e1', borderBottom: '1px solid #cbd5e1' }}>
+                    <tr style={{ background: 'var(--bg-card-subtle)', borderTop: '1px solid #cbd5e1', borderBottom: '1px solid #cbd5e1' }}>
                       <th style={{ padding: '5px', textAlign: 'center', width: '25px' }}>#</th>
                       <th style={{ padding: '5px', textAlign: 'left' }}>{locale === 'id' ? 'Nama Produk' : 'Product Name'}</th>
                       <th style={{ padding: '5px', textAlign: 'left', width: '100px' }}>SKU</th>

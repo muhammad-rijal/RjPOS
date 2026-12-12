@@ -429,7 +429,7 @@ export default function ProfilePage() {
           {/* TAB 3: Change PIN */}
           {activeTab === 'pin' && (
             <form onSubmit={handleChangePin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ background: 'rgba(59, 130, 246, 0.08)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '14px', fontSize: '12px', color: 'var(--text-muted)' }}>
+              <div style={{ background: 'var(--color-info-bg)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '14px', fontSize: '12px', color: 'var(--text-muted)' }}>
                 <strong>{locale === 'id' ? 'PIN Supervisor / Kasir' : 'Supervisor / Cashier PIN'}</strong> {locale === 'id' ? 'digunakan untuk otorisasi cepat saat transaksi di layar POS (seperti pembatalan pesanan, diskon manual, void item, atau buka laci kas).' : 'is used for quick authorization during POS operations (such as voiding orders, manual discounts, item voids, or opening the cash drawer).'}
               </div>
 

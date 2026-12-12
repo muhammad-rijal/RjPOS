@@ -342,7 +342,7 @@ export default function UomsPage() {
             )}
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Kode Satuan' : 'UoM Code'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Kode Satuan' : 'UoM Code'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
@@ -359,7 +359,7 @@ export default function UomsPage() {
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Nama Satuan' : 'UoM Name'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Nama Satuan' : 'UoM Name'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"

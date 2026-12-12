@@ -523,11 +523,11 @@ export default function CustomersPage() {
                   </td>
                   <td>
                     {c.isArchived ? (
-                      <span className="badge" style={{ background: '#F1F5F9', color: '#64748B', border: '1px solid #CBD5E1', fontWeight: 700 }}>
+                      <span className="badge" style={{ background: 'var(--bg-card-subtle)', color: 'var(--text-muted)', border: '1px solid #CBD5E1', fontWeight: 700 }}>
                         DIARSIPKAN
                       </span>
                     ) : c.status === 'BLOCKED' ? (
-                      <span className="badge badge-danger" style={{ background: '#FEE2E2', color: '#DC2626', border: '1px solid #FCA5A5', fontWeight: 700 }}>
+                      <span className="badge badge-danger" style={{ background: 'var(--color-danger-bg)', color: 'var(--color-danger-text)', border: '1px solid #FCA5A5', fontWeight: 700 }}>
                         BLOCKED
                       </span>
                     ) : c.status === 'INACTIVE' ? (
@@ -920,7 +920,7 @@ export default function CustomersPage() {
         {blockingCustomer && (
           <div className="modal-card" style={{ maxWidth: '520px', margin: 'auto' }}>
             <div className="card-header" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 style={{ fontSize: '18px', margin: 0, color: '#DC2626', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h2 style={{ fontSize: '18px', margin: 0, color: 'var(--color-danger-text)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 {locale === 'id' ? 'Pemblokiran Pelanggan (BLOCKED)' : 'Block Customer'}
               </h2>
               <button type="button" onClick={() => setBlockModalOpen(false)} className="btn btn-ghost btn-sm">
@@ -928,7 +928,7 @@ export default function CustomersPage() {
               </button>
             </div>
 
-            <div style={{ padding: '12px 14px', background: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: '#991B1B' }}>
+            <div style={{ padding: '12px 14px', background: 'var(--color-danger-bg)', border: '1px solid #FCA5A5', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: 'var(--color-danger-text)' }}>
               <strong>Perhatian Guard Kredit:</strong> Mengubah status pelanggan menjadi <strong>BLOCKED</strong> akan mencegah penerbitan pesanan penjualan baru atau penggunaan kredit/TOP atas nama pelanggan ini.
             </div>
 
@@ -972,7 +972,7 @@ export default function CustomersPage() {
                 <button
                   type="submit"
                   className="btn"
-                  style={{ backgroundColor: '#DC2626', color: '#ffffff', fontWeight: 700 }}
+                  style={{ backgroundColor: 'var(--color-danger-text)', color: '#ffffff', fontWeight: 700 }}
                   disabled={isSubmittingBlock}
                 >
                   {isSubmittingBlock ? t('common.loading') : (locale === 'id' ? 'Konfirmasi Blokir Pelanggan' : 'Confirm Block')}
@@ -998,7 +998,7 @@ export default function CustomersPage() {
               </button>
             </div>
 
-            <div style={{ padding: '12px 14px', background: '#FEF3C7', border: '1px solid #FCD34D', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: '#92400E' }}>
+            <div style={{ padding: '12px 14px', background: 'var(--color-warning-bg)', border: '1px solid #FCD34D', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: 'var(--color-warning-text)' }}>
               <strong>Soft Delete:</strong> Data pelanggan <strong>tidak akan dihapus permanen</strong>. Pelanggan akan dipindahkan ke tab arsip dan tidak dapat digunakan dalam transaksi baru, namun seluruh riwayat transaksi masa lalu tetap tersimpan utuh dan dapat dipulihkan sewaktu-waktu.
             </div>
 
@@ -1023,7 +1023,7 @@ export default function CustomersPage() {
                 type="button"
                 onClick={handleConfirmArchive}
                 className="btn"
-                style={{ backgroundColor: '#D97706', color: '#ffffff', fontWeight: 700 }}
+                style={{ backgroundColor: 'var(--color-warning-text)', color: '#ffffff', fontWeight: 700 }}
                 disabled={isArchiving}
               >
                 {isArchiving ? t('common.loading') : (locale === 'id' ? 'Ya, Arsipkan Pelanggan' : 'Confirm Archive')}
@@ -1039,7 +1039,7 @@ export default function CustomersPage() {
           <div className="modal-card" style={{ maxWidth: '480px', margin: 'auto' }}>
             <div className="card-header" style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <h2 style={{ fontSize: '18px', margin: 0, color: '#DC2626' }}>
+                <h2 style={{ fontSize: '18px', margin: 0, color: 'var(--color-danger-text)' }}>
                   {locale === 'id' ? 'Hapus Pelanggan Permanen' : 'Delete Customer Permanently'}
                 </h2>
               </div>
@@ -1048,7 +1048,7 @@ export default function CustomersPage() {
               </button>
             </div>
 
-            <div style={{ padding: '12px 14px', background: '#FEE2E2', border: '1px solid #FCA5A5', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: '#991B1B', lineHeight: '1.5' }}>
+            <div style={{ padding: '12px 14px', background: 'var(--color-danger-bg)', border: '1px solid #FCA5A5', borderRadius: '8px', margin: '16px 0', fontSize: '12.5px', color: 'var(--color-danger-text)', lineHeight: '1.5' }}>
               <strong>Perhatian:</strong> Data pelanggan akan <strong>dihapus permanen</strong> dari sistem dan tidak dapat dipulihkan.
               <br />
               <span style={{ marginTop: '6px', display: 'block' }}>
@@ -1077,7 +1077,7 @@ export default function CustomersPage() {
                 type="button"
                 onClick={handleConfirmDelete}
                 className="btn"
-                style={{ backgroundColor: '#DC2626', color: '#ffffff', fontWeight: 700 }}
+                style={{ backgroundColor: 'var(--color-danger-text)', color: '#ffffff', fontWeight: 700 }}
                 disabled={isDeleting}
               >
                 {isDeleting ? t('common.loading') : (locale === 'id' ? 'Ya, Hapus Permanen' : 'Delete Permanently')}

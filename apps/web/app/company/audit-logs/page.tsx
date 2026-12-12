@@ -7,6 +7,7 @@ import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast-context';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 interface AuditActor {
   id: string;
@@ -315,54 +316,31 @@ export default function AuditLogsPage() {
       </div>
 
       {/* KPI Cards: Audit Statistics */}
-      <div className="grid-4" style={{ gap: '14px', marginBottom: '16px' }}>
-        <div className="card" style={{ padding: '16px', borderLeft: '4px solid var(--brand-ocean)', background: 'var(--bg-surface)' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
-            Total Catatan Jejak Audit
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
-            {stats.totalCount.toLocaleString('id-ID')}
-          </div>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Aktivitas tersimpan append-only
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px', borderLeft: '4px solid var(--color-success)', background: 'var(--bg-surface)' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
-            Transaksi &amp; Shift POS
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-success)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
-            {stats.posCount} Event
-          </div>
-          <div style={{ fontSize: '11px', color: 'var(--color-success)', fontWeight: 600, marginTop: '4px' }}>
-            Checkout, shift buka &amp; tutup
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px', borderLeft: '4px solid var(--color-warning)', background: 'var(--bg-surface)' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
-            Supervisor Override / PIN
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-warning)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
-            {stats.overrideCount} Event
-          </div>
-          <div style={{ fontSize: '11px', color: 'var(--color-warning)', fontWeight: 600, marginTop: '4px' }}>
-            Otorisasi tindakan supervisor
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px', borderLeft: '4px solid var(--color-danger)', background: 'var(--bg-surface)' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
-            Tindakan Kritis &amp; Void
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
-            {stats.criticalCount} Event
-          </div>
-          <div style={{ fontSize: '11px', color: 'var(--color-danger)', fontWeight: 700, marginTop: '4px' }}>
-            Pembatalan struk &amp; hapus master
-          </div>
-        </div>
+      <div style={{ marginBottom: '16px' }}>
+        <StatGrid>
+          <StatCard
+            label={locale === 'id' ? 'Total Catatan Audit' : 'Total Audit Records'}
+            value={stats.totalCount.toLocaleString('id-ID')}
+            hint={locale === 'id' ? 'Aktivitas tersimpan append-only' : 'Append-only activity records'}
+          />
+          <StatCard
+            label={locale === 'id' ? 'Transaksi & Shift POS' : 'POS Transactions & Shifts'}
+            value={stats.posCount}
+            hint={locale === 'id' ? 'Checkout, buka & tutup shift' : 'Checkout, shift open & close'}
+          />
+          <StatCard
+            label={locale === 'id' ? 'Override Supervisor / PIN' : 'Supervisor Override / PIN'}
+            value={stats.overrideCount}
+            hint={locale === 'id' ? 'Otorisasi tindakan supervisor' : 'Supervisor-authorized actions'}
+            tone={stats.overrideCount > 0 ? 'warning' : 'neutral'}
+          />
+          <StatCard
+            label={locale === 'id' ? 'Tindakan Kritis & Void' : 'Critical Actions & Voids'}
+            value={stats.criticalCount}
+            hint={locale === 'id' ? 'Pembatalan struk & hapus master' : 'Receipt voids & master deletions'}
+            tone={stats.criticalCount > 0 ? 'danger' : 'neutral'}
+          />
+        </StatGrid>
       </div>
 
       {/* Filter Card */}
@@ -566,7 +544,7 @@ export default function AuditLogsPage() {
                       <td>
                         {log.actor ? (
                           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'rgba(37,141,203,0.12)', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '11px', textTransform: 'uppercase' }}>
+                            <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'var(--color-info-bg)', color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '11px', textTransform: 'uppercase' }}>
                               {log.actor.displayName.charAt(0)}
                             </div>
                             <div>
@@ -586,7 +564,6 @@ export default function AuditLogsPage() {
                       {/* Action */}
                       <td>
                         <span className={badge.className} style={{ fontSize: '11px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <span>{badge.icon}</span>
                           <span>{badge.label}</span>
                         </span>
                       </td>
@@ -658,7 +635,7 @@ export default function AuditLogsPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', borderBottom: '1px solid var(--border-subtle)', paddingBottom: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <span className={getActionBadge(activeLog.action).className} style={{ fontSize: '12px', fontWeight: 700 }}>
-                  {getActionBadge(activeLog.action).icon} {activeLog.action}
+                  {activeLog.action}
                 </span>
                 <h3 style={{ fontSize: '17px', fontWeight: 700, margin: 0 }}>
                   {t('audit.detailTitle')}
@@ -796,7 +773,7 @@ export default function AuditLogsPage() {
                 Kebijakan Retensi &amp; Pembersihan Audit Log
               </h3>
             </div>
-            <div style={{ background: 'rgba(59, 130, 246, 0.08)', border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
+            <div style={{ background: 'var(--color-info-bg)', border: '1px solid var(--border-subtle)', borderRadius: '10px', padding: '16px', marginBottom: '16px' }}>
               <h4 style={{ margin: '0 0 8px 0', fontSize: '14px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                 Kebijakan Kepatuhan &amp; Penyimpanan Data
               </h4>

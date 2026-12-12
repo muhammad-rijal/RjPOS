@@ -1099,7 +1099,7 @@ export default function StockMovementsPage() {
                       <span className="badge badge-warning" style={{ fontSize: '10px', padding: '2px 6px' }}>Wajib</span>
                     </label>
                     {formData.variantId && (
-                      <span style={{ fontSize: '11px', fontWeight: 700, color: selVariantStock > 0 ? '#059669' : '#DC2626' }}>
+                      <span style={{ fontSize: '11px', fontWeight: 700, color: selVariantStock > 0 ? 'var(--color-success-text)' : 'var(--color-danger-text)' }}>
                         {isParentSelected ? `Stok Induk: ${selVariantStock} pcs` : `Stok Varian: ${selVariantStock} pcs`}
                       </span>
                     )}
@@ -1134,7 +1134,7 @@ export default function StockMovementsPage() {
                   >
                     <option value="">-- Pilih Varian Produk atau Saldo Induk --</option>
                     {parentStock > 0 && (
-                      <option value="__PARENT__" style={{ fontWeight: 'bold', color: '#d97706' }}>
+                      <option value="__PARENT__" style={{ fontWeight: 'bold', color: 'var(--color-warning-text)' }}>
                         [Saldo Induk Non-Varian / Sebelum Dipecah] • Stok: {parentStock} pcs (Siap Direklasifikasi)
                       </option>
                     )}
@@ -1154,8 +1154,8 @@ export default function StockMovementsPage() {
                         <span
                           className="badge"
                           style={{
-                            backgroundColor: selVariantStock > 0 ? 'rgba(5, 150, 105, 0.15)' : 'rgba(220, 38, 38, 0.15)',
-                            color: selVariantStock > 0 ? '#059669' : '#DC2626',
+                            backgroundColor: selVariantStock > 0 ? 'var(--color-success-bg)' : 'var(--color-danger-bg)',
+                            color: selVariantStock > 0 ? 'var(--color-success-text)' : 'var(--color-danger-text)',
                             fontWeight: 700,
                             fontSize: '11px',
                             padding: '3px 8px',
@@ -1166,13 +1166,13 @@ export default function StockMovementsPage() {
                         </span>
                       </div>
                       {isParentSelected && selVariantStock > 0 && (
-                        <span style={{ fontSize: '11px', color: '#d97706', fontWeight: 600 }}>
+                        <span style={{ fontSize: '11px', color: 'var(--color-warning-text)', fontWeight: 600 }}>
                           Tips Reklasifikasi: Pilih jenis mutasi <strong>ADJUSTMENT_OUT</strong> untuk mengurangi saldo induk ini, kemudian buat mutasi <strong>ADJUSTMENT_IN</strong> ke varian-varian baru.
                         </span>
                       )}
                     </div>
                   ) : parentStock > 0 ? (
-                    <div style={{ fontSize: '11px', color: '#d97706', marginTop: '6px', fontWeight: 600, padding: '6px 10px', backgroundColor: 'rgba(245, 158, 11, 0.1)', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--color-warning-text)', marginTop: '6px', fontWeight: 600, padding: '6px 10px', backgroundColor: 'var(--color-warning-bg)', borderRadius: '6px', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
                       <strong>Perhatian Reklasifikasi:</strong> Produk ini masih memiliki saldo <strong>{parentStock} pcs</strong> pada level Induk Non-Varian. Pilih opsi <em>[Saldo Induk Non-Varian]</em> di atas jika Anda ingin melakukan reklasifikasi stok ke varian.
                     </div>
                   ) : (

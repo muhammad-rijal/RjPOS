@@ -508,7 +508,7 @@ function PurchaseReturnsContent() {
               <div>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '11px', marginBottom: '14px' }}>
                   <thead>
-                    <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+                    <tr style={{ background: 'var(--bg-card-subtle)', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
                       <th style={{ padding: '6px 8px', textAlign: 'center', width: '30px' }}>#</th>
                       <th style={{ padding: '6px 8px', textAlign: 'left' }}>{locale === 'id' ? 'Produk' : 'Product'}</th>
                       <th style={{ padding: '6px 8px', textAlign: 'left', width: '110px' }}>SKU</th>
@@ -523,11 +523,11 @@ function PurchaseReturnsContent() {
                         <td style={{ padding: '6px 8px', textAlign: 'center' }}>{i + 1}</td>
                         <td style={{ padding: '6px 8px' }}><strong>{l.product?.name || '-'}</strong></td>
                         <td style={{ padding: '6px 8px', fontFamily: 'monospace', fontSize: '10px' }}>{l.product?.sku || '-'}</td>
-                        <td style={{ padding: '6px 8px', textAlign: 'center', fontWeight: 700, color: '#b91c1c' }}>
+                        <td style={{ padding: '6px 8px', textAlign: 'center', fontWeight: 700, color: 'var(--color-danger-text)' }}>
                           {Number(l.quantity).toLocaleString()}
                         </td>
                         <td style={{ padding: '6px 8px', textAlign: 'right' }}>{fmtCurrency(l.unitCost)}</td>
-                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700, color: '#b91c1c' }}>
+                        <td style={{ padding: '6px 8px', textAlign: 'right', fontWeight: 700, color: 'var(--color-danger-text)' }}>
                           {fmtCurrency(l.totalCost)}
                         </td>
                       </tr>
@@ -536,7 +536,7 @@ function PurchaseReturnsContent() {
                   <tfoot>
                     <tr style={{ borderTop: '2px solid #000', fontWeight: 700 }}>
                       <td colSpan={5} style={{ padding: '8px', textAlign: 'right' }}>Total Nilai Retur:</td>
-                      <td style={{ padding: '8px', textAlign: 'right', fontSize: '13px', color: '#b91c1c' }}>
+                      <td style={{ padding: '8px', textAlign: 'right', fontSize: '13px', color: 'var(--color-danger-text)' }}>
                         {fmtCurrency(detailModalItem.totalAmount)}
                       </td>
                     </tr>
@@ -545,7 +545,7 @@ function PurchaseReturnsContent() {
               </div>
 
               {detailModalItem.notes && (
-                <div style={{ fontSize: '11px', color: '#475569', marginBottom: '16px' }}>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '16px' }}>
                   <strong>Catatan / Alasan Retur:</strong> {detailModalItem.notes}
                 </div>
               )}

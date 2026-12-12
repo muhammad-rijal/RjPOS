@@ -789,7 +789,7 @@ export function Sidebar() {
                 borderRadius: '4px',
                 background: pathname.startsWith('/guide')
                   ? 'rgba(255, 255, 255, 0.25)'
-                  : 'rgba(37, 141, 203, 0.15)',
+                  : 'var(--color-info-bg)',
                 color: pathname.startsWith('/guide') ? '#FFFFFF' : 'var(--brand-ocean)',
               }}
             >

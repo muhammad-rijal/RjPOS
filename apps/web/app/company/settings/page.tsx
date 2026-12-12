@@ -1257,8 +1257,8 @@ export default function SettingsPage() {
                         ? '1.5px solid rgba(16, 185, 129, 0.4)'
                         : '1.5px solid rgba(245, 158, 11, 0.4)',
                       background: companyProfile.blockNegativeStock
-                        ? 'rgba(16, 185, 129, 0.05)'
-                        : 'rgba(245, 158, 11, 0.05)',
+                        ? 'var(--color-success-bg)'
+                        : 'var(--color-warning-bg)',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
@@ -1291,7 +1291,7 @@ export default function SettingsPage() {
                           cursor: 'pointer',
                           padding: '10px 12px',
                           borderRadius: '6px',
-                          background: companyProfile.blockNegativeStock ? 'rgba(16, 185, 129, 0.12)' : 'var(--bg-canvas)',
+                          background: companyProfile.blockNegativeStock ? 'var(--color-success-bg)' : 'var(--bg-canvas)',
                           border: companyProfile.blockNegativeStock ? '1px solid var(--color-success)' : '1px solid var(--border-subtle)',
                         }}
                       >
@@ -1322,7 +1322,7 @@ export default function SettingsPage() {
                           cursor: 'pointer',
                           padding: '10px 12px',
                           borderRadius: '6px',
-                          background: !companyProfile.blockNegativeStock ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-canvas)',
+                          background: !companyProfile.blockNegativeStock ? 'var(--color-warning-bg)' : 'var(--bg-canvas)',
                           border: !companyProfile.blockNegativeStock ? '1px solid var(--color-warning)' : '1px solid var(--border-subtle)',
                         }}
                       >
@@ -1435,7 +1435,7 @@ export default function SettingsPage() {
                         </span>
                       )}
                       {tx.scope === 'PURCHASE' && (
-                        <span className="badge" style={{ backgroundColor: '#FEF3C7', color: '#92400E', fontWeight: 700 }}>
+                        <span className="badge" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', fontWeight: 700 }}>
                           Pembelian (Purchase)
                         </span>
                       )}
@@ -1732,7 +1732,7 @@ export default function SettingsPage() {
                       <td>{ot.name}</td>
                       <td>
                         {ot.basePriceMode === 'BASE_PLUS_TAKEAWAY_FEE' ? (
-                          <span className="badge" style={{ backgroundColor: 'rgba(217, 119, 6, 0.14)', color: '#B45309', fontWeight: 700 }}>
+                          <span className="badge" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', fontWeight: 700 }}>
                             {locale === 'id' ? 'Harga Dasar + Kemasan Takeaway' : 'Base + Takeaway Fee'}
                           </span>
                         ) : (
@@ -3465,7 +3465,6 @@ export default function SettingsPage() {
                             <td>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                                 <span style={{ fontWeight: 700, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <span>{dtInfo.icon}</span>
                                   <span>{dtInfo.label}</span>
                                 </span>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -3500,7 +3499,7 @@ export default function SettingsPage() {
                               #{seq.currentSeq}
                             </td>
                             <td>
-                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 10px', background: 'rgba(56, 189, 248, 0.08)', borderRadius: '6px', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 10px', background: 'var(--color-info-bg)', borderRadius: '6px', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
                                 <span style={{ fontSize: '12px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                                   {previewNum}
                                 </span>

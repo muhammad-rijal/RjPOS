@@ -146,7 +146,7 @@ export default function AttributesPage() {
         {
           name: '',
           code: '',
-          colorHex: prev.displayType === 'COLOR' ? '#3B82F6' : '',
+          colorHex: prev.displayType === 'COLOR' ? 'var(--brand-ocean)' : '',
           sortOrder: prev.values.length,
         },
       ],
@@ -196,7 +196,7 @@ export default function AttributesPage() {
         id: v.id,
         name: v.name.trim(),
         code: v.code.trim() || v.name.trim().toUpperCase().replace(/\s+/g, '_'),
-        colorHex: formData.displayType === 'COLOR' ? (v.colorHex || '#3B82F6') : undefined,
+        colorHex: formData.displayType === 'COLOR' ? (v.colorHex || 'var(--brand-ocean)') : undefined,
         sortOrder: i,
       }));
 
@@ -258,10 +258,10 @@ export default function AttributesPage() {
       case 'RADIO':
         return { label: 'Tombol Radio', color: '#8B5CF6', bg: 'rgba(139, 92, 246, 0.12)' };
       case 'SELECT':
-        return { label: 'Pilihan Dropdown', color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.12)' };
+        return { label: 'Pilihan Dropdown', color: 'var(--color-warning)', bg: 'var(--color-warning-bg)' };
       case 'BUTTON':
       default:
-        return { label: 'Tombol Chip', color: 'var(--brand-ocean)', bg: 'rgba(37, 141, 203, 0.12)' };
+        return { label: 'Tombol Chip', color: 'var(--brand-ocean)', bg: 'var(--color-info-bg)' };
     }
   };
 
@@ -564,9 +564,9 @@ export default function AttributesPage() {
                 style={{
                   padding: '12px 16px',
                   borderRadius: '8px',
-                  backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                  backgroundColor: 'var(--color-danger-bg)',
                   border: '1px solid #EF4444',
-                  color: '#EF4444',
+                  color: 'var(--color-danger)',
                   fontSize: '13px',
                   fontWeight: 600,
                 }}
@@ -578,7 +578,7 @@ export default function AttributesPage() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                  Nama Atribut <span style={{ color: '#EF4444' }}>*</span>
+                  Nama Atribut <span style={{ color: 'var(--color-danger)' }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -609,7 +609,7 @@ export default function AttributesPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                  Kode Atribut (Unik) <span style={{ color: '#EF4444' }}>*</span>
+                  Kode Atribut (Unik) <span style={{ color: 'var(--color-danger)' }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -651,12 +651,11 @@ export default function AttributesPage() {
                         padding: '12px',
                         borderRadius: '10px',
                         border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                        backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.08)' : 'var(--bg-card)',
+                        backgroundColor: isSelected ? 'var(--color-info-bg)' : 'var(--bg-card)',
                         cursor: 'pointer',
                         transition: 'all 0.15s ease',
                       }}
                     >
-                      <div style={{ fontSize: '18px', marginBottom: '4px' }}>{opt.icon}</div>
                       <div style={{ fontSize: '13px', fontWeight: 700, color: isSelected ? 'var(--brand-ocean)' : 'var(--text-main)' }}>
                         {opt.label}
                       </div>
@@ -674,7 +673,7 @@ export default function AttributesPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                 <div>
                   <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                    Nilai Opsi Atribut <span style={{ color: '#EF4444' }}>*</span>
+                    Nilai Opsi Atribut <span style={{ color: 'var(--color-danger)' }}>*</span>
                   </h3>
                   <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                     Daftar pilihan nilai yang dapat dipilih produk (contoh: S, M, L, XL).
@@ -713,7 +712,7 @@ export default function AttributesPage() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <input
                           type="color"
-                          value={v.colorHex || '#3B82F6'}
+                          value={v.colorHex || 'var(--brand-ocean)'}
                           onChange={(e) => handleValueChange(idx, 'colorHex', e.target.value)}
                           style={{
                             width: '32px',
@@ -770,10 +769,10 @@ export default function AttributesPage() {
                         type="button"
                         onClick={() => handleRemoveValueRow(idx)}
                         className="btn btn-ghost btn-sm"
-                        style={{ color: '#EF4444', padding: '4px 8px' }}
+                        style={{ color: 'var(--color-danger)', padding: '4px 8px' }}
                         title="Hapus Nilai"
                       >
-                        🗑️
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                       </button>
                     )}
                   </div>
@@ -824,7 +823,7 @@ export default function AttributesPage() {
             Apakah Anda yakin ingin menghapus atribut <strong>{itemToDelete?.name}</strong> ({itemToDelete?.code})?
             <br />
             <br />
-            <span style={{ color: '#EF4444', fontSize: '12px' }}>
+            <span style={{ color: 'var(--color-danger)', fontSize: '12px' }}>
               Perhatian: Jika atribut ini sudah ditautkan ke produk atau varian tertentu, penghapusan akan dicegah oleh sistem demi menjaga integritas data.
             </span>
           </div>

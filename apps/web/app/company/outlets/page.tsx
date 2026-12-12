@@ -484,12 +484,12 @@ export default function OutletsPage() {
       case 'RENOVATION':
         return {
           label: locale === 'id' ? 'Renovasi' : 'Renovation',
-          style: { background: 'rgba(245, 158, 11, 0.15)', color: '#d97706', border: '1px solid rgba(245, 158, 11, 0.35)', fontWeight: 700, fontSize: '10px' },
+          style: { background: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', border: '1px solid rgba(245, 158, 11, 0.35)', fontWeight: 700, fontSize: '10px' },
         };
       case 'TEMPORARILY_CLOSED':
         return {
           label: locale === 'id' ? 'Tutup Sementara' : 'Temp. Closed',
-          style: { background: 'rgba(239, 68, 68, 0.12)', color: '#dc2626', border: '1px solid rgba(239, 68, 68, 0.3)', fontWeight: 700, fontSize: '10px' },
+          style: { background: 'var(--color-danger-bg)', color: 'var(--color-danger-text)', border: '1px solid rgba(239, 68, 68, 0.3)', fontWeight: 700, fontSize: '10px' },
         };
       case 'COMING_SOON':
         return {
@@ -505,7 +505,7 @@ export default function OutletsPage() {
       default:
         return {
           label: locale === 'id' ? 'Aktif' : 'Active',
-          style: { background: 'rgba(16, 185, 129, 0.15)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.35)', fontWeight: 700, fontSize: '10px' },
+          style: { background: 'var(--color-success-bg)', color: 'var(--color-success-text)', border: '1px solid rgba(16, 185, 129, 0.35)', fontWeight: 700, fontSize: '10px' },
         };
     }
   };
@@ -1092,7 +1092,7 @@ export default function OutletsPage() {
                               className="badge"
                               style={{
                                 background: 'rgba(249, 115, 22, 0.15)',
-                                color: '#ea580c',
+                                color: 'var(--color-warning-text)',
                                 border: '1px solid rgba(249, 115, 22, 0.35)',
                                 fontSize: '10px',
                                 fontWeight: 700,
@@ -1106,7 +1106,7 @@ export default function OutletsPage() {
                               className="badge"
                               style={{
                                 background: 'rgba(14, 165, 233, 0.12)',
-                                color: '#0284c7',
+                                color: 'var(--brand-ocean)',
                                 border: '1px solid rgba(14, 165, 233, 0.3)',
                                 fontSize: '10px',
                                 fontWeight: 700,
@@ -1119,7 +1119,7 @@ export default function OutletsPage() {
                           <span className="badge" style={statusBadge.style}>
                             {statusBadge.label}
                           </span>
-                          <span className="badge" style={{ backgroundColor: 'rgba(37, 141, 203, 0.1)', color: 'var(--brand-ocean)', fontSize: '10px', fontWeight: 700 }}>
+                          <span className="badge" style={{ backgroundColor: 'var(--color-info-bg)', color: 'var(--brand-ocean)', fontSize: '10px', fontWeight: 700 }}>
                             {o.allocationPolicy || 'FIFO'}
                           </span>
                           <span
@@ -1139,8 +1139,8 @@ export default function OutletsPage() {
                             <span
                               className="badge"
                               style={{
-                                background: 'rgba(16, 185, 129, 0.12)',
-                                color: '#059669',
+                                background: 'var(--color-success-bg)',
+                                color: 'var(--color-success-text)',
                                 border: '1px solid rgba(16, 185, 129, 0.3)',
                                 fontSize: '10px',
                                 fontWeight: 700,
@@ -1190,7 +1190,7 @@ export default function OutletsPage() {
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '5px',
-                                background: 'rgba(56, 189, 248, 0.1)',
+                                background: 'var(--color-info-bg)',
                                 color: 'var(--text-main)',
                                 border: '1px solid rgba(56, 189, 248, 0.25)',
                                 borderRadius: 'var(--radius-full)',
@@ -1264,7 +1264,7 @@ export default function OutletsPage() {
                                     </span>
                                   )}
                                   {w.isSalesWarehouse ? (
-                                    <span className="badge" style={{ fontSize: '9px', padding: '1px 5px', background: 'rgba(37, 141, 203, 0.12)', color: 'var(--brand-ocean)', border: '1px solid rgba(37, 141, 203, 0.3)' }} title={locale === 'id' ? 'Bisa dipilih di Kasir POS' : 'Selectable in POS cashier'}>
+                                    <span className="badge" style={{ fontSize: '9px', padding: '1px 5px', background: 'var(--color-info-bg)', color: 'var(--brand-ocean)', border: '1px solid rgba(37, 141, 203, 0.3)' }} title={locale === 'id' ? 'Bisa dipilih di Kasir POS' : 'Selectable in POS cashier'}>
                                       ✓ POS Sales
                                     </span>
                                   ) : (
@@ -1288,7 +1288,7 @@ export default function OutletsPage() {
                                   style={{ padding: '2px 6px', fontSize: '11px', height: '24px' }}
                                   title={locale === 'id' ? 'Edit Gudang' : 'Edit Warehouse'}
                                 >
-                                  ✏️
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
                                 </button>
                                 <button
                                   type="button"
@@ -1377,7 +1377,7 @@ export default function OutletsPage() {
                                   style={{ padding: '2px 6px', fontSize: '11px', height: '24px' }}
                                   title={locale === 'id' ? 'Edit Register' : 'Edit Register'}
                                 >
-                                  ✏️
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg>
                                 </button>
                                 <button
                                   type="button"
@@ -1545,10 +1545,10 @@ export default function OutletsPage() {
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
-                  <span style={{ fontSize: '13px', fontWeight: 700, color: '#ea580c', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-warning-text)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <span>{locale === 'id' ? 'Konfigurasi Operasional Restoran & F&B' : 'Restaurant & F&B Operational Configuration'}</span>
                   </span>
-                  <span className="badge" style={{ background: 'rgba(249, 115, 22, 0.15)', color: '#ea580c', fontSize: '10px', fontWeight: 700 }}>
+                  <span className="badge" style={{ background: 'rgba(249, 115, 22, 0.15)', color: 'var(--color-warning-text)', fontSize: '10px', fontWeight: 700 }}>
                     {locale === 'id' ? 'Aktif untuk POS & KDS Cabang Ini' : 'Active for this Outlet POS & KDS'}
                   </span>
                 </div>
@@ -1758,7 +1758,7 @@ export default function OutletsPage() {
                       style={{
                         fontSize: '11px',
                         padding: '2px 7px',
-                        background: alreadyAdded ? 'rgba(56, 189, 248, 0.12)' : 'var(--bg-card)',
+                        background: alreadyAdded ? 'var(--color-info-bg)' : 'var(--bg-card)',
                         border: '1px solid var(--border-subtle)',
                         borderRadius: 'var(--radius-full)',
                         fontWeight: alreadyAdded ? 700 : 500,
@@ -1926,7 +1926,7 @@ export default function OutletsPage() {
                           style={{ color: 'var(--color-danger)', padding: '2px 6px', height: '28px' }}
                           title="Hapus baris akun"
                         >
-                          🗑️
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                         </button>
                       </div>
                     );
@@ -1953,7 +1953,7 @@ export default function OutletsPage() {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '5px',
-                            background: 'rgba(56, 189, 248, 0.1)',
+                            background: 'var(--color-info-bg)',
                             color: 'var(--text-main)',
                             border: '1px solid rgba(56, 189, 248, 0.25)',
                             borderRadius: 'var(--radius-full)',
@@ -2271,7 +2271,7 @@ export default function OutletsPage() {
                     : 'Manage multiple promotional slogans & notices on customer display. Use tag '}
                   <code
                     style={{
-                      background: 'rgba(56, 189, 248, 0.15)',
+                      background: 'var(--color-info-bg)',
                       color: 'var(--brand-ocean)',
                       padding: '2px 5px',
                       borderRadius: '4px',
@@ -2429,7 +2429,7 @@ export default function OutletsPage() {
                           });
                         }}
                       >
-                        🗑️
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                       </button>
                     </div>
                   ))}

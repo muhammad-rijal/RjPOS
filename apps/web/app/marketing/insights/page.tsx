@@ -6,6 +6,7 @@ import { useI18n } from '@/lib/i18n';
 import { getApiUrl, getAuthHeaders } from '@/lib/api';
 import { ModalPortal } from '@/components/common/Modal';
 import { useToast } from '@/lib/toast-context';
+import { StatCard } from '@/components/common/StatCard';
 
 type InsightTab = 'ALL' | 'CSAT_INSIGHTS' | 'PRODUCT_MATRIX' | 'BUNDLING' | 'RFM' | 'HOURLY' | 'STAFF' | 'PAYMENTS' | 'DEADSTOCK' | 'PROMO_ROI';
 
@@ -197,60 +198,36 @@ export default function MarketingInsightsPage() {
       {/* Hero Banner & KPI Summary Cards */}
       {marketingData?.kpis && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px', marginBottom: '20px' }}>
-          <div className="card" style={{ padding: '16px', borderLeft: '4px solid var(--brand-ocean)' }}>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
-              {locale === 'id' ? 'Omset Transaksi (90 Hari)' : 'Transaction Revenue (90 Days)'}
-            </div>
-            <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-              Rp {(marketingData.kpis.totalRevenue90d || 0).toLocaleString('id-ID')}
-            </div>
-            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {locale === 'id'
+          <StatCard
+            label={locale === 'id' ? 'Omset Transaksi (90 Hari)' : 'Transaction Revenue (90 Days)'}
+            value={<>Rp {(marketingData.kpis.totalRevenue90d || 0).toLocaleString('id-ID')}</>}
+            hint={<>{locale === 'id'
                 ? `Dari ${marketingData.kpis.totalOrders90d || 0} transaksi berhasil`
-                : `From ${marketingData.kpis.totalOrders90d || 0} completed orders`}
-            </div>
-          </div>
+                : `From ${marketingData.kpis.totalOrders90d || 0} completed orders`}</>}
+          />
 
-          <div className="card" style={{ padding: '16px', borderLeft: '4px solid #10b981' }}>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
-              {locale === 'id' ? 'Rata-rata Nilai Belanja (AOV)' : 'Average Order Value (AOV)'}
-            </div>
-            <div style={{ fontSize: '20px', fontWeight: 700, color: '#10b981', marginTop: '4px' }}>
-              Rp {(marketingData.kpis.avgOrderValue || 0).toLocaleString('id-ID')}
-            </div>
-            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {locale === 'id'
+          <StatCard
+            label={locale === 'id' ? 'Rata-rata Nilai Belanja (AOV)' : 'Average Order Value (AOV)'}
+            value={<>Rp {(marketingData.kpis.avgOrderValue || 0).toLocaleString('id-ID')}</>}
+            hint={<>{locale === 'id'
                 ? `Basket: ~${marketingData.kpis.avgBasketSize || 0} pcs / keranjang`
-                : `Basket: ~${marketingData.kpis.avgBasketSize || 0} pcs / cart`}
-            </div>
-          </div>
+                : `Basket: ~${marketingData.kpis.avgBasketSize || 0} pcs / cart`}</>}
+          />
 
-          <div className="card" style={{ padding: '16px', borderLeft: '4px solid #8b5cf6' }}>
-            <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
-              {locale === 'id' ? 'Tingkat Retensi Pelanggan' : 'Customer Retention Rate'}
-            </div>
-            <div style={{ fontSize: '20px', fontWeight: 700, color: '#8b5cf6', marginTop: '4px' }}>
-              {(marketingData.kpis.retentionRate || 0)}%
-            </div>
-            <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              {locale === 'id' ? 'Pelanggan Loyal & Juara (RFM)' : 'Loyal & Champion Customers (RFM)'}
-            </div>
-          </div>
+          <StatCard
+            label={locale === 'id' ? 'Tingkat Retensi Pelanggan' : 'Customer Retention Rate'}
+            value={<>{(marketingData.kpis.retentionRate || 0)}%</>}
+            hint={locale === 'id' ? 'Pelanggan Loyal & Juara (RFM)' : 'Loyal & Champion Customers (RFM)'}
+          />
 
           {hourlyCategory?.peakHour && (
-            <div className="card" style={{ padding: '16px', borderLeft: '4px solid #f59e0b' }}>
-              <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
-                {locale === 'id' ? 'Jam Puncak Belanja (Peak Hour)' : 'Peak Shopping Hour'}
-              </div>
-              <div style={{ fontSize: '20px', fontWeight: 700, color: '#f59e0b', marginTop: '4px' }}>
-                {hourlyCategory.peakHour.hourLabel}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                {locale === 'id'
+            <StatCard
+              label={locale === 'id' ? 'Jam Puncak Belanja (Peak Hour)' : 'Peak Shopping Hour'}
+              value={hourlyCategory.peakHour.hourLabel}
+              hint={<>{locale === 'id'
                   ? `${hourlyCategory.peakHour.orderCount} transaksi (Rp ${hourlyCategory.peakHour.totalRevenue.toLocaleString('id-ID')})`
-                  : `${hourlyCategory.peakHour.orderCount} orders (Rp ${hourlyCategory.peakHour.totalRevenue.toLocaleString('en-US')})`}
-              </div>
-            </div>
+                  : `${hourlyCategory.peakHour.orderCount} orders (Rp ${hourlyCategory.peakHour.totalRevenue.toLocaleString('en-US')})`}</>}
+            />
           )}
         </div>
       )}
@@ -334,11 +311,11 @@ export default function MarketingInsightsPage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
                   {/* CSAT Metric Cards */}
                   <div className="grid-4" style={{ gap: '12px' }}>
-                    <div style={{ background: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
+                    <div style={{ background: 'var(--color-warning-bg)', border: '1px solid rgba(245, 158, 11, 0.25)', borderRadius: 'var(--radius-md)', padding: '14px' }}>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 700, textTransform: 'uppercase' }}>
                         {locale === 'id' ? 'Rata-rata Skor Bintang' : 'Average Star Rating'}
                       </div>
-                      <div style={{ fontSize: '24px', fontWeight: 700, color: '#f59e0b', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
+                      <div style={{ fontSize: '24px', fontWeight: 700, color: 'var(--color-warning)', marginTop: '4px', fontFamily: 'var(--font-mono)' }}>
                         {csatData.averageCsat} <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-muted)' }}>/ 5.0</span>
                       </div>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -545,7 +522,7 @@ export default function MarketingInsightsPage() {
                       style={{
                         padding: '16px',
                         borderRadius: 'var(--radius-md)',
-                        background: 'rgba(56, 189, 248, 0.08)',
+                        background: 'var(--color-info-bg)',
                         border: selectedMatrixQuadrant === 'PLOWHORSES' ? '2px solid #38bdf8' : '1px solid rgba(56, 189, 248, 0.3)',
                         cursor: 'pointer',
                         transition: 'all 0.15s ease',
@@ -573,7 +550,7 @@ export default function MarketingInsightsPage() {
                       style={{
                         padding: '16px',
                         borderRadius: 'var(--radius-md)',
-                        background: 'rgba(245, 158, 11, 0.08)',
+                        background: 'var(--color-warning-bg)',
                         border: selectedMatrixQuadrant === 'PUZZLES' ? '2px solid #f59e0b' : '1px solid rgba(245, 158, 11, 0.3)',
                         cursor: 'pointer',
                         transition: 'all 0.15s ease',
@@ -584,7 +561,7 @@ export default function MarketingInsightsPage() {
                           {productMatrix.summary?.puzzlesCount || 0} {locale === 'id' ? 'Produk' : 'Products'}
                         </span>
                       </div>
-                      <strong style={{ fontSize: '14px', color: '#f59e0b', display: 'block' }}>
+                      <strong style={{ fontSize: '14px', color: 'var(--color-warning)', display: 'block' }}>
                         PUZZLES ({locale === 'id' ? 'Potensial Laba' : 'High Profit Potential'})
                       </strong>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>
@@ -601,7 +578,7 @@ export default function MarketingInsightsPage() {
                       style={{
                         padding: '16px',
                         borderRadius: 'var(--radius-md)',
-                        background: 'rgba(239, 68, 68, 0.08)',
+                        background: 'var(--color-danger-bg)',
                         border: selectedMatrixQuadrant === 'DOGS' ? '2px solid #ef4444' : '1px solid rgba(239, 68, 68, 0.3)',
                         cursor: 'pointer',
                         transition: 'all 0.15s ease',
@@ -612,7 +589,7 @@ export default function MarketingInsightsPage() {
                           {productMatrix.summary?.dogsCount || 0} {locale === 'id' ? 'Produk' : 'Products'}
                         </span>
                       </div>
-                      <strong style={{ fontSize: '14px', color: '#ef4444', display: 'block' }}>
+                      <strong style={{ fontSize: '14px', color: 'var(--color-danger)', display: 'block' }}>
                         DOGS ({locale === 'id' ? 'Performa Rendah' : 'Underperformers'})
                       </strong>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0' }}>
@@ -802,21 +779,21 @@ export default function MarketingInsightsPage() {
                       <div
                         key={h.hour}
                         style={{
-                          background: isPeak ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-canvas)',
-                          border: `1px solid ${isPeak ? '#f59e0b' : 'var(--border-subtle)'}`,
+                          background: isPeak ? 'var(--color-warning-bg)' : 'var(--bg-canvas)',
+                          border: `1px solid ${isPeak ? 'var(--color-warning)' : 'var(--border-subtle)'}`,
                           borderRadius: 'var(--radius-sm)',
                           padding: '8px 10px',
                           textAlign: 'center',
                         }}
                       >
-                        <div style={{ fontSize: '11px', fontWeight: isPeak ? 800 : 600, color: isPeak ? '#d97706' : 'var(--text-main)' }}>
+                        <div style={{ fontSize: '11px', fontWeight: isPeak ? 800 : 600, color: isPeak ? 'var(--color-warning-text)' : 'var(--text-main)' }}>
                           {String(h.hour).padStart(2, '0')}:00 {isPeak && '🔥'}
                         </div>
                         <div style={{ fontSize: '13px', fontWeight: 700, margin: '2px 0' }}>
                           {h.orderCount} {locale === 'id' ? 'order' : 'orders'}
                         </div>
                         <div style={{ width: '100%', height: '4px', background: 'var(--bg-secondary)', borderRadius: '2px', overflow: 'hidden', margin: '4px 0' }}>
-                          <div style={{ width: `${pct}%`, height: '100%', background: isPeak ? '#f59e0b' : 'var(--brand-ocean)' }} />
+                          <div style={{ width: `${pct}%`, height: '100%', background: isPeak ? 'var(--color-warning)' : 'var(--brand-ocean)' }} />
                         </div>
                         <div style={{ fontSize: '10px', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {h.topCategoryName !== '-' ? h.topCategoryName : 'Rp ' + h.totalRevenue.toLocaleString('id-ID')}
@@ -844,7 +821,7 @@ export default function MarketingInsightsPage() {
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: '11px', color: '#d97706', fontWeight: 700, textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--color-warning-text)', fontWeight: 700, textTransform: 'uppercase' }}>
                       {locale === 'id' ? 'Rekomendasi Promo Jam & Hari Sepi:' : 'Slow Hours & Days Promo Recommendation:'}
                     </div>
                     <div style={{ fontSize: '13px', color: 'var(--text-main)', marginTop: '2px', fontWeight: 600 }}>
@@ -902,7 +879,7 @@ export default function MarketingInsightsPage() {
                         const isGood = s.performanceGrade === 'A';
 
                         return (
-                          <tr key={idx} style={{ background: isTop ? 'rgba(16, 185, 129, 0.03)' : undefined }}>
+                          <tr key={idx} style={{ background: isTop ? 'var(--color-success-bg)' : undefined }}>
                             <td>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: 'var(--brand-ocean)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '12px' }}>
@@ -911,7 +888,7 @@ export default function MarketingInsightsPage() {
                                 <div>
                                   <strong>{s.cashierName}</strong>
                                   {isTop && (
-                                    <span style={{ fontSize: '11px', color: '#10b981', fontWeight: 700, marginLeft: '6px' }}>
+                                    <span style={{ fontSize: '11px', color: 'var(--color-success)', fontWeight: 700, marginLeft: '6px' }}>
                                       {locale === 'id' ? 'Star Up-Seller' : 'Star Up-Seller'}
                                     </span>
                                   )}
@@ -927,7 +904,7 @@ export default function MarketingInsightsPage() {
                             <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                               Rp {s.totalRevenue.toLocaleString('id-ID')}
                             </td>
-                            <td style={{ textAlign: 'right', fontWeight: 700, color: isTop ? '#10b981' : 'var(--text-main)' }}>
+                            <td style={{ textAlign: 'right', fontWeight: 700, color: isTop ? 'var(--color-success)' : 'var(--text-main)' }}>
                               Rp {s.avgOrderValue.toLocaleString('id-ID')}
                             </td>
                             <td style={{ textAlign: 'right' }}>{s.avgItemsPerOrder} pcs</td>
@@ -1003,7 +980,7 @@ export default function MarketingInsightsPage() {
 
                       <div
                         style={{
-                          background: 'rgba(56, 189, 248, 0.08)',
+                          background: 'var(--color-info-bg)',
                           padding: '10px 12px',
                           borderRadius: 'var(--radius-sm)',
                           border: '1px dashed rgba(56, 189, 248, 0.3)',
@@ -1066,7 +1043,7 @@ export default function MarketingInsightsPage() {
                         key={idx}
                         style={{
                           background: 'var(--bg-canvas)',
-                          border: `1px solid ${isChampion ? '#22c55e' : isAtRisk ? '#ef4444' : 'var(--border-subtle)'}`,
+                          border: `1px solid ${isChampion ? '#22c55e' : isAtRisk ? 'var(--color-danger)' : 'var(--border-subtle)'}`,
                           borderRadius: 'var(--radius-md)',
                           padding: '14px',
                           display: 'flex',
@@ -1075,7 +1052,7 @@ export default function MarketingInsightsPage() {
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <strong style={{ fontSize: '14px', color: isChampion ? '#16a34a' : isAtRisk ? '#dc2626' : 'var(--brand-ocean)' }}>
+                          <strong style={{ fontSize: '14px', color: isChampion ? '#16a34a' : isAtRisk ? 'var(--color-danger-text)' : 'var(--brand-ocean)' }}>
                             {rfm.title}
                           </strong>
                           <span className={`badge ${isChampion ? 'badge-success' : isAtRisk ? 'badge-danger' : 'badge-primary'}`}>
@@ -1241,7 +1218,7 @@ export default function MarketingInsightsPage() {
                             <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{d.sku || d.productCode}</div>
                           </td>
                           <td style={{ textAlign: 'right', fontWeight: 700 }}>{d.stockOnHand} pcs</td>
-                          <td style={{ textAlign: 'right', color: '#dc2626', fontWeight: 700 }}>
+                          <td style={{ textAlign: 'right', color: 'var(--color-danger-text)', fontWeight: 700 }}>
                             Rp {(d.stalledCapital || 0).toLocaleString('id-ID')}
                           </td>
                           <td style={{ textAlign: 'right', fontWeight: 600 }}>{d.daysWithoutSales} {locale === 'id' ? 'hari' : 'days'}</td>
@@ -1314,7 +1291,7 @@ export default function MarketingInsightsPage() {
                               <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', fontFamily: 'var(--font-mono)' }}>{p.code}</div>
                             </td>
                             <td style={{ textAlign: 'right', fontWeight: 600 }}>{p.usageCount}x</td>
-                            <td style={{ textAlign: 'right', color: '#dc2626' }}>Rp {(p.totalDiscountGiven || 0).toLocaleString('id-ID')}</td>
+                            <td style={{ textAlign: 'right', color: 'var(--color-danger-text)' }}>Rp {(p.totalDiscountGiven || 0).toLocaleString('id-ID')}</td>
                             <td style={{ textAlign: 'right', color: '#16a34a', fontWeight: 700 }}>Rp {(p.salesGenerated || 0).toLocaleString('id-ID')}</td>
                             <td style={{ textAlign: 'right', fontWeight: 700 }}>
                               <span className={`badge ${isScale ? 'badge-success' : isPause ? 'badge-danger' : 'badge-warning'}`}>
@@ -1322,7 +1299,7 @@ export default function MarketingInsightsPage() {
                               </span>
                             </td>
                             <td>
-                              <div style={{ fontWeight: 700, color: isScale ? '#16a34a' : isPause ? '#dc2626' : '#ca8a04' }}>
+                              <div style={{ fontWeight: 700, color: isScale ? '#16a34a' : isPause ? 'var(--color-danger-text)' : 'var(--color-warning-text)' }}>
                                 {isScale ? (locale === 'id' ? 'Tingkatkan Kuota / Banner' : 'Scale Up Quota / Banners') : isPause ? (locale === 'id' ? 'Evaluasi Ulang Syarat' : 'Revise Terms & Conditions') : (locale === 'id' ? 'Berjalan Baik' : 'Performing Well')}
                               </div>
                               <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>{p.advice}</div>

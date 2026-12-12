@@ -9,6 +9,7 @@ import { useToast } from '@/lib/toast-context';
 import { Pagination } from '@/components/common/Pagination';
 import { ModalPortal } from '@/components/common/Modal';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
+import { StatCard } from '@/components/common/StatCard';
 
 interface SalesPaymentItem {
   id: string;
@@ -458,31 +459,21 @@ function SalesPaymentsContent() {
 
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {t('sales.kpiTotalPayments')}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--color-success)' }}>{fmtCurrency(totalPaymentsReceived)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiTotalPaymentsDesc')}</div>
-        </div>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {t('sales.kpiBillingStatements')}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>{billings.length} {locale === 'id' ? 'Rekap' : 'Statements'}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{t('sales.kpiBillingStatementsDesc')}</div>
-        </div>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'METODE PEMBAYARAN AKTIF' : 'PAYMENT METHODS'}
-          </div>
-          <div style={{ fontWeight: 700, fontSize: '20px', color: 'var(--brand-ocean)' }}>
-            {paymentMethods.length} {locale === 'id' ? 'Metode' : 'Methods'}
-          </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {locale === 'id' ? 'Kas, Bank Transfer, QRIS, dsb.' : 'Cash, Bank Transfer, QRIS, etc.'}
-          </div>
-        </div>
+        <StatCard
+          label={<>{t('sales.kpiTotalPayments')}</>}
+          value={<>{fmtCurrency(totalPaymentsReceived)}</>}
+          hint={<>{t('sales.kpiTotalPaymentsDesc')}</>}
+        />
+        <StatCard
+          label={<>{t('sales.kpiBillingStatements')}</>}
+          value={<>{billings.length} {locale === 'id' ? 'Rekap' : 'Statements'}</>}
+          hint={<>{t('sales.kpiBillingStatementsDesc')}</>}
+        />
+        <StatCard
+          label={<>{locale === 'id' ? 'METODE PEMBAYARAN AKTIF' : 'PAYMENT METHODS'}</>}
+          value={<>{paymentMethods.length} {locale === 'id' ? 'Metode' : 'Methods'}</>}
+          hint={<>{locale === 'id' ? 'Kas, Bank Transfer, QRIS, dsb.' : 'Cash, Bank Transfer, QRIS, etc.'}</>}
+        />
       </div>
 
       {/* Tab Navigation */}
@@ -818,7 +809,7 @@ function SalesPaymentsContent() {
                               <tr
                                 key={d.id}
                                 style={{
-                                  backgroundColor: isSelected ? 'rgba(59, 130, 246, 0.04)' : undefined,
+                                  backgroundColor: isSelected ? 'var(--color-info-bg)' : undefined,
                                   transition: 'background-color 0.2s',
                                 }}
                               >
@@ -972,7 +963,7 @@ function SalesPaymentsContent() {
 
           {paymentToVoid && (
             <form onSubmit={handleVoidPaymentSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '8px', padding: '12px', fontSize: '13px' }}>
+              <div style={{ background: 'var(--color-danger-bg)', border: '1px solid rgba(239, 68, 68, 0.25)', borderRadius: '8px', padding: '12px', fontSize: '13px' }}>
                 <div style={{ fontWeight: 700, color: 'var(--color-danger)', marginBottom: '4px' }}>
                   Bukti Pembayaran #{paymentToVoid.paymentNumber}
                 </div>
@@ -1078,7 +1069,7 @@ function SalesPaymentsContent() {
                 </div>
               </div>
 
-              <div style={{ background: 'rgba(59, 130, 246, 0.05)', border: '1px solid rgba(59, 130, 246, 0.2)', borderRadius: '8px', padding: '14px' }}>
+              <div style={{ background: 'var(--color-info-bg)', border: '1px solid rgba(59, 130, 246, 0.2)', borderRadius: '8px', padding: '14px' }}>
                 <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                   Metode Pembayaran
                 </div>
