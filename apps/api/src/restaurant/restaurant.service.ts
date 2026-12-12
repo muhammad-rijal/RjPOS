@@ -2917,11 +2917,7 @@ export class RestaurantService {
         let unitCost = Number(item.salesOrderLine?.unitCost || item.salesOrderLine?.product?.basePurchasePrice || 0);
         const rawBom = item.salesOrderLine?.product?.bomParent;
         if (rawBom && rawBom.bomType === 'KIT' && rawBom.items?.length) {
-          const yieldQty = Math.max(0.0001, Number(rawBom.yieldQuantity || 1));
-          const bomCost = rawBom.items.reduce(
-            (sum, bi) => sum + (Number(bi.quantity || 0) / yieldQty) * Number(bi.product?.basePurchasePrice || 0),
-            0,
-          );
+          const bomCost = await this.inventoryService.kitBomUnitCost(tx, rawBom as any);
           if (bomCost > 0) unitCost = bomCost;
         }
 

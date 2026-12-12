@@ -748,6 +748,31 @@ export class BomService {
     }
 
     const batchMultiplier = Number(dto.batchCount || 1);
+
+    // BoM lama (tanpa baris output) disamakan dengan aturan createBom: output default = produk BoM sebanyak yieldQuantity.
+    // Tanpa ini MO menghabiskan bahan baku tanpa menghasilkan stok produk jadi.
+    let bomOutputs: Array<{ productId: string; variantId: string | null; uomId: string; targetQuantity: number; costAllocationPercent: number }> =
+      bom.outputs.map((out) => ({
+        productId: out.productId,
+        variantId: out.variantId,
+        uomId: out.uomId,
+        targetQuantity: Number(out.targetQuantity),
+        costAllocationPercent: Number(out.costAllocationPercent),
+      }));
+    if (bomOutputs.length === 0 && !bom.expenseOnCompletion) {
+      const finished = bom.productId
+        ? await this.prisma.product.findFirst({ where: { id: bom.productId, organizationId }, select: { id: true, baseUomId: true } })
+        : null;
+      if (!finished) {
+        throw new BadRequestException(
+          `BoM ${bom.code} tidak memiliki produk hasil produksi (Output). Lengkapi output BoM atau aktifkan opsi Habis Pakai di Meja.`,
+        );
+      }
+      bomOutputs = [
+        { productId: finished.id, variantId: null, uomId: finished.baseUomId, targetQuantity: Number(bom.yieldQuantity || 1), costAllocationPercent: 100 },
+      ];
+    }
+
     const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const randPart = Math.floor(1000 + Math.random() * 9000);
     const moNumber = `MO-${datePart}-${randPart}`;
@@ -779,13 +804,13 @@ export class BomService {
           })),
         },
         outputs: {
-          create: bom.outputs.map((out) => ({
+          create: bomOutputs.map((out) => ({
             productId: out.productId,
             variantId: out.variantId,
             uomId: out.uomId,
-            targetQuantity: Number(out.targetQuantity) * batchMultiplier,
-            actualQuantity: Number(out.targetQuantity) * batchMultiplier,
-            costAllocationPercent: Number(out.costAllocationPercent),
+            targetQuantity: out.targetQuantity * batchMultiplier,
+            actualQuantity: out.targetQuantity * batchMultiplier,
+            costAllocationPercent: out.costAllocationPercent,
             allocatedTotalCost: 0,
             unitCost: 0,
           })),
@@ -857,6 +882,17 @@ export class BomService {
       );
 
       plannedConsumptions.push({ line, product, allocations });
+    }
+
+    // 1a-2. ANM-22: validasi expiry produk hasil sebelum bahan dipotong (hindari konsumsi parsial bila output ditolak)
+    if (!mo.expenseOnCompletion) {
+      for (const out of mo.outputs) {
+        const outProd = await this.prisma.product.findFirst({
+          where: { id: out.productId, organizationId },
+          select: { name: true, isExpiryTracked: true, shelfLifeDays: true },
+        });
+        if (outProd) this.inventoryService.resolveAutoLotExpiry(outProd);
+      }
     }
 
     // 1b. Consume raw materials (MANUFACTURE_OUT) using the validated FIFO/FEFO allocations
@@ -937,9 +973,8 @@ export class BomService {
 
         const shelfLifeDays = outProd.shelfLifeDays != null ? Number(outProd.shelfLifeDays) : null;
         if (outProd.isLotTracked || outProd.isExpiryTracked || (shelfLifeDays !== null && shelfLifeDays > 0)) {
-          if (shelfLifeDays !== null && shelfLifeDays > 0) {
-            computedExpiryDate = new Date(Date.now() + shelfLifeDays * 24 * 60 * 60 * 1000);
-          }
+          // ANM-22: aturan sama dengan GRN/opname — hari ini + shelfLifeDays; produk wajib expiry tanpa umur simpan ditolak
+          computedExpiryDate = this.inventoryService.resolveAutoLotExpiry(outProd);
           const randSuffix = Math.floor(100 + Math.random() * 900);
           createdLotNumber = `LOT-MFG-${(outProd.sku || 'WIP').slice(0, 12).toUpperCase()}-${dateCode}-${randSuffix}`;
 

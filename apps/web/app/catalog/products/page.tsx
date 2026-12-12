@@ -1612,6 +1612,14 @@ export default function ProductsPage() {
       setFormError('Mohon lengkapi Nama Produk, SKU, dan Satuan Dasar (UOM)');
       return;
     }
+    if (formData.isExpiryTracked && !(Number(formData.shelfLifeDays) > 0)) {
+      setFormError(
+        locale === 'id'
+          ? 'Produk wajib lacak kedaluwarsa harus memiliki Masa Simpan (hari) lebih dari 0.'
+          : 'Expiry-tracked products require a Shelf Life (days) greater than 0.',
+      );
+      return;
+    }
 
     setIsSaving(true);
     setFormError(null);
@@ -3479,6 +3487,7 @@ export default function ProductsPage() {
                           <div className="form-group" style={{ margin: 0 }}>
                             <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
                               ⏳ Masa Simpan Produksi Dapur (Hari)
+                              {formData.isExpiryTracked && <span style={{ color: 'var(--color-danger)' }}> *</span>}
                             </label>
                             <input
                               type="number"

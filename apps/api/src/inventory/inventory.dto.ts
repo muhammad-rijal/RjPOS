@@ -398,10 +398,20 @@ export class ClosePurchaseOrderDto {
 
 // ----- Purchase Returns -----
 export class PurchaseReturnLineDto {
+  @ApiPropertyOptional({ type: String, description: 'Purchase receipt (GRN) line ID being returned' })
+  @IsString()
+  @IsOptional()
+  receiptLineId?: string;
+
   @ApiProperty({ type: String, description: 'Product ID' })
   @IsString()
   @IsNotEmpty()
   productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
 
   @ApiPropertyOptional({ type: String, description: 'Lot ID' })
   @IsString()

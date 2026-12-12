@@ -1394,12 +1394,7 @@ export class SalesService {
           let unitCost = Number(line.unitCost || line.product?.basePurchasePrice || 0);
           const rawBom = (line.product as any)?.bomParent;
           if (rawBom && rawBom.bomType === 'KIT' && rawBom.items?.length) {
-            const yieldQty = Math.max(0.0001, Number(rawBom.yieldQuantity || 1));
-            const bomCost = rawBom.items.reduce(
-              (sum: number, bi: any) =>
-                sum + (Number(bi.quantity || 0) / yieldQty) * Number(bi.product?.basePurchasePrice || 0),
-              0,
-            );
+            const bomCost = await this.inventoryService.kitBomUnitCost(tx, rawBom);
             if (bomCost > 0) unitCost = bomCost;
           }
 
@@ -1628,12 +1623,7 @@ export class SalesService {
           let unitCost = Number(orderLine.unitCost || orderLine.product?.basePurchasePrice || 0);
           const rawBom = (orderLine.product as any)?.bomParent;
           if (rawBom && rawBom.bomType === 'KIT' && rawBom.items?.length) {
-            const yieldQty = Math.max(0.0001, Number(rawBom.yieldQuantity || 1));
-            const bomCost = rawBom.items.reduce(
-              (sum: number, bi: any) =>
-                sum + (Number(bi.quantity || 0) / yieldQty) * Number(bi.product?.basePurchasePrice || 0),
-              0,
-            );
+            const bomCost = await this.inventoryService.kitBomUnitCost(tx, rawBom);
             if (bomCost > 0) unitCost = bomCost;
           }
 
@@ -3673,7 +3663,9 @@ export class SalesService {
 
       return {
         success: true,
-        message: `Faktur ${invoice.invoiceNumber} berhasil dibatalkan (VOID). Stok barang telah dikembalikan ke gudang.`,
+        message: invoiceOwnsStock
+          ? `Faktur ${invoice.invoiceNumber} berhasil dibatalkan (VOID). Stok barang telah dikembalikan ke gudang.`
+          : `Faktur ${invoice.invoiceNumber} berhasil dibatalkan (VOID). Stok tetap tercatat pada Sales Order TOP; batalkan SO untuk mengembalikan stok.`,
       };
     });
   }

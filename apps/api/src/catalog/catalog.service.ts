@@ -920,8 +920,18 @@ export class CatalogService {
     };
   }
 
+  /** ANM-22: produk wajib expiry harus punya umur simpan (shelfLifeDays > 0) agar lot otomatis (GRN/MO/opname) selalu ber-expiry. */
+  private assertShelfLifeForExpiry(isExpiryTracked: boolean | null | undefined, shelfLifeDays: number | null | undefined) {
+    if (isExpiryTracked && !(Number(shelfLifeDays) > 0)) {
+      throw new BadRequestException(
+        "Produk yang wajib dilacak tanggal kedaluwarsa harus memiliki Umur Simpan (shelfLifeDays) lebih dari 0 hari.",
+      );
+    }
+  }
+
   async createProduct(actorUserId: string, dto: CreateProductDto) {
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    this.assertShelfLifeForExpiry(dto.isExpiryTracked, dto.shelfLifeDays);
 
     // Validate SKU uniqueness
     const existingSku = await this.prisma.product.findUnique({
@@ -1190,6 +1200,10 @@ export class CatalogService {
       where: { id: productId, organizationId: actor.organizationId },
     });
     if (!existing) throw new NotFoundException(`Product with ID ${productId} not found`);
+    this.assertShelfLifeForExpiry(
+      dto.isExpiryTracked !== undefined ? dto.isExpiryTracked : existing.isExpiryTracked,
+      dto.shelfLifeDays !== undefined ? dto.shelfLifeDays : existing.shelfLifeDays,
+    );
 
     if (dto.sku && dto.sku !== existing.sku) {
       const skuTaken = await this.prisma.product.findUnique({

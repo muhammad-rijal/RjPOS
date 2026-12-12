@@ -859,6 +859,29 @@ export class InventoryService {
   }
 
   /**
+   * Estimasi HPP 1 porsi menu dari resep BoM KIT (untuk FoodWasteLog): qty bahan dikonversi ke UoM dasar
+   * sebelum dikalikan basePurchasePrice (harga per UoM dasar). Konversi yang tidak ada tidak memblokir void/retur.
+   */
+  async kitBomUnitCost(
+    client: any,
+    bom: { yieldQuantity?: number | null; items?: Array<{ quantity: number; uomId?: string | null; product?: any }> },
+  ): Promise<number> {
+    const yieldQty = Math.max(0.0001, Number(bom.yieldQuantity || 1));
+    let total = 0;
+    for (const bi of bom.items || []) {
+      if (!bi.product) continue;
+      let ratio = 1;
+      try {
+        ratio = await this.resolveUomRatio(client, bi.product, bi.uomId);
+      } catch {
+        ratio = 1;
+      }
+      total += (Number(bi.quantity || 0) * ratio / yieldQty) * Number(bi.product.basePurchasePrice || 0);
+    }
+    return total;
+  }
+
+  /**
    * Shared core: potong stok keluar (dipakai jalur restoran KITCHEN_CONSUME dan SO TOP back-office OUT):
    * konversi UoM master -> alokasi lot FEFO/FIFO (lewati lot kedaluwarsa) -> kebijakan stok minus -> recordMovement.
    * Hanya produk STORABLE yang dipotong (konsisten dengan recordMovement).

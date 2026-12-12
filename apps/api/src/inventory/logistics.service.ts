@@ -2504,6 +2504,7 @@ export class LogisticsService {
             variantId: target.variantId ?? null,
             lotId: alloc.lotId,
             uomId: baseUomId,
+            uomRatio: 1,
             qtySent: alloc.qtyAllocated,
             unitCost: unitCostBase,
           },

@@ -18,21 +18,21 @@
 
 | ID | Prioritas | Area | Anomali Singkat | Status Audit | Hasil Eksekusi |
 |---|:-:|---|---|:-:|:-:|
-| ANM-01 | 🔴 | UoM × Restoran | KDS mulai masak tidak mengonversi UoM bahan BoM | 🔍 | ☐ |
-| ANM-02 | 🔴 | LOT × Restoran | KDS: alokasi lot gagal ditelan → movement tanpa lot | 🔍 | ☐ |
-| ANM-03 | 🔴 | LOT/Varian/Stok × BoM | Potong bahan saat bayar & kirim dapur mengabaikan lot, FEFO, varian, stok minus | 🔍 | ☐ |
-| ANM-04 | 🔴 | UoM × GRN | GRN memakai rasio 1 bila konversi tidak ada | 🔍 | ☐ |
-| ANM-05 | 🟠 | UoM × Semua | Tanpa snapshot rasio di baris transaksi; konversi bertingkat tidak didukung | 🔍 / ❓ | ☐ |
-| ANM-06 | 🔴 | LOT/Stok × Penjualan TOP | Lot & UoM dipilih di SO TOP, tetapi stok tidak pernah dipotong | 🔍 | ☐ |
-| ANM-07 | 🟠 | Flag jual/beli | `canBeSold` / `canBePurchased` hanya difilter di UI | 🔍 | ☐ |
-| ANM-08 | 🔴 | Pajak | Pajak jual/beli di master produk tidak dipakai transaksi | 🔍 | ☐ |
-| ANM-09 | 🟠 | Varian × BoM | UI BoM tanpa pilihan varian bahan | 🔍 | ☐ |
-| ANM-10 | 🟠 | LOT × Manufaktur & Waste | Baris bahan MO & food waste tanpa kolom lot (traceability/recall) | 🔍 | ☐ |
-| ANM-11 | 🟠 | Varian × Bill/Retur beli | Bill tanpa kolom varian; UI retur beli tanpa varian | 🔍 | ☐ |
-| ANM-12 | 🟠 | LOT × Transfer | Transfer multi-lot hanya menyimpan lot utama | 🔍 (audit modul) | ☐ |
-| ANM-13 | 🟠 | Expiry × GRN/Opname | `shelfLifeDays` tidak dipakai di GRN; expiry tidak wajib di API; lot opname tanpa expiry | 🔍 | ☐ |
-| ANM-14 | 🟠 | Expiry × Semua | Lot kedaluwarsa tetap dialokasikan (FEFO) & boleh keluar | 🔍 (audit modul) | ☐ |
-| ANM-15 | 🟢 | LOT × Produk non-lot | Nomor lot diisi untuk produk non-lot → lot tetap dibuat | 🔍 (audit modul) | ☐ |
+| ANM-01 | 🔴 | UoM × Restoran | KDS mulai masak tidak mengonversi UoM bahan BoM | 🔍 | ✅ (staging) |
+| ANM-02 | 🔴 | LOT × Restoran | KDS: alokasi lot gagal ditelan → movement tanpa lot | 🔍 | ✅ (staging) |
+| ANM-03 | 🔴 | LOT/Varian/Stok × BoM | Potong bahan saat bayar & kirim dapur mengabaikan lot, FEFO, varian, stok minus | 🔍 | ✅ (staging) |
+| ANM-04 | 🔴 | UoM × GRN | GRN memakai rasio 1 bila konversi tidak ada | 🔍 | ✅ (staging) |
+| ANM-05 | 🟠 | UoM × Semua | Tanpa snapshot rasio di baris transaksi; konversi bertingkat tidak didukung | 🔍 / ❓ | ✅ (staging) |
+| ANM-06 | 🔴 | LOT/Stok × Penjualan TOP | Lot & UoM dipilih di SO TOP, tetapi stok tidak pernah dipotong | 🔍 | ✅ (staging) |
+| ANM-07 | 🟠 | Flag jual/beli | `canBeSold` / `canBePurchased` hanya difilter di UI | 🔍 | ✅ (staging) |
+| ANM-08 | 🔴 | Pajak | Pajak jual/beli di master produk tidak dipakai transaksi | 🔍 | ✅ (staging) |
+| ANM-09 | 🟠 | Varian × BoM | UI BoM tanpa pilihan varian bahan | 🔍 | ✅ (staging) |
+| ANM-10 | 🟠 | LOT × Manufaktur & Waste | Baris bahan MO & food waste tanpa kolom lot (traceability/recall) | 🔍 | ✅ (staging) |
+| ANM-11 | 🟠 | Varian × Bill/Retur beli | Bill tanpa kolom varian; UI retur beli tanpa varian | 🔍 | ✅ (staging) |
+| ANM-12 | 🟠 | LOT × Transfer | Transfer multi-lot hanya menyimpan lot utama | 🔍 (audit modul) | ✅ (staging) |
+| ANM-13 | 🟠 | Expiry × GRN/Opname | `shelfLifeDays` tidak dipakai di GRN; expiry tidak wajib di API; lot opname tanpa expiry | 🔍 | ✅ (staging) |
+| ANM-14 | 🟠 | Expiry × Semua | Lot kedaluwarsa tetap dialokasikan (FEFO) & boleh keluar | 🔍 (audit modul) | ✅ (staging) |
+| ANM-15 | 🟢 | LOT × Produk non-lot | Nomor lot diisi untuk produk non-lot → lot tetap dibuat | 🔍 (audit modul) | ✅ (staging) |
 
 ### 1.1 Status Perbaikan (11 Desember 2026, branch `fix/uat-anomali-proses`, perlu uji ulang)
 
@@ -258,6 +258,43 @@ docker compose -f docker-compose.dev.yml restart rjpos-dev-api
 ---
 
 ## 5. Catatan Eksekusi UAT
+> Lingkungan: stack **staging** Docker (kode = branch `fix/uat-anomali-proses`), dijalankan via API + verifikasi `stock_movements` di DB. Seluruh perubahan master data sementara sudah dikembalikan.
+
 | Tanggal | Penguji | Skenario | Hasil | Bukti / Catatan |
 |---|---|---|---|---|
-| | | | | |
+| 12-12-2026 | Claude (API) | UAT-A1 · ANM-04 — GRN 2 BOX Serum (BOX→PCS ×10) | ✅ | GRN-202612-0002, lot UAT-SER-A exp 2027-12-31 → +20 PCS @10.000 |
+| 12-12-2026 | Claude (API) | UAT-A2 · ANM-04 — GRN dengan UoM tanpa konversi | ✅ | Ditolak 400 seluruhnya; baris Kapas yang valid ikut tidak tercatat (atomik) |
+| 12-12-2026 | Claude (API) | UAT-A3 · ANM-13 — Produk wajib expiry, tanpa tanggal & shelfLife 0 | ✅ | Ditolak 400 |
+| 12-12-2026 | Claude (API) | UAT-A4 · ANM-15 — Produk non-lot dikirimi lotNumber | ✅ | GRN-202612-0003, Kapas +3, tidak ada lot baru |
+| 12-12-2026 | Claude (API) | UAT-A5 · ANM-14 — Alokasi saat 1 lot kedaluwarsa | ✅ | Ditolak 400 "tersedia 27 (1 lot kedaluwarsa tidak dialokasikan)"; expiry dikembalikan |
+| 12-12-2026 | Claude (API) | UAT-A6 · ANM-08 — Pajak produk vs channel | ✅ | Tanpa pajak produk → PPN 11% (default org); salesTaxIds=[PB1 10%] → 10% walau channel GOMART; markup 15% tetap |
+| 12-12-2026 | Claude (API) | UAT-A7 · ANM-07 — `canBeSold=false` | ✅ | SO & invoice langsung ditolak; flag dikembalikan |
+| 12-12-2026 | Claude (API) | UAT-A8 · ANM-06/05 — SO TOP 1 BOX Serum (lot) + 2 Kapas | ✅ | SO-20261212-0004: OUT SALES_ORDER −10 (lot UAT-SER-A) / −2, uomRatio=10 tersimpan; void → IN POS_VOID +10 / +2 |
+| 12-12-2026 | Claude (API) | UAT-A9 · ANM-12 — Transfer 4 BOX Serum retail→DC (2 lot) | ✅ | TRF-OUT-202612-0003 dipecah per lot: −27 LOT-SRM-2026A, −13 UAT-SER-A; TRF-IN-202612-0004 +27/+13 lot & expiry sama |
+| 12-12-2026 | Claude (API) | Regresi POS Retail — sesi, cart, checkout, tutup sesi, void | ✅ | ORD-20261212-0001: OUT POS_SALE −2, uomRatio 1, tableId/diningType/waiter null; void → +2 |
+| 12-12-2026 | Claude (API) | Akun uji per role (head, pim.admin, kasir, kasir2, supervisor) | ✅ | Dibuat via `/access/users`; semua bisa login. Supervisor memakai PIN staging |
+| 12-12-2026 | Claude (API) | UAT-B1 · ANM-04/05 — PO sirup varian dalam LITER sebelum konversi didaftarkan | ✅ | Ditolak 400 "belum memiliki konversi"; setelah konversi LITER→ML ×1000 ditambahkan, PO-202612-0002 diterima, uomRatio=1000 |
+| 12-12-2026 | Claude (API) | UAT-B2 · ANM-11 — GRN + Bill per varian | ✅ | GRN-202612-0004 Vanilla/Caramel masing-masing +1000 ML; PINV-202612-0001 baris per varian *(setelah perbaikan ANM-17)* |
+| 12-12-2026 | Claude (API) | UAT-B3 · ANM-11 — Retur beli varian Caramel 100 ML | ✅ | PRET-202612-0002 memotong Caramel −100 *(setelah perbaikan ANM-16; PRET-202612-0001 sebelum perbaikan salah memotong Vanilla)* |
+| 12-12-2026 | Claude (API) | UAT-B4 · ANM-09 — BoM KIT dengan bahan varian | ✅ | BOM-UAT-KOPI: kopi 18 GRAM, susu 0,15 LITER, sirup Vanilla 20 ML |
+| 12-12-2026 | Claude (API) | UAT-R1 · ANM-03 — Kirim dapur (station ON_START_COOKING) | ✅ | Tiket KT-20261212-0001 di BEVERAGE_BAR; belum ada potong stok |
+| 12-12-2026 | Claude (API) | UAT-R2 · ANM-01/02/03 — KDS mulai masak 2 porsi | ✅ | KITCHEN_CONSUME: kopi −36 lot UAT-KOPI-A (FEFO), susu −300 ML (0,15 L×2 dikonversi), sirup Vanilla −40 |
+| 12-12-2026 | Claude (API) | UAT-R3 · ANM-03 — Bayar order yang sudah dimasak | ✅ | ORD-20261212-0003; tidak ada potong ganda; menu KIT tidak memotong stok menu |
+| 12-12-2026 | Claude (API) | UAT-R4 · ANM-03 — Bayar langsung tanpa kirim dapur (ON_PAYMENT) | ✅ | ORD-20261212-0004: kopi −18, susu −150, Vanilla −20 saat bayar; KDS mulai masak setelahnya tidak memotong lagi |
+| 12-12-2026 | Claude (API) | UAT-R5 · ANM-10 — Void KDS saat COOKING → food waste | ✅ | Tanpa restock, tanpa potong ulang; nilai waste 7.600/porsi *(setelah perbaikan ANM-18; sebelumnya 4.603)* |
+| 12-12-2026 | Claude (API) | UAT-C1 · ANM-10 — MO Rose Cream | ✅ | Baris MO menyimpan lot LOT-ALOE-C01 / LOT-ROSE-B01; produk jadi +1 lot LOT-MFG-… *(setelah perbaikan ANM-19)* |
+| 12-12-2026 | Claude (API) | UAT-D1 · ANM-06 — SO TOP → invoice → void invoice → tagih ulang → void SO | ✅ | SO-20261212-0008 −3; void INV-0004/0005 tanpa restock; SO bisa ditagih ulang; void SO +3 |
+| 12-12-2026 | Claude (API) | Regresi POS Retail oleh akun `kasir@rjpos.local` | ✅ | ORD-20261212-0005; tutup sesi kasir terakhir ditolak tanpa PIN supervisor (BR-009), berhasil dengan PIN |
+
+### 5.1 Temuan Baru saat Eksekusi (12 Desember 2026)
+
+| ID | Prioritas | Temuan | Status |
+|---|:-:|---|---|
+| ANM-16 | 🔴 | Retur beli: `PurchaseReturnLineDto` tidak punya `receiptLineId`/`variantId`, sehingga baris retur dicocokkan ke "produk sama pertama". Retur Caramel memotong stok Vanilla | ✅ Diperbaiki: DTO + pencocokan wajib id baris GRN atau produk+varian(+lot) (`inventory.dto.ts`, `procurement.service.ts`) |
+| ANM-17 | 🔴 | Regresi dari perbaikan ANM-11: endpoint billable & returnable memilih `variant.name` (field tidak ada) → 500. Tidak tertangkap `tsc` karena client Prisma bertipe longgar | ✅ Diperbaiki: `variantName` |
+| ANM-18 | 🟠 | Nilai FoodWasteLog menu KIT mengalikan qty bahan dalam UoM resep dengan harga per UoM dasar (0,15 LITER × harga/ML) | ✅ Diperbaiki: helper `InventoryService.kitBomUnitCost` dipakai di void KDS, void order & retur restoran |
+| ANM-19 | 🔴 | MO dari BoM MANUFACTURE lama (tanpa baris output) menghabiskan bahan tanpa menghasilkan stok produk jadi | ✅ Diperbaiki: output default = produk BoM × yieldQuantity (sama dengan aturan `createBom`); tanpa produk → ditolak |
+| ANM-20 | 🟢 | Void invoice dari SO TOP menampilkan "Stok telah dikembalikan" padahal stok (benar) tidak dikembalikan | ✅ Diperbaiki: pesan menyesuaikan |
+| ANM-21 | 🟢 | Baris transfer hasil pecah lot tidak menyimpan `uomRatio` (hasil tetap benar karena UoM dasar) | ✅ Diperbaiki: `uomRatio: 1` |
+| ANM-22 | 🟠 | Lot hasil MO untuk produk wajib expiry dengan `shelfLifeDays` 0 dibuat **tanpa tanggal expiry** (null = dianggap tidak pernah kedaluwarsa) | ✅ Diperbaiki (keputusan: shelfLifeDays wajib untuk produk wajib expiry): validasi create/update produk (API + form web), MO memakai `resolveAutoLotExpiry` dan ditolak **sebelum** bahan dipotong. Diuji staging: produk tanpa umur simpan → 400; MO Rose Cream → 400, 0 movement. Produk staging yang perlu diisi umur simpannya: SKU-SERUM-01, RAW-ROSE-ML, RAW-ALOE-GR, MENU-ROSE-50G |
+| ANM-23 | 🟢 | Data seed staging: saldo lot LOT-ALOE-C01 / LOT-ROSE-B01 ber-`avgCost` 0 padahal movement masuk 200/500 → HPP MO = 0 | ✅ Dijalankan 12-12-2026: `POST /inventory/recalculate-all` (17 saldo direkonsiliasi dari ledger; qty tidak berubah, avgCost 200 / 500). Backup: `backups/staging-stock_balances-before-recalc-20261212.sql` |

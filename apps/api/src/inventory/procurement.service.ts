@@ -834,7 +834,7 @@ export class ProcurementService {
               },
             },
             lot: true,
-            variant: { select: { id: true, name: true } },
+            variant: { select: { id: true, variantName: true } },
             uom: true,
             poLine: true,
           },
@@ -922,7 +922,7 @@ export class ProcurementService {
           productId: line.productId,
           productName: line.product.name,
           variantId: line.variantId ?? null,
-          variantName: (line as any).variant?.name ?? null,
+          variantName: (line as any).variant?.variantName ?? null,
           sku: line.product.sku,
           code: line.product.code,
           lotId: line.lotId,
@@ -1054,11 +1054,15 @@ export class ProcurementService {
         throw new BadRequestException('Kuantitas retur per item harus lebih dari 0.');
       }
 
-      const receiptLine = receipt.lines.find(
-        (rl) => ((line as any).receiptLineId && rl.id === (line as any).receiptLineId) ||
-                (line.lotId && rl.productId === line.productId && rl.lotId === line.lotId) ||
-                (rl.productId === line.productId)
-      );
+      // ANM-11: cocokkan baris GRN berdasarkan id baris; bila tidak ada, wajib sama produk + varian (+ lot bila dikirim)
+      const receiptLine = line.receiptLineId
+        ? receipt.lines.find((rl) => rl.id === line.receiptLineId && rl.productId === line.productId)
+        : receipt.lines.find(
+            (rl) =>
+              rl.productId === line.productId &&
+              ((rl as any).variantId ?? null) === (line.variantId ?? null) &&
+              (!line.lotId || rl.lotId === line.lotId),
+          );
       if (!receiptLine) {
         throw new BadRequestException(`Produk tidak ditemukan dalam surat penerimaan barang ${receipt.receiptNumber}.`);
       }
@@ -1368,7 +1372,7 @@ export class ProcurementService {
               },
             },
             uom: true,
-            variant: { select: { id: true, name: true, sku: true } },
+            variant: { select: { id: true, variantName: true, sku: true } },
           },
         },
         receipts: {
@@ -1437,7 +1441,7 @@ export class ProcurementService {
         poLineId: line.id,
         productId: line.productId,
         variantId: line.variantId ?? null,
-        variantName: (line as any).variant?.name ?? null,
+        variantName: (line as any).variant?.variantName ?? null,
         productName: line.product.name,
         sku: line.product.sku,
         code: line.product.code,
