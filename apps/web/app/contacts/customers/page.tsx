@@ -198,8 +198,9 @@ export default function CustomersPage() {
     setFormError(null);
 
     try {
+      // ANM-28: kode hanya ditentukan saat create (UpdateCustomerDto tidak menerima code)
       const payload = {
-        code: formData.code,
+        ...(editingId ? {} : { code: formData.code }),
         name: formData.name,
         phone: formData.phone || undefined,
         email: formData.email || undefined,
@@ -729,8 +730,14 @@ export default function CustomersPage() {
                   className="form-input"
                   value={formData.code}
                   onChange={(e) => setFormData((prev) => ({ ...prev, code: e.target.value }))}
+                  disabled={!!editingId}
                   required
                 />
+                {editingId && (
+                  <small style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '4px' }}>
+                    {locale === 'id' ? 'Kode tidak dapat diubah setelah dibuat.' : 'Code cannot be changed after creation.'}
+                  </small>
+                )}
               </div>
 
               <div className="form-group">

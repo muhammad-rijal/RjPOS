@@ -23,13 +23,6 @@ interface PaymentMethodItem {
   code: string;
   name: string;
   type: string;
-  accountId?: string | null;
-  account?: {
-    id: string;
-    accountNumber: string;
-    name: string;
-    type?: string;
-  } | null;
   isActive: boolean;
 }
 
@@ -326,7 +319,6 @@ export default function SettingsPage() {
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethodItem[]>([]);
   const [paymentTerms, setPaymentTerms] = useState<PaymentTermItem[]>([]);
   const [orderTypes, setOrderTypes] = useState<OrderTypeItem[]>([]);
-  const [coaAccounts, setCoaAccounts] = useState<Array<{ id: string; accountNumber: string; name: string; type: string; category?: string; isActive: boolean }>>([]);
   const [sequences, setSequences] = useState<DocumentSequenceItem[]>([]);
 
   // Pagination states for settings tables
@@ -388,11 +380,10 @@ export default function SettingsPage() {
   });
 
   const [pmModalOpen, setPmModalOpen] = useState(false);
-  const [pmForm, setPmForm] = useState<{ code: string; name: string; type: string; accountId: string; isActive: boolean }>({
+  const [pmForm, setPmForm] = useState<{ code: string; name: string; type: string; isActive: boolean }>({
     code: '',
     name: '',
     type: 'CASH',
-    accountId: '',
     isActive: true,
   });
 
@@ -441,16 +432,16 @@ export default function SettingsPage() {
   const loadAllSettings = async () => {
     setLoading(true);
     try {
-      const [taxRes, pmRes, termRes, otRes, rolesRes, appRes, smtpRes, outRes, coaRes, seqRes, profileRes] = await Promise.all([
+      const [taxRes, pmRes, termRes, otRes, rolesRes, appRes, smtpRes, outRes, seqRes, profileRes] = await Promise.all([
         api.get<TaxItem[]>('/company/taxes'),
         api.get<PaymentMethodItem[]>('/company/payment-methods'),
         api.get<PaymentTermItem[]>('/company/payment-terms'),
         api.get<OrderTypeItem[]>('/company/order-types'),
-        api.get<any[]>('/company/roles').catch(() => []),
+        // ANM-27: endpoint daftar peran ada di /access/roles (bukan /company/roles)
+        api.get<any[]>('/access/roles').catch(() => []),
         api.get<any>('/company/approval-settings?outletId=ALL').catch(() => null),
         api.get<any>('/company/smtp-config').catch(() => null),
         api.get<any[]>('/company/outlets').catch(() => []),
-        api.get<any[]>('/finance/accounts').catch(() => []),
         api.get<DocumentSequenceItem[]>('/company/numbering-sequences').catch(() => []),
         api.get<any>('/company/profile').catch(() => null),
       ]);
@@ -459,7 +450,6 @@ export default function SettingsPage() {
       setPaymentTerms(termRes || []);
       setOrderTypes(otRes || []);
       setOutlets(outRes || []);
-      setCoaAccounts(Array.isArray(coaRes) ? coaRes : (coaRes as any)?.data || []);
       setSequences(seqRes || []);
 
       if (profileRes) {
@@ -832,7 +822,6 @@ export default function SettingsPage() {
       code: pm.code,
       name: pm.name,
       type: pm.type || 'CASH',
-      accountId: pm.accountId || '',
       isActive: pm.isActive !== undefined ? pm.isActive : true,
     });
     setPmModalOpen(true);
@@ -845,7 +834,6 @@ export default function SettingsPage() {
         await api.put(`/company/payment-methods/${editingPmId}`, {
           name: pmForm.name,
           type: pmForm.type,
-          accountId: pmForm.accountId || null,
           isActive: pmForm.isActive,
         });
         showNotification('success', 'Metode pembayaran berhasil diperbarui');
@@ -854,7 +842,6 @@ export default function SettingsPage() {
           code: pmForm.code,
           name: pmForm.name,
           type: pmForm.type,
-          accountId: pmForm.accountId || null,
           isActive: pmForm.isActive,
         });
         showNotification('success', 'Metode pembayaran berhasil ditambahkan');
@@ -1512,7 +1499,7 @@ export default function SettingsPage() {
               type="button"
               onClick={() => {
                 setEditingPmId(null);
-                setPmForm({ code: `PM-${Date.now().toString().slice(-4)}`, name: '', type: 'CASH', accountId: '', isActive: true });
+                setPmForm({ code: `PM-${Date.now().toString().slice(-4)}`, name: '', type: 'CASH', isActive: true });
                 setPmModalOpen(true);
               }}
               className="btn btn-primary btn-sm"
@@ -1528,7 +1515,6 @@ export default function SettingsPage() {
                   <th>{locale === 'id' ? 'Kode' : 'Code'}</th>
                   <th>{locale === 'id' ? 'Nama Metode Pembayaran' : 'Payment Method Name'}</th>
                   <th>{locale === 'id' ? 'Kategori Tender' : 'Tender Category'}</th>
-                  <th>{locale === 'id' ? 'Akun Buku Besar (CoA)' : 'GL Account (CoA)'}</th>
                   <th>{locale === 'id' ? 'Status' : 'Status'}</th>
                   <th style={{ width: '140px', textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
                 </tr>
@@ -1539,17 +1525,6 @@ export default function SettingsPage() {
                     <td><strong>{pm.code}</strong></td>
                     <td>{pm.name}</td>
                     <td><span className="badge badge-neutral">{pm.type}</span></td>
-                    <td>
-                      {pm.account ? (
-                        <span className="badge badge-primary" style={{ fontFamily: 'monospace', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <span>🏦</span> [{pm.account.accountNumber}] {pm.account.name}
-                        </span>
-                      ) : (
-                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                          {locale === 'id' ? 'Default Sistem' : 'System Default'}
-                        </span>
-                      )}
-                    </td>
                     <td>
                       {pm.isActive ? (
                         <span className="badge badge-success">{t('common.active')}</span>
@@ -3686,30 +3661,6 @@ export default function SettingsPage() {
                 <option value="TRANSFER">{locale === 'id' ? 'Bank Transfer' : 'Bank Transfer'}</option>
                 <option value="OTHER">{locale === 'id' ? 'Lainnya' : 'Other'}</option>
               </select>
-            </div>
-            <div className="form-group">
-              <label className="form-label">{locale === 'id' ? 'Akun Buku Besar (CoA) Terhubung' : 'Linked GL Account (CoA)'}</label>
-              <select
-                className="form-select"
-                value={pmForm.accountId}
-                onChange={(e) => setPmForm((p) => ({ ...p, accountId: e.target.value }))}
-              >
-                <option value="">
-                  {locale === 'id' ? 'Gunakan Default Sistem (Kas/Bank)' : 'Use System Default (Cash/Bank)'}
-                </option>
-                {coaAccounts
-                  .filter((a) => a.isActive)
-                  .map((a) => (
-                    <option key={a.id} value={a.id}>
-                      [{a.accountNumber}] {a.name} ({a.category || a.type})
-                    </option>
-                  ))}
-              </select>
-              <small style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '4px' }}>
-                {locale === 'id'
-                  ? 'Setiap penerimaan pembayaran metode ini akan langsung dicatat ke akun CoA spesifik ini.'
-                  : 'Receipts using this payment method will be posted directly to this specific CoA account.'}
-              </small>
             </div>
             <div className="form-group">
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
