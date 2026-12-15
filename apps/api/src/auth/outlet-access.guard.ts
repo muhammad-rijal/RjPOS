@@ -17,9 +17,8 @@ export class OutletAccessService {
 
     if (typeof userOrUserId !== 'string') {
       const user = userOrUserId;
-      if (user.isSuperAdmin) {
-        return true;
-      }
+      // ANM-24: jangan pakai bypass isSuperAdmin (juga mencakup STORE_MANAGER/MANAGER).
+      // SUPER_ADMIN/OWNER/ADMIN sudah mendapat seluruh outlet organisasi di allowedOutletIds (jwt-auth.guard).
       if (user.allowedOutletIds && user.allowedOutletIds.includes(outletId)) {
         return true;
       }
@@ -64,7 +63,7 @@ export class OutletAccessService {
       throw new ForbiddenException('No active outlet context is selected for this transaction');
     }
 
-    if (!user.isSuperAdmin && !user.allowedOutletIds.includes(target)) {
+    if (!user.allowedOutletIds.includes(target)) {
       throw new ForbiddenException(`You do not have access to create transactions for outlet ${target}`);
     }
 
@@ -79,7 +78,7 @@ export class OutletAccessService {
   getReadOutletWhere(user: AuthenticatedUser, queryOutletId?: string): { in: string[] } | string {
     if (queryOutletId && queryOutletId.trim() !== '' && queryOutletId !== 'ALL') {
       const target = queryOutletId.trim();
-      if (!user.isSuperAdmin && !user.allowedOutletIds.includes(target)) {
+      if (!user.allowedOutletIds.includes(target)) {
         throw new ForbiddenException(`Access denied to outlet ${target}`);
       }
       return target;
@@ -100,7 +99,7 @@ export class OutletAccessService {
   resolveEffectiveOutletIds(user: AuthenticatedUser, queryOutletId?: string): string[] {
     if (queryOutletId && queryOutletId.trim() !== '' && queryOutletId !== 'ALL') {
       const target = queryOutletId.trim();
-      if (!user.isSuperAdmin && !user.allowedOutletIds.includes(target)) {
+      if (!user.allowedOutletIds.includes(target)) {
         throw new ForbiddenException(`Access denied to outlet ${target}`);
       }
       return [target];

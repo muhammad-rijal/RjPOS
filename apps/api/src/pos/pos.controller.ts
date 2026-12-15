@@ -20,6 +20,7 @@ import { PosCartService } from './pos-cart.service';
 import { SalesService } from './sales.service';
 import { ReceiptService } from './receipt.service';
 import { JwtAuthGuard, type AuthenticatedRequest } from '../auth/jwt-auth.guard';
+import { OutletAccessService } from '../auth/outlet-access.guard';
 import { PermissionsGuard } from '../auth/permissions.guard';
 import { RequirePermissions } from '../auth/require-permissions.decorator';
 import {
@@ -67,6 +68,7 @@ export class PosController {
     @Inject(PosCartService) private readonly cartService: PosCartService,
     @Inject(SalesService) private readonly salesService: SalesService,
     @Inject(ReceiptService) private readonly receiptService: ReceiptService,
+    @Inject(OutletAccessService) private readonly outletAccess: OutletAccessService,
   ) {}
 
   // =========================================================================
@@ -116,9 +118,8 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
-      ? undefined
-      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
+    // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
+    const effectiveScope = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
     return this.sessionService.listSessions(req.user.organizationId, {
       status,
       warehouseId,
@@ -139,9 +140,8 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
-      ? undefined
-      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
+    // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
+    const effectiveScope = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
     return this.sessionService.getActiveSessions(
       req.user.organizationId,
       warehouseId,
@@ -580,9 +580,8 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
-      ? undefined
-      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
+    // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
+    const effectiveScope = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
     return this.salesService.listOrders(req.user.organizationId, {
       warehouseId,
       posSessionId,
@@ -665,9 +664,8 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
-      ? undefined
-      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
+    // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
+    const effectiveScope = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
     return this.salesService.listInvoices(req.user.organizationId, {
       customerId,
       status,
@@ -756,9 +754,8 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
-      ? undefined
-      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
+    // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
+    const effectiveScope = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
     return this.salesService.listReturns(req.user.organizationId, {
       salesOrderId,
       status,
@@ -779,9 +776,8 @@ export class PosController {
     if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
-    const effectiveScope = req.user.isSuperAdmin && (!outletId || outletId === 'ALL')
-      ? undefined
-      : (outletId && outletId !== 'ALL' ? [outletId] : req.user.effectiveOutletIds);
+    // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
+    const effectiveScope = this.outletAccess.resolveEffectiveOutletIds(req.user, outletId);
     return this.salesService.listPayments(req.user.organizationId, {
       salesOrderId,
       salesInvoiceId,

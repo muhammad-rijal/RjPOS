@@ -49,7 +49,7 @@ interface WasteLogsResponse {
 
 export default function RestaurantWasteLogsPage() {
   const router = useRouter();
-  const { activeOutlet } = useAuth();
+  const { activeOutlet, selectedOutletIds } = useAuth();
   const { locale } = useI18n();
   const { showToast } = useToast();
 
@@ -89,11 +89,11 @@ export default function RestaurantWasteLogsPage() {
   }, [activeOutlet?.id]);
 
   // Load Waste Logs
-  const fetchWasteLogs = async (outletId: string) => {
+  // ANM-24: daftar limbah mengikuti outlet tercentang di Header (header X-Selected-Outlet-Ids), bukan hanya outlet aktif
+  const fetchWasteLogs = async (_outletId?: string) => {
     setLoading(true);
     try {
       const qParams = new URLSearchParams();
-      if (outletId) qParams.append('outletId', outletId);
       if (searchQuery.trim()) qParams.append('search', searchQuery.trim());
 
       const res = await api.get<WasteLogsResponse>(`/restaurant/food-waste?${qParams.toString()}`);
@@ -113,7 +113,7 @@ export default function RestaurantWasteLogsPage() {
 
   useEffect(() => {
     fetchWasteLogs(selectedOutletId);
-  }, [selectedOutletId, searchQuery]);
+  }, [selectedOutletId, selectedOutletIds.join(','), searchQuery]);
 
   // Paginated Table
   const paginatedItems = useMemo(() => {

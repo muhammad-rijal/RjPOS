@@ -3097,11 +3097,11 @@ export class RestaurantService {
     };
   }
 
-  async listFoodWasteLogs(organizationId: string, query: FoodWasteLogQueryDto) {
+  async listFoodWasteLogs(organizationId: string, query: FoodWasteLogQueryDto & { outletIds?: string[] }) {
     const logs = await this.prisma.foodWasteLog.findMany({
       where: {
         organizationId,
-        ...(query.outletId ? { outletId: query.outletId } : {}),
+        ...(query.outletId ? { outletId: query.outletId } : query.outletIds?.length ? { outletId: { in: query.outletIds } } : {}),
         ...(query.search?.trim()
           ? {
               OR: [
@@ -3146,7 +3146,7 @@ export class RestaurantService {
   // M12-RESERVATIONS: RESTAURANT TABLE RESERVATIONS
   // =========================================================================
 
-  async listReservations(organizationId: string, query: RestaurantReservationQueryDto) {
+  async listReservations(organizationId: string, query: RestaurantReservationQueryDto & { outletIds?: string[] }) {
     let dateFilter: any = {};
     if (query.date) {
       const startOfDay = new Date(`${query.date}T00:00:00.000Z`);
@@ -3161,7 +3161,7 @@ export class RestaurantService {
 
     const where: any = {
       organizationId,
-      ...(query.outletId ? { outletId: query.outletId } : {}),
+      ...(query.outletId ? { outletId: query.outletId } : query.outletIds?.length ? { outletId: { in: query.outletIds } } : {}),
       ...(query.status ? { status: query.status as any } : {}),
       ...(query.tableId ? { tableId: query.tableId } : {}),
       ...dateFilter,

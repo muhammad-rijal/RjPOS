@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard, type AuthenticatedRequest } from '../auth/jwt-auth.guard';
+import { OutletAccessService } from '../auth/outlet-access.guard';
 import { PermissionsGuard } from '../auth/permissions.guard';
 import { RequirePermissions } from '../auth/require-permissions.decorator';
 import { RestaurantService } from './restaurant.service';
@@ -53,6 +54,7 @@ import {
 export class RestaurantController {
   constructor(
     @Inject(RestaurantService) private readonly restaurantService: RestaurantService,
+    @Inject(OutletAccessService) private readonly outletAccess: OutletAccessService,
   ) {}
 
   // =========================================================================
@@ -518,9 +520,12 @@ export class RestaurantController {
     @Req() request: AuthenticatedRequest,
     @Query() query: FoodWasteLogQueryDto,
   ) {
+    // ANM-24: daftar food waste mengikuti outlet tercentang di Header (dibatasi akses outlet user)
+    const outletIds = this.outletAccess.resolveEffectiveOutletIds(request.user, query.outletId);
     return this.restaurantService.listFoodWasteLogs(request.user.organizationId, {
       ...query,
-      outletId: query.outletId || request.user.activeOutletId || undefined,
+      outletId: undefined,
+      outletIds,
     });
   }
 
@@ -536,9 +541,12 @@ export class RestaurantController {
     @Req() request: AuthenticatedRequest,
     @Query() query: RestaurantReservationQueryDto,
   ) {
+    // ANM-24: daftar reservasi mengikuti outlet tercentang di Header (dibatasi akses outlet user)
+    const outletIds = this.outletAccess.resolveEffectiveOutletIds(request.user, query.outletId);
     return this.restaurantService.listReservations(request.user.organizationId, {
       ...query,
-      outletId: query.outletId || request.user.activeOutletId || undefined,
+      outletId: undefined,
+      outletIds,
     });
   }
 

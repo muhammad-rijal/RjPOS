@@ -108,12 +108,12 @@ const STATUS_META: Record<
 
 export default function RestaurantReservationsPage() {
   const router = useRouter();
-  const { activeOutlet, hasPermission } = useAuth();
+  const { activeOutlet, selectedOutletIds, hasPermission } = useAuth();
   const { showToast } = useToast();
   const { locale } = useI18n();
   const canManage = hasPermission('restaurant.reservations.manage');
 
-  const [, setOutlets] = useState<OutletOption[]>([]);
+  const [outlets, setOutlets] = useState<OutletOption[]>([]);
   const [selectedOutletId, setSelectedOutletId] = useState<string>('');
   const [reservations, setReservations] = useState<ReservationItem[]>([]);
   const [availableTables, setAvailableTables] = useState<RestaurantTableOption[]>([]);
@@ -217,8 +217,9 @@ export default function RestaurantReservationsPage() {
     if (!outletId) return;
     setLoading(true);
     try {
+      // ANM-24: daftar reservasi mengikuti outlet tercentang di Header (header X-Selected-Outlet-Ids).
+      // Daftar meja (untuk form & check-in) tetap dari outlet aktif karena transaksi per outlet.
       const qParams = new URLSearchParams();
-      qParams.append('outletId', outletId);
       if (dateFilter) qParams.append('date', dateFilter);
       if (statusFilter !== 'ALL') qParams.append('status', statusFilter);
       if (searchQuery.trim()) qParams.append('search', searchQuery.trim());
@@ -241,7 +242,7 @@ export default function RestaurantReservationsPage() {
     if (selectedOutletId) {
       fetchReservations(selectedOutletId);
     }
-  }, [selectedOutletId, dateFilter, statusFilter, searchQuery]);
+  }, [selectedOutletId, selectedOutletIds.join(','), dateFilter, statusFilter, searchQuery]);
 
   // Filtered reservations by Member / Non-Member
   const filteredReservations = useMemo(() => {
@@ -599,6 +600,11 @@ export default function RestaurantReservationsPage() {
                     <tr key={rsv.id}>
                       <td>
                         <div style={{ fontWeight: 700 }}>{rsv.reservationNo}</div>
+                        {selectedOutletIds.length > 1 && (
+                          <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                            {outlets.find((o) => o.id === rsv.outletId)?.name || rsv.outletId}
+                          </div>
+                        )}
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                           {locale === 'id' ? 'Dibuat: ' : 'Created: '}
                           {new Date(rsv.createdAt).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')}

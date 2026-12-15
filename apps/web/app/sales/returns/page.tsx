@@ -62,7 +62,7 @@ interface ReturnLineInput {
 function SalesReturnsContent() {
   const { locale, t } = useI18n();
   const { showToast } = useToast();
-  const { activeOutlet } = useAuth();
+  const { activeOutlet, selectedOutletIds } = useAuth();
   const searchParams = useSearchParams();
   const initialOrderId = searchParams.get('orderId') || '';
 
@@ -105,9 +105,9 @@ function SalesReturnsContent() {
   const loadData = async () => {
     setLoading(true);
     try {
-      const outletParam = activeOutlet && activeOutlet.id !== 'ALL' ? `?outletId=${activeOutlet.id}` : '';
+      // ANM-24: daftar retur mengikuti outlet tercentang di Header (dikirim via header X-Selected-Outlet-Ids)
       const [resReturns, resMethods, resSups] = await Promise.all([
-        api.get<SalesReturnItem[]>(`/pos/returns${outletParam}`),
+        api.get<SalesReturnItem[]>('/pos/returns'),
         api.get<any[]>('/company/payment-methods').catch(() => api.get<any[]>('/master-data/payment-methods')).catch(() => []),
         api.get<any[]>('/company/supervisors').catch(() => []),
       ]);
@@ -128,7 +128,7 @@ function SalesReturnsContent() {
 
   useEffect(() => {
     loadData();
-  }, [activeOutlet]);
+  }, [activeOutlet?.id, selectedOutletIds.join(',')]);
 
   // If orderId is provided in URL, auto-open return modal for that order
   useEffect(() => {
