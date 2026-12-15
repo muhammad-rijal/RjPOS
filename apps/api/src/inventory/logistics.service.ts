@@ -407,8 +407,8 @@ export class LogisticsService {
       );
     }
 
-    // Check requester approval policy from Company & System Settings
-    const policy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // Check requester approval policy from Company & System Settings (kebijakan outlet peminta)
+    const policy = await this.companyService.getApprovalSettingsPolicy(organizationId, requisition.toOutletId);
     const reqApproval = (policy as any).stockRequisition?.requesterApproval;
     const allowedRoles = reqApproval?.allowedRoleCodes && reqApproval.allowedRoleCodes.length > 0
       ? reqApproval.allowedRoleCodes
@@ -424,13 +424,14 @@ export class LogisticsService {
           dto.supervisorPin,
           allowedRoles,
           dto.supervisorUserId,
+          { outletId: requisition.toOutletId },
         );
         if (!authResult.authorized) {
           throw new ForbiddenException('PIN Supervisor toko tidak valid atau tidak memiliki hak otorisasi.');
         }
       } else {
-        const userCheck = await this.companyService.verifyRolePin(organizationId, undefined, allowedRoles, userId);
-        if (!userCheck.authorized) {
+        const allowed = await this.companyService.actorHasApproverRole(organizationId, userId, allowedRoles, { outletId: requisition.toOutletId });
+        if (!allowed) {
           throw new ForbiddenException('Pengguna tidak memiliki role yang diizinkan untuk menyetujui permintaan toko.');
         }
       }
@@ -491,15 +492,18 @@ export class LogisticsService {
       );
     }
 
-    // Check DC sender approval policy from Company & System Settings
-    const policy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // Check DC sender approval policy from Company & System Settings (kebijakan outlet gudang pengirim)
+    const policy = await this.companyService.getApprovalSettingsPolicy(
+      organizationId,
+      await this.companyService.outletIdOfWarehouse(organizationId, requisition.fromWarehouseId),
+    );
     const sndApproval = (policy as any).stockRequisition?.senderApproval;
     if (sndApproval?.required !== false) {
       const allowedRoles = sndApproval?.allowedRoleCodes && sndApproval.allowedRoleCodes.length > 0
         ? sndApproval.allowedRoleCodes
         : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'];
-      const userCheck = await this.companyService.verifyRolePin(organizationId, undefined, allowedRoles, userId);
-      if (!userCheck.authorized) {
+      const allowed = await this.companyService.actorHasApproverRole(organizationId, userId, allowedRoles, { warehouseId: requisition.fromWarehouseId });
+      if (!allowed) {
         throw new ForbiddenException('Pengguna tidak memiliki role yang diizinkan untuk menyetujui pengiriman DC.');
       }
     }
@@ -1406,15 +1410,20 @@ export class LogisticsService {
       throw new BadRequestException('Laporan gagal kirim hanya berlaku saat barang dalam perjalanan (IN_TRANSIT).');
     }
 
-    // Check delivery failure reporting policy from Company & System Settings
-    const policy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // Check delivery failure reporting policy from Company & System Settings (kebijakan outlet gudang pengirim)
+    const policy = await this.companyService.getApprovalSettingsPolicy(
+      organizationId,
+      await this.companyService.outletIdOfWarehouse(organizationId, transfer.fromWarehouseId),
+    );
     const failVal = (policy as any).deliveryFailure?.reportFailure;
     if (failVal?.required !== false) {
       const allowedRoles = failVal?.allowedRoleCodes && failVal.allowedRoleCodes.length > 0
         ? failVal.allowedRoleCodes
         : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'];
-      const userCheck = await this.companyService.verifyRolePin(organizationId, undefined, allowedRoles, userId);
-      if (!userCheck.authorized) {
+      const allowed = await this.companyService.actorHasApproverRole(organizationId, userId, allowedRoles, {
+        warehouseIds: [transfer.fromWarehouseId, transfer.toWarehouseId],
+      });
+      if (!allowed) {
         throw new ForbiddenException('Pengguna tidak memiliki hak role untuk melaporkan kendala gagal kirim.');
       }
     }
@@ -1726,15 +1735,18 @@ export class LogisticsService {
       throw new BadRequestException(`Retur tidak dalam status menunggu validasi (status: ${returnTransfer.status}).`);
     }
 
-    // Check store return sender validation policy from Company & System Settings
-    const policy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // Check store return sender validation policy from Company & System Settings (kebijakan outlet toko)
+    const policy = await this.companyService.getApprovalSettingsPolicy(
+      organizationId,
+      await this.companyService.outletIdOfWarehouse(organizationId, returnTransfer.fromWarehouseId),
+    );
     const storeVal = (policy as any).interBranchReturn?.storeValidation;
     if (storeVal?.required !== false) {
       const allowedRoles = storeVal?.allowedRoleCodes && storeVal.allowedRoleCodes.length > 0
         ? storeVal.allowedRoleCodes
         : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'];
-      const userCheck = await this.companyService.verifyRolePin(organizationId, undefined, allowedRoles, userId);
-      if (!userCheck.authorized) {
+      const allowed = await this.companyService.actorHasApproverRole(organizationId, userId, allowedRoles, { warehouseId: returnTransfer.fromWarehouseId });
+      if (!allowed) {
         throw new ForbiddenException('Pengguna tidak memiliki hak role untuk memvalidasi pengeluaran retur toko.');
       }
     }
@@ -1871,15 +1883,18 @@ export class LogisticsService {
       throw new BadRequestException(`Retur belum divalidasi keluar oleh toko (status: ${returnTransfer.status}).`);
     }
 
-    // Check DC return receiver validation policy from Company & System Settings
-    const policy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // Check DC return receiver validation policy from Company & System Settings (kebijakan outlet gudang DC)
+    const policy = await this.companyService.getApprovalSettingsPolicy(
+      organizationId,
+      await this.companyService.outletIdOfWarehouse(organizationId, returnTransfer.toWarehouseId),
+    );
     const dcVal = (policy as any).interBranchReturn?.dcValidation;
     if (dcVal?.required !== false) {
       const allowedRoles = dcVal?.allowedRoleCodes && dcVal.allowedRoleCodes.length > 0
         ? dcVal.allowedRoleCodes
         : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'];
-      const userCheck = await this.companyService.verifyRolePin(organizationId, undefined, allowedRoles, userId);
-      if (!userCheck.authorized) {
+      const allowed = await this.companyService.actorHasApproverRole(organizationId, userId, allowedRoles, { warehouseId: returnTransfer.toWarehouseId });
+      if (!allowed) {
         throw new ForbiddenException('Pengguna tidak memiliki hak role untuk memvalidasi penerimaan retur DC.');
       }
     }

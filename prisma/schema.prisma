@@ -432,6 +432,7 @@ model Organization {
   brands            Brand[]
   uoms              Uom[]
   uomStandardConversions UomStandardConversion[]
+  approvalPolicies       ApprovalPolicy[]
   products          Product[]
   productAttributes ProductAttribute[]
   productAttributeValues ProductAttributeValue[]
@@ -673,6 +674,7 @@ model Outlet {
   kitchenStations   KitchenStation[]
   manufacturingOrders ManufacturingOrder[]
   foodWasteLogs     FoodWasteLog[]
+  approvalPolicies  ApprovalPolicy[]
 
   @@unique([organizationId, code])
   @@map("outlets")
@@ -984,6 +986,26 @@ model ProductUomConversion {
 /// Faktor konversi standar (mis. 1 KG = 1000 GRAM) di master Satuan.
 /// Hanya acuan: mengisi otomatis rasio & memberi peringatan di form konversi produk.
 /// Perhitungan stok tetap memakai ProductUomConversion per produk (resolveUomRatio) dan snapshot uomRatio transaksi.
+/// ANM-31: kebijakan otorisasi & approval berjenjang per organisasi (scopeKey "ALL") atau per outlet (scopeKey = outletId).
+/// Sebelumnya hanya di memori proses + dipulihkan dari audit log.
+model ApprovalPolicy {
+  id             String        @id @default(cuid())
+  organizationId String
+  scopeKey       String        @db.VarChar(64) // "ALL" = default organisasi, selain itu = outletId
+  outletId       String?
+  useCustom      Boolean       @default(true) // khusus outlet: false = mengikuti kebijakan global
+  policy         Json
+  updatedById    String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  outlet         Outlet?       @relation(fields: [outletId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, scopeKey])
+  @@index([outletId])
+  @@map("approval_policies")
+}
+
 model UomStandardConversion {
   id             String       @id @default(cuid())
   organizationId String

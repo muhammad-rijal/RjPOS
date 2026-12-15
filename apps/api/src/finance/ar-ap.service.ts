@@ -7,6 +7,7 @@ import {
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type { AllocatePaymentDto, ArQueryDto } from './finance.dto';
+import { resolveBackofficeSalesContext } from '../pos/backoffice-context.util';
 
 const ArStatus = {
   OPEN: 'OPEN',
@@ -312,53 +313,20 @@ export class ArApService {
       const targetPaymentOutletId =
         (activeOutletId && activeOutletId !== 'ALL')
           ? activeOutletId
-          : (plannedAllocations[0]?.debt?.salesInvoice?.outletId || (await tx.outlet.findFirst({ where: { organizationId } }))?.id || '');
+          : (plannedAllocations[0]?.debt?.salesInvoice?.outletId || '');
+      // ANM-36: tidak lagi jatuh ke outlet pertama organisasi bila outlet tidak diketahui.
+      if (!targetPaymentOutletId) {
+        throw new BadRequestException('Outlet penerimaan pembayaran tidak dapat ditentukan. Pilih outlet aktif di header.');
+      }
 
-      // Find or resolve posSession for payment recording
-      let session = await tx.posSession.findFirst({
-        where: { organizationId, outletId: targetPaymentOutletId, status: 'OPEN' },
+      // ANM-36: sesi hanya dari outlet penerimaan; selalu sesi penampung backoffice per gudang, bukan shift kasir.
+      // Dulu bisa menempel ke shift kasir yang sudah ditutup, atau ke gudang outlet lain.
+      const boCtx = await resolveBackofficeSalesContext(tx, {
+        organizationId,
+        actorUserId,
+        outletId: targetPaymentOutletId,
       });
-      if (!session) {
-        session = await tx.posSession.findFirst({
-          where: { organizationId, outletId: targetPaymentOutletId },
-          orderBy: { createdAt: 'desc' },
-        });
-      }
-      if (!session) {
-        let defaultReg = await tx.register.findFirst({
-          where: { outletId: targetPaymentOutletId },
-        });
-        if (!defaultReg) {
-          defaultReg = await tx.register.create({
-            data: {
-              outletId: targetPaymentOutletId,
-              name: 'Back-Office Register',
-              code: `REG-BO-${targetPaymentOutletId.slice(-4)}`,
-            },
-          });
-        }
-        let wh = await tx.warehouse.findFirst({
-          where: { organizationId, outletId: targetPaymentOutletId },
-        });
-        if (!wh) {
-          wh = await tx.warehouse.findFirst({ where: { organizationId } });
-        }
-        const sessionCount = await tx.posSession.count({ where: { organizationId } });
-        session = await tx.posSession.create({
-          data: {
-            organizationId,
-            outletId: targetPaymentOutletId,
-            warehouseId: wh?.id || '',
-            registerId: defaultReg.id,
-            cashierUserId: actorUserId,
-            sessionNumber: `SES-BO-${(sessionCount + 1).toString().padStart(4, '0')}`,
-            openingCashFloat: 0,
-            status: 'CLOSED',
-            openedAt: new Date(),
-            closedAt: new Date(),
-          },
-        });
-      }
+      const session = { id: boCtx.posSessionId };
 
       // Generate sequence payment number
       const paymentCount = await tx.salesPayment.count({ where: { organizationId } });

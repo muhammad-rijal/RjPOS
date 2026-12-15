@@ -58,7 +58,7 @@ export class FinanceController {
   @RequirePermissions('customer.view')
   @ApiOperation({ summary: 'Evaluate customer credit limit, TOP eligibility, and due date' })
   checkCredit(@Req() req: AuthenticatedRequest, @Body() dto: CheckCreditLimitDto) {
-    return this.credit.evaluateCreditEligibility(req.user.organizationId, dto);
+    return this.credit.evaluateCreditEligibility(req.user.organizationId, dto, req.user.sub);
   }
 
   @Post('credit-otp/request')

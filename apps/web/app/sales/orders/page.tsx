@@ -190,6 +190,14 @@ function SalesOrdersContent() {
   const [taxes, setTaxes] = useState<TaxOption[]>([]);
   const [submittingDirectOrder, setSubmittingDirectOrder] = useState(false);
 
+  // ANM-34: Otorisasi TOP (kebijakan topTransaction / override limit kredit)
+  const [topAuthOpen, setTopAuthOpen] = useState(false);
+  const [topAuthPayload, setTopAuthPayload] = useState<Record<string, any> | null>(null);
+  const [topAuthInfo, setTopAuthInfo] = useState<any>(null);
+  const [topAuthMessage, setTopAuthMessage] = useState('');
+  const [topAuthPin, setTopAuthPin] = useState('');
+  const [topAuthSubmitting, setTopAuthSubmitting] = useState(false);
+
 
 
   const showNotification = (type: 'success' | 'error', message: string) => {
@@ -513,14 +521,23 @@ function SalesOrdersContent() {
           setSubmittingDirectOrder(false);
           return;
         }
-        await api.post('/pos/orders/create', {
+        const topPayload = {
           outletId: formOutletId,
           warehouseId: formWarehouseId,
           customerId: formCustomerId,
           termsOfPayment: formTOP,
           notes: formOrderNotes || `Pesanan Penjualan TOP (${formTOP})`,
           lines: validLines,
-        });
+        };
+        try {
+          await api.post('/pos/orders/create', topPayload);
+        } catch (err: any) {
+          if (err?.statusCode === 403 && err?.details?.error === 'TOP_APPROVAL_REQUIRED') {
+            await openTopAuthorization(topPayload, totals.total, err.message);
+            return;
+          }
+          throw err;
+        }
         showNotification('success', locale === 'id' ? 'Pesanan Penjualan TOP berhasil dibuat! Pesanan siap dikonsolidasikan & difakturkan pada menu Faktur Penjualan.' : 'TOP Sales Order created successfully! Ready for invoicing.');
       } else {
         await api.post('/pos/invoices', {
@@ -535,10 +552,7 @@ function SalesOrdersContent() {
         showNotification('success', locale === 'id' ? 'Penjualan direct tunai & faktur lunas berhasil diterbitkan!' : 'Direct sale & paid invoice generated successfully!');
       }
 
-      setCreateModalOpen(false);
-      setFormLines([{ productId: '', variantId: '', quantity: 1, unitPrice: 0, taxRate: defaultSalesTax ? Number(defaultSalesTax.rate) : 11, discountAmount: 0 }]);
-      setFormOrderNotes('');
-      await loadOrders();
+      await resetDirectOrderForm();
 
     } catch (err: any) {
       showNotification('error', err.message || (locale === 'id' ? 'Gagal memproses pesanan penjualan' : 'Failed to process sales order'));
@@ -546,6 +560,60 @@ function SalesOrdersContent() {
       setSubmittingDirectOrder(false);
     }
 
+  };
+
+  const resetDirectOrderForm = async () => {
+    setCreateModalOpen(false);
+    setFormLines([{ productId: '', variantId: '', quantity: 1, unitPrice: 0, taxRate: defaultSalesTax ? Number(defaultSalesTax.rate) : 11, discountAmount: 0 }]);
+    setFormOrderNotes('');
+    await loadOrders();
+  };
+
+  // ANM-34: buka modal PIN otorisasi TOP; info limit kredit diambil dari /finance/credit-check (bila diizinkan).
+  const openTopAuthorization = async (payload: Record<string, any>, amount: number, message: string) => {
+    setTopAuthPayload(payload);
+    setTopAuthMessage(message);
+    setTopAuthPin('');
+    setTopAuthInfo(null);
+    setTopAuthOpen(true);
+    try {
+      const info = await api.post<any>('/finance/credit-check', {
+        customerId: payload.customerId,
+        amount,
+        outletId: payload.outletId,
+      });
+      setTopAuthInfo(info);
+    } catch {
+      // Ringkasan limit hanya informasi; modal tetap bisa dipakai tanpa izin customer.view.
+    }
+  };
+
+  const handleSubmitTopAuthorization = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!topAuthPayload) return;
+    if (topAuthPin.trim().length < 4) {
+      setTopAuthMessage(locale === 'id' ? 'Masukkan PIN approver (minimal 4 digit).' : 'Enter the approver PIN (at least 4 digits).');
+      return;
+    }
+    setTopAuthSubmitting(true);
+    try {
+      await api.post('/pos/orders/create', { ...topAuthPayload, supervisorPin: topAuthPin.trim() });
+      setTopAuthOpen(false);
+      setTopAuthPayload(null);
+      setTopAuthPin('');
+      showNotification('success', locale === 'id' ? 'Pesanan Penjualan TOP berhasil dibuat dengan otorisasi approver.' : 'TOP Sales Order created with approver authorization.');
+      await resetDirectOrderForm();
+    } catch (err: any) {
+      setTopAuthPin('');
+      if (err?.statusCode === 403 && err?.details?.error === 'TOP_APPROVAL_REQUIRED') {
+        setTopAuthMessage(err.message);
+      } else {
+        setTopAuthOpen(false);
+        showNotification('error', err.message || (locale === 'id' ? 'Gagal memproses pesanan penjualan' : 'Failed to process sales order'));
+      }
+    } finally {
+      setTopAuthSubmitting(false);
+    }
   };
 
   const openDetail = async (orderId: string) => {
@@ -3006,6 +3074,86 @@ function SalesOrdersContent() {
             <button className="btn btn-ghost" onClick={() => setReceiptModalOpen(false)}>{t('common.close')}</button>
             <button className="btn btn-primary" onClick={handleDirectPrintReceipt}>{locale === 'id' ? 'Cetak Printer Termal' : 'Print Thermal Receipt'}</button>
           </div>
+        </div>
+      </ModalPortal>
+
+      {/* ANM-34: TOP Authorization Modal (credit limit override / topTransaction policy) */}
+      <ModalPortal isOpen={topAuthOpen} onClose={() => !topAuthSubmitting && setTopAuthOpen(false)}>
+        <div className="card" style={{ maxWidth: '480px', width: '100%', padding: '24px', boxShadow: 'var(--shadow-xl)' }} onClick={(e) => e.stopPropagation()}>
+          <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-warning)', marginBottom: '8px' }}>
+            {topAuthInfo?.exceedsLimit
+              ? (locale === 'id' ? 'Limit Kredit Terlampaui' : 'Credit Limit Exceeded')
+              : (locale === 'id' ? 'Otorisasi Transaksi TOP' : 'TOP Transaction Authorization')}
+          </h3>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
+            {locale === 'id'
+              ? 'Pesanan penjualan tempo (TOP) ini membutuhkan PIN dari approver yang ditetapkan di Pengaturan → Otorisasi dan memiliki akses ke outlet transaksi.'
+              : 'This credit (TOP) sales order requires a PIN from an approver set in Settings → Authorization who has access to the transaction outlet.'}
+          </p>
+
+          {topAuthInfo && (
+            <div style={{ border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '12px', marginBottom: '14px', fontSize: '13px', display: 'grid', gridTemplateColumns: '1fr auto', rowGap: '6px', columnGap: '12px', background: 'var(--bg-surface)' }}>
+              {[
+                [locale === 'id' ? 'Pelanggan' : 'Customer', topAuthInfo.customer?.name || '-'],
+                [locale === 'id' ? 'Limit Kredit' : 'Credit Limit', `Rp ${Number(topAuthInfo.creditLimit || 0).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}`],
+                [locale === 'id' ? 'Piutang Berjalan (termasuk SO TOP belum difakturkan)' : 'Outstanding (incl. uninvoiced TOP orders)', `Rp ${Number(topAuthInfo.currentDebt || 0).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}`],
+                [locale === 'id' ? 'Order Ini' : 'This Order', `Rp ${Number(topAuthInfo.newOrderAmount || 0).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}`],
+              ].map(([label, value]) => (
+                <React.Fragment key={label}>
+                  <span style={{ color: 'var(--text-muted)' }}>{label}</span>
+                  <strong style={{ color: 'var(--text-main)', textAlign: 'right' }}>{value}</strong>
+                </React.Fragment>
+              ))}
+              {topAuthInfo.exceedsLimit && (
+                <>
+                  <span style={{ color: 'var(--color-danger)', fontWeight: 600 }}>{locale === 'id' ? 'Kelebihan Limit' : 'Over Limit'}</span>
+                  <strong style={{ color: 'var(--color-danger)', textAlign: 'right' }}>
+                    Rp {Number(topAuthInfo.excessAmount || 0).toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}
+                  </strong>
+                </>
+              )}
+            </div>
+          )}
+
+          {topAuthMessage && (
+            <div style={{ fontSize: '12px', color: 'var(--color-danger)', marginBottom: '14px', lineHeight: 1.5 }}>
+              {topAuthMessage}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmitTopAuthorization} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div>
+              <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
+                {locale === 'id' ? 'PIN Approver TOP' : 'TOP Approver PIN'} <span style={{ color: 'var(--color-danger)' }}>*</span>
+              </label>
+              <input
+                type="password"
+                className="form-control"
+                autoFocus
+                autoComplete="off"
+                value={topAuthPin}
+                onChange={(e) => setTopAuthPin(e.target.value)}
+                placeholder={locale === 'id' ? 'Masukkan PIN approver...' : 'Enter approver PIN...'}
+                required
+              />
+              {Array.isArray(topAuthInfo?.allowedTopRoles) && topAuthInfo.allowedTopRoles.length > 0 && (
+                <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                  {locale === 'id' ? 'Peran yang berhak: ' : 'Authorized roles: '}{topAuthInfo.allowedTopRoles.join(', ')}
+                </p>
+              )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '4px' }}>
+              <button type="button" className="btn btn-ghost" disabled={topAuthSubmitting} onClick={() => setTopAuthOpen(false)}>
+                {t('common.cancel')}
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={topAuthSubmitting}>
+                {topAuthSubmitting
+                  ? (locale === 'id' ? 'Memverifikasi...' : 'Verifying...')
+                  : (locale === 'id' ? 'Otorisasi & Buat Pesanan' : 'Authorize & Create Order')}
+              </button>
+            </div>
+          </form>
         </div>
       </ModalPortal>
 

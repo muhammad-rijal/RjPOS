@@ -15,7 +15,9 @@ import type {
   CreateRegisterDto,
   CreateWarehouseDto,
   GenerateNumberDto,
+  PosAuthPolicyDto,
   TestSmtpDto,
+  UpdateApprovalSettingsDto,
   UpdateCompanyDto,
   UpdateOutletDto,
   UpdateRegisterDto,
@@ -23,6 +25,14 @@ import type {
   UpdateWarehouseDto,
   UpsertSmtpConfigDto,
 } from './company.dto';
+
+/** Cakupan outlet transaksi untuk verifikasi pemberi persetujuan (ANM-30). */
+export interface ApprovalScope {
+  outletId?: string | null;
+  outletIds?: (string | null | undefined)[];
+  warehouseId?: string | null;
+  warehouseIds?: (string | null | undefined)[];
+}
 
 @Injectable()
 export class CompanyService {
@@ -892,42 +902,142 @@ export class CompanyService {
 
   // -------------------------------------------------------------------------
   // PER-OUTLET AUTHORIZATION & TIER APPROVAL POLICY
+  // ANM-31: sumber kebenaran = tabel approval_policies (cache singkat per instance API).
+  // ANM-32: kode peran dinormalisasi ke peran yang benar-benar ada di organisasi.
+  // ANM-29/30: verifikasi PIN selalu wajib PIN & pemberi persetujuan wajib berhak atas outlet transaksi.
   // -------------------------------------------------------------------------
 
-  private static approvalSettingsStore = new Map<string, any>();
-  private static posAuthPolicyStore = new Map<string, any>();
-  private static hydratedOrgs = new Set<string>();
+  private static readonly POLICY_CACHE_MS = 10_000;
+  /** Peran tingkat admin yang berlaku di semua outlet (selaras dengan JwtAuthGuard). */
+  private static readonly ALL_OUTLET_ROLE_CODES = ['SUPER_ADMIN', 'OWNER', 'ADMIN'];
+  /** Kode peran lama/generik → kode peran yang dipakai sistem. */
+  private static readonly ROLE_CODE_ALIASES: Record<string, string> = {
+    PURCHASING: 'PROCUREMENT',
+    WAREHOUSE_STAFF: 'WAREHOUSE',
+    STORE_MANAGER: 'ADMIN_OUTLET',
+  };
+  private static readonly DEFAULT_APPROVER_ROLE_CODES = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
+  private static policyCache = new Map<
+    string,
+    { loadedAt: number; scopes: Map<string, { useCustom: boolean; policy: any }>; roleCodes: Set<string> }
+  >();
 
-  async ensureApprovalSettingsHydrated(organizationId: string): Promise<void> {
-    if (CompanyService.hydratedOrgs.has(organizationId)) {
-      return;
+  private invalidateApprovalPolicyCache(organizationId: string) {
+    CompanyService.policyCache.delete(organizationId);
+  }
+
+  private async loadApprovalPolicyState(organizationId: string) {
+    const cached = CompanyService.policyCache.get(organizationId);
+    if (cached && Date.now() - cached.loadedAt < CompanyService.POLICY_CACHE_MS) {
+      return cached;
     }
-    CompanyService.hydratedOrgs.add(organizationId);
-    try {
-      const logs = await this.prisma.auditLog.findMany({
-        where: {
-          organizationId,
-          action: { in: ['company.approval_settings.update', 'company.pos_authorization.update'] },
-        },
-        orderBy: { createdAt: 'asc' },
-      });
-      for (const log of logs) {
-        if (!log.metadata || typeof log.metadata !== 'object') continue;
-        const meta = log.metadata as any;
-        if (log.action === 'company.pos_authorization.update') {
-          CompanyService.posAuthPolicyStore.set(organizationId, meta);
-        } else {
-          const targetOutlet = meta.outletId || 'ALL';
-          const key = `${organizationId}:${targetOutlet}`;
-          CompanyService.approvalSettingsStore.set(key, meta);
-          if (meta.posAuth) {
-            CompanyService.posAuthPolicyStore.set(organizationId, meta.posAuth);
-          }
-        }
+    const roles = await this.prisma.role.findMany({ where: { organizationId }, select: { code: true } });
+    const roleCodes = new Set(roles.map((r) => r.code.toUpperCase()));
+    let rows = await this.prisma.approvalPolicy.findMany({ where: { organizationId } });
+    if (rows.length === 0) {
+      await this.migrateLegacyApprovalPolicies(organizationId, roleCodes);
+      rows = await this.prisma.approvalPolicy.findMany({ where: { organizationId } });
+    }
+    const scopes = new Map<string, { useCustom: boolean; policy: any }>();
+    for (const row of rows) {
+      scopes.set(row.scopeKey, { useCustom: row.useCustom, policy: row.policy as any });
+    }
+    const state = { loadedAt: Date.now(), scopes, roleCodes };
+    CompanyService.policyCache.set(organizationId, state);
+    return state;
+  }
+
+  /** Sekali jalan: pindahkan kebijakan lama (yang hanya tercatat di audit log) ke tabel approval_policies. */
+  private async migrateLegacyApprovalPolicies(organizationId: string, roleCodes: Set<string>) {
+    const logs = await this.prisma.auditLog.findMany({
+      where: {
+        organizationId,
+        action: { in: ['company.approval_settings.update', 'company.pos_authorization.update'] },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (logs.length === 0) return;
+
+    const scopes = new Map<string, any>();
+    let lastPosAuth: any = null;
+    for (const log of logs) {
+      const meta = log.metadata as any;
+      if (!meta || typeof meta !== 'object') continue;
+      if (log.action === 'company.pos_authorization.update') {
+        lastPosAuth = meta;
+        continue;
       }
-    } catch {
-      // Best-effort hydration
+      const scopeKey = meta.outletId || 'ALL';
+      scopes.set(scopeKey, meta);
+      // Perilaku lama: posAuth dari payload outlet mana pun berlaku untuk seluruh organisasi
+      if (meta.posAuth) lastPosAuth = meta.posAuth;
     }
+    if (lastPosAuth) {
+      scopes.set('ALL', { ...(scopes.get('ALL') || {}), posAuth: lastPosAuth });
+    }
+
+    const outletIds = new Set(
+      (await this.prisma.outlet.findMany({ where: { organizationId }, select: { id: true } })).map((o) => o.id),
+    );
+    for (const [scopeKey, raw] of scopes) {
+      if (scopeKey !== 'ALL' && !outletIds.has(scopeKey)) continue;
+      const { outletId: _ignored, useCustom, ...policy } = raw || {};
+      await this.prisma.approvalPolicy.upsert({
+        where: { organizationId_scopeKey: { organizationId, scopeKey } },
+        create: {
+          organizationId,
+          scopeKey,
+          outletId: scopeKey === 'ALL' ? null : scopeKey,
+          useCustom: scopeKey === 'ALL' ? true : !!useCustom,
+          policy: this.mapPolicyRoleCodes(policy, roleCodes, false),
+        },
+        update: {},
+      });
+    }
+  }
+
+  /** Normalisasi kode peran: kode yang ada dipertahankan, alias dipetakan, kode tak dikenal dibuang (atau dicatat). */
+  private normalizeRoleCodes(codes: unknown, roleCodes: Set<string>, unknownOut?: Set<string>): string[] {
+    if (!Array.isArray(codes)) return [];
+    const result: string[] = [];
+    for (const raw of codes) {
+      if (typeof raw !== 'string') continue;
+      const code = raw.trim().toUpperCase();
+      if (!code) continue;
+      const target = roleCodes.has(code) ? code : CompanyService.ROLE_CODE_ALIASES[code];
+      if (target && roleCodes.has(target)) {
+        if (!result.includes(target)) result.push(target);
+      } else {
+        unknownOut?.add(code);
+      }
+    }
+    return result;
+  }
+
+  private mapPolicyRoleCodes(policy: any, roleCodes: Set<string>, strict: boolean): any {
+    if (roleCodes.size === 0) return policy;
+    const unknown = new Set<string>();
+    const walk = (node: any): any => {
+      if (Array.isArray(node)) return node.map(walk);
+      if (!node || typeof node !== 'object') return node;
+      const out: any = {};
+      for (const [key, value] of Object.entries(node)) {
+        out[key] = key === 'allowedRoleCodes' ? this.normalizeRoleCodes(value, roleCodes, unknown) : walk(value);
+      }
+      return out;
+    };
+    const mapped = walk(policy);
+    if (strict && unknown.size > 0) {
+      throw new BadRequestException(
+        `Kode peran tidak dikenal: ${[...unknown].join(', ')}. Pilih peran yang terdaftar di menu Peran.`,
+      );
+    }
+    return mapped;
+  }
+
+  /** Kompatibilitas: dulu memulihkan Map dari audit log; kini memanaskan cache dari tabel. */
+  async ensureApprovalSettingsHydrated(organizationId: string): Promise<void> {
+    await this.loadApprovalPolicyState(organizationId);
   }
 
   getDefaultApprovalSettings(_organizationId: string, outletId = 'ALL') {
@@ -937,51 +1047,51 @@ export class CompanyService {
       poApproval: {
         required: true,
         mode: 'ROLE',
-        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'PURCHASING'],
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'PROCUREMENT'],
         thresholdAmount: 5000000,
       },
       poBillVoid: {
         required: true,
-        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE'],
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'],
       },
       purchaseReturn: {
         required: true,
-        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'WAREHOUSE_STAFF', 'PURCHASING'],
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'SUPERVISOR', 'WAREHOUSE', 'PROCUREMENT'],
       },
       stockAdjustment: {
         required: true,
         mode: 'PIN_ROLE',
-        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
       },
       topTransaction: {
         required: true,
         mode: 'PIN_ROLE',
-        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'FINANCE'],
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'FINANCE'],
       },
       topInvoiceVoid: {
         required: true,
-        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE'],
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'],
       },
       salesReturn: {
         required: true,
-        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER', 'WAREHOUSE_STAFF'],
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR', 'WAREHOUSE'],
       },
       posAuth: {
         voidRefund: {
           required: true,
-          allowedRoleCodes: ['OWNER', 'MANAGER', 'SUPERVISOR', 'ADMIN', 'SUPER_ADMIN'],
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
         },
         openSession: {
           required: false,
-          allowedRoleCodes: ['OWNER', 'MANAGER', 'SUPERVISOR', 'ADMIN', 'SUPER_ADMIN', 'STORE_MANAGER'],
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
         },
         closeSession: {
           required: false,
-          allowedRoleCodes: ['OWNER', 'MANAGER', 'SUPERVISOR', 'ADMIN', 'SUPER_ADMIN', 'STORE_MANAGER'],
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
         },
         discrepancyOnly: {
           required: true,
-          allowedRoleCodes: ['OWNER', 'MANAGER', 'SUPERVISOR', 'ADMIN', 'SUPER_ADMIN', 'STORE_MANAGER'],
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
         },
       },
       stockRequisition: {
@@ -989,43 +1099,39 @@ export class CompanyService {
           required: true,
           mode: 'PIN_ROLE',
           requirePin: true,
-          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'],
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
         },
         senderApproval: {
           required: true,
           mode: 'ROLE',
-          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'WAREHOUSE', 'SUPERVISOR'],
         },
       },
       interBranchReturn: {
         storeValidation: {
           required: true,
-          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'],
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
         },
         dcValidation: {
           required: true,
-          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'WAREHOUSE', 'SUPERVISOR'],
         },
       },
       deliveryFailure: {
         reportFailure: {
           required: true,
-          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'WAREHOUSE', 'SUPERVISOR'],
         },
       },
     };
   }
 
-  getApprovalSettingsPolicy(organizationId: string, outletId?: string) {
+  /** Menggabungkan default + kebijakan global + kebijakan outlet (data dari tabel approval_policies). */
+  private buildApprovalPolicy(organizationId: string, outletId: string | undefined, globalStored: any, outletStored: any): any {
     const defaults = this.getDefaultApprovalSettings(organizationId, outletId || 'ALL');
-    const globalKey = `${organizationId}:ALL`;
-    const globalStored = CompanyService.approvalSettingsStore.get(globalKey);
 
     // If querying specific outlet
     if (outletId && outletId !== 'ALL') {
-      const outletKey = `${organizationId}:${outletId}`;
-      const outletStored = CompanyService.approvalSettingsStore.get(outletKey);
-
       if (outletStored && outletStored.useCustom) {
         const base = globalStored || defaults;
         return {
@@ -1126,10 +1232,9 @@ export class CompanyService {
         };
       }
 
-      // Outlet inherits from global
-      const base = globalStored || defaults;
+      // Outlet mengikuti kebijakan global
       return {
-        ...base,
+        ...this.buildApprovalPolicy(organizationId, undefined, globalStored, null),
         outletId,
         useCustom: false,
       };
@@ -1235,34 +1340,66 @@ export class CompanyService {
     };
   }
 
-  async getApprovalSettings(actorUserId: string, outletId?: string) {
-    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
-    await this.ensureApprovalSettingsHydrated(actor.organizationId);
-    return this.getApprovalSettingsPolicy(actor.organizationId, outletId);
+  async getApprovalSettingsPolicy(organizationId: string, outletId?: string | null): Promise<any> {
+    const state = await this.loadApprovalPolicyState(organizationId);
+    const globalStored = state.scopes.get('ALL')?.policy || null;
+    const target = outletId && outletId !== 'ALL' ? outletId : undefined;
+    const outletRow = target ? state.scopes.get(target) : undefined;
+    const outletStored = outletRow && outletRow.useCustom ? { ...(outletRow.policy || {}), useCustom: true } : null;
+    const built = this.buildApprovalPolicy(organizationId, target, globalStored, outletStored);
+    return this.mapPolicyRoleCodes(built, state.roleCodes, false);
   }
 
-  async updateApprovalSettings(actorUserId: string, dto: any) {
+  async getApprovalSettings(actorUserId: string, outletId?: string) {
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
-    const targetOutlet = dto.outletId || 'ALL';
-    const key = `${actor.organizationId}:${targetOutlet}`;
+    const policy = await this.getApprovalSettingsPolicy(actor.organizationId, outletId);
+    // Daftar peran organisasi untuk pemilih approver di UI (ANM-32)
+    const roles = await this.prisma.role.findMany({
+      where: { organizationId: actor.organizationId },
+      select: { code: true, name: true },
+      orderBy: { code: 'asc' },
+    });
+    return { ...policy, availableRoles: roles };
+  }
 
-    CompanyService.hydratedOrgs.add(actor.organizationId);
-    CompanyService.approvalSettingsStore.set(key, dto);
-
-    if (dto.posAuth) {
-      CompanyService.posAuthPolicyStore.set(actor.organizationId, dto.posAuth);
+  async updateApprovalSettings(actorUserId: string, dto: UpdateApprovalSettingsDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const organizationId = actor.organizationId;
+    const scopeKey = dto.outletId && dto.outletId !== 'ALL' ? dto.outletId : 'ALL';
+    if (scopeKey !== 'ALL') {
+      const outlet = await this.prisma.outlet.findFirst({ where: { id: scopeKey, organizationId }, select: { id: true } });
+      if (!outlet) throw new NotFoundException('Outlet tidak ditemukan pada organisasi ini.');
     }
 
+    const state = await this.loadApprovalPolicyState(organizationId);
+    const { outletId: _ignored, useCustom, ...rest } = JSON.parse(JSON.stringify(dto)) as Record<string, any>;
+    const policy = this.mapPolicyRoleCodes(rest, state.roleCodes, true);
+    const isCustom = scopeKey === 'ALL' ? true : !!useCustom;
+
+    await this.prisma.approvalPolicy.upsert({
+      where: { organizationId_scopeKey: { organizationId, scopeKey } },
+      create: {
+        organizationId,
+        scopeKey,
+        outletId: scopeKey === 'ALL' ? null : scopeKey,
+        useCustom: isCustom,
+        policy,
+        updatedById: actorUserId,
+      },
+      update: { useCustom: isCustom, policy, updatedById: actorUserId },
+    });
+    this.invalidateApprovalPolicyCache(organizationId);
+
     await this.auditService.record({
-      organizationId: actor.organizationId,
+      organizationId,
       actorUserId,
       action: 'company.approval_settings.update',
       entityType: 'Organization',
-      entityId: actor.organizationId,
-      metadata: { outletId: targetOutlet, ...dto },
+      entityId: organizationId,
+      metadata: { outletId: scopeKey, useCustom: isCustom, ...policy },
     });
 
-    return dto;
+    return this.getApprovalSettings(actorUserId, scopeKey);
   }
 
   async listSupervisors(actorUserId: string, allowedRoleCodes?: string[]) {
@@ -1311,120 +1448,164 @@ export class CompanyService {
     }));
   }
 
+  private async resolveScopeOutletIds(organizationId: string, scope?: ApprovalScope): Promise<string[]> {
+    if (!scope) return [];
+    const ids = new Set<string>();
+    for (const id of [scope.outletId, ...(scope.outletIds || [])]) {
+      if (id) ids.add(id);
+    }
+    const warehouseIds = [scope.warehouseId, ...(scope.warehouseIds || [])].filter((x): x is string => !!x);
+    if (warehouseIds.length > 0) {
+      const warehouses = await this.prisma.warehouse.findMany({
+        where: { id: { in: warehouseIds }, organizationId },
+        select: { outletId: true },
+      });
+      for (const w of warehouses) {
+        if (w.outletId) ids.add(w.outletId);
+      }
+    }
+    return [...ids];
+  }
+
+  private resolveApproverRoleCodes(allowedRoleCodes: string[] | undefined, roleCodes: Set<string>): string[] {
+    const base = allowedRoleCodes && allowedRoleCodes.length > 0 ? allowedRoleCodes : CompanyService.DEFAULT_APPROVER_ROLE_CODES;
+    if (roleCodes.size === 0) return base.map((c) => c.toUpperCase());
+    return this.normalizeRoleCodes(base, roleCodes);
+  }
+
+  /** ANM-30: peran admin berlaku di semua outlet; peran lain wajib punya akses ke salah satu outlet transaksi. */
+  private canApproveInOutlets(
+    user: { roles: { role: { code: string } }[]; outletAccess: { outletId: string }[] },
+    outletIds: string[],
+  ): boolean {
+    if (outletIds.length === 0) return true;
+    const codes = user.roles.map((r) => r.role.code.toUpperCase());
+    if (codes.some((c) => CompanyService.ALL_OUTLET_ROLE_CODES.includes(c))) return true;
+    const access = new Set(user.outletAccess.map((a) => a.outletId));
+    return outletIds.some((id) => access.has(id));
+  }
+
+  /**
+   * Verifikasi PIN pemberi persetujuan.
+   * ANM-29: PIN selalu wajib; `supervisorUserId` hanya mempersempit kandidat, tidak pernah menggantikan PIN.
+   * ANM-30: pemberi persetujuan wajib berhak atas outlet transaksi (`scope`).
+   */
   async verifyRolePin(
     organizationId: string,
     pin?: string,
     allowedRoleCodes?: string[],
     supervisorUserId?: string,
+    scope?: ApprovalScope,
   ): Promise<{ authorized: boolean; supervisor?: { id: string; displayName: string } }> {
-    if (!pin && !supervisorUserId) {
+    const rawPin = pin?.trim();
+    if (!rawPin || rawPin.length < 4) {
       return { authorized: false };
     }
 
-    await this.ensureApprovalSettingsHydrated(organizationId);
-
-    const rolesToMatch = (allowedRoleCodes && allowedRoleCodes.length > 0)
-      ? allowedRoleCodes.map((r) => r.toUpperCase())
-      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
-
-    // 1. If explicit supervisor user ID is provided
-    if (supervisorUserId) {
-      const supervisor = await this.prisma.user.findFirst({
-        where: {
-          id: supervisorUserId,
-          organizationId,
-          status: 'ACTIVE',
-          roles: {
-            some: {
-              role: {
-                code: { in: rolesToMatch },
-              },
-            },
-          },
-        },
-        select: { id: true, displayName: true, pinHash: true, passwordHash: true },
-      });
-
-      if (!supervisor) {
-        return { authorized: false };
-      }
-
-      if (pin) {
-        const pinValid = supervisor.pinHash ? await argon2.verify(supervisor.pinHash, pin) : false;
-        const passValid = !pinValid && supervisor.passwordHash ? await argon2.verify(supervisor.passwordHash, pin) : false;
-        if (pinValid || passValid) {
-          return { authorized: true, supervisor: { id: supervisor.id, displayName: supervisor.displayName } };
-        }
-        return { authorized: false };
-      }
-
-      return { authorized: true, supervisor: { id: supervisor.id, displayName: supervisor.displayName } };
+    const state = await this.loadApprovalPolicyState(organizationId);
+    const rolesToMatch = this.resolveApproverRoleCodes(allowedRoleCodes, state.roleCodes);
+    if (rolesToMatch.length === 0) {
+      return { authorized: false };
     }
+    const outletIds = await this.resolveScopeOutletIds(organizationId, scope);
 
-    // 2. If only PIN is provided, verify against all active users possessing the allowed roles
-    if (pin && pin.trim().length >= 4) {
-      const supervisors = await this.prisma.user.findMany({
-        where: {
-          organizationId,
-          status: 'ACTIVE',
-          roles: {
-            some: {
-              role: {
-                code: { in: rolesToMatch },
-              },
-            },
-          },
-        },
-        select: { id: true, displayName: true, pinHash: true, passwordHash: true },
-      });
+    const candidates = await this.prisma.user.findMany({
+      where: {
+        organizationId,
+        status: 'ACTIVE',
+        ...(supervisorUserId ? { id: supervisorUserId } : {}),
+        roles: { some: { role: { code: { in: rolesToMatch } } } },
+      },
+      select: {
+        id: true,
+        displayName: true,
+        pinHash: true,
+        passwordHash: true,
+        roles: { select: { role: { select: { code: true } } } },
+        outletAccess: { select: { outletId: true } },
+      },
+    });
 
-      for (const sup of supervisors) {
-        if (sup.pinHash && (await argon2.verify(sup.pinHash, pin.trim()))) {
-          return { authorized: true, supervisor: { id: sup.id, displayName: sup.displayName } };
-        }
-        if (sup.passwordHash && (await argon2.verify(sup.passwordHash, pin.trim()))) {
-          return { authorized: true, supervisor: { id: sup.id, displayName: sup.displayName } };
-        }
-      }
+    for (const sup of candidates) {
+      const pinValid = sup.pinHash ? await argon2.verify(sup.pinHash, rawPin).catch(() => false) : false;
+      const passValid = !pinValid && sup.passwordHash ? await argon2.verify(sup.passwordHash, rawPin).catch(() => false) : false;
+      if (!pinValid && !passValid) continue;
+      if (!this.canApproveInOutlets(sup, outletIds)) continue;
+      return { authorized: true, supervisor: { id: sup.id, displayName: sup.displayName } };
     }
 
     return { authorized: false };
   }
 
-  getPosAuthorizationPolicy(organizationId: string) {
-    const existing = CompanyService.posAuthPolicyStore.get(organizationId);
-    if (existing) {
-      return existing;
-    }
-    const full = this.getApprovalSettingsPolicy(organizationId);
-    return full.posAuth || this.getDefaultApprovalSettings(organizationId).posAuth;
+  /** Mode ROLE (tanpa PIN): apakah pengguna yang sedang login punya peran approver & berhak atas outlet transaksi. */
+  async actorHasApproverRole(
+    organizationId: string,
+    userId: string,
+    allowedRoleCodes?: string[],
+    scope?: ApprovalScope,
+  ): Promise<boolean> {
+    const state = await this.loadApprovalPolicyState(organizationId);
+    const rolesToMatch = this.resolveApproverRoleCodes(allowedRoleCodes, state.roleCodes);
+    if (rolesToMatch.length === 0) return false;
+    const user = await this.prisma.user.findFirst({
+      where: {
+        id: userId,
+        organizationId,
+        status: 'ACTIVE',
+        roles: { some: { role: { code: { in: rolesToMatch } } } },
+      },
+      select: {
+        roles: { select: { role: { select: { code: true } } } },
+        outletAccess: { select: { outletId: true } },
+      },
+    });
+    if (!user) return false;
+    return this.canApproveInOutlets(user, await this.resolveScopeOutletIds(organizationId, scope));
   }
 
-  async getPosAuthSettings(actorUserId: string) {
-    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
-    await this.ensureApprovalSettingsHydrated(actor.organizationId);
-    return this.getPosAuthorizationPolicy(actor.organizationId);
+  /** Outlet pemilik gudang (null bila gudang pusat tanpa outlet). Dipakai untuk memilih kebijakan per outlet. */
+  async outletIdOfWarehouse(organizationId: string, warehouseId?: string | null): Promise<string | null> {
+    if (!warehouseId) return null;
+    const wh = await this.prisma.warehouse.findFirst({ where: { id: warehouseId, organizationId }, select: { outletId: true } });
+    return wh?.outletId ?? null;
   }
 
-  async updatePosAuthSettings(actorUserId: string, policy: any) {
-    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
-    CompanyService.posAuthPolicyStore.set(actor.organizationId, policy);
+  /** Kebijakan otorisasi POS untuk outlet tertentu (ANM-31: kini benar-benar per outlet). */
+  async getPosAuthorizationPolicy(organizationId: string, outletId?: string | null): Promise<any> {
+    const policy = await this.getApprovalSettingsPolicy(organizationId, outletId);
+    return policy.posAuth || this.getDefaultApprovalSettings(organizationId).posAuth;
+  }
 
-    // Sync to global approval settings
-    const existingApproval = this.getApprovalSettingsPolicy(actor.organizationId);
-    existingApproval.posAuth = policy;
-    CompanyService.approvalSettingsStore.set(`${actor.organizationId}:ALL`, existingApproval);
+  async getPosAuthSettings(actorUserId: string, outletId?: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    return this.getPosAuthorizationPolicy(actor.organizationId, outletId);
+  }
+
+  /** Mengubah otorisasi POS default organisasi (scope ALL). Outlet berkebijakan khusus diatur lewat approval-settings. */
+  async updatePosAuthSettings(actorUserId: string, policyDto: PosAuthPolicyDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const organizationId = actor.organizationId;
+    const state = await this.loadApprovalPolicyState(organizationId);
+    const posAuth = this.mapPolicyRoleCodes(JSON.parse(JSON.stringify(policyDto)), state.roleCodes, true);
+    const globalPolicy = { ...(state.scopes.get('ALL')?.policy || {}), posAuth };
+
+    await this.prisma.approvalPolicy.upsert({
+      where: { organizationId_scopeKey: { organizationId, scopeKey: 'ALL' } },
+      create: { organizationId, scopeKey: 'ALL', outletId: null, useCustom: true, policy: globalPolicy, updatedById: actorUserId },
+      update: { policy: globalPolicy, updatedById: actorUserId },
+    });
+    this.invalidateApprovalPolicyCache(organizationId);
 
     await this.auditService.record({
-      organizationId: actor.organizationId,
+      organizationId,
       actorUserId,
       action: 'company.pos_authorization.update',
       entityType: 'Organization',
-      entityId: actor.organizationId,
-      metadata: policy,
+      entityId: organizationId,
+      metadata: posAuth,
     });
 
-    return policy;
+    return this.getPosAuthorizationPolicy(organizationId);
   }
 
   // -------------------------------------------------------------------------

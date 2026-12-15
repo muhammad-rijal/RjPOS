@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { CompanyService } from '../company/company.service';
+import { CompanyService, type ApprovalScope } from '../company/company.service';
 import {
   ClosePosSessionDto,
   OpenPosSessionDto,
@@ -58,6 +58,12 @@ export class PosSessionService {
     if (!warehouse.isSalesWarehouse) {
       throw new BadRequestException('Hanya gudang penjualan (Sales Warehouse) yang dapat digunakan untuk transaksi POS');
     }
+    // ANM-36: sesi kasir terkunci pada gudang milik outlet sesi (AGENTS.md §2.2).
+    if (warehouse.outletId !== dto.outletId) {
+      throw new BadRequestException(
+        `Gudang "${warehouse.name}" bukan milik outlet sesi. Pilih gudang penjualan outlet tersebut.`,
+      );
+    }
 
     const register = await this.db.register.findFirst({
       where: { id: dto.registerId, outletId: dto.outletId },
@@ -65,16 +71,21 @@ export class PosSessionService {
     if (!register) {
       throw new NotFoundException('Register not found for this outlet');
     }
+    // ANM-36: register nonaktif (termasuk REG-BACKOFFICE penampung dokumen backoffice) tidak bisa dipakai shift kasir.
+    if (register.status === 'INACTIVE') {
+      throw new BadRequestException(`Register "${register.name}" tidak aktif dan tidak dapat dipakai untuk membuka sesi kasir.`);
+    }
 
-    // 1b. Check POS Open Session Authorization Policy
-    const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
+    // 1b. Check POS Open Session Authorization Policy (ANM-31: kebijakan per outlet)
+    const policy = await this.companyService.getPosAuthorizationPolicy(organizationId, dto.outletId);
     if (policy?.openSession?.required || dto.supervisorPin) {
-      const allowedRoles = policy?.openSession?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+      const allowedRoles = policy?.openSession?.allowedRoleCodes || ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
       const supervisorAuth = await this.verifySupervisor(
         organizationId,
         dto.supervisorPin,
         dto.supervisorUserId,
         allowedRoles,
+        { outletId: dto.outletId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(
@@ -733,12 +744,14 @@ export class PosSessionService {
     supervisorPin?: string,
     supervisorUserId?: string,
     allowedRoleCodes?: string[],
+    scope?: ApprovalScope,
   ): Promise<{ authorized: boolean; supervisor?: { id: string; displayName: string } }> {
     return this.companyService.verifyRolePin(
       organizationId,
       supervisorPin,
       allowedRoleCodes,
       supervisorUserId,
+      scope,
     );
   }
 
@@ -842,14 +855,14 @@ export class PosSessionService {
     });
     const cashierRoleCodes = cashierUser?.roles.map((r) => r.role.code) || [];
     const cashierHasSupervisorRole = cashierRoleCodes.some((code) =>
-      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'].includes(code),
+      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'].includes(code),
     );
 
-    // POS Authorization Policy evaluation
-    const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
+    // POS Authorization Policy evaluation (ANM-31: kebijakan per outlet sesi)
+    const policy = await this.companyService.getPosAuthorizationPolicy(organizationId, session.outletId);
     let requireSupervisorAuth = false;
     let authReason = '';
-    let allowedRoles = ['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+    let allowedRoles = ['ADMIN', 'SUPER_ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
 
     if (policy.closeSession?.required) {
       requireSupervisorAuth = true;
@@ -879,6 +892,7 @@ export class PosSessionService {
           dto.supervisorPin,
           dto.supervisorUserId,
           allowedRoles,
+          { outletId: session.outletId },
         );
 
         if (!supervisorAuth.authorized) {

@@ -395,12 +395,12 @@ export class ProcurementService {
     const po = await this.db.purchaseOrder.findFirst({ where: { id: poId, organizationId } });
     if (!po) throw new NotFoundException('Purchase Order not found');
     if (!['DRAFT', 'SUBMITTED'].includes(po.status)) {
-      throw new Error(`Cannot approve PO in status: ${po.status}`);
+      throw new BadRequestException(`PO berstatus ${po.status} tidak dapat disetujui.`);
     }
 
     // Role-based PO approval check based on organization / outlet policy
     await this.companyService.ensureApprovalSettingsHydrated(organizationId);
-    const policy = this.companyService.getApprovalSettingsPolicy(organizationId, (po as any).outletId || undefined);
+    const policy = await this.companyService.getApprovalSettingsPolicy(organizationId, (po as any).outletId || undefined);
     const poConfig = policy?.poApproval;
     const isRequired = poConfig?.required !== false;
     const threshold = Number(poConfig?.thresholdAmount || 0);
@@ -408,7 +408,7 @@ export class ProcurementService {
 
     const allowedRoles: string[] = (poConfig?.allowedRoleCodes && poConfig.allowedRoleCodes.length > 0)
       ? poConfig.allowedRoleCodes.map((r: string) => r.toUpperCase())
-      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'PURCHASING'];
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'PROCUREMENT'];
 
     const userWithRoles = await this.db.user.findUnique({
       where: { id: actorUserId },
@@ -417,11 +417,16 @@ export class ProcurementService {
     const userRoles = userWithRoles?.roles.map((r) => r.role.code.toUpperCase()) || [];
 
     if (isRequired && (threshold <= 0 || poTotal >= threshold)) {
-      const isAuthorized = userRoles.some((code) => allowedRoles.includes(code));
+      // ANM-32/33: peran dinormalisasi & wajib berhak atas outlet PO. Pembuat PO boleh menyetujui
+      // PO-nya sendiri selama perannya termasuk approver (keputusan 15-12-2026).
+      const isAuthorized = await this.companyService.actorHasApproverRole(organizationId, actorUserId, allowedRoles, {
+        outletId: (po as any).outletId,
+        warehouseId: (po as any).warehouseId,
+      });
 
       if (!isAuthorized) {
         throw new ForbiddenException(
-          `Approval Purchase Order hanya berhak disetujui oleh jabatan/role terpilih: ${allowedRoles.join(', ')}`,
+          `Approval Purchase Order hanya berhak disetujui oleh jabatan/role terpilih (${allowedRoles.join(', ')}) yang memiliki akses ke outlet PO.`,
         );
       }
     }
@@ -966,14 +971,22 @@ export class ProcurementService {
   }
 
   async createPurchaseReturn(organizationId: string, actorUserId: string, dto: CreatePurchaseReturnDto, activeOutletId?: string) {
-    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // ANM-30/31: kebijakan & pemberi persetujuan mengikuti outlet gudang penerimaan yang diretur
+    const returnReceipt = dto.purchaseReceiptId
+      ? await this.db.purchaseReceipt.findFirst({ where: { id: dto.purchaseReceiptId, organizationId }, select: { warehouseId: true } })
+      : null;
+    const approvalPolicy = await this.companyService.getApprovalSettingsPolicy(
+      organizationId,
+      await this.companyService.outletIdOfWarehouse(organizationId, returnReceipt?.warehouseId),
+    );
     if (approvalPolicy.purchaseReturn?.required || dto.supervisorPin) {
-      const allowedRoles = approvalPolicy.purchaseReturn?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'PURCHASING', 'OWNER'];
+      const allowedRoles = approvalPolicy.purchaseReturn?.allowedRoleCodes || ['ADMIN', 'ADMIN_HEAD', 'SUPERVISOR', 'PROCUREMENT', 'OWNER'];
       const supervisorAuth = await this.companyService.verifyRolePin(
         organizationId,
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { warehouseId: returnReceipt?.warehouseId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(
@@ -1962,11 +1975,16 @@ export class ProcurementService {
     allocationId: string,
     dto: VoidApPaymentDto,
   ) {
-    await this.companyService.ensureApprovalSettingsHydrated(organizationId);
-    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // ANM-30/31: kebijakan & pemberi persetujuan mengikuti outlet faktur pemasok
+    const apScope = await this.db.apPaymentAllocation.findFirst({
+      where: { id: allocationId, organizationId },
+      select: { purchaseInvoice: { select: { outletId: true } } },
+    });
+    const apOutletId = apScope?.purchaseInvoice?.outletId ?? null;
+    const approvalPolicy = await this.companyService.getApprovalSettingsPolicy(organizationId, apOutletId);
     const allowedRoles: string[] = (approvalPolicy.poBillVoid?.allowedRoleCodes && approvalPolicy.poBillVoid.allowedRoleCodes.length > 0)
       ? approvalPolicy.poBillVoid.allowedRoleCodes.map((r: string) => r.toUpperCase())
-      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE', 'SUPERVISOR', 'STORE_MANAGER'];
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'];
 
     let authorizedByName = actorUserId;
     if (approvalPolicy.poBillVoid?.required !== false || dto.supervisorPin) {
@@ -1975,6 +1993,7 @@ export class ProcurementService {
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { outletId: apOutletId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(
@@ -2065,11 +2084,13 @@ export class ProcurementService {
     invoiceId: string,
     dto: VoidPurchaseInvoiceDto,
   ) {
-    await this.companyService.ensureApprovalSettingsHydrated(organizationId);
-    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // ANM-30/31: kebijakan & pemberi persetujuan mengikuti outlet faktur pemasok
+    const billScope = await this.db.purchaseInvoice.findFirst({ where: { id: invoiceId, organizationId }, select: { outletId: true } });
+    const billOutletId = billScope?.outletId ?? null;
+    const approvalPolicy = await this.companyService.getApprovalSettingsPolicy(organizationId, billOutletId);
     const allowedRoles: string[] = (approvalPolicy.poBillVoid?.allowedRoleCodes && approvalPolicy.poBillVoid.allowedRoleCodes.length > 0)
       ? approvalPolicy.poBillVoid.allowedRoleCodes.map((r: string) => r.toUpperCase())
-      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE', 'SUPERVISOR', 'STORE_MANAGER'];
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'];
 
     let authorizedByName = actorUserId;
     if (approvalPolicy.poBillVoid?.required !== false || dto.supervisorPin) {
@@ -2078,6 +2099,7 @@ export class ProcurementService {
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { outletId: billOutletId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(

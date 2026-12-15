@@ -756,6 +756,16 @@ export class CreateSalesOrderDto {
   @IsString()
   @IsOptional()
   notes?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'PIN approver TOP (kebijakan topTransaction / override limit kredit)' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'User approver TOP (opsional, mempersempit pencocokan PIN)' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
 }
 
 export class CreateInvoiceFromOrdersDto {

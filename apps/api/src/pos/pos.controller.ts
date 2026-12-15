@@ -81,7 +81,7 @@ export class PosController {
   @ApiBody({ type: OpenPosSessionDto })
   openSession(@Req() req: AuthenticatedRequest, @Body() dto: OpenPosSessionDto) {
     const targetOutletId = (dto.outletId || req.user.activeOutletId || '').trim();
-    if (!req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(targetOutletId)) {
+    if (!req.user.allowedOutletIds.includes(targetOutletId)) {
       throw new ForbiddenException(`You do not have access to open a session in outlet ${targetOutletId}`);
     }
     return this.sessionService.openSession(req.user.organizationId, req.user.sub, {
@@ -96,7 +96,7 @@ export class PosController {
   @ApiBody({ type: OpenPosSessionDto })
   openSessionAlias(@Req() req: AuthenticatedRequest, @Body() dto: OpenPosSessionDto) {
     const targetOutletId = (dto.outletId || req.user.activeOutletId || '').trim();
-    if (!req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(targetOutletId)) {
+    if (!req.user.allowedOutletIds.includes(targetOutletId)) {
       throw new ForbiddenException(`You do not have access to open a session in outlet ${targetOutletId}`);
     }
     return this.sessionService.openSession(req.user.organizationId, req.user.sub, {
@@ -115,7 +115,7 @@ export class PosController {
     @Query('outletId') outletId?: string,
     @Query('cashierUserId') cashierUserId?: string,
   ) {
-    if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
+    if (outletId && outletId !== 'ALL' && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
     // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
@@ -137,7 +137,7 @@ export class PosController {
     @Query('warehouseId') warehouseId?: string,
     @Query('outletId') outletId?: string,
   ) {
-    if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
+    if (outletId && outletId !== 'ALL' && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
     // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
@@ -577,7 +577,7 @@ export class PosController {
     @Query('customerId') customerId?: string,
     @Query('uninvoicedOnly') uninvoicedOnly?: string,
   ) {
-    if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
+    if (outletId && outletId !== 'ALL' && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
     // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
@@ -598,10 +598,8 @@ export class PosController {
   @ApiOperation({ summary: 'Create a Sales Order TOP for a customer (uninvoiced order)' })
   @ApiBody({ type: CreateSalesOrderDto })
   createSalesOrder(@Req() req: AuthenticatedRequest, @Body() dto: CreateSalesOrderDto) {
-    const targetOutletId = (dto.outletId || req.user.activeOutletId || '').trim();
-    if (!req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(targetOutletId)) {
-      throw new ForbiddenException(`You do not have access to create orders in outlet ${targetOutletId}`);
-    }
+    // ANM-34: tanpa bypass isSuperAdmin (mencakup STORE_MANAGER/MANAGER), sama seperti ANM-24.
+    const targetOutletId = this.outletAccess.resolveWriteOutlet(req.user, dto.outletId);
     return this.salesService.createSalesOrder(req.user.organizationId, req.user.sub, {
       ...dto,
       outletId: targetOutletId,
@@ -661,7 +659,7 @@ export class PosController {
     @Query('status') status?: string,
     @Query('outletId') outletId?: string,
   ) {
-    if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
+    if (outletId && outletId !== 'ALL' && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
     // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
@@ -687,7 +685,7 @@ export class PosController {
   @ApiBody({ type: CreateBackOfficeInvoiceDto })
   createInvoice(@Req() req: AuthenticatedRequest, @Body() dto: CreateBackOfficeInvoiceDto) {
     const targetOutletId = (dto.outletId || req.user.activeOutletId || '').trim();
-    if (!req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(targetOutletId)) {
+    if (!req.user.allowedOutletIds.includes(targetOutletId)) {
       throw new ForbiddenException(`You do not have access to create invoices in outlet ${targetOutletId}`);
     }
     return this.salesService.createBackOfficeInvoice(req.user.organizationId, req.user.sub, {
@@ -702,7 +700,7 @@ export class PosController {
   @ApiBody({ type: CreateInvoiceFromOrdersDto })
   createInvoiceFromOrders(@Req() req: AuthenticatedRequest, @Body() dto: CreateInvoiceFromOrdersDto) {
     const targetOutletId = (dto.outletId || req.user.activeOutletId || '').trim();
-    if (!req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(targetOutletId)) {
+    if (!req.user.allowedOutletIds.includes(targetOutletId)) {
       throw new ForbiddenException(`You do not have access to create invoices in outlet ${targetOutletId}`);
     }
     return this.salesService.createInvoiceFromOrders(req.user.organizationId, req.user.sub, {
@@ -751,7 +749,7 @@ export class PosController {
     @Query('status') status?: string,
     @Query('outletId') outletId?: string,
   ) {
-    if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
+    if (outletId && outletId !== 'ALL' && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
     // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
@@ -773,7 +771,7 @@ export class PosController {
     @Query('salesInvoiceId') salesInvoiceId?: string,
     @Query('outletId') outletId?: string,
   ) {
-    if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
+    if (outletId && outletId !== 'ALL' && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
     // ANM-24: list data mengikuti outlet tercentang di Header (X-Selected-Outlet-Ids), selalu dibatasi akses outlet user
@@ -822,7 +820,7 @@ export class PosController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
-    if (outletId && outletId !== 'ALL' && !req.user.isSuperAdmin && !req.user.allowedOutletIds.includes(outletId)) {
+    if (outletId && outletId !== 'ALL' && !req.user.allowedOutletIds.includes(outletId)) {
       throw new ForbiddenException(`Access denied to outlet ${outletId}`);
     }
     return this.cartService.getCustomerRatingsReport(req.user.organizationId, {

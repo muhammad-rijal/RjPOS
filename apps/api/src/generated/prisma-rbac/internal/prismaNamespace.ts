@@ -412,6 +412,7 @@ export const ModelName = {
   ProductOutletPrice: 'ProductOutletPrice',
   ProductVariantOutletPrice: 'ProductVariantOutletPrice',
   ProductUomConversion: 'ProductUomConversion',
+  ApprovalPolicy: 'ApprovalPolicy',
   UomStandardConversion: 'UomStandardConversion',
   ProductComboItem: 'ProductComboItem',
   ProductAttribute: 'ProductAttribute',
@@ -507,7 +508,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productVariantOutletPrice" | "productUomConversion" | "uomStandardConversion" | "productComboItem" | "productAttribute" | "productAttributeValue" | "productAttributeLine" | "productAttributeLineValue" | "productVariant" | "productVariantCombination" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "stockRequisition" | "stockRequisitionLine" | "deliveryBatch" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "promotionVoucherCode" | "loyaltyProgramConfig" | "loyaltyPointLedger" | "restaurantSection" | "restaurantTable" | "billOfMaterial" | "billOfMaterialItem" | "billOfMaterialOutput" | "manufacturingOrder" | "manufacturingOrderLine" | "manufacturingOrderOutput" | "kitchenStation" | "kitchenTicket" | "kitchenTicketItem" | "foodWasteLog" | "restaurantReservation"
+    modelProps: "organization" | "user" | "smtpConfig" | "userOtp" | "trustedDevice" | "userSession" | "outlet" | "warehouse" | "register" | "documentSequence" | "category" | "brand" | "uom" | "product" | "productWarehouse" | "productOutletPrice" | "productVariantOutletPrice" | "productUomConversion" | "approvalPolicy" | "uomStandardConversion" | "productComboItem" | "productAttribute" | "productAttributeValue" | "productAttributeLine" | "productAttributeLineValue" | "productVariant" | "productVariantCombination" | "role" | "permission" | "userRole" | "rolePermission" | "userOutletAccess" | "auditLog" | "memberLevel" | "customer" | "paymentTerm" | "supplier" | "paymentMethod" | "tax" | "salesChannel" | "productLot" | "stockMovement" | "stockBalance" | "stockReservation" | "purchaseOrder" | "purchaseOrderLine" | "purchaseReceipt" | "purchaseReceiptLine" | "purchaseInvoice" | "purchaseInvoiceLine" | "stockAdjustment" | "stockAdjustmentLine" | "stockOpname" | "stockOpnameLine" | "stockTransfer" | "stockTransferLine" | "stockRequisition" | "stockRequisitionLine" | "deliveryBatch" | "posSession" | "posSessionPaymentSummary" | "posCart" | "posCartLine" | "salesOrder" | "salesOrderLine" | "salesInvoice" | "salesInvoiceLine" | "salesPayment" | "salesReturn" | "salesReturnLine" | "customerDebt" | "supplierDebt" | "arPaymentAllocation" | "apPaymentAllocation" | "creditNote" | "creditNoteLine" | "consolidatedBilling" | "consolidatedBillingLine" | "promotion" | "promotionChannelScope" | "promotionOutletScope" | "promotionTier" | "promotionUsage" | "promotionVoucherCode" | "loyaltyProgramConfig" | "loyaltyPointLedger" | "restaurantSection" | "restaurantTable" | "billOfMaterial" | "billOfMaterialItem" | "billOfMaterialOutput" | "manufacturingOrder" | "manufacturingOrderLine" | "manufacturingOrderOutput" | "kitchenStation" | "kitchenTicket" | "kitchenTicketItem" | "foodWasteLog" | "restaurantReservation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1840,6 +1841,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ProductUomConversionCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ProductUomConversionCountAggregateOutputType> | number
+        }
+      }
+    }
+    ApprovalPolicy: {
+      payload: Prisma.$ApprovalPolicyPayload<ExtArgs>
+      fields: Prisma.ApprovalPolicyFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ApprovalPolicyFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPolicyPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ApprovalPolicyFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPolicyPayload>
+        }
+        findFirst: {
+          args: Prisma.ApprovalPolicyFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPolicyPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ApprovalPolicyFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPolicyPayload>
+        }
+        findMany: {
+          args: Prisma.ApprovalPolicyFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPolicyPayload>[]
+        }
+        create: {
+          args: Prisma.ApprovalPolicyCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPolicyPayload>
+        }
+        createMany: {
+          args: Prisma.ApprovalPolicyCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ApprovalPolicyCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPolicyPayload>[]
+        }
+        delete: {
+          args: Prisma.ApprovalPolicyDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPolicyPayload>
+        }
+        update: {
+          args: Prisma.ApprovalPolicyUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPolicyPayload>
+        }
+        deleteMany: {
+          args: Prisma.ApprovalPolicyDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ApprovalPolicyUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ApprovalPolicyUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPolicyPayload>[]
+        }
+        upsert: {
+          args: Prisma.ApprovalPolicyUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApprovalPolicyPayload>
+        }
+        aggregate: {
+          args: Prisma.ApprovalPolicyAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateApprovalPolicy>
+        }
+        groupBy: {
+          args: Prisma.ApprovalPolicyGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ApprovalPolicyGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ApprovalPolicyCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ApprovalPolicyCountAggregateOutputType> | number
         }
       }
     }
@@ -8151,6 +8226,21 @@ export const ProductUomConversionScalarFieldEnum = {
 export type ProductUomConversionScalarFieldEnum = (typeof ProductUomConversionScalarFieldEnum)[keyof typeof ProductUomConversionScalarFieldEnum]
 
 
+export const ApprovalPolicyScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  scopeKey: 'scopeKey',
+  outletId: 'outletId',
+  useCustom: 'useCustom',
+  policy: 'policy',
+  updatedById: 'updatedById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ApprovalPolicyScalarFieldEnum = (typeof ApprovalPolicyScalarFieldEnum)[keyof typeof ApprovalPolicyScalarFieldEnum]
+
+
 export const UomStandardConversionScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -9657,6 +9747,13 @@ export const NullableJsonNullValueInput = {
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -10767,6 +10864,7 @@ export type GlobalOmitConfig = {
   productOutletPrice?: Prisma.ProductOutletPriceOmit
   productVariantOutletPrice?: Prisma.ProductVariantOutletPriceOmit
   productUomConversion?: Prisma.ProductUomConversionOmit
+  approvalPolicy?: Prisma.ApprovalPolicyOmit
   uomStandardConversion?: Prisma.UomStandardConversionOmit
   productComboItem?: Prisma.ProductComboItemOmit
   productAttribute?: Prisma.ProductAttributeOmit

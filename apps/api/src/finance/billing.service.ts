@@ -85,6 +85,7 @@ export class BillingService {
         dto.supervisorPin,
         ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
         dto.supervisorUserId,
+        { outletId: dto.outletId },
       );
       if (pinAuth.authorized && pinAuth.supervisor) {
         status = CreditNoteStatus.APPROVED;
@@ -285,6 +286,7 @@ export class BillingService {
         supervisorPin,
         ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
         supervisorUserId,
+        { outletId: cn.outletId },
       );
       if (!pinAuth.authorized || !pinAuth.supervisor) {
         throw new ForbiddenException('PIN / Otorisasi Supervisor tidak valid');

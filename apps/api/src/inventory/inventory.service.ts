@@ -306,7 +306,7 @@ export class InventoryService {
     // Stock adjustment supervisor PIN and role check
     if (dto.movementType?.includes('ADJUSTMENT')) {
       const warehouse = await client.warehouse.findUnique({ where: { id: dto.warehouseId } });
-      const policy = this.companyService.getApprovalSettingsPolicy(organizationId, warehouse?.outletId || undefined);
+      const policy = await this.companyService.getApprovalSettingsPolicy(organizationId, warehouse?.outletId || undefined);
       const adjConfig = policy?.stockAdjustment;
 
       if (adjConfig?.required) {
@@ -319,6 +319,7 @@ export class InventoryService {
           dto.supervisorPin,
           allowedRoles,
           dto.supervisorUserId,
+          { warehouseId: dto.warehouseId },
         );
 
         if (!authResult.authorized) {
@@ -1010,6 +1011,85 @@ export class InventoryService {
     }
 
     return { totalCost, movements, qtyInBase, allocations: result };
+  }
+
+  /**
+   * ANM-38: Membalik (restock) seluruh mutasi keluar yang benar-benar tercatat untuk satu dokumen,
+   * per produk/varian/lot persis seperti saat dipotong (termasuk alokasi FEFO yang terpecah ke beberapa lot
+   * dan komponen KIT). Idempoten: pembalikan sebelumnya (reversalReferenceType + referenceId yang sama)
+   * dikurangkan, sehingga dokumen yang sudah dibalik tidak di-restock dua kali.
+   * Saldo dibuat bila belum ada & HPP rata-rata dihitung ulang lewat recordMovement (tipe IN).
+   */
+  async reverseDocumentOutflows(
+    tx: any,
+    organizationId: string,
+    actorUserId: string,
+    params: {
+      warehouseId: string;
+      referenceId: string;
+      sourceReferenceTypes: string[];
+      reversalReferenceType: string;
+      notes: string;
+    },
+  ): Promise<{ movements: number; qty: number }> {
+    const client = tx || this.db;
+    const base = { organizationId, warehouseId: params.warehouseId, referenceId: params.referenceId };
+    const [outflows, reversals] = await Promise.all([
+      client.stockMovement.findMany({
+        where: { ...base, referenceType: { in: params.sourceReferenceTypes }, quantity: { lt: 0 } },
+        select: { productId: true, variantId: true, lotId: true, quantity: true, unitCost: true },
+      }),
+      client.stockMovement.findMany({
+        where: { ...base, referenceType: params.reversalReferenceType, quantity: { gt: 0 } },
+        select: { productId: true, variantId: true, lotId: true, quantity: true },
+      }),
+    ]);
+
+    const groups = new Map<string, { productId: string; variantId: string | null; lotId: string | null; qty: number; cost: number }>();
+    const keyOf = (m: { productId: string; variantId: string | null; lotId: string | null }) =>
+      `${m.productId}|${m.variantId ?? ''}|${m.lotId ?? ''}`;
+    for (const m of outflows) {
+      const k = keyOf(m);
+      const g = groups.get(k) || { productId: m.productId, variantId: m.variantId ?? null, lotId: m.lotId ?? null, qty: 0, cost: 0 };
+      const q = Math.abs(Number(m.quantity));
+      g.qty += q;
+      g.cost += q * Number(m.unitCost || 0);
+      groups.set(k, g);
+    }
+    for (const m of reversals) {
+      const g = groups.get(keyOf(m));
+      if (g) g.qty -= Number(m.quantity);
+    }
+
+    let movements = 0;
+    let qty = 0;
+    for (const g of groups.values()) {
+      if (g.qty <= 1e-9) continue;
+      const totalOutQty = outflows
+        .filter((m: any) => keyOf(m) === keyOf(g))
+        .reduce((s: number, m: any) => s + Math.abs(Number(m.quantity)), 0);
+      const unitCost = totalOutQty > 0 ? g.cost / totalOutQty : 0;
+      await this.recordMovement(
+        organizationId,
+        actorUserId,
+        {
+          warehouseId: params.warehouseId,
+          productId: g.productId,
+          variantId: g.variantId ?? undefined,
+          lotId: g.lotId ?? undefined,
+          movementType: 'IN',
+          quantity: g.qty,
+          unitCost,
+          referenceType: params.reversalReferenceType,
+          referenceId: params.referenceId,
+          notes: params.notes,
+        } as any,
+        client,
+      );
+      movements += 1;
+      qty += g.qty;
+    }
+    return { movements, qty };
   }
 
   // -------------------------------------------------------------------------
@@ -2509,12 +2589,17 @@ export class InventoryService {
       if (!dto.supervisorPin || !dto.supervisorPin.trim()) {
         throw new BadRequestException('PIN Supervisor wajib diisi untuk otorisasi rekonsiliasi opname fisik yang memiliki selisih stok (BR-009).');
       }
-      const allowedRoles = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+      // Rekonsiliasi opname = penyesuaian stok: ikuti kebijakan stockAdjustment outlet gudang (ANM-32)
+      const opnamePolicy = await this.companyService.getApprovalSettingsPolicy(organizationId, warehouse.outletId);
+      const allowedRoles: string[] = opnamePolicy?.stockAdjustment?.allowedRoleCodes?.length
+        ? opnamePolicy.stockAdjustment.allowedRoleCodes
+        : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
       const auth = await this.companyService.verifyRolePin(
         organizationId,
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { warehouseId: dto.warehouseId },
       );
       if (!auth.authorized) {
         throw new ForbiddenException(
@@ -3109,12 +3194,20 @@ export class InventoryService {
         if (!dto.supervisorPin || !dto.supervisorPin.trim()) {
           throw new BadRequestException('PIN Supervisor wajib diisi untuk otorisasi rekonsiliasi opname fisik yang memiliki selisih stok (BR-009).');
         }
-        const allowedRoles = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+        // Rekonsiliasi opname = penyesuaian stok: ikuti kebijakan stockAdjustment outlet gudang (ANM-32)
+        const opnamePolicy = await this.companyService.getApprovalSettingsPolicy(
+          organizationId,
+          await this.companyService.outletIdOfWarehouse(organizationId, opn.warehouseId),
+        );
+        const allowedRoles: string[] = opnamePolicy?.stockAdjustment?.allowedRoleCodes?.length
+          ? opnamePolicy.stockAdjustment.allowedRoleCodes
+          : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
         const auth = await this.companyService.verifyRolePin(
           organizationId,
           dto.supervisorPin,
           allowedRoles,
           dto.supervisorUserId,
+          { warehouseId: opn.warehouseId },
         );
         if (!auth.authorized) {
           throw new ForbiddenException(

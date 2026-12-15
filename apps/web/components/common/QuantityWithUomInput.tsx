@@ -131,7 +131,7 @@ export function QuantityWithUomInput({
   const numQty = typeof qty === 'number' ? qty : parseFloat(String(qty)) || 0;
   const isNonBase = Boolean(activeUom && !activeUom.isBase && (activeUom.conversionRatio || 1) !== 1 && numQty > 0);
   const baseQty = numQty * (activeUom?.conversionRatio || 1);
-  const baseUomCode = availableUoms.find((u) => u.isBase)?.code || currentProduct.baseUom?.code || currentProduct.baseUom?.name || 'Unit';
+  const baseUomCode = availableUoms.find((u) => u.isBase)?.code || currentProduct?.baseUom?.code || currentProduct?.baseUom?.name || 'Unit';
 
   return (
     <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px', ...style }}>

@@ -64,6 +64,11 @@ export class CheckCreditLimitDto {
   @IsString()
   @IsOptional()
   supervisorUserId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Outlet transaksi (kebijakan TOP & akses pemberi persetujuan per outlet)' })
+  @IsString()
+  @IsOptional()
+  outletId?: string;
 }
 
 // ----- Payment Allocation Item -----

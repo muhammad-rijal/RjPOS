@@ -68,14 +68,15 @@ export interface DocumentSequenceItem {
 }
 
 const DEFAULT_ROLES = [
-  { code: 'OWNER', name: 'Owner / Direktur' },
-  { code: 'SUPER_ADMIN', name: 'Super Admin' },
   { code: 'ADMIN', name: 'Administrator' },
-  { code: 'MANAGER', name: 'Manager Operasional' },
-  { code: 'STORE_MANAGER', name: 'Store Manager' },
-  { code: 'SUPERVISOR', name: 'Supervisor Toko / Gudang' },
+  { code: 'ADMIN_HEAD', name: 'Admin Head (Kantor Pusat)' },
+  { code: 'ADMIN_OUTLET', name: 'Admin Outlet (Kepala Cabang)' },
+  { code: 'SUPERVISOR', name: 'Supervisor Outlet' },
+  { code: 'FINANCE', name: 'Finance' },
+  { code: 'ACCOUNTING', name: 'Accounting' },
+  { code: 'PROCUREMENT', name: 'Purchasing & Pengadaan' },
+  { code: 'WAREHOUSE', name: 'Staff Gudang' },
   { code: 'CASHIER', name: 'Kasir' },
-  { code: 'WAREHOUSE_STAFF', name: 'Staff Gudang' },
 ];
 
 const DEFAULT_APPROVAL_SETTINGS = {
@@ -83,51 +84,51 @@ const DEFAULT_APPROVAL_SETTINGS = {
   poApproval: {
     required: true,
     mode: 'ROLE',
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'PURCHASING'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'PROCUREMENT'],
     thresholdAmount: 5000000,
   },
   poBillVoid: {
     required: true,
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'],
   },
   purchaseReturn: {
     required: true,
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'WAREHOUSE_STAFF', 'PURCHASING'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'SUPERVISOR', 'WAREHOUSE', 'PROCUREMENT'],
   },
   stockAdjustment: {
     required: true,
     mode: 'PIN_ROLE',
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
   },
   topTransaction: {
     required: true,
     mode: 'PIN_ROLE',
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'FINANCE'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'FINANCE'],
   },
   topInvoiceVoid: {
     required: true,
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'],
   },
   salesReturn: {
     required: true,
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER', 'WAREHOUSE_STAFF'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR', 'WAREHOUSE'],
   },
   posAuth: {
     voidRefund: {
       required: true,
-      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
     openSession: {
       required: false,
-      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
     closeSession: {
       required: false,
-      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
     discrepancyOnly: {
       required: true,
-      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
   },
   stockRequisition: {
@@ -135,28 +136,28 @@ const DEFAULT_APPROVAL_SETTINGS = {
       required: true,
       mode: 'PIN_ROLE',
       requirePin: true,
-      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
     senderApproval: {
       required: true,
       mode: 'ROLE',
-      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'WAREHOUSE', 'SUPERVISOR'],
     },
   },
   interBranchReturn: {
     storeValidation: {
       required: true,
-      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
     dcValidation: {
       required: true,
-      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'WAREHOUSE', 'SUPERVISOR'],
     },
   },
   deliveryFailure: {
     reportFailure: {
       required: true,
-      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'WAREHOUSE', 'SUPERVISOR'],
     },
   },
 };
@@ -484,12 +485,12 @@ export default function SettingsPage() {
 
       if (rolesRes && rolesRes.length > 0) {
         const fetched = rolesRes.map((r: any) => ({ code: r.code, name: r.name || r.code }));
-        const codeSet = new Set(fetched.map((r: any) => r.code));
-        const merged = [...fetched, ...DEFAULT_ROLES.filter((r) => !codeSet.has(r.code))];
-        setAvailableRoles(merged);
+        // ANM-32: hanya peran yang benar-benar ada (tanpa kode bawaan fiktif)
+        setAvailableRoles(fetched);
       }
 
       if (appRes) {
+        applyAvailableRoles(appRes);
         setApprovalSettings((prev) => sanitizeApprovalSettings(appRes, prev));
       }
     } catch (err: any) {
@@ -499,11 +500,19 @@ export default function SettingsPage() {
     }
   };
 
+  // ANM-32: approval-settings mengembalikan daftar peran organisasi; dipakai untuk pemilih approver
+  const applyAvailableRoles = (res: any) => {
+    if (Array.isArray(res?.availableRoles) && res.availableRoles.length > 0) {
+      setAvailableRoles(res.availableRoles.map((r: any) => ({ code: r.code, name: r.name || r.code })));
+    }
+  };
+
   const loadApprovalSettingsForOutlet = async (outletId: string) => {
     setSelectedOutletId(outletId);
     try {
       const res: any = await api.get(`/company/approval-settings?outletId=${outletId}`);
       if (res) {
+        applyAvailableRoles(res);
         setApprovalSettings((prev) => sanitizeApprovalSettings(res, prev));
       }
     } catch {

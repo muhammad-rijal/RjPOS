@@ -167,18 +167,13 @@ export class ContactsController {
 
   @Post('customers/:id/check-credit')
   @RequirePermissions('customer.view')
-  @ApiOperation({ summary: 'Check customer credit limit and TOP purchase eligibility' })
+  @ApiOperation({ summary: 'Preview customer credit limit & TOP eligibility (read-only; PIN override via POST /finance/credit-check)' })
   checkCredit(
     @Req() req: AuthenticatedRequest,
     @Param('id') id: string,
-    @Body() body: { amount?: number; supervisorPin?: string },
+    @Body() body: { amount?: number },
   ) {
-    return this.contacts.checkCreditEligibility(
-      req.user.organizationId,
-      id,
-      body.amount ?? 0,
-      { supervisorPin: body.supervisorPin },
-    );
+    return this.contacts.checkCreditEligibility(req.user.organizationId, id, Number(body?.amount) || 0);
   }
 
   // =========================================================================
