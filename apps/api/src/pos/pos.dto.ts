@@ -2,7 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
   IsBoolean,
-  IsEnum,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -10,6 +9,7 @@ import {
   IsString,
   Min,
   ValidateNested,
+  IsIn,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -123,7 +123,7 @@ export class ClosePosSessionDto {
 
 export class PosCashInOutDto {
   @ApiProperty({ enum: ['CASH_IN', 'CASH_OUT'], example: 'CASH_OUT', description: 'Cash In or Out' })
-  @IsEnum(['CASH_IN', 'CASH_OUT'])
+  @IsIn(['CASH_IN', 'CASH_OUT'])
   type!: 'CASH_IN' | 'CASH_OUT';
 
   @ApiProperty({ type: Number, example: 50000, description: 'Cash adjustment amount' })
@@ -296,7 +296,7 @@ export class SplitCartLineDto {
 
 export class UpdateCartRestaurantContextDto {
   @ApiPropertyOptional({ enum: ['DINE_IN', 'TAKE_AWAY', 'DELIVERY'], example: 'DINE_IN' })
-  @IsEnum(['DINE_IN', 'TAKE_AWAY', 'DELIVERY'])
+  @IsIn(['DINE_IN', 'TAKE_AWAY', 'DELIVERY'])
   @IsOptional()
   diningType?: 'DINE_IN' | 'TAKE_AWAY' | 'DELIVERY';
 
@@ -444,7 +444,7 @@ export class CheckoutPosCartDto {
   roundingPrecision?: number;
 
   @ApiPropertyOptional({ enum: ['NEAREST', 'UP', 'DOWN'], example: 'NEAREST', description: 'Rounding mode' })
-  @IsEnum(['NEAREST', 'UP', 'DOWN'])
+  @IsIn(['NEAREST', 'UP', 'DOWN'])
   @IsOptional()
   roundingMode?: 'NEAREST' | 'UP' | 'DOWN';
 

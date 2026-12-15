@@ -26,6 +26,9 @@ RUN npx prisma generate --schema=prisma/schema.prisma
 # Copy API source code
 COPY apps/api ./apps/api
 
+# ANM-25: kompilasi dengan tsc agar metadata dekorator terpancar (wajib untuk ValidationPipe/DTO).
+RUN npm --workspace apps/api run build
+
 # Stage: Development (for local hot-reload dev in Docker)
 FROM node:22-alpine AS dev
 RUN apk add --no-cache openssl libc6-compat
@@ -67,4 +70,6 @@ EXPOSE 3001
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:3001/health || exit 1
 
-CMD ["npx", "tsx", "src/main.ts"]
+# ANM-25: jalankan hasil kompilasi tsc (dist), bukan source. tsx dipakai hanya sebagai runner ESM
+# (resolusi import tanpa ekstensi & import.meta pada client Prisma), metadata dekorator berasal dari tsc.
+CMD ["npx", "tsx", "dist/main.js"]

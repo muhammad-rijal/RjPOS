@@ -136,6 +136,13 @@ export type ProductVariantOutletPrice = Prisma.ProductVariantOutletPriceModel
  */
 export type ProductUomConversion = Prisma.ProductUomConversionModel
 /**
+ * Model UomStandardConversion
+ * Faktor konversi standar (mis. 1 KG = 1000 GRAM) di master Satuan.
+ * Hanya acuan: mengisi otomatis rasio & memberi peringatan di form konversi produk.
+ * Perhitungan stok tetap memakai ProductUomConversion per produk (resolveUomRatio) dan snapshot uomRatio transaksi.
+ */
+export type UomStandardConversion = Prisma.UomStandardConversionModel
+/**
  * Model ProductComboItem
  * 
  */

@@ -9,6 +9,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
 import { useI18n } from '@/lib/i18n';
+import { UomStandardConversionsSection } from '@/components/catalog/UomStandardConversionsSection';
 
 interface UomItem {
   id: string;
@@ -284,6 +285,9 @@ export default function UomsPage() {
         onPageSizeChange={setPageSize}
         itemLabel={locale === 'id' ? 'satuan' : 'units of measure'}
       />
+
+      {/* Faktor konversi standar (acuan isi otomatis & peringatan di form konversi produk) */}
+      {!loading && <UomStandardConversionsSection uoms={uoms} />}
 
       {/* Modal: Create / Edit UOM */}
       <ModalPortal isOpen={modalOpen} onClose={() => setModalOpen(false)}>

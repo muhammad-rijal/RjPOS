@@ -431,6 +431,7 @@ model Organization {
   categories        Category[]
   brands            Brand[]
   uoms              Uom[]
+  uomStandardConversions UomStandardConversion[]
   products          Product[]
   productAttributes ProductAttribute[]
   productAttributeValues ProductAttributeValue[]
@@ -808,6 +809,8 @@ model Uom {
   baseProducts       Product[]              @relation("ProductBaseUom")
   fromUomConversions ProductUomConversion[] @relation("FromUom")
   toUomConversions   ProductUomConversion[] @relation("ToUom")
+  fromStandardConversions UomStandardConversion[] @relation("StdFromUom")
+  toStandardConversions   UomStandardConversion[] @relation("StdToUom")
   poLines            PurchaseOrderLine[]
   receiptLines       PurchaseReceiptLine[]
   invoiceLines       PurchaseInvoiceLine[]
@@ -976,6 +979,25 @@ model ProductUomConversion {
 
   @@unique([productId, fromUomId, toUomId])
   @@map("product_uom_conversions")
+}
+
+/// Faktor konversi standar (mis. 1 KG = 1000 GRAM) di master Satuan.
+/// Hanya acuan: mengisi otomatis rasio & memberi peringatan di form konversi produk.
+/// Perhitungan stok tetap memakai ProductUomConversion per produk (resolveUomRatio) dan snapshot uomRatio transaksi.
+model UomStandardConversion {
+  id             String       @id @default(cuid())
+  organizationId String
+  fromUomId      String
+  toUomId        String
+  factor         Float
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  fromUom        Uom          @relation("StdFromUom", fields: [fromUomId], references: [id], onDelete: Cascade)
+  toUom          Uom          @relation("StdToUom", fields: [toUomId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, fromUomId, toUomId])
+  @@map("uom_standard_conversions")
 }
 
 model ProductComboItem {

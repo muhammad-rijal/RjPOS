@@ -10,6 +10,7 @@ import {
   Max,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { QueryBoolean } from '../common/validation/query-transforms';
 
 export enum PromotionType {
   PERCENTAGE = 'PERCENTAGE',
@@ -309,6 +310,7 @@ export class PromotionQueryDto {
 
   @IsOptional()
   @IsBoolean()
+  @QueryBoolean()
   isVoucher?: boolean;
 }
 

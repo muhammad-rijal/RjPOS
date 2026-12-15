@@ -9,6 +9,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
 import { generateBarcode128Svg } from '@/lib/barcode-svg';
+import { differsFromStandard, findStandardFactor, roundFactor, type UomStandardConversion } from '@/lib/uom-standard';
 
 interface ProductItem {
   id: string;
@@ -747,6 +748,7 @@ export default function ProductsPage() {
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [brands, setBrands] = useState<BrandOption[]>([]);
   const [uoms, setUoms] = useState<UomOption[]>([]);
+  const [uomStandards, setUomStandards] = useState<UomStandardConversion[]>([]);
   const [warehouses, setWarehouses] = useState<WarehouseOption[]>([]);
   const [outlets, setOutlets] = useState<OutletOption[]>([]);
   const [taxes, setTaxes] = useState<TaxOption[]>([]);
@@ -905,6 +907,9 @@ export default function ProductsPage() {
         setOutlets(outletRes || []);
         setTaxes(taxRes || []);
         setAttributes(attrRes || []);
+        // Faktor konversi standar master Satuan (acuan isi otomatis rasio & peringatan); tidak wajib ada
+        const stdRes = await api.get<UomStandardConversion[]>('/catalog/uom-standard-conversions').catch(() => []);
+        setUomStandards(Array.isArray(stdRes) ? stdRes : []);
       } catch (err) {
         console.warn('Could not load metadata:', err);
       }
@@ -1250,7 +1255,8 @@ export default function ProductsPage() {
         {
           fromUomId: defaultFromUom.id,
           toUomId: prev.baseUomId,
-          conversionRatio: 1,
+          // Isi otomatis dari konversi standar master Satuan bila ada (mis. KG -> GRAM = 1000)
+          conversionRatio: findStandardFactor(uomStandards, defaultFromUom.id, prev.baseUomId) ?? 1,
           fromUomCode: defaultFromUom.code,
           fromUomName: defaultFromUom.name,
         },
@@ -1276,6 +1282,9 @@ export default function ProductsPage() {
         target.fromUomId = value || '';
         target.fromUomCode = found?.code;
         target.fromUomName = found?.name;
+        // Ganti satuan -> isi otomatis rasio dari konversi standar bila ada (tetap bisa diubah manual)
+        const std = findStandardFactor(uomStandards, target.fromUomId, prev.baseUomId);
+        if (std !== null) target.conversionRatio = std;
       } else if (field === 'conversionRatio') {
         target.conversionRatio = value === '' ? ('' as any) : Math.max(0.0001, Number(value));
       }
@@ -2878,6 +2887,7 @@ export default function ProductsPage() {
                                 const availableFromUoms = uoms.filter((u) => u.id !== formData.baseUomId);
                                 const currentRatio = typeof conv.conversionRatio === 'number' ? conv.conversionRatio : 1;
                                 const currentFromUom = uoms.find((u) => u.id === conv.fromUomId);
+                                const stdFactor = findStandardFactor(uomStandards, conv.fromUomId, formData.baseUomId);
 
                                 return (
                                   <tr key={idx}>
@@ -2910,6 +2920,16 @@ export default function ProductsPage() {
                                           required
                                         />
                                       </div>
+                                      {stdFactor !== null && differsFromStandard(Number(conv.conversionRatio), stdFactor) && (
+                                        <div
+                                          role="alert"
+                                          style={{ marginTop: '6px', fontSize: '11px', fontWeight: 600, color: 'var(--color-warning-text)', textAlign: 'center' }}
+                                        >
+                                          ⚠ {locale === 'id'
+                                            ? `Standar: 1 ${currentFromUom?.code || ''} = ${roundFactor(stdFactor)} ${selectedBaseUom?.code || ''}. Pastikan angka ini benar.`
+                                            : `Standard: 1 ${currentFromUom?.code || ''} = ${roundFactor(stdFactor)} ${selectedBaseUom?.code || ''}. Make sure this is correct.`}
+                                        </div>
+                                      )}
                                     </td>
                                     <td>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>

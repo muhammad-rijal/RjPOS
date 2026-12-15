@@ -2262,7 +2262,8 @@ export default function PosPage() {
     }
     try {
       await api.post(`/pos/sessions/${activeSession.id}/cash-adjust`, {
-        type: cashAdjustType,
+        // Backend (PosCashInOutDto) & rekonsiliasi kas memakai CASH_IN / CASH_OUT
+        type: cashAdjustType === 'IN' ? 'CASH_IN' : 'CASH_OUT',
         amount,
         reason: cashAdjustReason.trim(),
       });

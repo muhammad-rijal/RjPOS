@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 configDotenv({ path: resolve(__dirname, '../../../.env') });
 configDotenv();
 
-import { Controller, Get, Inject, Module, ValidationPipe } from '@nestjs/common';
+import { Controller, Get, Inject, Module } from '@nestjs/common';
+import { TransitionalValidationPipe } from './common/validation/transitional-validation.pipe';
 import * as express from 'express';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -126,14 +127,18 @@ async function bootstrap(): Promise<void> {
   });
 
   // 3. Global Payload Validation Pipe
+  // ANM-25: validasi DTO hanya aktif bila API dijalankan dari hasil `tsc` (dist), karena `tsx`
+  // tidak memancarkan metadata dekorator. Pipe transisi: aturan nyata ditolak 400, field tak dikenal
+  // dibuang + dicatat di log (lihat transitional-validation.pipe.ts).
   app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
+    new TransitionalValidationPipe({
       transform: true,
       disableErrorMessages: false,
     }),
   );
+  if (typeof Reflect.getMetadata === 'function' && Reflect.getMetadata('design:paramtypes', HealthController) === undefined) {
+    console.warn('[ANM-25] PERINGATAN: metadata dekorator tidak tersedia (API dijalankan dengan tsx dari source?). Validasi DTO TIDAK aktif. Jalankan dari hasil build: npm --workspace apps/api run build && npm --workspace apps/api run start');
+  }
 
   // 4. Global Exception Filter & Error Sanitization
   app.useGlobalFilters(new GlobalExceptionFilter());
