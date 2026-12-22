@@ -241,10 +241,7 @@ function SalesReturnsContent() {
       return;
     }
 
-    if (supervisors.length > 0 && !supervisorUserId) {
-      showToast((locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select the authorizing Supervisor user'), 'error');
-      return;
-    }
+    // ANM-51: memilih supervisor opsional; server mencocokkan PIN ke approver sah (supervisorUserId hanya mempersempit).
 
     setSubmittingReturn(true);
     try {
@@ -649,13 +646,12 @@ function SalesReturnsContent() {
             <div style={{ background: 'var(--color-info-bg)', border: '1px solid rgba(59, 130, 246, 0.2)', padding: '12px', borderRadius: '8px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '4px' }}>
-                  Pilih Supervisor / Otorisator <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  Pilih Supervisor / Otorisator <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{locale === 'id' ? '(opsional)' : '(optional)'}</span>
                 </label>
                 <select
                   className="form-control"
                   value={supervisorUserId}
                   onChange={(e) => setSupervisorUserId(e.target.value)}
-                  required
                 >
                   <option value="">{locale === 'id' ? "-- Pilih Supervisor yang Otorisasi --" : "-- Select Authorizing Supervisor --"}</option>
                   {supervisors.map((s) => (

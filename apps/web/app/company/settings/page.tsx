@@ -113,6 +113,10 @@ const DEFAULT_APPROVAL_SETTINGS = {
     required: true,
     allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR', 'WAREHOUSE'],
   },
+  creditNote: {
+    required: true,
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
+  },
   posAuth: {
     voidRefund: {
       required: true,
@@ -128,6 +132,10 @@ const DEFAULT_APPROVAL_SETTINGS = {
     },
     discrepancyOnly: {
       required: true,
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
+    },
+    cashAdjust: {
+      required: false,
       allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
   },
@@ -198,6 +206,10 @@ function sanitizeApprovalSettings(raw: any, fallback = DEFAULT_APPROVAL_SETTINGS
       required: raw.salesReturn?.required ?? fallback.salesReturn.required,
       allowedRoleCodes: Array.isArray(raw.salesReturn?.allowedRoleCodes) ? raw.salesReturn.allowedRoleCodes : fallback.salesReturn.allowedRoleCodes,
     },
+    creditNote: {
+      required: raw.creditNote?.required ?? fallback.creditNote?.required ?? true,
+      allowedRoleCodes: Array.isArray(raw.creditNote?.allowedRoleCodes) ? raw.creditNote.allowedRoleCodes : (fallback.creditNote?.allowedRoleCodes ?? ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR']),
+    },
     posAuth: {
       voidRefund: {
         required: raw.posAuth?.voidRefund?.required ?? raw.posAuth?.requirePinForVoidRefund ?? fallback.posAuth.voidRefund.required,
@@ -214,6 +226,10 @@ function sanitizeApprovalSettings(raw: any, fallback = DEFAULT_APPROVAL_SETTINGS
       discrepancyOnly: {
         required: raw.posAuth?.discrepancyOnly?.required ?? raw.posAuth?.requirePinForCashDiscrepancy ?? fallback.posAuth.discrepancyOnly.required,
         allowedRoleCodes: Array.isArray(raw.posAuth?.discrepancyOnly?.allowedRoleCodes) ? raw.posAuth.discrepancyOnly.allowedRoleCodes : fallback.posAuth.discrepancyOnly.allowedRoleCodes,
+      },
+      cashAdjust: {
+        required: raw.posAuth?.cashAdjust?.required ?? fallback.posAuth.cashAdjust?.required ?? false,
+        allowedRoleCodes: Array.isArray(raw.posAuth?.cashAdjust?.allowedRoleCodes) ? raw.posAuth.cashAdjust.allowedRoleCodes : (fallback.posAuth.cashAdjust?.allowedRoleCodes ?? ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR']),
       },
     },
     stockRequisition: {
@@ -2432,8 +2448,8 @@ export default function SettingsPage() {
                           </div>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
                             {locale === 'id'
-                              ? 'Otorisasi penerimaan kembali fisik barang dari pelanggan & pengembalian stok ke rak gudang.'
-                              : 'Authorization for accepting customer item returns and restocking items to warehouse.'}
+                              ? 'Otorisasi retur pesanan backoffice (SO TOP / penjualan langsung): penerimaan kembali barang dari pelanggan & pengembalian stok ke gudang. Retur transaksi kasir POS diatur di kartu Void Transaksi & Retur Kasir.'
+                              : 'Authorization for returns of back-office orders (credit SO / direct sale): accepting items back and restocking. Returns of POS cashier transactions follow the Transaction Void & Cashier Return card.'}
                           </p>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
@@ -2479,6 +2495,59 @@ export default function SettingsPage() {
                       {locale === 'id'
                         ? 'Memastikan kondisi fisik barang yang diretur telah dicek oleh tim operasional gudang sebelum stok dipulihkan.'
                         : 'Ensures returned item physical condition is verified by warehouse team before restock.'}
+                    </div>
+                  </div>
+
+                  {/* 2.4: Nota Kredit Pelanggan */}
+                  <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span className="badge badge-warning" style={{ fontSize: '10px' }}>
+                              {locale === 'id' ? 'KEUANGAN / PIUTANG' : 'FINANCE / RECEIVABLES'}
+                            </span>
+                            <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
+                              {locale === 'id' ? 'Nota Kredit Pelanggan' : 'Customer Credit Note'}
+                            </h4>
+                          </div>
+                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                            {locale === 'id'
+                              ? 'Persetujuan nota kredit (potongan/koreksi piutang pelanggan). Bila aktif, hanya role berikut yang dapat menyetujui langsung; pengguna lain wajib PIN dari role tersebut. Bila nonaktif, pemegang izin keuangan dapat menyetujui tanpa PIN.'
+                              : 'Approval of credit notes (customer receivable reductions/corrections). When active, only the roles below can approve directly; other users need a PIN from one of these roles. When inactive, finance permission holders can approve without a PIN.'}
+                          </p>
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.creditNote.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return { ...s, creditNote: { ...s.creditNote, required: e.target.checked } };
+                              })
+                            }
+                            style={{ width: '16px', height: '16px' }}
+                          />
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            {cur.creditNote.required ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
+                          </span>
+                        </label>
+                      </div>
+
+                      <div style={{ marginTop: '12px' }}>
+                        {renderRoleSelector(
+                          cur.creditNote.allowedRoleCodes,
+                          (roles) =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, creditNote: { ...s.creditNote, allowedRoleCodes: roles } };
+                            }),
+                          locale === 'id' ? 'Role yang Berhak Menyetujui Nota Kredit:' : 'Roles Authorized to Approve Credit Notes:',
+                          isLocked
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -2601,8 +2670,8 @@ export default function SettingsPage() {
                         </label>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
                           {locale === 'id'
-                            ? 'Memerlukan PIN / Otorisasi Supervisor jika kasir membatalkan transaksi atau meretur barang.'
-                            : 'Requires Supervisor PIN authorization when a cashier voids a cart or refunds items.'}
+                            ? 'Memerlukan PIN / Otorisasi Supervisor untuk void transaksi kasir dan retur atas transaksi kasir POS. Pengguna tanpa izin peran Void (pos.void) / Retur (pos.return) selalu wajib PIN meskipun kebijakan ini nonaktif.'
+                            : 'Requires Supervisor PIN authorization to void cashier transactions and to return items from POS cashier transactions. Users without the Void (pos.void) / Return (pos.return) role permission always need a PIN, even when this policy is inactive.'}
                         </p>
                         {cur.posAuth.voidRefund.required && (
                           <div style={{ marginLeft: '22px' }}>
@@ -2767,6 +2836,55 @@ export default function SettingsPage() {
                                   };
                                 }),
                               locale === 'id' ? 'Role yang berhak otorisasi Selisih Kas:' : 'Roles authorized for Cash Discrepancy:',
+                              isLocked
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Policy Card 5: Cash In / Cash Out */}
+                      <div style={{ padding: '14px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: isLocked ? 'not-allowed' : 'pointer', fontSize: '13px', fontWeight: 700 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.posAuth.cashAdjust.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return {
+                                  ...s,
+                                  posAuth: {
+                                    ...s.posAuth,
+                                    cashAdjust: { ...s.posAuth.cashAdjust, required: e.target.checked },
+                                  },
+                                };
+                              })
+                            }
+                          />
+                          <span>5. {locale === 'id' ? 'Kas Masuk / Kas Keluar Sesi' : 'Session Cash In / Cash Out'}</span>
+                        </label>
+                        <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
+                          {locale === 'id'
+                            ? 'Wajib otorisasi saat mencatat kas masuk/keluar laci (petty cash, tambah modal kembalian). Pelaku dengan role berikut boleh langsung; lainnya wajib PIN.'
+                            : 'Requires authorization when recording drawer cash in/out (petty cash, change float). Users with the roles below may proceed directly; others need a PIN.'}
+                        </p>
+                        {cur.posAuth.cashAdjust.required && (
+                          <div style={{ marginLeft: '22px' }}>
+                            {renderRoleSelector(
+                              cur.posAuth.cashAdjust.allowedRoleCodes,
+                              (roles) =>
+                                setApprovalSettings((prev) => {
+                                  const s = sanitizeApprovalSettings(prev);
+                                  return {
+                                    ...s,
+                                    posAuth: {
+                                      ...s.posAuth,
+                                      cashAdjust: { ...s.posAuth.cashAdjust, allowedRoleCodes: roles },
+                                    },
+                                  };
+                                }),
+                              locale === 'id' ? 'Role yang berhak otorisasi Kas Masuk/Keluar:' : 'Roles authorized for Cash In/Out:',
                               isLocked
                             )}
                           </div>

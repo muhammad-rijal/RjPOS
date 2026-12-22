@@ -548,17 +548,8 @@ export default function StockMovementsPage() {
       }
     }
 
-    // Require Supervisor & PIN if adjustment
-    if (formData.movementType.includes('ADJUSTMENT')) {
-      if (!formData.supervisorUserId) {
-        setFormError((locale === 'id' ? 'Harap pilih Supervisor / Manager yang memberikan otorisasi penyesuaian.' : 'Please select the Supervisor / Manager authorizing the adjustment.'));
-        return;
-      }
-      if (!formData.supervisorPin) {
-        setFormError((locale === 'id' ? 'PIN Supervisor wajib diisi untuk otorisasi penyesuaian stok (Adjustment).' : 'Supervisor PIN is required to authorize the stock adjustment.'));
-        return;
-      }
-    }
+    // ANM-49: semua mutasi manual (IN/OUT/ADJUSTMENT) tunduk pada kebijakan Penyesuaian Stok;
+    // wajib/tidaknya PIN diputuskan server sesuai kebijakan outlet gudang.
 
     setIsSubmitting(true);
     setFormError(null);
@@ -1434,15 +1425,15 @@ export default function StockMovementsPage() {
             <div className="form-group" style={{ marginBottom: '18px', background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                 <label className="form-label" style={{ color: 'var(--color-warning)', fontWeight: 700, margin: 0 }}>
-                  Otorisasi Supervisor / Manager *
+                  Otorisasi Supervisor / Manager
                 </label>
-                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Wajib untuk Penyesuaian Stok (BR-009)" : "Required for Stock Adjustment (BR-009)"}</span>
+                <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Wajib bila kebijakan Penyesuaian Stok mewajibkan (berlaku untuk semua mutasi manual)" : "Required when the Stock Adjustment policy requires it (applies to all manual movements)"}</span>
               </div>
 
               <div className="grid-2" style={{ gap: '12px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontSize: '12px' }}>
-                    1. Supervisor / Manager Pengotorisasi *
+                    1. Supervisor / Manager Pengotorisasi
                   </label>
                   <SearchableSelect
                     options={users.map((u) => ({
@@ -1458,7 +1449,7 @@ export default function StockMovementsPage() {
 
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label" style={{ fontSize: '12px' }}>
-                    2. PIN Otorisasi *
+                    2. PIN Otorisasi
                   </label>
                   <input
                     type="password"
@@ -1468,7 +1459,6 @@ export default function StockMovementsPage() {
                     value={formData.supervisorPin}
                     onChange={(e) => setFormData((prev) => ({ ...prev, supervisorPin: e.target.value.replace(/\D/g, '').slice(0, 6) }))}
                     maxLength={6}
-                    required={formData.movementType.includes('ADJUSTMENT')}
                   />
                 </div>
               </div>

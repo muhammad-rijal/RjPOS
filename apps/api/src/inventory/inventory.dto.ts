@@ -589,10 +589,11 @@ export class VoidApPaymentDto {
   @IsOptional()
   supervisorUserId?: string;
 
-  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  // ANM-48: opsional di DTO; kewajiban PIN ditentukan kebijakan poBillVoid di service.
+  @ApiPropertyOptional({ type: String, example: '123456', description: 'Supervisor PIN (wajib bila kebijakan poBillVoid aktif)' })
   @IsString()
-  @IsNotEmpty()
-  supervisorPin!: string;
+  @IsOptional()
+  supervisorPin?: string;
 
   @ApiProperty({ type: String, example: 'Salah input nominal / double bayar vendor', description: 'Reason for voiding payment' })
   @IsString()
@@ -606,10 +607,11 @@ export class VoidPurchaseInvoiceDto {
   @IsOptional()
   supervisorUserId?: string;
 
-  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  // ANM-48: opsional di DTO; kewajiban PIN ditentukan kebijakan poBillVoid di service.
+  @ApiPropertyOptional({ type: String, example: '123456', description: 'Supervisor PIN (wajib bila kebijakan poBillVoid aktif)' })
   @IsString()
-  @IsNotEmpty()
-  supervisorPin!: string;
+  @IsOptional()
+  supervisorPin?: string;
 
   @ApiProperty({ type: String, example: 'Pembatalan tagihan / salah input PO vendor', description: 'Reason for voiding vendor bill' })
   @IsString()

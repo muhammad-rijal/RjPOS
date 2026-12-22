@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { resolveDocumentTimezone, yearMonthInTimezone } from '../common/timezone.util';
 import { AuditService } from '../audit/audit.service';
 import { CompanyService } from '../company/company.service';
 import { InventoryService } from './inventory.service';
@@ -63,7 +64,9 @@ export class ProcurementService {
     }
 
     const count = await this.db.purchaseOrder.count({ where: { organizationId } });
-    const poNumber = dto.poNumber?.trim() || `PO-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${(count + 1).toString().padStart(4, '0')}`;
+    // Bulan nomor dokumen mengikuti zona waktu outlet (bukan jam server/UTC).
+    const poYm = yearMonthInTimezone(await resolveDocumentTimezone(this.db, organizationId, { outletId: resolvedOutletId, warehouseId: resolvedWarehouseId }));
+    const poNumber = dto.poNumber?.trim() || `PO-${poYm}-${(count + 1).toString().padStart(4, '0')}`;
 
     let totalAmount = 0;
     const lineData = await Promise.all(
@@ -371,24 +374,11 @@ export class ProcurementService {
     const po = await this.db.purchaseOrder.findFirst({ where: { id: poId, organizationId } });
     if (!po) throw new NotFoundException('Purchase Order not found');
     if (po.status !== 'DRAFT') {
-      throw new Error(`Cannot confirm PO in status: ${po.status}`);
+      throw new BadRequestException(`Cannot confirm PO in status: ${po.status}`);
     }
-
-    const updated = await this.db.purchaseOrder.update({
-      where: { id: poId },
-      data: { status: 'SUBMITTED' },
-    });
-
-    await this.audit.record({
-      organizationId,
-      actorUserId,
-      action: 'purchase_order.confirm',
-      entityType: 'PurchaseOrder',
-      entityId: poId,
-      metadata: { from: 'DRAFT', to: 'SUBMITTED' },
-    });
-
-    return updated;
+    // ANM-46: konfirmasi = persetujuan PO (DRAFT → SUBMITTED), wajib lewat kebijakan poApproval yang sama.
+    // Dulu endpoint ini mengubah status tanpa cek peran/ambang/outlet sehingga approval PO bisa dilewati.
+    return this.approvePurchaseOrder(organizationId, actorUserId, poId);
   }
 
   async approvePurchaseOrder(organizationId: string, actorUserId: string, poId: string) {
@@ -531,6 +521,11 @@ export class ProcurementService {
       throw new NotFoundException('Warehouse not found');
     }
 
+    // ANM-47: GRN wajib berdasarkan PO yang sudah disetujui; tanpa PO, stok & HPP bisa masuk tanpa approval PO.
+    if (!dto.purchaseOrderId) {
+      throw new BadRequestException('Penerimaan barang (GRN) wajib berdasarkan Purchase Order (PO) yang sudah disetujui.');
+    }
+
     if (dto.purchaseOrderId) {
       const po = await this.db.purchaseOrder.findFirst({
         where: { id: dto.purchaseOrderId, organizationId },
@@ -556,7 +551,8 @@ export class ProcurementService {
     }
 
     const count = await this.db.purchaseReceipt.count({ where: { organizationId } });
-    const receiptNumber = `GRN-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${(count + 1).toString().padStart(4, '0')}`;
+    const grnYm = yearMonthInTimezone(await resolveDocumentTimezone(this.db, organizationId, { warehouseId: dto.warehouseId }));
+    const receiptNumber = `GRN-${grnYm}-${(count + 1).toString().padStart(4, '0')}`;
 
     const receiptLinesToCreate = [];
 
@@ -1055,7 +1051,8 @@ export class ProcurementService {
     const count = await this.db.stockMovement.count({
       where: { organizationId, referenceType: 'PURCHASE_RETURN' },
     });
-    const returnNumber = `PRET-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${(count + 1).toString().padStart(4, '0')}`;
+    const pretYm = yearMonthInTimezone(await resolveDocumentTimezone(this.db, organizationId, { warehouseId }));
+    const returnNumber = `PRET-${pretYm}-${(count + 1).toString().padStart(4, '0')}`;
 
     const movements = [];
     let totalReturnAmount = 0;
@@ -1694,7 +1691,8 @@ export class ProcurementService {
     }
 
     const count = await this.db.purchaseInvoice.count({ where: { organizationId } });
-    const invoiceNumber = `PINV-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${(count + 1).toString().padStart(4, '0')}`;
+    const pinvYm = yearMonthInTimezone(await resolveDocumentTimezone(this.db, organizationId, { outletId: po?.outletId, warehouseId: po?.warehouseId }));
+    const invoiceNumber = `PINV-${pinvYm}-${(count + 1).toString().padStart(4, '0')}`;
 
     const taxAmount = Number(dto.taxAmount || 0);
     const totalAmount = subtotal + taxAmount;

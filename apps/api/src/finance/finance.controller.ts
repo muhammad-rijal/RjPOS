@@ -143,6 +143,7 @@ export class FinanceController {
       id,
       body.supervisorPin,
       body.supervisorUserId,
+      req.user.allowedOutletIds,
     );
   }
 

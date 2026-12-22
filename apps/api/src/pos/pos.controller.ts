@@ -634,7 +634,7 @@ export class PosController {
   @ApiBody({ type: VoidSaleDto })
   voidSale(@Req() req: AuthenticatedRequest, @Body() dto: VoidSaleDto) {
     const activeOutletId = req.user.activeOutletId;
-    return this.salesService.voidSale(req.user.organizationId, req.user.sub, dto, activeOutletId);
+    return this.salesService.voidSale(req.user.organizationId, req.user.sub, dto, activeOutletId, req.user.permissions);
   }
 
   @Post('orders/return')
@@ -643,7 +643,7 @@ export class PosController {
   @ApiBody({ type: ReturnSaleDto })
   processReturn(@Req() req: AuthenticatedRequest, @Body() dto: ReturnSaleDto) {
     const activeOutletId = req.user.activeOutletId;
-    return this.salesService.processReturn(req.user.organizationId, req.user.sub, dto, activeOutletId);
+    return this.salesService.processReturn(req.user.organizationId, req.user.sub, dto, activeOutletId, req.user.permissions);
   }
 
   // =========================================================================

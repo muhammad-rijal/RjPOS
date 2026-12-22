@@ -184,8 +184,10 @@ export class InventoryController {
   @RequirePermissions('inventory.manage')
   @ApiOperation({ summary: 'Record immutable stock movement entry in ledger' })
   @ApiBody({ type: RecordStockMovementDto })
-  recordMovement(@Req() req: AuthenticatedRequest, @Body() dto: RecordStockMovementDto) {
-    return this.inventoryService.recordMovement(req.user.organizationId, req.user.sub, dto);
+  async recordMovement(@Req() req: AuthenticatedRequest, @Body() dto: RecordStockMovementDto) {
+    // ANM-49: gudang wajib dalam akses user; entri manual hanya tipe penyesuaian & tunduk kebijakan stockAdjustment.
+    await this.outletAccess.assertWarehouseAccess(req.user, [dto.warehouseId]);
+    return this.inventoryService.recordMovement(req.user.organizationId, req.user.sub, dto, undefined, { manualEntry: true });
   }
 
   @Post('inventory/movements/import')
@@ -193,7 +195,9 @@ export class InventoryController {
   @ApiOperation({ summary: 'Bulk import stock adjustments to ledger' })
   @ApiBody({ type: BulkStockAdjustmentDto })
   importMovements(@Req() req: AuthenticatedRequest, @Body() dto: BulkStockAdjustmentDto) {
-    return this.inventoryService.bulkAdjustMovements(req.user.organizationId, req.user.sub, dto);
+    return this.inventoryService.bulkAdjustMovements(req.user.organizationId, req.user.sub, dto, (wh) =>
+      this.outletAccess.canAccessWarehouse(req.user, wh),
+    );
   }
 
   @Post('inventory/recalculate')
@@ -436,7 +440,9 @@ export class InventoryController {
   @RequirePermissions('purchase.manage')
   @ApiOperation({ summary: 'Receive goods against PO (creates lots & stock movements)' })
   @ApiBody({ type: CreatePurchaseReceiptDto })
-  createPurchaseReceipt(@Req() req: AuthenticatedRequest, @Body() dto: CreatePurchaseReceiptDto) {
+  async createPurchaseReceipt(@Req() req: AuthenticatedRequest, @Body() dto: CreatePurchaseReceiptDto) {
+    // ANM-47: gudang penerimaan wajib dalam akses user.
+    await this.outletAccess.assertWarehouseAccess(req.user, [dto.warehouseId], 'gudang penerimaan');
     return this.procurementService.createPurchaseReceipt(
       req.user.organizationId,
       req.user.sub,
@@ -740,10 +746,12 @@ export class InventoryController {
   @Post('inventory/transfers')
   @RequirePermissions('inventory.manage')
   @ApiOperation({ summary: 'Create manual inter-warehouse transfer' })
-  createManualTransfer(
+  async createManualTransfer(
     @Req() req: AuthenticatedRequest,
     @Body() dto: CreateStockTransferDto,
   ) {
+    // ANM-50: transfer manual hanya dari gudang yang termasuk akses user.
+    await this.outletAccess.assertWarehouseAccess(req.user, [dto.fromWarehouseId], 'gudang pengirim');
     return this.logisticsService.createManualTransfer(
       req.user.organizationId,
       req.user.sub,
@@ -784,18 +792,20 @@ export class InventoryController {
   @Post('inventory/transfers/:id/dispatch')
   @RequirePermissions('inventory.manage')
   @ApiOperation({ summary: 'Dispatch Transfer OUT from DC to Store (deducts stock)' })
-  dispatchTransfer(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+  async dispatchTransfer(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    await this.outletAccess.assertTransferWarehouseAccess(req.user, id, 'from'); // ANM-50
     return this.logisticsService.dispatchTransfer(req.user.organizationId, id, req.user.sub);
   }
 
   @Post('inventory/transfers/:id/receive')
   @RequirePermissions('inventory.manage')
   @ApiOperation({ summary: 'Validate received Transfer IN at Store (adds stock)' })
-  receiveTransfer(
+  async receiveTransfer(
     @Req() req: AuthenticatedRequest,
     @Param('id') id: string,
     @Body() dto?: ReceiveTransferDto,
   ) {
+    await this.outletAccess.assertTransferWarehouseAccess(req.user, id, 'to'); // ANM-50
     return this.logisticsService.receiveTransfer(
       req.user.organizationId,
       id,
@@ -823,10 +833,11 @@ export class InventoryController {
   @Post('inventory/transfers/return')
   @RequirePermissions('inventory.manage')
   @ApiOperation({ summary: 'Initiate inter-branch return from Store to DC' })
-  createReturnTransfer(
+  async createReturnTransfer(
     @Req() req: AuthenticatedRequest,
     @Body() dto: CreateReturnTransferDto,
   ) {
+    await this.outletAccess.assertWarehouseAccess(req.user, [dto.fromWarehouseId], 'gudang asal retur'); // ANM-50
     return this.logisticsService.createReturnTransfer(
       req.user.organizationId,
       req.user.sub,

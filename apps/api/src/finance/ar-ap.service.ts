@@ -8,6 +8,7 @@ import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type { AllocatePaymentDto, ArQueryDto } from './finance.dto';
 import { resolveBackofficeSalesContext } from '../pos/backoffice-context.util';
+import { getStartAndEndOfDayInTimezone, DEFAULT_OUTLET_TIMEZONE } from '../common/timezone.util';
 
 const ArStatus = {
   OPEN: 'OPEN',
@@ -330,7 +331,9 @@ export class ArApService {
 
       // Generate sequence payment number
       const paymentCount = await tx.salesPayment.count({ where: { organizationId } });
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      // ANM-45: tanggal nomor pembayaran mengikuti zona waktu outlet (sebelumnya UTC).
+      const payOutlet = await tx.outlet.findFirst({ where: { id: targetPaymentOutletId, organizationId }, select: { timezone: true } });
+      const { dateStr } = getStartAndEndOfDayInTimezone(new Date(), payOutlet?.timezone || DEFAULT_OUTLET_TIMEZONE);
       const paymentNumber = dto.referenceNumber || `PAY-${dateStr}-${(paymentCount + 1).toString().padStart(4, '0')}`;
 
       // Create SalesPayment record so it is recorded in Payment History (BR-015)

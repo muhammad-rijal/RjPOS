@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { getStartAndEndOfDayInTimezone, DEFAULT_OUTLET_TIMEZONE } from '../common/timezone.util';
 import { AuditService } from '../audit/audit.service';
 import { CompanyService } from '../company/company.service';
 import {
@@ -37,6 +38,9 @@ function parseSafeExpiryDate(dateVal: string | Date | null | undefined): Date | 
 
 @Injectable()
 export class InventoryService {
+  /** ANM-49: tipe mutasi yang boleh dicatat manual (semuanya tunduk pada kebijakan stockAdjustment). */
+  static readonly MANUAL_MOVEMENT_TYPES = ['ADJUSTMENT_IN', 'ADJUSTMENT_OUT', 'IN', 'OUT'];
+
   constructor(
     @Inject(PrismaService) private readonly db: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
@@ -136,9 +140,16 @@ export class InventoryService {
     actorUserId: string,
     dto: RecordStockMovementDto,
     tx?: any,
-    opts?: { uomRatio?: number | null },
+    opts?: { uomRatio?: number | null; manualEntry?: boolean },
   ) {
     const client = tx || this.db;
+    // ANM-49: entri manual (menu Mutasi Stok / impor) hanya boleh tipe penyesuaian; tipe dokumen sistem
+    // (POS_SALE, PO_RECEIPT, TRANSFER_*, dll.) wajib lewat dokumen sumbernya.
+    if (opts?.manualEntry && !InventoryService.MANUAL_MOVEMENT_TYPES.includes(String(dto.movementType))) {
+      throw new BadRequestException(
+        `Tipe mutasi ${dto.movementType} tidak dapat dicatat manual. Gunakan dokumen sumbernya (penjualan, penerimaan, transfer, dll.).`,
+      );
+    }
     const product = await client.product.findFirst({
       where: { id: dto.productId, organizationId },
       include: { category: true },
@@ -304,7 +315,8 @@ export class InventoryService {
     }
 
     // Stock adjustment supervisor PIN and role check
-    if (dto.movementType?.includes('ADJUSTMENT')) {
+    // ANM-49: mutasi manual IN/OUT juga penyesuaian stok → ikut kebijakan stockAdjustment yang sama.
+    if (dto.movementType?.includes('ADJUSTMENT') || opts?.manualEntry) {
       const warehouse = await client.warehouse.findUnique({ where: { id: dto.warehouseId } });
       const policy = await this.companyService.getApprovalSettingsPolicy(organizationId, warehouse?.outletId || undefined);
       const adjConfig = policy?.stockAdjustment;
@@ -413,26 +425,18 @@ export class InventoryService {
   // BULK STOCK ADJUSTMENT (IMPORT)
   // -------------------------------------------------------------------------
 
-  async bulkAdjustMovements(organizationId: string, actorUserId: string, dto: BulkStockAdjustmentDto) {
+  async bulkAdjustMovements(
+    organizationId: string,
+    actorUserId: string,
+    dto: BulkStockAdjustmentDto,
+    canAccessWarehouse?: (wh: { outletId: string | null }) => boolean,
+  ) {
     if (!dto.items || dto.items.length === 0) {
       throw new BadRequestException('Daftar baris penyesuaian stok tidak boleh kosong.');
     }
 
-    // Verify supervisor PIN if provided or required
-    if (dto.supervisorPin || dto.supervisorUserId) {
-      const allowedRoles = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
-      const auth = await this.companyService.verifyRolePin(
-        organizationId,
-        dto.supervisorPin,
-        allowedRoles,
-        dto.supervisorUserId,
-      );
-      if (!auth.authorized) {
-        throw new ForbiddenException(
-          `Penyesuaian stok memerlukan PIN Supervisor dari jabatan/role terpilih: ${allowedRoles.join(', ')}`,
-        );
-      }
-    }
+    // ANM-49: PIN & peran diverifikasi per baris oleh recordMovement sesuai kebijakan stockAdjustment outlet
+    // gudang masing-masing (dulu ada pra-cek dengan daftar peran tetap tanpa cakupan outlet).
 
     // Preload warehouses and products for quick lookup
     const [warehouses, products] = await Promise.all([
@@ -474,6 +478,11 @@ export class InventoryService {
         errors.push(`Baris ${rowNum}: Gudang tidak ditemukan (${item.warehouseCode || item.warehouseId || 'kosong'})`);
         continue;
       }
+      // ANM-49: gudang wajib termasuk akses user
+      if (canAccessWarehouse && !canAccessWarehouse(wh)) {
+        errors.push(`Baris ${rowNum}: Anda tidak memiliki akses ke gudang ${wh.name}`);
+        continue;
+      }
 
       // Resolve product
       let prd = null;
@@ -511,7 +520,7 @@ export class InventoryService {
           supervisorPin: dto.supervisorPin,
         };
 
-        const res = await this.recordMovement(organizationId, actorUserId, recordDto);
+        const res = await this.recordMovement(organizationId, actorUserId, recordDto, undefined, { manualEntry: true });
         results.push(res);
       } catch (err: any) {
         errors.push(`Baris ${rowNum} (${prd.name}): ${err.message || 'Gagal memproses penyesuaian'}`);
@@ -2572,7 +2581,11 @@ export class InventoryService {
     }
 
     const opnameDate = new Date();
-    const dateStr = opnameDate.toISOString().slice(0, 10).replace(/-/g, '');
+    // Tanggal nomor opname mengikuti zona waktu outlet gudang (bukan UTC).
+    const opnameOutletTz = warehouse.outletId
+      ? (await this.db.outlet.findFirst({ where: { id: warehouse.outletId, organizationId }, select: { timezone: true } }))?.timezone
+      : null;
+    const dateStr = getStartAndEndOfDayInTimezone(opnameDate, opnameOutletTz || DEFAULT_OUTLET_TIMEZONE).dateStr;
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const opnameNumber = `OPN-${dateStr}-${randomSuffix}`;
 
@@ -2881,7 +2894,11 @@ export class InventoryService {
     }
 
     const opnameDate = new Date();
-    const dateStr = opnameDate.toISOString().slice(0, 10).replace(/-/g, '');
+    // Tanggal nomor opname mengikuti zona waktu outlet gudang (bukan UTC).
+    const opnameOutletTz = warehouse.outletId
+      ? (await this.db.outlet.findFirst({ where: { id: warehouse.outletId, organizationId }, select: { timezone: true } }))?.timezone
+      : null;
+    const dateStr = getStartAndEndOfDayInTimezone(opnameDate, opnameOutletTz || DEFAULT_OUTLET_TIMEZONE).dateStr;
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const opnameNumber = `OPN-${dateStr}-${randomSuffix}`;
 

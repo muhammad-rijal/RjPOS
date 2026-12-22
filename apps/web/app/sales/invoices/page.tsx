@@ -296,18 +296,16 @@ function SalesInvoicesContent() {
   const handleVoidPaymentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!paymentToVoid) return;
-    if (!voidPaymentSupervisorPin.trim() || !voidPaymentReason.trim()) {
-      showNotification('error', (locale === 'id' ? 'PIN Supervisor dan Alasan Batal Bayar wajib diisi' : 'Supervisor PIN and Payment Cancellation Reason are required'));
+    // ANM-43: PIN hanya diminta bila kebijakan Batal Faktur/Batal Bayar TOP mewajibkan (diputuskan server).
+    if (!voidPaymentReason.trim()) {
+      showNotification('error', (locale === 'id' ? 'Alasan Batal Bayar wajib diisi' : 'Payment Cancellation Reason is required'));
       return;
     }
-    if (supervisors.length > 0 && !voidPaymentSupervisorUserId) {
-      showNotification('error', (locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select the authorizing Supervisor user'));
-      return;
-    }
+    // ANM-51: memilih supervisor opsional; server mencocokkan PIN ke approver sah (supervisorUserId hanya mempersempit).
     setSubmittingVoidPayment(true);
     try {
       await api.post(`/pos/payments/${paymentToVoid.id}/void`, {
-        supervisorPin: voidPaymentSupervisorPin,
+        supervisorPin: voidPaymentSupervisorPin.trim() || undefined,
         supervisorUserId: voidPaymentSupervisorUserId || undefined,
         reason: voidPaymentReason,
       });
@@ -400,19 +398,17 @@ function SalesInvoicesContent() {
   const handleVoidInvoiceSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!invoiceToVoid) return;
-    if (!voidSupervisorPin.trim() || !voidReason.trim()) {
-      showNotification('error', (locale === 'id' ? 'PIN Supervisor dan Alasan Batal Faktur wajib diisi' : 'Supervisor PIN and Invoice Cancellation Reason are required'));
+    // ANM-43: PIN hanya diminta bila kebijakan Batal Faktur/Batal Bayar TOP mewajibkan (diputuskan server).
+    if (!voidReason.trim()) {
+      showNotification('error', (locale === 'id' ? 'Alasan Batal Faktur wajib diisi' : 'Invoice Cancellation Reason is required'));
       return;
     }
-    if (supervisors.length > 0 && !voidSupervisorUserId) {
-      showNotification('error', (locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select the authorizing Supervisor user'));
-      return;
-    }
+    // ANM-51: memilih supervisor opsional; server mencocokkan PIN ke approver sah (supervisorUserId hanya mempersempit).
 
     setSubmittingVoid(true);
     try {
       await api.post(`/pos/invoices/${invoiceToVoid.id}/void`, {
-        supervisorPin: voidSupervisorPin,
+        supervisorPin: voidSupervisorPin.trim() || undefined,
         supervisorUserId: voidSupervisorUserId || undefined,
         reason: voidReason,
       });
@@ -1814,13 +1810,12 @@ function SalesInvoicesContent() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                  Pilih Supervisor / Otorisator <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  Pilih Supervisor / Otorisator <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{locale === 'id' ? '(jika PIN diisi)' : '(when a PIN is entered)'}</span>
                 </label>
                 <select
                   className="form-control"
                   value={voidSupervisorUserId}
                   onChange={(e) => setVoidSupervisorUserId(e.target.value)}
-                  required
                 >
                   <option value="">{locale === 'id' ? "-- Pilih Supervisor yang Otorisasi --" : "-- Select Authorizing Supervisor --"}</option>
                   {supervisors.map((s) => (
@@ -1833,12 +1828,11 @@ function SalesInvoicesContent() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                  PIN Otorisasi Supervisor <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  PIN Otorisasi Supervisor <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{locale === 'id' ? '(jika diwajibkan kebijakan)' : '(if required by policy)'}</span>
                 </label>
                 <input
                   type="password"
                   className="form-control"
-                  required
                   placeholder={locale === 'id' ? "Masukkan 6 digit PIN Supervisor..." : 'Enter 6-digit Supervisor PIN...'}
                   value={voidSupervisorPin}
                   onChange={(e) => setVoidSupervisorPin(e.target.value)}
@@ -1898,13 +1892,12 @@ function SalesInvoicesContent() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                  Pilih Supervisor / Otorisator <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  Pilih Supervisor / Otorisator <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{locale === 'id' ? '(jika PIN diisi)' : '(when a PIN is entered)'}</span>
                 </label>
                 <select
                   className="form-control"
                   value={voidPaymentSupervisorUserId}
                   onChange={(e) => setVoidPaymentSupervisorUserId(e.target.value)}
-                  required
                 >
                   <option value="">{locale === 'id' ? "-- Pilih Supervisor yang Otorisasi --" : "-- Select Authorizing Supervisor --"}</option>
                   {supervisors.map((s) => (
@@ -1917,12 +1910,11 @@ function SalesInvoicesContent() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, marginBottom: '4px' }}>
-                  PIN Otorisasi Supervisor <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  PIN Otorisasi Supervisor <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{locale === 'id' ? '(jika diwajibkan kebijakan)' : '(if required by policy)'}</span>
                 </label>
                 <input
                   type="password"
                   className="form-control"
-                  required
                   placeholder={locale === 'id' ? "Masukkan 6 digit PIN Supervisor..." : 'Enter 6-digit Supervisor PIN...'}
                   value={voidPaymentSupervisorPin}
                   onChange={(e) => setVoidPaymentSupervisorPin(e.target.value)}

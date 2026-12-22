@@ -140,6 +140,7 @@ export default function PosSessionsPage() {
   const [adjustType, setAdjustType] = useState<'CASH_IN' | 'CASH_OUT'>('CASH_IN');
   const [adjustAmount, setAdjustAmount] = useState('');
   const [adjustReason, setAdjustReason] = useState('');
+  const [adjustPin, setAdjustPin] = useState('');
   const [adjustInProgress, setAdjustInProgress] = useState(false);
 
   const formatCurrency = (val: number | undefined | null) =>
@@ -404,10 +405,7 @@ export default function PosSessionsPage() {
 
   const handleSubmitCloseSession = async (e: React.FormEvent) => {
     e.preventDefault(); if (!sessionToClose) return;
-    if (supervisors.length > 0 && !supervisorUserId) {
-      showToast('error', locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select authorizing supervisor');
-      return;
-    }
+    // ANM-51: memilih supervisor opsional; server mencocokkan PIN ke approver sah (supervisorUserId hanya mempersempit).
     setClosingInProgress(true);
     try {
       const endingCashVal = parseFloat(actualEndingCash) || 0;
@@ -427,7 +425,7 @@ export default function PosSessionsPage() {
   };
 
   const handleOpenCashAdjustModal = (session: PosSessionSummary) => {
-    setSessionToAdjust(session); setAdjustType('CASH_IN'); setAdjustAmount(''); setAdjustReason(''); setCashAdjustModalOpen(true);
+    setSessionToAdjust(session); setAdjustType('CASH_IN'); setAdjustAmount(''); setAdjustReason(''); setAdjustPin(''); setCashAdjustModalOpen(true);
   };
 
   const handleSubmitCashAdjust = async (e: React.FormEvent) => {
@@ -439,6 +437,7 @@ export default function PosSessionsPage() {
       await api.post(`/pos/sessions/${sessionToAdjust.id}/cash-adjust`, {
         type: adjustType, amount: amt,
         reason: adjustReason.trim() || (adjustType === 'CASH_IN' ? (locale === 'id' ? 'Kas Masuk / Modal Tambahan' : 'Cash In / Float Addition') : (locale === 'id' ? 'Kas Keluar / Operasional' : 'Cash Out / Operations')),
+        supervisorPin: adjustPin.trim() || undefined,
       });
       showToast('success', `${adjustType === 'CASH_IN' ? (locale === 'id' ? 'Kas Masuk (+)' : 'Cash In (+)') : (locale === 'id' ? 'Kas Keluar (-)' : 'Cash Out (-)')} ${formatCurrency(amt)} ${locale === 'id' ? 'berhasil dicatat' : 'recorded'}`);
       setCashAdjustModalOpen(false); loadSessions();
@@ -1717,7 +1716,7 @@ export default function PosSessionsPage() {
               )}
 
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>{locale === 'id' ? 'Pilih Supervisor / Otorisator' : 'Supervisor / Authorizer'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
+                <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>{locale === 'id' ? 'Pilih Supervisor / Otorisator' : 'Supervisor / Authorizer'} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{locale === 'id' ? '(opsional)' : '(optional)'}</span></label>
                 <select className="form-input" style={{ height: '40px', fontSize: '13px' }} value={supervisorUserId} onChange={(e) => setSupervisorUserId(e.target.value)} required>
                   <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
                   {supervisors.map((s) => (
@@ -1780,6 +1779,11 @@ export default function PosSessionsPage() {
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>{locale === 'id' ? 'Keperluan / Alasan' : 'Reason / Notes'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
                 <input type="text" className="form-input" style={{ height: '38px', fontSize: '13px' }} value={adjustReason} onChange={(e) => setAdjustReason(e.target.value)} placeholder={adjustType === 'CASH_IN' ? (locale === 'id' ? 'Contoh: Tambah modal kembalian' : 'E.g.: Add change denominations') : (locale === 'id' ? 'Contoh: Beli galon air / operasional' : 'E.g.: Store operational expenses')} required />
+              </div>
+
+              <div className="form-group" style={{ margin: 0 }}>
+                <label className="form-label" style={{ fontWeight: 700, fontSize: '13px', marginBottom: '6px' }}>{locale === 'id' ? 'PIN Supervisor (jika diwajibkan kebijakan)' : 'Supervisor PIN (if required by policy)'}</label>
+                <input type="password" inputMode="numeric" autoComplete="off" className="form-input" style={{ height: '38px', fontSize: '13px' }} value={adjustPin} onChange={(e) => setAdjustPin(e.target.value)} placeholder="••••••" />
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', borderTop: '1px solid var(--border-subtle)', paddingTop: '14px', marginTop: '4px' }}>

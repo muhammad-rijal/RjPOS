@@ -53,6 +53,48 @@ export class OutletAccessService {
   }
 
   /**
+   * ANM-47/49/50: user wajib berhak atas outlet pemilik setiap gudang yang disentuh transaksi stok.
+   * Gudang tanpa outlet (gudang pusat) hanya untuk peran admin organisasi (SUPER_ADMIN/OWNER/ADMIN).
+   */
+  async assertWarehouseAccess(user: AuthenticatedUser, warehouseIds: Array<string | null | undefined>, label = 'gudang'): Promise<void> {
+    const ids = [...new Set(warehouseIds.filter((id): id is string => !!id))];
+    if (ids.length === 0) return;
+    const warehouses = await this.prisma.warehouse.findMany({
+      where: { id: { in: ids }, organizationId: user.organizationId },
+      select: { id: true, name: true, outletId: true },
+    });
+    const isOrgAdmin = (user.roles || []).some((r) => ['SUPER_ADMIN', 'OWNER', 'ADMIN'].includes(String(r).toUpperCase()));
+    for (const id of ids) {
+      const wh = warehouses.find((w) => w.id === id);
+      if (!wh) continue; // tidak ditemukan → biarkan service memberi 404/400 yang sesuai
+      const allowed = wh.outletId ? user.allowedOutletIds.includes(wh.outletId) : isOrgAdmin;
+      if (!allowed) {
+        throw new ForbiddenException(`Anda tidak memiliki akses ke ${label} "${wh.name}".`);
+      }
+    }
+  }
+
+  /** ANM-50: akses gudang sumber (kirim) atau tujuan (terima) dari dokumen transfer. */
+  async assertTransferWarehouseAccess(user: AuthenticatedUser, transferId: string, side: 'from' | 'to'): Promise<void> {
+    const transfer = await this.prisma.stockTransfer.findFirst({
+      where: { id: transferId, organizationId: user.organizationId },
+      select: { fromWarehouseId: true, toWarehouseId: true },
+    });
+    if (!transfer) return; // biarkan service memberi 404
+    await this.assertWarehouseAccess(
+      user,
+      [side === 'from' ? transfer.fromWarehouseId : transfer.toWarehouseId],
+      side === 'from' ? 'gudang pengirim' : 'gudang penerima',
+    );
+  }
+
+  /** Untuk pemeriksaan per baris (impor massal): apakah user berhak atas gudang ini. */
+  canAccessWarehouse(user: AuthenticatedUser, wh: { outletId: string | null }): boolean {
+    if (wh.outletId) return user.allowedOutletIds.includes(wh.outletId);
+    return (user.roles || []).some((r) => ['SUPER_ADMIN', 'OWNER', 'ADMIN'].includes(String(r).toUpperCase()));
+  }
+
+  /**
    * Resolves the target outlet for a write/creation operation.
    * If an explicit outlet ID is provided, it is validated against allowed outlets.
    * Otherwise, the user's activeOutletId is returned.

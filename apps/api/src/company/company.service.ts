@@ -1076,6 +1076,10 @@ export class CompanyService {
         required: true,
         allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR', 'WAREHOUSE'],
       },
+      creditNote: {
+        required: true,
+        allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
+      },
       posAuth: {
         voidRefund: {
           required: true,
@@ -1091,6 +1095,10 @@ export class CompanyService {
         },
         discrepancyOnly: {
           required: true,
+          allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
+        },
+        cashAdjust: {
+          required: false,
           allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
         },
       },
@@ -1172,6 +1180,10 @@ export class CompanyService {
             required: outletStored.salesReturn?.required ?? base.salesReturn?.required ?? defaults.salesReturn.required,
             allowedRoleCodes: Array.isArray(outletStored.salesReturn?.allowedRoleCodes) ? outletStored.salesReturn.allowedRoleCodes : (base.salesReturn?.allowedRoleCodes || defaults.salesReturn.allowedRoleCodes),
           },
+          creditNote: {
+            required: outletStored.creditNote?.required ?? base.creditNote?.required ?? defaults.creditNote.required,
+            allowedRoleCodes: Array.isArray(outletStored.creditNote?.allowedRoleCodes) ? outletStored.creditNote.allowedRoleCodes : (base.creditNote?.allowedRoleCodes || defaults.creditNote.allowedRoleCodes),
+          },
           posAuth: {
             voidRefund: {
               required: outletStored.posAuth?.voidRefund?.required ?? outletStored.posAuth?.requirePinForVoidRefund ?? base.posAuth.voidRefund.required,
@@ -1188,6 +1200,10 @@ export class CompanyService {
             discrepancyOnly: {
               required: outletStored.posAuth?.discrepancyOnly?.required ?? outletStored.posAuth?.requirePinForCashDiscrepancy ?? base.posAuth.discrepancyOnly.required,
               allowedRoleCodes: Array.isArray(outletStored.posAuth?.discrepancyOnly?.allowedRoleCodes) ? outletStored.posAuth.discrepancyOnly.allowedRoleCodes : base.posAuth.discrepancyOnly.allowedRoleCodes,
+            },
+            cashAdjust: {
+              required: outletStored.posAuth?.cashAdjust?.required ?? base.posAuth.cashAdjust?.required ?? defaults.posAuth.cashAdjust.required,
+              allowedRoleCodes: Array.isArray(outletStored.posAuth?.cashAdjust?.allowedRoleCodes) ? outletStored.posAuth.cashAdjust.allowedRoleCodes : (base.posAuth.cashAdjust?.allowedRoleCodes || defaults.posAuth.cashAdjust.allowedRoleCodes),
             },
           },
           stockRequisition: {
@@ -1280,6 +1296,10 @@ export class CompanyService {
         required: stored.salesReturn?.required ?? defaults.salesReturn.required,
         allowedRoleCodes: Array.isArray(stored.salesReturn?.allowedRoleCodes) ? stored.salesReturn.allowedRoleCodes : defaults.salesReturn.allowedRoleCodes,
       },
+      creditNote: {
+        required: stored.creditNote?.required ?? defaults.creditNote.required,
+        allowedRoleCodes: Array.isArray(stored.creditNote?.allowedRoleCodes) ? stored.creditNote.allowedRoleCodes : defaults.creditNote.allowedRoleCodes,
+      },
       posAuth: {
         voidRefund: {
           required: stored.posAuth?.voidRefund?.required ?? stored.posAuth?.requirePinForVoidRefund ?? defaults.posAuth.voidRefund.required,
@@ -1296,6 +1316,10 @@ export class CompanyService {
         discrepancyOnly: {
           required: stored.posAuth?.discrepancyOnly?.required ?? stored.posAuth?.requirePinForCashDiscrepancy ?? defaults.posAuth.discrepancyOnly.required,
           allowedRoleCodes: Array.isArray(stored.posAuth?.discrepancyOnly?.allowedRoleCodes) ? stored.posAuth.discrepancyOnly.allowedRoleCodes : defaults.posAuth.discrepancyOnly.allowedRoleCodes,
+        },
+        cashAdjust: {
+          required: stored.posAuth?.cashAdjust?.required ?? defaults.posAuth.cashAdjust.required,
+          allowedRoleCodes: Array.isArray(stored.posAuth?.cashAdjust?.allowedRoleCodes) ? stored.posAuth.cashAdjust.allowedRoleCodes : defaults.posAuth.cashAdjust.allowedRoleCodes,
         },
       },
       stockRequisition: {
@@ -1402,11 +1426,29 @@ export class CompanyService {
     return this.getApprovalSettings(actorUserId, scopeKey);
   }
 
+  /**
+   * ANM-51: semua peran yang dapat menjadi pemberi persetujuan di organisasi = peran supervisor bawaan
+   * + setiap peran yang tercantum di kebijakan approval (bawaan & tersimpan, semua outlet). Dipakai untuk
+   * daftar pilihan supervisor di UI agar approver sah (mis. FINANCE/ACCOUNTING/WAREHOUSE) dapat dipilih.
+   */
+  private async allApproverRoleCodes(organizationId: string): Promise<string[]> {
+    const codes = new Set(['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER']);
+    const collect = (node: any) => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node.allowedRoleCodes)) node.allowedRoleCodes.forEach((c: any) => typeof c === 'string' && codes.add(c.toUpperCase()));
+      for (const v of Object.values(node)) if (v && typeof v === 'object' && !Array.isArray(v)) collect(v);
+    };
+    collect(this.getDefaultApprovalSettings(organizationId));
+    const state = await this.loadApprovalPolicyState(organizationId);
+    for (const scope of state.scopes.values()) collect(scope.policy);
+    return [...codes];
+  }
+
   async listSupervisors(actorUserId: string, allowedRoleCodes?: string[]) {
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
     const rolesToMatch = (allowedRoleCodes && allowedRoleCodes.length > 0)
       ? allowedRoleCodes.map((r) => r.toUpperCase())
-      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+      : await this.allApproverRoleCodes(actor.organizationId);
 
     const supervisors = await this.prisma.user.findMany({
       where: {

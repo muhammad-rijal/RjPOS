@@ -852,6 +852,12 @@ export class PosAuthPolicyDto {
   @ValidateNested()
   @Type(() => ApprovalRuleDto)
   discrepancyOnly?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto, description: 'Otorisasi kas masuk/keluar pada sesi POS' })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  cashAdjust?: ApprovalRuleDto;
 }
 
 export class StockRequisitionPolicyDto {
@@ -943,6 +949,12 @@ export class UpdateApprovalSettingsDto {
   @ValidateNested()
   @Type(() => ApprovalRuleDto)
   salesReturn?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto, description: 'Persetujuan nota kredit pelanggan' })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  creditNote?: ApprovalRuleDto;
 
   @ApiPropertyOptional({ type: PosAuthPolicyDto })
   @IsOptional()

@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { resolveDocumentTimezone, yearMonthInTimezone } from '../common/timezone.util';
 import { AuditService } from '../audit/audit.service';
 import { CompanyService } from '../company/company.service';
 import { InventoryService } from './inventory.service';
@@ -123,13 +124,12 @@ export class LogisticsService {
     }
 
     // Generate Requisition Number: REQ-YYYYMM-XXXX
-    const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = (now.getMonth() + 1).toString().padStart(2, '0');
+    // Bulan nomor dokumen mengikuti zona waktu outlet (bukan jam server/UTC).
+    const ym = yearMonthInTimezone(await resolveDocumentTimezone(this.db, organizationId, { outletId: resolvedOutletId, warehouseId: resolvedToWarehouseId }));
     const count = await this.db.stockRequisition.count({
       where: { organizationId },
     });
-    const requisitionNumber = `REQ-${yyyy}${mm}-${String(count + 1).padStart(4, '0')}`;
+    const requisitionNumber = `REQ-${ym}-${String(count + 1).padStart(4, '0')}`;
 
     const initialStatus = dto.isDraft ? 'DRAFT' : 'WAITING_REQUESTER_APPROVAL';
 
@@ -140,7 +140,7 @@ export class LogisticsService {
         fromWarehouseId: fromWarehouse.id,
         toWarehouseId: resolvedToWarehouseId,
         toOutletId: resolvedOutletId,
-        requestDate: now,
+        requestDate: new Date(),
         neededDate: dto.neededDate ? new Date(dto.neededDate) : null,
         status: initialStatus as any,
         notes: dto.notes || null,
@@ -542,12 +542,11 @@ export class LogisticsService {
       });
 
       // 3. Generate sequential numbers for Dual Documents
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = (now.getMonth() + 1).toString().padStart(2, '0');
+      // Bulan nomor dokumen mengikuti zona waktu outlet (bukan jam server/UTC).
+      const ym = yearMonthInTimezone(await resolveDocumentTimezone(tx, organizationId, { warehouseId: requisition.fromWarehouseId }));
       const countTransfers = await tx.stockTransfer.count({ where: { organizationId } });
-      const trfOutNum = `TRF-OUT-${yyyy}${mm}-${String(countTransfers + 1).padStart(4, '0')}`;
-      const trfInNum = `TRF-IN-${yyyy}${mm}-${String(countTransfers + 2).padStart(4, '0')}`;
+      const trfOutNum = `TRF-OUT-${ym}-${String(countTransfers + 1).padStart(4, '0')}`;
+      const trfInNum = `TRF-IN-${ym}-${String(countTransfers + 2).padStart(4, '0')}`;
 
       // Lines to transfer (only items with approvedQty > 0)
       const validLines = requisition.lines.filter((l) => l.qtyApproved > 0);
@@ -926,12 +925,11 @@ export class LogisticsService {
       throw new BadRequestException('Gudang sumber dan gudang tujuan tidak boleh sama.');
     }
 
-    const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = (now.getMonth() + 1).toString().padStart(2, '0');
+    // Bulan nomor dokumen mengikuti zona waktu outlet (bukan jam server/UTC).
+    const ym = yearMonthInTimezone(await resolveDocumentTimezone(this.db, organizationId, { warehouseId: fromWh.id }));
     const count = await this.db.stockTransfer.count({ where: { organizationId } });
-    const trfOutNum = `TRF-OUT-${yyyy}${mm}-${String(count + 1).padStart(4, '0')}`;
-    const trfInNum = `TRF-IN-${yyyy}${mm}-${String(count + 2).padStart(4, '0')}`;
+    const trfOutNum = `TRF-OUT-${ym}-${String(count + 1).padStart(4, '0')}`;
+    const trfInNum = `TRF-IN-${ym}-${String(count + 2).padStart(4, '0')}`;
 
     // Resolve lots (if newLotNumber provided, create or find lot)
     const resolvedLines: Array<{
@@ -1627,12 +1625,11 @@ export class LogisticsService {
     }
 
     return this.db.$transaction(async (tx) => {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = (now.getMonth() + 1).toString().padStart(2, '0');
+      // Bulan nomor dokumen mengikuti zona waktu outlet (bukan jam server/UTC).
+      const ym = yearMonthInTimezone(await resolveDocumentTimezone(tx, organizationId, { warehouseId: dto.fromWarehouseId }));
       const count = await tx.stockTransfer.count({ where: { organizationId } });
-      const retOutNum = `RET-OUT-${yyyy}${mm}-${String(count + 1).padStart(4, '0')}`;
-      const retInNum = `RET-IN-${yyyy}${mm}-${String(count + 2).padStart(4, '0')}`;
+      const retOutNum = `RET-OUT-${ym}-${String(count + 1).padStart(4, '0')}`;
+      const retInNum = `RET-IN-${ym}-${String(count + 2).padStart(4, '0')}`;
 
       // 1. Create Return Transfer OUT at Store
       const returnOut = await tx.stockTransfer.create({
@@ -2081,11 +2078,10 @@ export class LogisticsService {
       throw new NotFoundException('Gudang sumber DC tidak ditemukan.');
     }
 
-    const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = (now.getMonth() + 1).toString().padStart(2, '0');
+    // Bulan nomor dokumen mengikuti zona waktu outlet (bukan jam server/UTC).
+    const ym = yearMonthInTimezone(await resolveDocumentTimezone(this.db, organizationId, { warehouseId: warehouse.id }));
     const count = await this.db.deliveryBatch.count({ where: { organizationId } });
-    const batchNumber = `BATCH-${yyyy}${mm}-${String(count + 1).padStart(4, '0')}`;
+    const batchNumber = `BATCH-${ym}-${String(count + 1).padStart(4, '0')}`;
 
     return this.db.$transaction(async (tx) => {
       const batch = await tx.deliveryBatch.create({

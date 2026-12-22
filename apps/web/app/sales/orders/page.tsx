@@ -694,10 +694,7 @@ function SalesOrdersContent() {
       showNotification('error', (locale === 'id' ? 'PIN Supervisor dan Alasan Void wajib diisi' : 'Supervisor PIN and Void Reason are required'));
       return;
     }
-    if (supervisors.length > 0 && !voidSupervisorUserId) {
-      showNotification('error', locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select Authorizing Supervisor');
-      return;
-    }
+    // ANM-51: memilih supervisor opsional; server mencocokkan PIN ke approver sah (supervisorUserId hanya mempersempit).
     setVoiding(true);
     try {
       await api.post('/pos/orders/void', {
@@ -736,10 +733,7 @@ function SalesOrdersContent() {
       return;
     }
 
-    if (supervisors.length > 0 && !returnSupervisorUserId) {
-      showNotification('error', locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select Authorizing Supervisor');
-      return;
-    }
+    // ANM-51: memilih supervisor opsional; server mencocokkan PIN ke approver sah (supervisorUserId hanya mempersempit).
 
     setReturning(true);
     try {
@@ -2757,13 +2751,12 @@ function SalesOrdersContent() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                  {locale === 'id' ? 'Pilih Supervisor / Otorisator' : 'Supervisor / Authorizer'} <span style={{ color: 'var(--color-danger)' }}>*</span>
+                  {locale === 'id' ? 'Pilih Supervisor / Otorisator' : 'Supervisor / Authorizer'} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{locale === 'id' ? '(opsional)' : '(optional)'}</span>
                 </label>
                 <select
                   className="form-control"
                   value={returnSupervisorUserId}
                   onChange={(e) => setReturnSupervisorUserId(e.target.value)}
-                  required
                 >
                   <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
                   {supervisors.map((s) => (
@@ -3186,13 +3179,12 @@ function SalesOrdersContent() {
 
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '4px' }}>
-                {locale === 'id' ? 'Pilih Supervisor / Otorisator' : 'Supervisor / Authorizer'} <span style={{ color: 'var(--color-danger)' }}>*</span>
+                {locale === 'id' ? 'Pilih Supervisor / Otorisator' : 'Supervisor / Authorizer'} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>{locale === 'id' ? '(opsional)' : '(optional)'}</span>
               </label>
               <select
                 className="form-control"
                 value={voidSupervisorUserId}
                 onChange={(e) => setVoidSupervisorUserId(e.target.value)}
-                required
               >
                 <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
                 {supervisors.map((s) => (

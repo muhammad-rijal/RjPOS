@@ -135,6 +135,16 @@ export class PosCashInOutDto {
   @IsString()
   @IsNotEmpty()
   reason!: string;
+
+  @ApiPropertyOptional({ type: String, example: '123456', description: 'PIN approver bila kebijakan Kas Masuk/Keluar mewajibkan otorisasi' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'ID approver (opsional, hanya mempersempit pencocokan PIN)' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
 }
 
 export class SupervisorOverrideDto {
@@ -632,6 +642,16 @@ export class CreateBackOfficeInvoiceDto {
   @IsOptional()
   otpCode?: string;
 
+  @ApiPropertyOptional({ type: String, description: 'PIN approver TOP bila faktur belum lunas (kebijakan topTransaction / override limit kredit, ANM-42)' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'User approver TOP (opsional, mempersempit pencocokan PIN)' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
   @ApiPropertyOptional({ type: String, description: 'Notes' })
   @IsString()
   @IsOptional()
@@ -811,10 +831,11 @@ export class VoidPaymentDto {
   @IsOptional()
   supervisorUserId?: string;
 
-  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  // ANM-43: opsional di DTO; kewajiban PIN ditentukan kebijakan topInvoiceVoid di service.
+  @ApiPropertyOptional({ type: String, example: '123456', description: 'Supervisor PIN (wajib bila kebijakan topInvoiceVoid aktif)' })
   @IsString()
-  @IsNotEmpty()
-  supervisorPin!: string;
+  @IsOptional()
+  supervisorPin?: string;
 
   @ApiProperty({ type: String, example: 'Salah input nominal pembayaran / double payment', description: 'Reason for voiding payment' })
   @IsString()
@@ -828,10 +849,11 @@ export class VoidInvoiceDto {
   @IsOptional()
   supervisorUserId?: string;
 
-  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  // ANM-43: opsional di DTO; kewajiban PIN ditentukan kebijakan topInvoiceVoid di service.
+  @ApiPropertyOptional({ type: String, example: '123456', description: 'Supervisor PIN (wajib bila kebijakan topInvoiceVoid aktif)' })
   @IsString()
-  @IsNotEmpty()
-  supervisorPin!: string;
+  @IsOptional()
+  supervisorPin?: string;
 
   @ApiProperty({ type: String, example: 'Pembatalan transaksi oleh pelanggan', description: 'Reason for voiding invoice' })
   @IsString()

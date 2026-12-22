@@ -1162,12 +1162,18 @@ export class SalesService {
   // VOID SALE (M3-010)
   // -------------------------------------------------------------------------
 
-  async voidSale(organizationId: string, cashierUserId: string, dto: VoidSaleDto, activeOutletId?: string) {
+  async voidSale(organizationId: string, cashierUserId: string, dto: VoidSaleDto, activeOutletId?: string, actorPermissions?: string[]) {
     let supervisorAuth: { authorized: boolean; supervisor?: { id: string; displayName: string } } = { authorized: true };
     // ANM-30/31: kebijakan POS & pemberi persetujuan mengikuti outlet pesanan
     const voidScope = await this.db.salesOrder.findFirst({ where: { id: dto.salesOrderId, organizationId }, select: { outletId: true } });
     const policy = await this.companyService.getPosAuthorizationPolicy(organizationId, voidScope?.outletId);
-    if (policy.voidRefund?.required || dto.supervisorPin) {
+    // Izin RBAC `pos.void` = boleh void mandiri bila kebijakan tidak mewajibkan PIN; tanpa izin itu
+    // (mis. kasir) void tetap bisa, tetapi selalu wajib PIN pemberi persetujuan.
+    const lacksVoidPermission = Array.isArray(actorPermissions) && !actorPermissions.includes('pos.void');
+    if (policy.voidRefund?.required || lacksVoidPermission || dto.supervisorPin) {
+      if (lacksVoidPermission && !policy.voidRefund?.required && !dto.supervisorPin) {
+        throw new ForbiddenException('Void Transaksi Gagal: Anda tidak memiliki izin void (pos.void). Minta PIN supervisor/pemberi persetujuan untuk melanjutkan.');
+      }
       const allowedRoles = policy.voidRefund?.allowedRoleCodes || ['OWNER', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
       supervisorAuth = await this.companyService.verifyRolePin(
         organizationId,
@@ -1517,16 +1523,26 @@ export class SalesService {
   // PROCESS RETURN / REFUND (M3-010)
   // -------------------------------------------------------------------------
 
-  async processReturn(organizationId: string, cashierUserId: string, dto: ReturnSaleDto, activeOutletId?: string) {
+  async processReturn(organizationId: string, cashierUserId: string, dto: ReturnSaleDto, activeOutletId?: string, actorPermissions?: string[]) {
     let supervisorAuth: { authorized: boolean; supervisor?: { id: string; displayName: string } } = { authorized: true };
     // ANM-30/31: kebijakan & pemberi persetujuan mengikuti outlet pesanan yang diretur
-    const returnScope = await this.db.salesOrder.findFirst({ where: { id: dto.salesOrderId, organizationId }, select: { outletId: true } });
-    const policy = await this.companyService.getPosAuthorizationPolicy(organizationId, returnScope?.outletId);
+    const returnScope = await this.db.salesOrder.findFirst({ where: { id: dto.salesOrderId, organizationId }, select: { outletId: true, orderType: true } });
     const approvalPolicy = await this.companyService.getApprovalSettingsPolicy(organizationId, returnScope?.outletId);
-    const returnRequired = policy.voidRefund?.required || approvalPolicy.salesReturn?.required;
+    // ANM-41: retur atas transaksi kasir POS mengikuti kartu "Void Transaksi & Retur Kasir" (posAuth.voidRefund);
+    // retur atas pesanan backoffice (SO TOP / penjualan langsung) mengikuti kartu "Retur Penjualan" (salesReturn).
+    const isBackofficeOrder = returnScope?.orderType === 'TOP_CREDIT' || returnScope?.orderType === 'DIRECT_SALE';
+    const returnRule = isBackofficeOrder
+      ? approvalPolicy.salesReturn
+      : (await this.companyService.getPosAuthorizationPolicy(organizationId, returnScope?.outletId))?.voidRefund;
+    const returnRequired = !!returnRule?.required;
+    // Izin RBAC `pos.return` = boleh retur mandiri bila kebijakan tidak mewajibkan PIN; tanpa izin itu tetap wajib PIN.
+    const lacksReturnPermission = Array.isArray(actorPermissions) && !actorPermissions.includes('pos.return');
 
-    if (returnRequired || dto.supervisorPin) {
-      const allowedRoles = approvalPolicy.salesReturn?.allowedRoleCodes || policy.voidRefund?.allowedRoleCodes || ['OWNER', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
+    if (returnRequired || lacksReturnPermission || dto.supervisorPin) {
+      if (lacksReturnPermission && !returnRequired && !dto.supervisorPin) {
+        throw new ForbiddenException('Retur Penjualan Gagal: Anda tidak memiliki izin retur (pos.return). Minta PIN supervisor/pemberi persetujuan untuk melanjutkan.');
+      }
+      const allowedRoles: string[] = returnRule?.allowedRoleCodes?.length ? returnRule.allowedRoleCodes : ['OWNER', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
       supervisorAuth = await this.companyService.verifyRolePin(
         organizationId,
         dto.supervisorPin,
@@ -2325,6 +2341,26 @@ export class SalesService {
   }
 
   async createBackOfficeInvoice(organizationId: string, actorUserId: string, dto: CreateBackOfficeInvoiceDto) {
+    // ANM-42: faktur yang menyisakan tagihan = penjualan kredit (piutang) → wajib pelanggan berizin TOP,
+    // dalam limit kredit, dan mengikuti kebijakan approval `topTransaction` (sama seperti SO TOP / ANM-34).
+    const invoiceTotal = dto.lines.reduce((sum, line) => {
+      const lineSubtotal = line.quantity * line.unitPrice - (line.discountAmount || 0);
+      const lineTax = line.taxRate ? (lineSubtotal * line.taxRate) / 100 : 0;
+      return sum + lineSubtotal + lineTax;
+    }, 0);
+    const creditAmount = Math.max(0, invoiceTotal - (dto.paidAmount || 0));
+    if (creditAmount > 0.01) {
+      if (!dto.customerId) {
+        throw new BadRequestException('Faktur yang belum lunas (piutang) wajib memilih pelanggan berizin kredit (TOP).');
+      }
+      await this.customerCredit.assertCreditPurchaseAllowed(organizationId, actorUserId, dto.customerId, creditAmount, {
+        outletId: dto.outletId,
+        supervisorPin: dto.supervisorPin,
+        supervisorUserId: dto.supervisorUserId,
+        documentRef: 'DIRECT_INVOICE_CREDIT',
+      });
+    }
+
     return this.db.$transaction(async (tx) => {
       if (dto.customerId) {
         const customer = await tx.customer.findFirst({
@@ -3154,7 +3190,9 @@ export class SalesService {
       const targetOutletId = dto.outletId || firstOrder.outletId;
       const targetWarehouseId = dto.warehouseId || firstOrder.warehouseId;
 
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      // ANM-45: tanggal nomor faktur mengikuti zona waktu outlet (sebelumnya UTC).
+      const invOutlet = await tx.outlet.findFirst({ where: { id: dto.outletId, organizationId }, select: { timezone: true } });
+      const { dateStr } = getStartAndEndOfDayInTimezone(new Date(), invOutlet?.timezone || DEFAULT_OUTLET_TIMEZONE);
 
       // Determine due date from customer TOP or dto
       let dueDate: Date | null = null;
@@ -3654,7 +3692,9 @@ export class SalesService {
       const session = { id: boCtx.posSessionId };
 
       // Generate paymentNumber
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      // ANM-45: tanggal nomor pembayaran mengikuti zona waktu outlet (sebelumnya UTC).
+      const payOutlet = invoice.outletId ? await tx.outlet.findFirst({ where: { id: invoice.outletId, organizationId }, select: { timezone: true } }) : null;
+      const { dateStr } = getStartAndEndOfDayInTimezone(new Date(), payOutlet?.timezone || DEFAULT_OUTLET_TIMEZONE);
       const payCount = await tx.salesPayment.count({ where: { organizationId } });
       const paymentNumber = dto.referenceNumber || `PAY-AR-${dateStr}-${(payCount + 1).toString().padStart(4, '0')}`;
 

@@ -437,6 +437,7 @@ export default function PosPage() {
   const [cashAdjustType, setCashAdjustType] = useState<'IN' | 'OUT'>('IN');
   const [cashAdjustAmount, setCashAdjustAmount] = useState('');
   const [cashAdjustReason, setCashAdjustReason] = useState('');
+  const [cashAdjustPin, setCashAdjustPin] = useState('');
 
   // X-Report Real-time Modal State
   const [xReportModalOpen, setXReportModalOpen] = useState(false);
@@ -2266,10 +2267,12 @@ export default function PosPage() {
         type: cashAdjustType === 'IN' ? 'CASH_IN' : 'CASH_OUT',
         amount,
         reason: cashAdjustReason.trim(),
+        supervisorPin: cashAdjustPin.trim() || undefined,
       });
       setCashAdjustModalOpen(false);
       setCashAdjustAmount('');
       setCashAdjustReason('');
+      setCashAdjustPin('');
       showNotification('success', `Mutasi kas ${cashAdjustType === 'IN' ? 'Masuk' : 'Keluar'} ${formatCurrency(amount)} tercatat`);
     } catch (err: any) {
       showNotification('error', err.message || (locale === 'id' ? 'Gagal mencatat mutasi kas' : 'Failed to record cash movement'));
@@ -5802,6 +5805,20 @@ export default function PosPage() {
                 onChange={(e) => setCashAdjustReason(e.target.value)}
                 placeholder={locale === 'id' ? "Contoh: Tambah uang kembalian / Beli ATK / Pembayaran parkir" : "Example: Add change money / Buy stationery / Parking payment"}
                 required
+              />
+            </div>
+
+            <div className="form-group" style={{ margin: 0 }}>
+              <label className="form-label" style={{ fontWeight: 700, fontSize: '13px' }}>{locale === 'id' ? "PIN Supervisor (jika diwajibkan kebijakan)" : "Supervisor PIN (if required by policy)"}</label>
+              <input
+                type="password"
+                inputMode="numeric"
+                autoComplete="off"
+                className="form-control"
+                style={{ height: '40px', fontSize: '13px' }}
+                value={cashAdjustPin}
+                onChange={(e) => setCashAdjustPin(e.target.value)}
+                placeholder="••••••"
               />
             </div>
 

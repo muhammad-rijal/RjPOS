@@ -770,10 +770,7 @@ export default function StockOpnamePage() {
     if (asReconciled) {
       const hasDiscrepancy = opnameLines.some((l) => l.actualQty !== l.expectedQty);
       if (hasDiscrepancy) {
-        if (!supervisorUserId) {
-          showToast('error', (locale === 'id' ? 'Pilih Supervisor / Manager yang memberikan otorisasi rekonsiliasi.' : "Select the Supervisor / Manager authorizing the reconciliation."));
-          return;
-        }
+        // ANM-51: memilih supervisor opsional; server mencocokkan PIN ke approver sah (supervisorUserId hanya mempersempit).
         if (!supervisorPin.trim()) {
           showToast('error', (locale === 'id' ? 'PIN Supervisor wajib diisi untuk otorisasi rekonsiliasi opname (BR-009).' : "Supervisor PIN is required to authorize opname reconciliation (BR-009)."));
           return;
@@ -2003,7 +2000,7 @@ export default function StockOpnamePage() {
             <div className="grid-2" style={{ gap: '14px' }}>
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label" style={{ fontSize: '12px', fontWeight: 600 }}>
-                  1. Supervisor / Manager Pengotorisasi *
+                  1. Supervisor / Manager Pengotorisasi (opsional)
                 </label>
                 <SearchableSelect
                   options={users.map((u) => ({

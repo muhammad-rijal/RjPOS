@@ -194,19 +194,17 @@ function ProcurementPaymentsContent() {
   const handleVoidPaymentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!allocationToVoid) return;
-    if (!voidSupervisorPin.trim() || !voidReason.trim()) {
-      showToast((locale === 'id' ? 'PIN Supervisor dan Alasan Batal Bayar wajib diisi' : 'Supervisor PIN and Payment Cancellation Reason are required'), 'error');
+    // ANM-48: PIN hanya diminta bila kebijakan poBillVoid mewajibkan (diputuskan server).
+    if (!voidReason.trim()) {
+      showToast((locale === 'id' ? 'Alasan Batal Bayar wajib diisi' : 'Payment Cancellation Reason is required'), 'error');
       return;
     }
-    if (supervisors.length > 0 && !voidSupervisorUserId) {
-      showToast((locale === 'id' ? 'Pilih User Supervisor yang memberikan otorisasi' : 'Select the authorizing Supervisor user'), 'error');
-      return;
-    }
+    // ANM-51: memilih supervisor opsional; server mencocokkan PIN ke approver sah (supervisorUserId hanya mempersempit).
 
     setSubmittingVoid(true);
     try {
       await api.post(`/procurement/purchase-invoices/payments/${allocationToVoid.id}/void`, {
-        supervisorPin: voidSupervisorPin,
+        supervisorPin: voidSupervisorPin.trim() || undefined,
         supervisorUserId: voidSupervisorUserId || undefined,
         reason: voidReason,
       });
@@ -690,12 +688,11 @@ function ProcurementPaymentsContent() {
                 </div>
 
                 <div>
-                  <label className="form-label">{locale === 'id' ? 'Supervisor / Otorisator *' : 'Supervisor / Authorizer *'}</label>
+                  <label className="form-label">{locale === 'id' ? 'Supervisor / Otorisator' : 'Supervisor / Authorizer'}</label>
                   <select
                     className="form-control"
                     value={voidSupervisorUserId}
                     onChange={(e) => setVoidSupervisorUserId(e.target.value)}
-                    required
                   >
                     <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
                     {supervisors.map((s) => (
@@ -707,7 +704,7 @@ function ProcurementPaymentsContent() {
                 </div>
 
                 <div>
-                  <label className="form-label">{locale === 'id' ? 'PIN Supervisor *' : 'Supervisor PIN *'}</label>
+                  <label className="form-label">{locale === 'id' ? 'PIN Supervisor (jika diwajibkan kebijakan)' : 'Supervisor PIN (if required by policy)'}</label>
                   <input
                     type="password"
                     maxLength={6}
@@ -715,7 +712,6 @@ function ProcurementPaymentsContent() {
                     className="form-control"
                     value={voidSupervisorPin}
                     onChange={(e) => setVoidSupervisorPin(e.target.value)}
-                    required
                     autoFocus
                   />
                 </div>
@@ -745,7 +741,7 @@ function ProcurementPaymentsContent() {
                 <button
                   type="submit"
                   className="btn btn-danger"
-                  disabled={submittingVoid || !voidSupervisorPin.trim() || !voidReason.trim()}
+                  disabled={submittingVoid || !voidReason.trim()}
                 >
                   {submittingVoid ? (locale === 'id' ? 'Membatalkan...' : 'Voiding...') : (locale === 'id' ? 'Konfirmasi Batal Bayar' : 'Confirm Void Payment')}
                 </button>

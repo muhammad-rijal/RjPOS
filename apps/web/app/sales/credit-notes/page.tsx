@@ -1540,13 +1540,12 @@ export default function SalesCreditNotesPage() {
 
                   <div>
                     <label style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px', color: 'var(--text-main)' }}>
-                      {locale === 'id' ? "Pilih Supervisor / Otorisator *" : "Select Supervisor / Authorizer *"}
+                      {locale === 'id' ? "Pilih Supervisor / Otorisator (opsional)" : "Select Supervisor / Authorizer (optional)"}
                     </label>
                     <select
                       className="form-control"
                       value={approveSupervisorUserId}
                       onChange={(e) => setApproveSupervisorUserId(e.target.value)}
-                      required
                       style={{ height: '38px', width: '100%', marginBottom: '10px' }}
                     >
                       <option value="">{locale === 'id' ? "-- Pilih Supervisor yang Otorisasi --" : "-- Select Authorizing Supervisor --"}</option>

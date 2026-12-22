@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { getStartAndEndOfDayInTimezone, DEFAULT_OUTLET_TIMEZONE } from '../common/timezone.util';
 import { AuditService } from '../audit/audit.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { StockMovementTypeEnum } from '../inventory/inventory.dto';
@@ -773,7 +774,11 @@ export class BomService {
       ];
     }
 
-    const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    // Tanggal nomor MO mengikuti zona waktu outlet (bukan UTC).
+    const moOutletTz = resolvedOutletId
+      ? (await this.prisma.outlet.findFirst({ where: { id: resolvedOutletId, organizationId }, select: { timezone: true } }))?.timezone
+      : null;
+    const datePart = getStartAndEndOfDayInTimezone(new Date(), moOutletTz || DEFAULT_OUTLET_TIMEZONE).dateStr;
     const randPart = Math.floor(1000 + Math.random() * 9000);
     const moNumber = `MO-${datePart}-${randPart}`;
 
@@ -941,7 +946,11 @@ export class BomService {
     }
 
     // 2. Produce outputs (MANUFACTURE_IN) unless expenseOnCompletion is true (Direct-to-Floor table condiments)
-    const dateCode = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    // Tanggal kode lot hasil produksi mengikuti zona waktu outlet MO (bukan UTC).
+    const lotOutletTz = mo.outletId
+      ? (await this.prisma.outlet.findFirst({ where: { id: mo.outletId, organizationId }, select: { timezone: true } }))?.timezone
+      : null;
+    const dateCode = getStartAndEndOfDayInTimezone(new Date(), lotOutletTz || DEFAULT_OUTLET_TIMEZONE).dateStr;
 
     if (!mo.expenseOnCompletion) {
       for (const out of mo.outputs) {
