@@ -32,7 +32,7 @@ Setelah di-drop, ikuti 3 langkah berikut untuk menjalankan RjPOS dari awal:
 # Salin template environment Docker jika belum ada
 cp .env.docker.example .env
 ```
-*(Pastikan `DB_PASSWORD`, `DB_ROOT_PASSWORD`, dan `JWT_SECRET` pada file `.env` sudah sesuai).*
+*(Pastikan `DB_PASSWORD`, `JWT_SECRET`, dan `WEB_ORIGIN` pada file `.env` sudah sesuai).*
 
 ### Langkah 2: Build & Jalankan 5 Container
 ```bash

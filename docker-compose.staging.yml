@@ -1,6 +1,7 @@
 # =======================================================
 # RjPOS Staging Compose Stack (Isolated Testing & UAT)
 # Usage:
+#   cp .env.staging.example .env.staging
 #   docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --build
 # =======================================================
 
@@ -29,7 +30,7 @@ services:
       retries: 5
       start_period: 20s
 
-  # 2. Staging Backend API (NestJS + Prisma with Hot Reload)
+  # 2. Staging Backend API (NestJS + Prisma, hot reload)
   rjpos-staging-api:
     build:
       context: .
@@ -44,25 +45,22 @@ services:
       PORT: 3001
       DATABASE_URL: postgresql://${DB_USER:-rjpos_staging}:${DB_PASSWORD:-StagingSecret123!}@rjpos-staging-db:5432/${DB_NAME:-rjpos_staging}?schema=public
       JWT_SECRET: ${JWT_SECRET:-staging-secret-jwt-key-min32chars-for-testing}
-      JWT_ACCESS_EXPIRES: ${JWT_ACCESS_EXPIRES:-30m}
-      JWT_REFRESH_EXPIRES: ${JWT_REFRESH_EXPIRES:-7d}
       WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
       SEED_TRANSACTIONS: ${SEED_TRANSACTIONS:-false}
       CHOKIDAR_USEPOLLING: "true"
-    working_dir: /app
     volumes:
       - .:/app
       - rjpos_staging_node_modules:/app/node_modules
-    command: sh -c "cd /app && if [ ! -f /app/node_modules/.bin/tsx ]; then npm install; fi && npx prisma generate --schema=/app/prisma/schema.prisma && npm --workspace apps/api run dev"
+    command: sh -c "if [ ! -f node_modules/.bin/tsx ]; then npm install; fi && npx prisma generate --schema=prisma/schema.prisma && npm --workspace apps/api run dev"
     networks:
       rjpos-staging-net:
         aliases:
-          - rjpos-api
+          - rjpos-api # dipakai nginx/default.conf
     depends_on:
       rjpos-staging-db:
         condition: service_healthy
 
-  # 3. Staging Frontend Web (Next.js with Fast Refresh)
+  # 3. Staging Frontend Web (Next.js, fast refresh)
   rjpos-staging-web:
     build:
       context: .
@@ -79,15 +77,15 @@ services:
       - .:/app
       - rjpos_staging_node_modules:/app/node_modules
       - /app/apps/web/.next
-    command: sh -c "if [ ! -f /app/node_modules/.bin/next ]; then npm install; fi && npm --workspace apps/web run dev"
+    command: sh -c "if [ ! -f node_modules/.bin/next ]; then npm install; fi && npm --workspace apps/web run dev"
     networks:
       rjpos-staging-net:
         aliases:
-          - rjpos-web
+          - rjpos-web # dipakai nginx/default.conf
     depends_on:
       - rjpos-staging-api
 
-  # 4. Staging Reverse Proxy (Nginx on Port 8080)
+  # 4. Staging Reverse Proxy (Nginx, port 8080)
   rjpos-staging-proxy:
     image: nginx:alpine
     container_name: rjpos-staging-proxy

@@ -1,13 +1,14 @@
 # =======================================================
 # RjPOS Development Compose Stack (Live Code & Hot Reload)
 # Usage:
+#   cp .env.dev.example .env.dev
 #   docker compose -f docker-compose.dev.yml --env-file .env.dev up -d --build
 # =======================================================
 
 name: rjpos-dev
 
 services:
-  # 1. Database PostgreSQL 16 Alpine
+  # 1. Development Database (PostgreSQL 16)
   rjpos-dev-db:
     image: postgres:16-alpine
     container_name: rjpos-dev-db
@@ -28,7 +29,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # 2. Backend API Dev (NestJS with Watch Mode / Hot Reload)
+  # 2. Development Backend API (NestJS + Prisma, hot reload)
   rjpos-dev-api:
     build:
       context: .
@@ -48,14 +49,14 @@ services:
     volumes:
       - .:/app
       - rjpos_dev_node_modules:/app/node_modules
-    command: sh -c "if [ ! -f /app/node_modules/.bin/tsx ]; then npm install; fi && npx prisma generate --schema=prisma/schema.prisma && npm --workspace apps/api run dev"
+    command: sh -c "if [ ! -f node_modules/.bin/tsx ]; then npm install; fi && npx prisma generate --schema=prisma/schema.prisma && npm --workspace apps/api run dev"
     networks:
       - rjpos-dev-net
     depends_on:
       rjpos-dev-db:
         condition: service_healthy
 
-  # 3. Frontend Web Dev (Next.js with Fast Refresh)
+  # 3. Development Frontend Web (Next.js, fast refresh)
   rjpos-dev-web:
     build:
       context: .
@@ -74,7 +75,7 @@ services:
       - .:/app
       - rjpos_dev_node_modules:/app/node_modules
       - /app/apps/web/.next
-    command: sh -c "if [ ! -f /app/node_modules/.bin/next ]; then npm install; fi && npm --workspace apps/web run dev"
+    command: sh -c "if [ ! -f node_modules/.bin/next ]; then npm install; fi && npm --workspace apps/web run dev"
     networks:
       - rjpos-dev-net
     depends_on:
