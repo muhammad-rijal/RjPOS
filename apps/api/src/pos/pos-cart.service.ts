@@ -2023,9 +2023,13 @@ export class PosCartService {
       throw new NotFoundException('Register not found');
     }
 
+    // Samakan dengan POS (getCurrentCashierSession): ambil sesi OPEN terbaru. Tanpa orderBy,
+    // register yang (karena data lama) punya >1 sesi OPEN bisa membaca sesi kosong dan
+    // polling layar pelanggan menimpa isi keranjang menjadi "Welcome".
     const session = await this.db.posSession.findFirst({
       where: { registerId, organizationId, status: 'OPEN' },
       include: { cashier: { select: { displayName: true } } },
+      orderBy: { openedAt: 'desc' },
     });
 
     const storeInfo = {
@@ -2056,9 +2060,11 @@ export class PosCartService {
     const activeCart = await this.db.posCart.findFirst({
       where: { posSessionId: session.id, status: 'ACTIVE' },
       include: {
-        lines: { include: { product: { include: { baseUom: true } }, uom: true } },
+        lines: { include: { product: { include: { baseUom: true } }, uom: true }, orderBy: { createdAt: 'asc' } },
         customer: { include: { memberLevel: true } },
       },
+      // Keranjang yang terakhir diubah kasir (sama seperti getOrCreateActiveCart).
+      orderBy: { updatedAt: 'desc' },
     });
 
     // Check recent completed order for ratings

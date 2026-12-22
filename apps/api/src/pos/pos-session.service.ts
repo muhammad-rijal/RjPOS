@@ -94,67 +94,74 @@ export class PosSessionService {
       }
     }
 
-    // 2. Check if cashier already has an OPEN session
-    const existingCashierSession = await this.db.posSession.findFirst({
-      where: {
-        organizationId,
-        cashierUserId,
-        status: 'OPEN',
-      },
-      include: { register: true, outlet: true },
-    });
-    if (existingCashierSession) {
-      throw new BadRequestException(
-        `Kasir sudah memiliki sesi aktif (${existingCashierSession.sessionNumber}) pada register "${existingCashierSession.register?.name || '-'}" di outlet ${existingCashierSession.outlet?.name || '-'}. Satu kasir hanya dapat membuka satu sesi aktif.`,
-      );
-    }
+    // 2–4 dijalankan dalam satu transaksi berkunci (advisory lock per organisasi) agar
+    // klik ganda / request bersamaan tidak lolos cek dan membuat >1 sesi OPEN pada
+    // kasir atau register yang sama (juga mencegah bentrok nomor sesi).
+    const session = await this.db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`pos_session_open:${organizationId}`}))`;
 
-    // 2b. Check if the register is already in use by another cashier in an OPEN session
-    const existingRegisterSession = await this.db.posSession.findFirst({
-      where: {
-        organizationId,
-        registerId: dto.registerId,
-        status: 'OPEN',
-      },
-      include: { register: true, cashier: true },
-    });
-    if (existingRegisterSession) {
-      const occupiedBy = existingRegisterSession.cashier?.displayName || existingRegisterSession.cashier?.email || 'Kasir lain';
-      const registerName = existingRegisterSession.register?.name || 'Register';
-      throw new BadRequestException(
-        `Register "${registerName}" sedang digunakan oleh kasir ${occupiedBy} (Sesi: ${existingRegisterSession.sessionNumber}). Satu register tidak dapat digunakan bersamaan oleh kasir lain.`,
-      );
-    }
+      // 2. Check if cashier already has an OPEN session
+      const existingCashierSession = await tx.posSession.findFirst({
+        where: {
+          organizationId,
+          cashierUserId,
+          status: 'OPEN',
+        },
+        include: { register: true, outlet: true },
+      });
+      if (existingCashierSession) {
+        throw new BadRequestException(
+          `Kasir sudah memiliki sesi aktif (${existingCashierSession.sessionNumber}) pada register "${existingCashierSession.register?.name || '-'}" di outlet ${existingCashierSession.outlet?.name || '-'}. Satu kasir hanya dapat membuka satu sesi aktif.`,
+        );
+      }
 
-    // 3. Generate session number: SES-YYYYMMDD-XXXX using outlet's timezone
-    const { startOfDay, dateStr } = getStartAndEndOfDayInTimezone(new Date(), outlet.timezone || DEFAULT_OUTLET_TIMEZONE);
-    const sessionCount = await this.db.posSession.count({
-      where: {
-        organizationId,
-        createdAt: { gte: startOfDay },
-      },
-    });
-    const sessionNumber = `SES-${dateStr}-${(sessionCount + 1).toString().padStart(4, '0')}`;
+      // 2b. Check if the register is already in use by another cashier in an OPEN session
+      const existingRegisterSession = await tx.posSession.findFirst({
+        where: {
+          organizationId,
+          registerId: dto.registerId,
+          status: 'OPEN',
+        },
+        include: { register: true, cashier: true },
+      });
+      if (existingRegisterSession) {
+        const occupiedBy = existingRegisterSession.cashier?.displayName || existingRegisterSession.cashier?.email || 'Kasir lain';
+        const registerName = existingRegisterSession.register?.name || 'Register';
+        throw new BadRequestException(
+          `Register "${registerName}" sedang digunakan oleh kasir ${occupiedBy} (Sesi: ${existingRegisterSession.sessionNumber}). Satu register tidak dapat digunakan bersamaan oleh kasir lain.`,
+        );
+      }
 
-    // 4. Create POS Session
-    const session = await this.db.posSession.create({
-      data: {
-        organizationId,
-        outletId: dto.outletId,
-        warehouseId: dto.warehouseId,
-        registerId: dto.registerId,
-        cashierUserId,
-        sessionNumber,
-        status: 'OPEN',
-        openingCashFloat: dto.openingCashFloat ?? dto.openingBalance ?? 0,
-        openedAt: new Date(),
-      },
-      include: {
-        outlet: { select: { id: true, name: true, code: true } },
-        warehouse: { select: { id: true, name: true, code: true } },
-        register: { select: { id: true, name: true, code: true } },
-        cashier: { select: { id: true, displayName: true, email: true } },
-      },
+      // 3. Generate session number: SES-YYYYMMDD-XXXX using outlet's timezone
+      const { startOfDay, dateStr } = getStartAndEndOfDayInTimezone(new Date(), outlet.timezone || DEFAULT_OUTLET_TIMEZONE);
+      const sessionCount = await tx.posSession.count({
+        where: {
+          organizationId,
+          createdAt: { gte: startOfDay },
+        },
+      });
+      const sessionNumber = `SES-${dateStr}-${(sessionCount + 1).toString().padStart(4, '0')}`;
+
+      // 4. Create POS Session
+      return tx.posSession.create({
+        data: {
+          organizationId,
+          outletId: dto.outletId,
+          warehouseId: dto.warehouseId,
+          registerId: dto.registerId,
+          cashierUserId,
+          sessionNumber,
+          status: 'OPEN',
+          openingCashFloat: dto.openingCashFloat ?? dto.openingBalance ?? 0,
+          openedAt: new Date(),
+        },
+        include: {
+          outlet: { select: { id: true, name: true, code: true } },
+          warehouse: { select: { id: true, name: true, code: true } },
+          register: { select: { id: true, name: true, code: true } },
+          cashier: { select: { id: true, displayName: true, email: true } },
+        },
+      });
     });
 
     await this.audit.record({
@@ -164,7 +171,7 @@ export class PosSessionService {
       entityType: 'PosSession',
       entityId: session.id,
       metadata: {
-        sessionNumber,
+        sessionNumber: session.sessionNumber,
         openingCashFloat: dto.openingCashFloat,
         registerId: dto.registerId,
         warehouseId: dto.warehouseId,

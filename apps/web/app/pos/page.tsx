@@ -157,6 +157,15 @@ interface AppliedPromo {
   discountAmount: number;
   type: string;
   isVoucher?: boolean;
+  voucherCode?: string | null;
+}
+
+/** Potongan level transaksi (promo otomatis maupun voucher) dari evaluasi promo backend. */
+interface AppliedHeaderDiscount {
+  promotionId: string;
+  promotionCode: string;
+  promotionName: string;
+  discountAmount: number;
 }
 
 interface PosCart {
@@ -197,6 +206,7 @@ interface PosCart {
   manualDiscount?: number;
   manualDiscountReason?: string;
   appliedPromotions?: AppliedPromo[];
+  headerDiscounts?: AppliedHeaderDiscount[];
   subtotal: number;
   discountTotal: number;
   packagingFeeTotal?: number;
@@ -438,6 +448,26 @@ export default function PosPage() {
   const [cashAdjustAmount, setCashAdjustAmount] = useState('');
   const [cashAdjustReason, setCashAdjustReason] = useState('');
   const [cashAdjustPin, setCashAdjustPin] = useState('');
+  // Ringkasan total di panel keranjang: ringkas (hanya Grand Total) atau rinci. Preferensi kasir diingat di browser.
+  const [summaryExpanded, setSummaryExpanded] = useState(false);
+  useEffect(() => {
+    try {
+      setSummaryExpanded(localStorage.getItem('rjpos_pos_summary_expanded') === '1');
+    } catch {
+      /* localStorage tidak tersedia */
+    }
+  }, []);
+  const toggleSummaryExpanded = () => {
+    setSummaryExpanded((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('rjpos_pos_summary_expanded', next ? '1' : '0');
+      } catch {
+        /* abaikan */
+      }
+      return next;
+    });
+  };
 
   // X-Report Real-time Modal State
   const [xReportModalOpen, setXReportModalOpen] = useState(false);
@@ -3408,16 +3438,12 @@ export default function PosPage() {
                 <div
                   style={{
                     marginTop: '8px',
-                    padding: '8px 10px',
-                    borderRadius: '8px',
-                    background: hasTable ? 'var(--color-success-bg)' : 'var(--color-warning-bg)',
-                    border: hasTable ? '1px solid rgba(16, 185, 129, 0.28)' : '1px dashed rgba(245, 158, 11, 0.45)',
                     display: 'flex',
-                    flexDirection: 'column',
+                    alignItems: 'center',
                     gap: '6px',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', justifyContent: 'space-between' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: 1, minWidth: 0 }}>
                     <button
                       type="button"
                       onClick={() => loadRestaurantTablesForPos(true)}
@@ -3426,12 +3452,13 @@ export default function PosPage() {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        padding: '6px 10px',
+                        height: '32px',
+                        padding: '0 10px',
                         borderRadius: '6px',
                         fontSize: '12px',
                         fontWeight: 700,
-                        background: hasTable ? 'var(--bg-surface)' : 'var(--color-warning-bg)',
-                        border: hasTable ? '1px solid rgba(16, 185, 129, 0.4)' : '1px solid rgba(245, 158, 11, 0.3)',
+                        background: hasTable ? 'var(--color-success-bg)' : 'var(--color-warning-bg)',
+                        border: hasTable ? '1px solid rgba(16, 185, 129, 0.4)' : '1px dashed rgba(245, 158, 11, 0.55)',
                         color: hasTable ? 'var(--color-success-text)' : 'var(--color-warning-text)',
                         cursor: 'pointer',
                         minWidth: 0,
@@ -3439,13 +3466,13 @@ export default function PosPage() {
                       title={hasTable ? (locale === 'id' ? 'Ganti Meja' : 'Change Table') : (locale === 'id' ? 'Pilih Meja Restoran' : 'Select Restaurant Table')}
                     >
                       <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                        <span>{hasTable ? displayTableName : (locale === 'id' ? 'Pilih Meja... (Wajib)' : 'Select Table... (Req)')}</span>
+                        <span>{hasTable ? displayTableName : (locale === 'id' ? 'Pilih Meja (Wajib)' : 'Select Table (Req)')}</span>
                         {cart?.table?.sectionName && (
                           <span style={{ fontSize: '10px', opacity: 0.75, fontWeight: 500 }}>({cart.table.sectionName})</span>
                         )}
                       </span>
                       <span style={{ fontSize: '10.5px', opacity: 0.85, marginLeft: '6px', flexShrink: 0, fontWeight: 700 }}>
-                        {hasTable ? (locale === 'id' ? 'Ganti ▾' : 'Change ▾') : (locale === 'id' ? 'Pilih ▾' : 'Select ▾')}
+                        ▾
                       </span>
                     </button>
 
@@ -3457,40 +3484,41 @@ export default function PosPage() {
                           handleDetachTable();
                         }}
                         title={locale === 'id' ? 'Lepas meja dari keranjang ini' : 'Detach table from cart'}
+                        aria-label={locale === 'id' ? 'Lepas meja' : 'Release table'}
                         style={{
-                          padding: '6px 9px',
+                          height: '32px',
+                          width: '32px',
                           borderRadius: '6px',
-                          fontSize: '11px',
+                          fontSize: '12px',
                           fontWeight: 700,
                           color: 'var(--color-danger)',
                           background: 'var(--color-danger-bg)',
                           border: '1px solid rgba(239, 68, 68, 0.3)',
                           cursor: 'pointer',
-                          whiteSpace: 'nowrap',
                           flexShrink: 0,
                         }}
                       >
-                        ✕ {locale === 'id' ? 'Lepas' : 'Release'}
+                        ✕
                       </button>
                     )}
                   </div>
 
                   {/* Pax Counter row */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11.5px', color: 'var(--text-muted)', padding: '0 2px' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span>{locale === 'id' ? 'Jumlah Tamu:' : 'Guests:'}</span>
-                    </span>
+                  <div style={{ display: 'flex', alignItems: 'center', fontSize: '11.5px', color: 'var(--text-muted)', flexShrink: 0 }}>
                     <div
+                      title={locale === 'id' ? 'Jumlah tamu (pax)' : 'Number of guests (pax)'}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: '6px',
-                        padding: '2px 8px',
+                        gap: '4px',
+                        height: '32px',
+                        padding: '0 6px',
                         borderRadius: '6px',
                         background: 'var(--bg-surface)',
                         border: '1px solid var(--border-subtle)',
                       }}
                     >
+                      <span style={{ fontSize: '12px' }} aria-hidden>👥</span>
                       <button
                         type="button"
                         onClick={() =>
@@ -3971,49 +3999,52 @@ export default function PosPage() {
               </div>
             )}
 
-            {/* Promo Selector Button */}
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              style={{
-                width: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                padding: '8px 12px',
-                borderRadius: 'var(--radius-md)',
-                border: '1px dashed var(--brand-ocean)',
-                background: 'var(--color-info-bg)',
-                color: 'var(--brand-ocean)',
-                fontWeight: 700,
-                fontSize: '12px',
-                cursor: 'pointer',
-              }}
-              onClick={() => {
-                loadPromotions();
-                setPromoModalOpen(true);
-              }}
-            >
-              {locale === 'id' ? 'Pilih Promo Aktif / Diskon Manual' : 'Apply Promo / Manual Discount'}
-            </button>
-
-            {/* Voucher Input Row with Clean Action */}
+            {/* Promo & Voucher: satu baris ringkas */}
             <div className="promo-input-row" style={{ display: 'flex', gap: '6px' }}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                style={{
+                  height: '34px',
+                  padding: '0 10px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px dashed var(--brand-ocean)',
+                  background: 'var(--color-info-bg)',
+                  color: 'var(--brand-ocean)',
+                  fontWeight: 700,
+                  fontSize: '12px',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
+                  cursor: 'pointer',
+                }}
+                title={locale === 'id' ? 'Pilih Promo Aktif / Diskon Manual' : 'Apply Promo / Manual Discount'}
+                onClick={() => {
+                  loadPromotions();
+                  setPromoModalOpen(true);
+                }}
+              >
+                🏷 {locale === 'id' ? 'Promo / Diskon' : 'Promo / Discount'}
+              </button>
               <input
                 type="text"
-                placeholder={locale === 'id' ? 'Kode Voucher Diskon...' : 'Voucher Code...'}
+                placeholder={locale === 'id' ? 'Kode voucher' : 'Voucher code'}
                 value={voucherInput}
                 onChange={(e) => setVoucherInput(e.target.value.toUpperCase())}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !cart?.voucherCode && voucherInput.trim() && !applyingVoucher) {
+                    e.preventDefault();
+                    handleApplyVoucher();
+                  }
+                }}
                 disabled={Boolean(cart?.voucherCode)}
                 className="form-control"
-                style={{ height: '34px', fontSize: '12px', flex: 1, padding: '4px 8px' }}
+                style={{ height: '34px', fontSize: '12px', flex: 1, minWidth: 0, padding: '4px 8px' }}
               />
               {cart?.voucherCode ? (
                 <button
                   type="button"
                   className="btn btn-danger btn-sm"
-                  style={{ height: '34px', padding: '0 12px', fontSize: '12px' }}
+                  style={{ height: '34px', padding: '0 10px', fontSize: '12px', flexShrink: 0 }}
                   onClick={handleRemoveVoucher}
                 >
                   {locale === 'id' ? 'Hapus' : 'Remove'}
@@ -4022,11 +4053,11 @@ export default function PosPage() {
                 <button
                   type="button"
                   className="btn btn-primary btn-sm"
-                  style={{ height: '34px', padding: '0 14px', fontSize: '12px', fontWeight: 700 }}
+                  style={{ height: '34px', padding: '0 12px', fontSize: '12px', fontWeight: 700, flexShrink: 0 }}
                   onClick={() => handleApplyVoucher()}
                   disabled={applyingVoucher || !voucherInput.trim()}
                 >
-                  {applyingVoucher ? '...' : (locale === 'id' ? '+ Terapkan' : '+ Apply')}
+                  {applyingVoucher ? '...' : (locale === 'id' ? 'Terapkan' : 'Apply')}
                 </button>
               )}
             </div>
@@ -4056,76 +4087,151 @@ export default function PosPage() {
             )}
           </div>
 
-          {/* Cart Financial Summary */}
-          <div className="pos-cart-summary">
-            <div className="summary-row">
-              <span style={{ color: 'var(--text-muted)' }}>Subtotal Kotor</span>
-              <span style={{ fontWeight: 600 }}>{formatCurrency(cart?.summary?.subtotalGross || cart?.subtotal || 0)}</span>
-            </div>
-
-            {Boolean((cart?.summary?.lineDiscountTotal ?? 0) > 0) && (
-              <div className="summary-row text-success">
-                <span>{locale === 'id' ? 'Diskon Item' : 'Item Discount'}</span>
-                <span style={{ fontWeight: 700 }}>-{formatCurrency(cart?.summary?.lineDiscountTotal ?? 0)}</span>
-              </div>
-            )}
-
-            {Boolean(((cart?.summary?.voucherDiscountTotal ?? 0) > 0) || cart?.voucherCode) && (
-              <div className="summary-row" style={{ color: 'var(--brand-ocean)' }}>
-                <span>Voucher ({cart?.voucherCode || 'Voucher'})</span>
-                <span style={{ fontWeight: 700 }}>-{formatCurrency(cart?.summary?.voucherDiscountTotal || cart?.voucherDiscount || 0)}</span>
-              </div>
-            )}
-
-            {Boolean((cart?.summary?.manualDiscount ?? 0) > 0) && (
-              <div className="summary-row" style={{ color: 'var(--color-warning)' }}>
-                <span>{locale === 'id' ? 'Diskon Manual Kasir' : 'Cashier Manual Discount'}</span>
-                <span style={{ fontWeight: 700 }}>-{formatCurrency(cart?.summary?.manualDiscount ?? 0)}</span>
-              </div>
-            )}
-
-            {Boolean((cart?.summary?.loyaltyDiscount ?? 0) > 0) && (
-              <div className="summary-row" style={{ color: 'var(--color-warning)' }}>
-                <span>{locale === 'id' ? 'Diskon Poin Loyalitas' : 'Loyalty Points Discount'}</span>
-                <span style={{ fontWeight: 700 }}>-{formatCurrency(cart?.summary?.loyaltyDiscount ?? 0)}</span>
-              </div>
-            )}
-
-            {Boolean((cart?.discountTotal ?? 0) > 0) && (
-              <div className="summary-row" style={{ background: 'var(--color-primary-subtle)', padding: '4px 8px', borderRadius: 'var(--radius-sm)', color: 'var(--color-success)', fontWeight: 700, margin: '4px 0' }}>
-                <span>{locale === 'id' ? "✓ Total Semua Potongan" : "✓ Total All Deductions"}</span>
-                <span>-{formatCurrency(cart?.discountTotal || 0)}</span>
-              </div>
-            )}
-
-            {isRestaurantOutlet && Boolean((cart?.packagingFeeTotal ?? 0) > 0) && (
-              <div className="summary-row" style={{ color: 'var(--brand-ocean)' }}>
-                <span>{locale === 'id' ? "Biaya Kemasan (Takeaway)" : "Packaging Fee (Takeaway)"}</span>
-                <span style={{ fontWeight: 700 }}>+{formatCurrency(cart?.packagingFeeTotal || 0)}</span>
-              </div>
-            )}
-
-            {isRestaurantOutlet && Boolean((cart?.serviceChargeAmount ?? 0) > 0) && (
-              <div className="summary-row" style={{ color: '#a855f7' }}>
-                <span>Service Charge ({cart?.serviceChargeRate || 0}%)</span>
-                <span style={{ fontWeight: 700 }}>+{formatCurrency(cart?.serviceChargeAmount || 0)}</span>
-              </div>
-            )}
-
-            {Boolean((cart?.taxTotal ?? 0) > 0) && (
+          {/* Cart Financial Summary: ringkas bawaan (Grand Total), rincian bisa dibuka */}
+          {(() => {
+            const deductionKinds = [
+              cart?.summary?.lineDiscountTotal,
+              cart?.summary?.voucherDiscountTotal || cart?.voucherDiscount,
+              cart?.summary?.manualDiscount,
+              cart?.summary?.loyaltyDiscount,
+            ].filter((v) => Number(v || 0) > 0).length;
+            const totalDeduction = Number(cart?.discountTotal || 0);
+            return (
+              <div className="pos-cart-summary">
+                {summaryExpanded && (
+                  <>
               <div className="summary-row">
-                <span>{locale === 'id' ? "Pajak (PPN)" : "Tax (VAT)"}</span>
-                <span>{formatCurrency(cart?.taxTotal || 0)}</span>
+                <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? 'Subtotal Kotor' : 'Gross Subtotal'}</span>
+                <span style={{ fontWeight: 600 }}>{formatCurrency(cart?.summary?.subtotalGross || cart?.subtotal || 0)}</span>
               </div>
-            )}
 
-            <div className="summary-row-grand-total">
-              <span>Grand Total</span>
-              <span className="grand-total-amount">
-                {formatCurrency(cart?.grandTotal || 0)}
-              </span>
-            </div>
-          </div>
+              {Boolean((cart?.summary?.lineDiscountTotal ?? 0) > 0) && (
+                <div className="summary-row text-success">
+                  <span>{locale === 'id' ? 'Diskon Item' : 'Item Discount'}</span>
+                  <span style={{ fontWeight: 700 }}>-{formatCurrency(cart?.summary?.lineDiscountTotal ?? 0)}</span>
+                </div>
+              )}
+
+              {/* Potongan level transaksi: summary.voucherDiscountTotal mencakup promo otomatis & voucher,
+                  jadi tampilkan per promo dengan label yang benar (bukan selalu "Voucher"). */}
+              {(() => {
+                const headerTotal = Number(cart?.summary?.voucherDiscountTotal || cart?.voucherDiscount || 0);
+                if (!(headerTotal > 0) && !cart?.voucherCode) return null;
+                const headers = (cart?.headerDiscounts || []).filter((h) => Number(h.discountAmount) > 0);
+                const isVoucherPromo = (h: AppliedHeaderDiscount) =>
+                  Boolean(cart?.appliedPromotions?.find((p) => p.id === h.promotionId)?.isVoucher);
+                if (headers.length === 0) {
+                  return (
+                    <div className="summary-row" style={{ color: 'var(--brand-ocean)' }}>
+                      <span>
+                        {cart?.voucherCode
+                          ? `Voucher (${cart.voucherCode})`
+                          : (locale === 'id' ? 'Diskon Promo Transaksi' : 'Transaction Promo Discount')}
+                      </span>
+                      <span style={{ fontWeight: 700 }}>-{formatCurrency(headerTotal)}</span>
+                    </div>
+                  );
+                }
+                return headers.map((h) => {
+                  const voucher = isVoucherPromo(h);
+                  return (
+                    <div
+                      key={h.promotionId}
+                      className="summary-row"
+                      style={{ color: voucher ? 'var(--brand-ocean)' : 'var(--color-success)', gap: '8px' }}
+                    >
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }} title={h.promotionName}>
+                        {voucher
+                          ? `Voucher (${cart?.voucherCode || h.promotionCode})`
+                          : `Promo: ${h.promotionName}`}
+                      </span>
+                      <span style={{ fontWeight: 700, flexShrink: 0 }}>-{formatCurrency(Number(h.discountAmount) || 0)}</span>
+                    </div>
+                  );
+                });
+              })()}
+
+              {Boolean((cart?.summary?.manualDiscount ?? 0) > 0) && (
+                <div className="summary-row" style={{ color: 'var(--color-warning)' }}>
+                  <span>{locale === 'id' ? 'Diskon Manual Kasir' : 'Cashier Manual Discount'}</span>
+                  <span style={{ fontWeight: 700 }}>-{formatCurrency(cart?.summary?.manualDiscount ?? 0)}</span>
+                </div>
+              )}
+
+              {Boolean((cart?.summary?.loyaltyDiscount ?? 0) > 0) && (
+                <div className="summary-row" style={{ color: 'var(--color-warning)' }}>
+                  <span>{locale === 'id' ? 'Diskon Poin Loyalitas' : 'Loyalty Points Discount'}</span>
+                  <span style={{ fontWeight: 700 }}>-{formatCurrency(cart?.summary?.loyaltyDiscount ?? 0)}</span>
+                </div>
+              )}
+
+              {Boolean((cart?.discountTotal ?? 0) > 0) && deductionKinds > 1 && (
+                <div className="summary-row" style={{ background: 'var(--color-primary-subtle)', padding: '4px 8px', borderRadius: 'var(--radius-sm)', color: 'var(--color-success)', fontWeight: 700, margin: '4px 0' }}>
+                  <span>{locale === 'id' ? "✓ Total Semua Potongan" : "✓ Total All Deductions"}</span>
+                  <span>-{formatCurrency(cart?.discountTotal || 0)}</span>
+                </div>
+              )}
+
+              {isRestaurantOutlet && Boolean((cart?.packagingFeeTotal ?? 0) > 0) && (
+                <div className="summary-row" style={{ color: 'var(--brand-ocean)' }}>
+                  <span>{locale === 'id' ? "Biaya Kemasan (Takeaway)" : "Packaging Fee (Takeaway)"}</span>
+                  <span style={{ fontWeight: 700 }}>+{formatCurrency(cart?.packagingFeeTotal || 0)}</span>
+                </div>
+              )}
+
+              {isRestaurantOutlet && Boolean((cart?.serviceChargeAmount ?? 0) > 0) && (
+                <div className="summary-row" style={{ color: '#a855f7' }}>
+                  <span>Service Charge ({cart?.serviceChargeRate || 0}%)</span>
+                  <span style={{ fontWeight: 700 }}>+{formatCurrency(cart?.serviceChargeAmount || 0)}</span>
+                </div>
+              )}
+
+              {Boolean((cart?.taxTotal ?? 0) > 0) && (
+                <div className="summary-row">
+                  <span>{locale === 'id' ? "Pajak (PPN)" : "Tax (VAT)"}</span>
+                  <span>{formatCurrency(cart?.taxTotal || 0)}</span>
+                </div>
+              )}
+                  </>
+                )}
+
+                <div className="summary-row-grand-total" style={{ alignItems: 'center', gap: '8px', ...(summaryExpanded ? {} : { borderTop: 'none', marginTop: 0, paddingTop: 0 }) }}>
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                    <span style={{ whiteSpace: 'nowrap' }}>Grand Total</span>
+                    <button
+                      type="button"
+                      onClick={toggleSummaryExpanded}
+                      aria-expanded={summaryExpanded}
+                      title={summaryExpanded ? (locale === 'id' ? 'Sembunyikan rincian' : 'Hide breakdown') : (locale === 'id' ? 'Tampilkan rincian subtotal, potongan, biaya & pajak' : 'Show subtotal, deductions, charges & tax')}
+                      style={{
+                        border: '1px solid var(--border-subtle)',
+                        background: 'var(--bg-subtle)',
+                        color: 'var(--text-muted)',
+                        borderRadius: '99px',
+                        padding: '1px 8px',
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {locale === 'id' ? 'Rincian' : 'Details'} {summaryExpanded ? '▴' : '▾'}
+                    </button>
+                  </span>
+                    {!summaryExpanded && totalDeduction > 0 && (
+                      <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-success)', whiteSpace: 'nowrap' }}>
+                        {locale === 'id' ? 'Hemat' : 'Saved'} {formatCurrency(totalDeduction)}
+                      </span>
+                    )}
+                  </span>
+                  <span className="grand-total-amount" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
+                    {formatCurrency(cart?.grandTotal || 0)}
+                  </span>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Restaurant Kitchen Routing & Guest Check Bar (Compact & Sleek) */}
           {isRestaurantOutlet && (

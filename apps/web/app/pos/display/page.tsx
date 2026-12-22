@@ -1091,7 +1091,8 @@ function CustomerDisplayContent() {
 
                     {Boolean((displayState.voucherDiscountTotal ?? 0) > 0) && (
                       <div className="calc-row" style={{ color: 'var(--brand-ocean)' }}>
-                        <span>{locale === 'id' ? 'Potongan Voucher:' : 'Voucher Discount:'}</span>
+                        {/* voucherDiscountTotal = semua potongan level transaksi (promo otomatis + voucher) */}
+                        <span>{locale === 'id' ? 'Diskon Promo / Voucher:' : 'Promo / Voucher Discount:'}</span>
                         <span style={{ fontWeight: 700 }}>-{formatCurrency(displayState.voucherDiscountTotal || 0)}</span>
                       </div>
                     )}
