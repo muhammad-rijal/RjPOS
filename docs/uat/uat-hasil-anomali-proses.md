@@ -355,6 +355,6 @@ Pengaturan Approval menampilkan kedua kartu baru di ID/EN tanpa error JavaScript
 
 ¹ Saat uji dijalankan, tanggal UTC dan WITA sama, jadi E-21 belum membuktikan kasus pergantian hari (UTC 16:00–24:00). Nomor MO dan kode lot hanya dicek lewat typecheck, belum lewat produksi nyata.
 
-² GRN, PRET, PINV, transfer, retur antarcabang, dan batch hanya dicek lewat typecheck dan memakai helper yang sama; alurnya tidak diuji ulang lewat API karena menggerakkan stok.
+² Uji ulang tahap C (pengadaan & inventori) setelah L-5: **47/47 lulus**. Nomor yang terbentuk sesuai bulan WITA: PO-202612-0020…0023, GRN-202612-0018/0019, PINV-202612-0008, PRET-202612-0015/0016, REQ-202612-0004, TRF-OUT/IN-202612-0011…0014. Data uji dibersihkan lewat dokumen resmi (retur sisa GRN, batal PO & permintaan); stok kembali ke 47/150/0 dan ledger 0 selisih. Uji tambahan tahap G (**11/11 lulus**) menjalankan alur penuh retur antarcabang RETAIL→DC (buat → validasi keluar toko → validasi terima DC; RET-OUT-202612-0015 / RET-IN-202612-0016) dan batch pengiriman DC→RETAIL (transfer manual TRF-OUT-202612-0017 → BATCH-202612-0001 → isi → berangkat → selesai → diterima RETAIL). Kedua alur saling menetralkan, sehingga stok kembali ke 47/150 dan ledger 0 selisih.
 
 Void SO TOP tetap mengikuti kebijakan "Void Transaksi & Retur Kasir" (keputusan).
