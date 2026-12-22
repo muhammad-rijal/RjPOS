@@ -348,13 +348,36 @@ Uji otorisasi end-to-end di staging (`localhost:8080` / API `:3002`), dijalankan
 | L-1 | Izin `pos.void` / `pos.return` belum dipakai | `SalesService.voidSale` / `processReturn` menerima izin pelaku. Pemegang `pos.void` / `pos.return` mengikuti kebijakan seperti sebelumnya. Pengguna tanpa izin itu (di seed: kasir tidak punya `pos.void`) tetap bisa void/retur, tetapi **selalu wajib PIN** approver meskipun kebijakan nonaktif. Endpoint tetap `pos.checkout`, jadi alur kasir retail tidak putus. Teks kartu Void/Retur Kasir menjelaskan aturan ini (ID/EN). | E-02 – E-08 |
 | L-2 | Kas masuk/keluar sesi tanpa kebijakan approval | Aturan baru `posAuth.cashAdjust` (bawaan **tidak wajib**, perilaku lama tetap). Bila wajib: pelaku dengan role approver di outlet sesi boleh langsung; selain itu wajib PIN approver outlet sesi. Approver dicatat di audit (`approvedById`). Kartu "5. Kas Masuk / Kas Keluar Sesi" ditambahkan di Pengaturan Approval; kolom "PIN Supervisor (jika diwajibkan kebijakan)" ditambahkan di dialog kas Terminal POS & Sesi Kasir. | E-09 – E-15 |
 | L-3 | Nota kredit tanpa kartu kebijakan | Aturan baru `creditNote` (bawaan wajib; role ADMIN, ADMIN_HEAD, ADMIN_OUTLET, SUPERVISOR, plus OWNER/SUPER_ADMIN). Buat & setujui nota kredit memakai role dari kebijakan outlet nota kredit. Bila nonaktif, pemegang `finance.manage` menyetujui tanpa PIN. Kartu "Nota Kredit Pelanggan" ditambahkan (ID/EN). Kode peran fiktif MANAGER/STORE_MANAGER dibuang dari daftar cadangan. | E-16 – E-20 |
-| L-4 | Penomoran BoM/produksi & opname memakai tanggal UTC | Nomor MO, kode lot hasil produksi, dan nomor opname (buat & impor) memakai tanggal zona waktu outlet (bawaan Asia/Makassar). | E-21 (nomor opname = tanggal WITA)¹ |
+| L-4 | Penomoran BoM/produksi & opname memakai tanggal UTC | Nomor MO, kode lot hasil produksi, dan nomor opname (buat & impor) memakai tanggal zona waktu outlet (bawaan Asia/Makassar). | E-21 (nomor opname = tanggal WITA)¹; MO & lot: tahap H³ |
 | L-5 | Nomor dokumen bulanan memakai bulan jam server (UTC) | Helper baru `resolveDocumentTimezone` + `yearMonthInTimezone` (`common/timezone.util.ts`) dipakai untuk nomor PO, GRN, PRET, PINV (`procurement.service`) serta REQ, TRF-OUT/IN (kirim permintaan & transfer manual), RET-OUT/IN, dan BATCH (`logistics.service`). Bulan dihitung menurut zona waktu outlet dokumen (langsung atau via gudang), dengan fallback Asia/Makassar. | Uji helper di batas bulan: 31-12-2026 15:59 UTC → 202612; 16:00 UTC (= 1-1-2027 00:00 WITA) → 202701. Uji API: nomor PO & REQ = bulan WITA (2/2)² |
 
 Pengaturan Approval menampilkan kedua kartu baru di ID/EN tanpa error JavaScript (E-22 – E-24). Typecheck API & web bersih. Setelah uji: kebijakan RETAIL kembali ke kebijakan umum, data uji dibersihkan, stok kembali ke angka awal, ledger 0 selisih, dan user `uat3.*` dinonaktifkan kembali.
 
 ¹ Saat uji dijalankan, tanggal UTC dan WITA sama, jadi E-21 belum membuktikan kasus pergantian hari (UTC 16:00–24:00). Nomor MO dan kode lot hanya dicek lewat typecheck, belum lewat produksi nyata.
 
+³ Uji tahap H, produksi dengan BoM `BOM_ROSE_CREAM` di DC:
+- MO-20261222-9153 dan MO-20261222-7639 terbentuk dengan tanggal WITA. Lot hasil LOT-MFG-MENU-ROSE-50-20261222-115/-637 terbentuk dengan kedaluwarsa 2027-01-21.
+- Uji helper di batas hari: 22-12 15:59 UTC → 20261222; 16:00 UTC → 20261223; 31-12 16:30 UTC → 20270101.
+- Stok bahan dan hasil dikembalikan dengan penyesuaian ber-PIN (`KOREKSI-UAT3`); ledger 0 selisih.
+- Untuk uji ini, masa simpan produk diisi 30 hari sementara, lalu dikembalikan ke 0.
+
+Temuan data:
+- ✅ Produk "Signature Rose Glow Cream 50g" sebelumnya memakai tanggal kedaluwarsa dengan masa simpan 0, sehingga MO dari BoM-nya selalu ditolak. Masa simpannya sudah diisi 365 hari lewat API (tercatat di audit), mengikuti lot lamanya yang sekitar 12 bulan. Uji R 5/5: MO draf kini bisa dibuat tanpa mengubah data sementara, dan mengosongkan masa simpan tetap ditolak.
+- ✅ Tiga produk lain di staging juga memakai tanggal kedaluwarsa dengan masa simpan 0 (data dari sebelum ANM-22). Masa simpannya sudah diisi lewat API mengikuti masa berlaku lot lamanya: RAW-ALOE-GR (Basis Gel Aloe Vera Murni) 270 hari, RAW-ROSE-ML (Ekstrak Bunga Mawar Organik) 210 hari, SKU-SERUM-01 (Brightening Serum Vitamin C 30ml) 365 hari. Kini tidak ada lagi produk ber-kedaluwarsa tanpa masa simpan di staging.
+- Input baru sudah terkunci oleh validasi ANM-22 di API (buat & ubah produk) dan di form produk. Impor produk tidak bisa membuat produk ber-kedaluwarsa. Produk lama yang tidak valid tidak bisa disimpan ulang dari form sebelum masa simpannya diisi.
+- Pembuatan MO langsung dieksekusi (produksi + lot) kecuali `executeImmediately: false`.
+
 ² Uji ulang tahap C (pengadaan & inventori) setelah L-5: **47/47 lulus**. Nomor yang terbentuk sesuai bulan WITA: PO-202612-0020…0023, GRN-202612-0018/0019, PINV-202612-0008, PRET-202612-0015/0016, REQ-202612-0004, TRF-OUT/IN-202612-0011…0014. Data uji dibersihkan lewat dokumen resmi (retur sisa GRN, batal PO & permintaan); stok kembali ke 47/150/0 dan ledger 0 selisih. Uji tambahan tahap G (**11/11 lulus**) menjalankan alur penuh retur antarcabang RETAIL→DC (buat → validasi keluar toko → validasi terima DC; RET-OUT-202612-0015 / RET-IN-202612-0016) dan batch pengiriman DC→RETAIL (transfer manual TRF-OUT-202612-0017 → BATCH-202612-0001 → isi → berangkat → selesai → diterima RETAIL). Kedua alur saling menetralkan, sehingga stok kembali ke 47/150 dan ledger 0 selisih.
 
 Void SO TOP tetap mengikuti kebijakan "Void Transaksi & Retur Kasir" (keputusan).
+
+**Regresi akhir (22 Desember 2026), setelah tindak lanjut L-1 – L-5:**
+
+| Tahap | Hasil | Catatan |
+|---|---|---|
+| A — POS | 37/37 lulus | A-17 disesuaikan dengan perilaku baru L-1: kasir tanpa `pos.void` yang void tanpa PIN saat kebijakan void nonaktif kini ditolak 403. Ditambah A-17b: SUPERVISOR (punya `pos.void`) boleh void tanpa PIN → 201. |
+| B — Penjualan | 43/43 lulus | Pembersihan: satu penjualan langsung yang sudah punya riwayat retur tidak bisa di-void, jadi sisa 1 unitnya diretur dengan PIN SUPERVISOR. |
+| C — Pengadaan & Inventori | 47/47 lulus | Dijalankan ulang setelah L-5. |
+| D — UI (browser) | 10/10 lulus | |
+
+Setelah regresi: stok Kapas kembali ke 47/150/0, saldo stok cocok dengan ledger (0 selisih), tidak ada sesi, order, PO, atau tagihan uji yang masih aktif, kebijakan RETAIL kembali ke kebijakan umum, dan ketujuh user `uat3.*` dinonaktifkan.
