@@ -10,6 +10,7 @@ import {
   Max,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { QueryBoolean } from '../common/validation/query-transforms';
 
 export enum PromotionType {
@@ -407,19 +408,86 @@ export class GenerateVoucherBatchDto {
 }
 
 export class CartLineSimulationDto {
+  @ApiProperty({ type: String, description: 'Product ID' })
+  @IsString()
   productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Nama produk (untuk label hasil simulasi)' })
+  @IsOptional()
+  @IsString()
+  productName?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Category ID (diambil dari produk bila kosong)' })
+  @IsOptional()
+  @IsString()
   categoryId?: string;
+
+  @ApiProperty({ type: Number, description: 'Jumlah item' })
+  @IsNumber()
+  @Min(0.0001)
   quantity!: number;
+
+  @ApiProperty({ type: Number, description: 'Harga satuan' })
+  @IsNumber()
+  @Min(0)
   unitPrice!: number;
+
+  @ApiPropertyOptional({ type: String, description: 'ID baris (opsional)' })
+  @IsOptional()
+  @IsString()
   lineId?: string;
 }
 
 export class SimulatePromotionDto {
+  @ApiProperty({ type: String, description: 'Outlet tempat transaksi disimulasikan' })
+  @IsString()
   outletId!: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsOptional()
+  @IsString()
   warehouseId?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsOptional()
+  @IsString()
   salesChannelId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Pelanggan; level member diambil dari pelanggan ini' })
+  @IsOptional()
+  @IsString()
   customerId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Level member untuk simulasi tanpa pelanggan (walk-in)' })
+  @IsOptional()
+  @IsString()
   memberLevelId?: string;
+
+  @ApiPropertyOptional({ type: String })
+  @IsOptional()
+  @IsString()
   voucherCode?: string;
+
+  @ApiPropertyOptional({ type: String, enum: ['DINE_IN', 'TAKE_AWAY', 'DELIVERY'], description: 'Tipe pesanan (hanya outlet RESTAURANT)' })
+  @IsOptional()
+  @IsString()
+  diningType?: string;
+
+  @ApiPropertyOptional({ type: [String], description: 'Promo yang dikecualikan kasir (✕)' })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  excludedPromotionIds?: string[];
+
+  @ApiPropertyOptional({ type: [String], description: 'Promo yang dipaksa dipakai kasir' })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  forcedPromotionIds?: string[];
+
+  @ApiProperty({ type: [CartLineSimulationDto] })
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CartLineSimulationDto)
   lines!: CartLineSimulationDto[];
 }

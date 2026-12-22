@@ -448,6 +448,24 @@ export default function PromotionsPage() {
     }
   };
 
+  const [promoToActivate, setPromoToActivate] = useState<Promotion | null>(null);
+  const [isActivatingPromo, setIsActivatingPromo] = useState(false);
+
+  const confirmActivatePromo = async () => {
+    if (!promoToActivate) return;
+    setIsActivatingPromo(true);
+    try {
+      await api.post(`/promotions/${promoToActivate.id}/activate`, {});
+      showToast('success', locale === 'id' ? `Promosi '${promoToActivate.name}' berhasil diaktifkan kembali` : `Promotion '${promoToActivate.name}' reactivated successfully`);
+      setPromoToActivate(null);
+      await loadData();
+    } catch (e: any) {
+      showToast('error', e.message || (locale === 'id' ? 'Gagal mengaktifkan promosi' : 'Failed to reactivate promotion'));
+    } finally {
+      setIsActivatingPromo(false);
+    }
+  };
+
   const filteredPromotions = promotions.filter((p) => {
     if (promoTab === 'PROMO' && (p.isVoucher || !!p.voucherCode)) return false;
     if (promoTab === 'VOUCHER' && (!p.isVoucher && !p.voucherCode)) return false;
@@ -821,8 +839,20 @@ export default function PromotionsPage() {
                               onClick: () => openEditModal(p),
                             },
                             {
-                              label: 'Nonaktifkan',
+                              label: isId ? 'Aktifkan Kembali' : 'Reactivate',
+                              variant: 'success',
+                              hidden: p.status === 'ACTIVE',
+                              icon: (
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              ),
+                              onClick: () => setPromoToActivate(p),
+                            },
+                            {
+                              label: isId ? 'Nonaktifkan' : 'Deactivate',
                               variant: 'danger',
+                              hidden: p.status === 'INACTIVE',
                               icon: (
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                   <polyline points="3 6 5 6 21 6" />
@@ -2389,6 +2419,24 @@ export default function PromotionsPage() {
         isLoading={isDeactivatingPromo}
         onConfirm={confirmDeactivatePromo}
         onCancel={() => setPromoToDeactivate(null)}
+      />
+
+      <ConfirmationModal
+        isOpen={!!promoToActivate}
+        title={locale === 'id' ? 'Aktifkan Kembali Promosi / Voucher' : 'Reactivate Promotion / Voucher'}
+        message={
+          promoToActivate
+            ? (locale === 'id'
+                ? `Aktifkan kembali promosi '${promoToActivate.name}' (${promoToActivate.code})? Promosi akan kembali dapat digunakan di kasir sesuai syarat dan periodenya.`
+                : `Reactivate promotion '${promoToActivate.name}' (${promoToActivate.code})? It will apply at checkout again according to its rules and period.`)
+            : ''
+        }
+        confirmLabel={locale === 'id' ? 'Ya, Aktifkan' : 'Yes, Reactivate'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant="success"
+        isLoading={isActivatingPromo}
+        onConfirm={confirmActivatePromo}
+        onCancel={() => setPromoToActivate(null)}
       />
     </div>
   );

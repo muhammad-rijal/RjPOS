@@ -2513,11 +2513,14 @@ export default function PosPage() {
   // Active Promo Chips Calculation
   const activePromoChips = useMemo(() => {
     const chips: { id: string; label: string; amount?: number; onRemove?: () => void }[] = [];
+    // Voucher juga muncul di appliedPromotions (isVoucher); gabungkan jadi satu chip
+    // "Voucher: KODE" dengan nominal dari promosi tsb agar tidak ganda / bernilai 0.
+    const voucherPromo = cart?.appliedPromotions?.find((p) => p.isVoucher);
     if (cart?.voucherCode) {
       chips.push({
         id: 'voucher',
         label: `Voucher: ${cart.voucherCode}`,
-        amount: cart.voucherDiscount || 0,
+        amount: voucherPromo?.discountAmount ?? cart.voucherDiscount ?? 0,
         onRemove: handleRemoveVoucher,
       });
     }
@@ -2537,6 +2540,7 @@ export default function PosPage() {
     }
     if (cart?.appliedPromotions && Array.isArray(cart.appliedPromotions)) {
       cart.appliedPromotions.forEach((p) => {
+        if (p.isVoucher && cart.voucherCode) return;
         chips.push({
           id: p.id,
           label: `${p.name}`,
@@ -3975,7 +3979,7 @@ export default function PosPage() {
                     }}
                   >
                     <span>{chip.label}</span>
-                    {chip.amount && chip.amount > 0 && <span>(-{formatCurrency(chip.amount)})</span>}
+                    {(chip.amount ?? 0) > 0 && <span>(-{formatCurrency(chip.amount ?? 0)})</span>}
                     {chip.onRemove && (
                       <button
                         type="button"

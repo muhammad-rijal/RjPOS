@@ -406,6 +406,23 @@ export class PromotionsService {
     });
   }
 
+  /** Aktifkan kembali promosi/voucher yang nonaktif, draft, atau kedaluwarsa (pasangan dari remove). */
+  async activate(organizationId: string, id: string) {
+    const promotion = await this.findOne(organizationId, id);
+    if (promotion.status === (PromotionStatus.ACTIVE as any)) {
+      return promotion;
+    }
+    if (promotion.endDate && promotion.endDate.getTime() < Date.now()) {
+      throw new BadRequestException(
+        'Masa berlaku promosi/voucher ini sudah berakhir. Ubah tanggal berakhir terlebih dahulu melalui menu Ubah Promosi, lalu aktifkan kembali.',
+      );
+    }
+    return this.prisma.promotion.update({
+      where: { id },
+      data: { status: PromotionStatus.ACTIVE as any },
+    });
+  }
+
   /**
    * Generates a batch of unique, single-use voucher serial numbers under an existing promotion.
    */
@@ -1510,32 +1527,107 @@ export class PromotionsService {
   /**
    * Simulates promotion calculations on an arbitrary cart payload without modifying DB.
    */
-  async simulate(organizationId: string, dto: SimulatePromotionDto): Promise<PromotionEvaluationResult> {
-    const linesWithSubtotal = dto.lines.map((l, idx) => ({
-      lineId: l.lineId || `sim-line-${idx + 1}`,
-      productId: l.productId,
-      categoryId: l.categoryId,
-      quantity: l.quantity,
-      unitPrice: l.unitPrice,
-      subtotal: l.quantity * l.unitPrice,
-    }));
+  /**
+   * Simulasi promo memakai konteks yang sama dengan keranjang POS (PosCartService.formatCartResponse):
+   * level member dari pelanggan, tipe pesanan hanya untuk outlet RESTAURANT, deteksi delivery dari
+   * channel, serta pengecualian/pemaksaan promo oleh kasir. Juga mengembalikan daftar promo kandidat
+   * yang sama dengan modal "Promo / Diskon" di POS.
+   */
+  async simulate(organizationId: string, dto: SimulatePromotionDto) {
+    const outlet = await this.prisma.outlet.findFirst({
+      where: { id: dto.outletId, organizationId },
+      select: { id: true, name: true, outletType: true },
+    });
+    if (!outlet) {
+      throw new NotFoundException('Outlet tidak ditemukan');
+    }
+    const lines = dto.lines || [];
+    if (lines.length === 0) {
+      throw new BadRequestException('Tambahkan minimal 1 item ke keranjang simulasi.');
+    }
+
+    const [customer, salesChannel, products] = await Promise.all([
+      dto.customerId
+        ? this.prisma.customer.findFirst({
+            where: { id: dto.customerId, organizationId },
+            select: { id: true, memberLevelId: true },
+          })
+        : Promise.resolve(null),
+      dto.salesChannelId
+        ? this.prisma.salesChannel.findFirst({
+            where: { id: dto.salesChannelId, organizationId },
+            select: { id: true, name: true, code: true },
+          })
+        : Promise.resolve(null),
+      this.prisma.product.findMany({
+        where: { organizationId, id: { in: lines.map((l) => l.productId) } },
+        select: { id: true, name: true, categoryId: true },
+      }),
+    ]);
+    if (dto.customerId && !customer) {
+      throw new NotFoundException('Pelanggan tidak ditemukan');
+    }
+    const productMap = new Map(products.map((p) => [p.id, p]));
+
+    const linesWithSubtotal = lines.map((l, idx) => {
+      const product = productMap.get(l.productId);
+      if (!product) {
+        throw new BadRequestException(`Produk pada baris ${idx + 1} tidak ditemukan`);
+      }
+      return {
+        lineId: l.lineId || `sim-line-${idx + 1}`,
+        productId: l.productId,
+        productName: l.productName || product.name,
+        categoryId: l.categoryId || product.categoryId || undefined,
+        quantity: l.quantity,
+        unitPrice: l.unitPrice,
+        subtotal: l.quantity * l.unitPrice,
+      };
+    });
 
     const subtotal = linesWithSubtotal.reduce((sum, l) => sum + l.subtotal, 0);
     const totalQuantity = linesWithSubtotal.reduce((sum, l) => sum + l.quantity, 0);
 
+    const isRestaurant = outlet.outletType === 'RESTAURANT';
+    const diningType = isRestaurant ? dto.diningType || 'DINE_IN' : undefined;
+    const isDelivery =
+      diningType === 'DELIVERY' ||
+      Boolean(salesChannel?.name?.toLowerCase().includes('delivery') || salesChannel?.code?.toLowerCase().includes('delivery'));
+    // Sama seperti POS: pelanggan terdaftar memakai level membernya sendiri; level manual hanya untuk walk-in.
+    const memberLevelId = customer ? customer.memberLevelId ?? undefined : dto.memberLevelId || undefined;
+
     const context: EvaluationContext = {
       organizationId,
-      outletId: dto.outletId,
-      salesChannelId: dto.salesChannelId,
-      customerId: dto.customerId,
-      memberLevelId: dto.memberLevelId,
-      voucherCode: dto.voucherCode,
+      outletId: outlet.id,
+      salesChannelId: salesChannel?.id,
+      customerId: customer?.id,
+      memberLevelId,
+      voucherCode: dto.voucherCode?.trim() ? dto.voucherCode.trim().toUpperCase() : undefined,
+      diningType,
+      isDelivery,
       subtotal,
       totalQuantity,
+      excludedPromotionIds: dto.excludedPromotionIds || [],
+      forcedPromotionIds: dto.forcedPromotionIds || [],
       lines: linesWithSubtotal,
     };
 
-    return this.evaluatePromotions(organizationId, context);
+    const [evaluation, availablePromotions] = await Promise.all([
+      this.evaluatePromotions(organizationId, context),
+      this.getAvailablePromotionsForCartContext(organizationId, context),
+    ]);
+
+    return {
+      ...evaluation,
+      availablePromotions,
+      context: {
+        outletType: outlet.outletType,
+        diningType: diningType ?? null,
+        isDelivery,
+        memberLevelId: memberLevelId ?? null,
+        voucherCode: context.voucherCode ?? null,
+      },
+    };
   }
 
   /**
