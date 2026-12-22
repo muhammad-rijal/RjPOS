@@ -545,6 +545,7 @@ export type OutletWhereInput = {
   kitchenStations?: Prisma.KitchenStationListRelationFilter
   manufacturingOrders?: Prisma.ManufacturingOrderListRelationFilter
   foodWasteLogs?: Prisma.FoodWasteLogListRelationFilter
+  approvalPolicies?: Prisma.ApprovalPolicyListRelationFilter
 }
 
 export type OutletOrderByWithRelationInput = {
@@ -615,6 +616,7 @@ export type OutletOrderByWithRelationInput = {
   kitchenStations?: Prisma.KitchenStationOrderByRelationAggregateInput
   manufacturingOrders?: Prisma.ManufacturingOrderOrderByRelationAggregateInput
   foodWasteLogs?: Prisma.FoodWasteLogOrderByRelationAggregateInput
+  approvalPolicies?: Prisma.ApprovalPolicyOrderByRelationAggregateInput
 }
 
 export type OutletWhereUniqueInput = Prisma.AtLeast<{
@@ -689,6 +691,7 @@ export type OutletWhereUniqueInput = Prisma.AtLeast<{
   kitchenStations?: Prisma.KitchenStationListRelationFilter
   manufacturingOrders?: Prisma.ManufacturingOrderListRelationFilter
   foodWasteLogs?: Prisma.FoodWasteLogListRelationFilter
+  approvalPolicies?: Prisma.ApprovalPolicyListRelationFilter
 }, "id" | "organizationId_code">
 
 export type OutletOrderByWithAggregationInput = {
@@ -854,6 +857,7 @@ export type OutletCreateInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateInput = {
@@ -923,6 +927,7 @@ export type OutletUncheckedCreateInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUpdateInput = {
@@ -992,6 +997,7 @@ export type OutletUpdateInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateInput = {
@@ -1061,6 +1067,7 @@ export type OutletUncheckedUpdateInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateManyInput = {
@@ -1543,6 +1550,22 @@ export type OutletUpdateOneRequiredWithoutVariantOutletPricesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutVariantOutletPricesInput, Prisma.OutletUpdateWithoutVariantOutletPricesInput>, Prisma.OutletUncheckedUpdateWithoutVariantOutletPricesInput>
 }
 
+export type OutletCreateNestedOneWithoutApprovalPoliciesInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutApprovalPoliciesInput, Prisma.OutletUncheckedCreateWithoutApprovalPoliciesInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutApprovalPoliciesInput
+  connect?: Prisma.OutletWhereUniqueInput
+}
+
+export type OutletUpdateOneWithoutApprovalPoliciesNestedInput = {
+  create?: Prisma.XOR<Prisma.OutletCreateWithoutApprovalPoliciesInput, Prisma.OutletUncheckedCreateWithoutApprovalPoliciesInput>
+  connectOrCreate?: Prisma.OutletCreateOrConnectWithoutApprovalPoliciesInput
+  upsert?: Prisma.OutletUpsertWithoutApprovalPoliciesInput
+  disconnect?: Prisma.OutletWhereInput | boolean
+  delete?: Prisma.OutletWhereInput | boolean
+  connect?: Prisma.OutletWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OutletUpdateToOneWithWhereWithoutApprovalPoliciesInput, Prisma.OutletUpdateWithoutApprovalPoliciesInput>, Prisma.OutletUncheckedUpdateWithoutApprovalPoliciesInput>
+}
+
 export type OutletCreateNestedOneWithoutUserAccessInput = {
   create?: Prisma.XOR<Prisma.OutletCreateWithoutUserAccessInput, Prisma.OutletUncheckedCreateWithoutUserAccessInput>
   connectOrCreate?: Prisma.OutletCreateOrConnectWithoutUserAccessInput
@@ -1879,6 +1902,7 @@ export type OutletCreateWithoutOrganizationInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutOrganizationInput = {
@@ -1947,6 +1971,7 @@ export type OutletUncheckedCreateWithoutOrganizationInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutOrganizationInput = {
@@ -2088,6 +2113,7 @@ export type OutletCreateWithoutDefaultForUsersInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutDefaultForUsersInput = {
@@ -2156,6 +2182,7 @@ export type OutletUncheckedCreateWithoutDefaultForUsersInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutDefaultForUsersInput = {
@@ -2240,6 +2267,7 @@ export type OutletUpdateWithoutDefaultForUsersInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutDefaultForUsersInput = {
@@ -2308,6 +2336,7 @@ export type OutletUncheckedUpdateWithoutDefaultForUsersInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutWarehousesInput = {
@@ -2376,6 +2405,7 @@ export type OutletCreateWithoutWarehousesInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutWarehousesInput = {
@@ -2444,6 +2474,7 @@ export type OutletUncheckedCreateWithoutWarehousesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutWarehousesInput = {
@@ -2528,6 +2559,7 @@ export type OutletUpdateWithoutWarehousesInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutWarehousesInput = {
@@ -2596,6 +2628,7 @@ export type OutletUncheckedUpdateWithoutWarehousesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutRegistersInput = {
@@ -2664,6 +2697,7 @@ export type OutletCreateWithoutRegistersInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutRegistersInput = {
@@ -2732,6 +2766,7 @@ export type OutletUncheckedCreateWithoutRegistersInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutRegistersInput = {
@@ -2816,6 +2851,7 @@ export type OutletUpdateWithoutRegistersInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutRegistersInput = {
@@ -2884,6 +2920,7 @@ export type OutletUncheckedUpdateWithoutRegistersInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutDocumentSequencesInput = {
@@ -2952,6 +2989,7 @@ export type OutletCreateWithoutDocumentSequencesInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutDocumentSequencesInput = {
@@ -3020,6 +3058,7 @@ export type OutletUncheckedCreateWithoutDocumentSequencesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutDocumentSequencesInput = {
@@ -3104,6 +3143,7 @@ export type OutletUpdateWithoutDocumentSequencesInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutDocumentSequencesInput = {
@@ -3172,6 +3212,7 @@ export type OutletUncheckedUpdateWithoutDocumentSequencesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutProductPricesInput = {
@@ -3240,6 +3281,7 @@ export type OutletCreateWithoutProductPricesInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutProductPricesInput = {
@@ -3308,6 +3350,7 @@ export type OutletUncheckedCreateWithoutProductPricesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutProductPricesInput = {
@@ -3392,6 +3435,7 @@ export type OutletUpdateWithoutProductPricesInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutProductPricesInput = {
@@ -3460,6 +3504,7 @@ export type OutletUncheckedUpdateWithoutProductPricesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutVariantOutletPricesInput = {
@@ -3528,6 +3573,7 @@ export type OutletCreateWithoutVariantOutletPricesInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutVariantOutletPricesInput = {
@@ -3596,6 +3642,7 @@ export type OutletUncheckedCreateWithoutVariantOutletPricesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutVariantOutletPricesInput = {
@@ -3680,6 +3727,7 @@ export type OutletUpdateWithoutVariantOutletPricesInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutVariantOutletPricesInput = {
@@ -3742,6 +3790,299 @@ export type OutletUncheckedUpdateWithoutVariantOutletPricesInput = {
   requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
   promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
   productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletCreateWithoutApprovalPoliciesInput = {
+  id?: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutOutletsInput
+  userAccess?: Prisma.UserOutletAccessCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+}
+
+export type OutletUncheckedCreateWithoutApprovalPoliciesInput = {
+  id?: string
+  organizationId: string
+  code: string
+  name: string
+  status?: $Enums.OutletStatus
+  timezone?: string
+  logoUrl?: string | null
+  promoMediaUrl?: string | null
+  promoMediaType?: string | null
+  promoBannerText?: string | null
+  address?: string | null
+  phone?: string | null
+  email?: string | null
+  website?: string | null
+  socialMedia?: string | null
+  receiptHeaderNotes?: string | null
+  receiptFooter?: string | null
+  isDefault?: boolean
+  isHeadquarters?: boolean
+  outletType?: $Enums.OutletType
+  restaurantPaymentTiming?: $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: boolean
+  serviceChargeRate?: number
+  serviceChargeScope?: $Enums.ServiceChargeScope
+  taxCalculationBase?: $Enums.TaxCalculationBase
+  allocationPolicy?: $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: string | null
+  enableCustomerRating?: boolean
+  customerRatingTimeoutSeconds?: number
+  unroutedStockDeductTrigger?: $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: string | null
+  printTableRunnerSlip?: boolean
+  tableRunnerPrinterInterface?: string | null
+  tableRunnerPrinterDeviceName?: string | null
+  tableRunnerPrinterIp?: string | null
+  tableRunnerPrinterPort?: number | null
+  tableRunnerPaperWidth?: number
+  tableRunnerAutoCut?: boolean
+  tableRunnerFeedLines?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedCreateNestedManyWithoutOutletInput
+  defaultForUsers?: Prisma.UserUncheckedCreateNestedManyWithoutDefaultOutletInput
+  warehouses?: Prisma.WarehouseUncheckedCreateNestedManyWithoutOutletInput
+  registers?: Prisma.RegisterUncheckedCreateNestedManyWithoutOutletInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedCreateNestedManyWithoutOutletInput
+  posSessions?: Prisma.PosSessionUncheckedCreateNestedManyWithoutOutletInput
+  posCarts?: Prisma.PosCartUncheckedCreateNestedManyWithoutOutletInput
+  salesOrders?: Prisma.SalesOrderUncheckedCreateNestedManyWithoutOutletInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  salesPayments?: Prisma.SalesPaymentUncheckedCreateNestedManyWithoutOutletInput
+  salesReturns?: Prisma.SalesReturnUncheckedCreateNestedManyWithoutOutletInput
+  creditNotes?: Prisma.CreditNoteUncheckedCreateNestedManyWithoutOutletInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedCreateNestedManyWithoutOutletInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedCreateNestedManyWithoutOutletInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedCreateNestedManyWithoutOutletInput
+  requisitions?: Prisma.StockRequisitionUncheckedCreateNestedManyWithoutToOutletInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedCreateNestedManyWithoutOutletInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedCreateNestedManyWithoutOutletInput
+  restaurantSections?: Prisma.RestaurantSectionUncheckedCreateNestedManyWithoutOutletInput
+  restaurantTables?: Prisma.RestaurantTableUncheckedCreateNestedManyWithoutOutletInput
+  restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
+  kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+}
+
+export type OutletCreateOrConnectWithoutApprovalPoliciesInput = {
+  where: Prisma.OutletWhereUniqueInput
+  create: Prisma.XOR<Prisma.OutletCreateWithoutApprovalPoliciesInput, Prisma.OutletUncheckedCreateWithoutApprovalPoliciesInput>
+}
+
+export type OutletUpsertWithoutApprovalPoliciesInput = {
+  update: Prisma.XOR<Prisma.OutletUpdateWithoutApprovalPoliciesInput, Prisma.OutletUncheckedUpdateWithoutApprovalPoliciesInput>
+  create: Prisma.XOR<Prisma.OutletCreateWithoutApprovalPoliciesInput, Prisma.OutletUncheckedCreateWithoutApprovalPoliciesInput>
+  where?: Prisma.OutletWhereInput
+}
+
+export type OutletUpdateToOneWithWhereWithoutApprovalPoliciesInput = {
+  where?: Prisma.OutletWhereInput
+  data: Prisma.XOR<Prisma.OutletUpdateWithoutApprovalPoliciesInput, Prisma.OutletUncheckedUpdateWithoutApprovalPoliciesInput>
+}
+
+export type OutletUpdateWithoutApprovalPoliciesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutOutletsNestedInput
+  userAccess?: Prisma.UserOutletAccessUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUpdateManyWithoutOutletNestedInput
+  restaurantSections?: Prisma.RestaurantSectionUpdateManyWithoutOutletNestedInput
+  restaurantTables?: Prisma.RestaurantTableUpdateManyWithoutOutletNestedInput
+  restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
+  kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
+  manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+}
+
+export type OutletUncheckedUpdateWithoutApprovalPoliciesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOutletStatusFieldUpdateOperationsInput | $Enums.OutletStatus
+  timezone?: Prisma.StringFieldUpdateOperationsInput | string
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoMediaType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promoBannerText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  socialMedia?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptHeaderNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  receiptFooter?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDefault?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isHeadquarters?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  outletType?: Prisma.EnumOutletTypeFieldUpdateOperationsInput | $Enums.OutletType
+  restaurantPaymentTiming?: Prisma.EnumRestaurantPaymentTimingFieldUpdateOperationsInput | $Enums.RestaurantPaymentTiming
+  enableServiceCharge?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  serviceChargeRate?: Prisma.FloatFieldUpdateOperationsInput | number
+  serviceChargeScope?: Prisma.EnumServiceChargeScopeFieldUpdateOperationsInput | $Enums.ServiceChargeScope
+  taxCalculationBase?: Prisma.EnumTaxCalculationBaseFieldUpdateOperationsInput | $Enums.TaxCalculationBase
+  allocationPolicy?: Prisma.NullableEnumAllocationPolicyFieldUpdateOperationsInput | $Enums.AllocationPolicy | null
+  allowNegativeStockMode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  enableCustomerRating?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  customerRatingTimeoutSeconds?: Prisma.IntFieldUpdateOperationsInput | number
+  unroutedStockDeductTrigger?: Prisma.EnumStockDeductTriggerFieldUpdateOperationsInput | $Enums.StockDeductTrigger
+  unroutedStockWarehouseId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  printTableRunnerSlip?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerPrinterInterface?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterDeviceName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterIp?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tableRunnerPrinterPort?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  tableRunnerPaperWidth?: Prisma.IntFieldUpdateOperationsInput | number
+  tableRunnerAutoCut?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  tableRunnerFeedLines?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userAccess?: Prisma.UserOutletAccessUncheckedUpdateManyWithoutOutletNestedInput
+  defaultForUsers?: Prisma.UserUncheckedUpdateManyWithoutDefaultOutletNestedInput
+  warehouses?: Prisma.WarehouseUncheckedUpdateManyWithoutOutletNestedInput
+  registers?: Prisma.RegisterUncheckedUpdateManyWithoutOutletNestedInput
+  documentSequences?: Prisma.DocumentSequenceUncheckedUpdateManyWithoutOutletNestedInput
+  posSessions?: Prisma.PosSessionUncheckedUpdateManyWithoutOutletNestedInput
+  posCarts?: Prisma.PosCartUncheckedUpdateManyWithoutOutletNestedInput
+  salesOrders?: Prisma.SalesOrderUncheckedUpdateManyWithoutOutletNestedInput
+  salesInvoices?: Prisma.SalesInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  salesPayments?: Prisma.SalesPaymentUncheckedUpdateManyWithoutOutletNestedInput
+  salesReturns?: Prisma.SalesReturnUncheckedUpdateManyWithoutOutletNestedInput
+  creditNotes?: Prisma.CreditNoteUncheckedUpdateManyWithoutOutletNestedInput
+  consolidatedBillings?: Prisma.ConsolidatedBillingUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseOrders?: Prisma.PurchaseOrderUncheckedUpdateManyWithoutOutletNestedInput
+  purchaseInvoices?: Prisma.PurchaseInvoiceUncheckedUpdateManyWithoutOutletNestedInput
+  requisitions?: Prisma.StockRequisitionUncheckedUpdateManyWithoutToOutletNestedInput
+  promotionScopes?: Prisma.PromotionOutletScopeUncheckedUpdateManyWithoutOutletNestedInput
+  productPrices?: Prisma.ProductOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
+  variantOutletPrices?: Prisma.ProductVariantOutletPriceUncheckedUpdateManyWithoutOutletNestedInput
   restaurantSections?: Prisma.RestaurantSectionUncheckedUpdateManyWithoutOutletNestedInput
   restaurantTables?: Prisma.RestaurantTableUncheckedUpdateManyWithoutOutletNestedInput
   restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
@@ -3816,6 +4157,7 @@ export type OutletCreateWithoutUserAccessInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutUserAccessInput = {
@@ -3884,6 +4226,7 @@ export type OutletUncheckedCreateWithoutUserAccessInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutUserAccessInput = {
@@ -3968,6 +4311,7 @@ export type OutletUpdateWithoutUserAccessInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutUserAccessInput = {
@@ -4036,6 +4380,7 @@ export type OutletUncheckedUpdateWithoutUserAccessInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutPurchaseOrdersInput = {
@@ -4104,6 +4449,7 @@ export type OutletCreateWithoutPurchaseOrdersInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
@@ -4172,6 +4518,7 @@ export type OutletUncheckedCreateWithoutPurchaseOrdersInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutPurchaseOrdersInput = {
@@ -4256,6 +4603,7 @@ export type OutletUpdateWithoutPurchaseOrdersInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
@@ -4324,6 +4672,7 @@ export type OutletUncheckedUpdateWithoutPurchaseOrdersInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutPurchaseInvoicesInput = {
@@ -4392,6 +4741,7 @@ export type OutletCreateWithoutPurchaseInvoicesInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutPurchaseInvoicesInput = {
@@ -4460,6 +4810,7 @@ export type OutletUncheckedCreateWithoutPurchaseInvoicesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutPurchaseInvoicesInput = {
@@ -4544,6 +4895,7 @@ export type OutletUpdateWithoutPurchaseInvoicesInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutPurchaseInvoicesInput = {
@@ -4612,6 +4964,7 @@ export type OutletUncheckedUpdateWithoutPurchaseInvoicesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutRequisitionsInput = {
@@ -4680,6 +5033,7 @@ export type OutletCreateWithoutRequisitionsInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutRequisitionsInput = {
@@ -4748,6 +5102,7 @@ export type OutletUncheckedCreateWithoutRequisitionsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutRequisitionsInput = {
@@ -4832,6 +5187,7 @@ export type OutletUpdateWithoutRequisitionsInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutRequisitionsInput = {
@@ -4900,6 +5256,7 @@ export type OutletUncheckedUpdateWithoutRequisitionsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutPosSessionsInput = {
@@ -4968,6 +5325,7 @@ export type OutletCreateWithoutPosSessionsInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutPosSessionsInput = {
@@ -5036,6 +5394,7 @@ export type OutletUncheckedCreateWithoutPosSessionsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutPosSessionsInput = {
@@ -5120,6 +5479,7 @@ export type OutletUpdateWithoutPosSessionsInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutPosSessionsInput = {
@@ -5188,6 +5548,7 @@ export type OutletUncheckedUpdateWithoutPosSessionsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutPosCartsInput = {
@@ -5256,6 +5617,7 @@ export type OutletCreateWithoutPosCartsInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutPosCartsInput = {
@@ -5324,6 +5686,7 @@ export type OutletUncheckedCreateWithoutPosCartsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutPosCartsInput = {
@@ -5408,6 +5771,7 @@ export type OutletUpdateWithoutPosCartsInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutPosCartsInput = {
@@ -5476,6 +5840,7 @@ export type OutletUncheckedUpdateWithoutPosCartsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutSalesOrdersInput = {
@@ -5544,6 +5909,7 @@ export type OutletCreateWithoutSalesOrdersInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutSalesOrdersInput = {
@@ -5612,6 +5978,7 @@ export type OutletUncheckedCreateWithoutSalesOrdersInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutSalesOrdersInput = {
@@ -5696,6 +6063,7 @@ export type OutletUpdateWithoutSalesOrdersInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutSalesOrdersInput = {
@@ -5764,6 +6132,7 @@ export type OutletUncheckedUpdateWithoutSalesOrdersInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutSalesInvoicesInput = {
@@ -5832,6 +6201,7 @@ export type OutletCreateWithoutSalesInvoicesInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutSalesInvoicesInput = {
@@ -5900,6 +6270,7 @@ export type OutletUncheckedCreateWithoutSalesInvoicesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutSalesInvoicesInput = {
@@ -5984,6 +6355,7 @@ export type OutletUpdateWithoutSalesInvoicesInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutSalesInvoicesInput = {
@@ -6052,6 +6424,7 @@ export type OutletUncheckedUpdateWithoutSalesInvoicesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutSalesPaymentsInput = {
@@ -6120,6 +6493,7 @@ export type OutletCreateWithoutSalesPaymentsInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutSalesPaymentsInput = {
@@ -6188,6 +6562,7 @@ export type OutletUncheckedCreateWithoutSalesPaymentsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutSalesPaymentsInput = {
@@ -6272,6 +6647,7 @@ export type OutletUpdateWithoutSalesPaymentsInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutSalesPaymentsInput = {
@@ -6340,6 +6716,7 @@ export type OutletUncheckedUpdateWithoutSalesPaymentsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutSalesReturnsInput = {
@@ -6408,6 +6785,7 @@ export type OutletCreateWithoutSalesReturnsInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutSalesReturnsInput = {
@@ -6476,6 +6854,7 @@ export type OutletUncheckedCreateWithoutSalesReturnsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutSalesReturnsInput = {
@@ -6560,6 +6939,7 @@ export type OutletUpdateWithoutSalesReturnsInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutSalesReturnsInput = {
@@ -6628,6 +7008,7 @@ export type OutletUncheckedUpdateWithoutSalesReturnsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutCreditNotesInput = {
@@ -6696,6 +7077,7 @@ export type OutletCreateWithoutCreditNotesInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutCreditNotesInput = {
@@ -6764,6 +7146,7 @@ export type OutletUncheckedCreateWithoutCreditNotesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutCreditNotesInput = {
@@ -6848,6 +7231,7 @@ export type OutletUpdateWithoutCreditNotesInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutCreditNotesInput = {
@@ -6916,6 +7300,7 @@ export type OutletUncheckedUpdateWithoutCreditNotesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutConsolidatedBillingsInput = {
@@ -6984,6 +7369,7 @@ export type OutletCreateWithoutConsolidatedBillingsInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutConsolidatedBillingsInput = {
@@ -7052,6 +7438,7 @@ export type OutletUncheckedCreateWithoutConsolidatedBillingsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutConsolidatedBillingsInput = {
@@ -7136,6 +7523,7 @@ export type OutletUpdateWithoutConsolidatedBillingsInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutConsolidatedBillingsInput = {
@@ -7204,6 +7592,7 @@ export type OutletUncheckedUpdateWithoutConsolidatedBillingsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutPromotionScopesInput = {
@@ -7272,6 +7661,7 @@ export type OutletCreateWithoutPromotionScopesInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutPromotionScopesInput = {
@@ -7340,6 +7730,7 @@ export type OutletUncheckedCreateWithoutPromotionScopesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutPromotionScopesInput = {
@@ -7424,6 +7815,7 @@ export type OutletUpdateWithoutPromotionScopesInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutPromotionScopesInput = {
@@ -7492,6 +7884,7 @@ export type OutletUncheckedUpdateWithoutPromotionScopesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutRestaurantSectionsInput = {
@@ -7560,6 +7953,7 @@ export type OutletCreateWithoutRestaurantSectionsInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutRestaurantSectionsInput = {
@@ -7628,6 +8022,7 @@ export type OutletUncheckedCreateWithoutRestaurantSectionsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutRestaurantSectionsInput = {
@@ -7712,6 +8107,7 @@ export type OutletUpdateWithoutRestaurantSectionsInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutRestaurantSectionsInput = {
@@ -7780,6 +8176,7 @@ export type OutletUncheckedUpdateWithoutRestaurantSectionsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutRestaurantTablesInput = {
@@ -7848,6 +8245,7 @@ export type OutletCreateWithoutRestaurantTablesInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutRestaurantTablesInput = {
@@ -7916,6 +8314,7 @@ export type OutletUncheckedCreateWithoutRestaurantTablesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutRestaurantTablesInput = {
@@ -8000,6 +8399,7 @@ export type OutletUpdateWithoutRestaurantTablesInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutRestaurantTablesInput = {
@@ -8068,6 +8468,7 @@ export type OutletUncheckedUpdateWithoutRestaurantTablesInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutManufacturingOrdersInput = {
@@ -8136,6 +8537,7 @@ export type OutletCreateWithoutManufacturingOrdersInput = {
   restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutManufacturingOrdersInput = {
@@ -8204,6 +8606,7 @@ export type OutletUncheckedCreateWithoutManufacturingOrdersInput = {
   restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutManufacturingOrdersInput = {
@@ -8288,6 +8691,7 @@ export type OutletUpdateWithoutManufacturingOrdersInput = {
   restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutManufacturingOrdersInput = {
@@ -8356,6 +8760,7 @@ export type OutletUncheckedUpdateWithoutManufacturingOrdersInput = {
   restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutKitchenStationsInput = {
@@ -8424,6 +8829,7 @@ export type OutletCreateWithoutKitchenStationsInput = {
   restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutKitchenStationsInput = {
@@ -8492,6 +8898,7 @@ export type OutletUncheckedCreateWithoutKitchenStationsInput = {
   restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutKitchenStationsInput = {
@@ -8576,6 +8983,7 @@ export type OutletUpdateWithoutKitchenStationsInput = {
   restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutKitchenStationsInput = {
@@ -8644,6 +9052,7 @@ export type OutletUncheckedUpdateWithoutKitchenStationsInput = {
   restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutFoodWasteLogsInput = {
@@ -8712,6 +9121,7 @@ export type OutletCreateWithoutFoodWasteLogsInput = {
   restaurantReservations?: Prisma.RestaurantReservationCreateNestedManyWithoutOutletInput
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutFoodWasteLogsInput = {
@@ -8780,6 +9190,7 @@ export type OutletUncheckedCreateWithoutFoodWasteLogsInput = {
   restaurantReservations?: Prisma.RestaurantReservationUncheckedCreateNestedManyWithoutOutletInput
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutFoodWasteLogsInput = {
@@ -8864,6 +9275,7 @@ export type OutletUpdateWithoutFoodWasteLogsInput = {
   restaurantReservations?: Prisma.RestaurantReservationUpdateManyWithoutOutletNestedInput
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutFoodWasteLogsInput = {
@@ -8932,6 +9344,7 @@ export type OutletUncheckedUpdateWithoutFoodWasteLogsInput = {
   restaurantReservations?: Prisma.RestaurantReservationUncheckedUpdateManyWithoutOutletNestedInput
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateWithoutRestaurantReservationsInput = {
@@ -9000,6 +9413,7 @@ export type OutletCreateWithoutRestaurantReservationsInput = {
   kitchenStations?: Prisma.KitchenStationCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyCreateNestedManyWithoutOutletInput
 }
 
 export type OutletUncheckedCreateWithoutRestaurantReservationsInput = {
@@ -9068,6 +9482,7 @@ export type OutletUncheckedCreateWithoutRestaurantReservationsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedCreateNestedManyWithoutOutletInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedCreateNestedManyWithoutOutletInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutOutletInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedCreateNestedManyWithoutOutletInput
 }
 
 export type OutletCreateOrConnectWithoutRestaurantReservationsInput = {
@@ -9152,6 +9567,7 @@ export type OutletUpdateWithoutRestaurantReservationsInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutRestaurantReservationsInput = {
@@ -9220,6 +9636,7 @@ export type OutletUncheckedUpdateWithoutRestaurantReservationsInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletCreateManyOrganizationInput = {
@@ -9331,6 +9748,7 @@ export type OutletUpdateWithoutOrganizationInput = {
   kitchenStations?: Prisma.KitchenStationUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateWithoutOrganizationInput = {
@@ -9399,6 +9817,7 @@ export type OutletUncheckedUpdateWithoutOrganizationInput = {
   kitchenStations?: Prisma.KitchenStationUncheckedUpdateManyWithoutOutletNestedInput
   manufacturingOrders?: Prisma.ManufacturingOrderUncheckedUpdateManyWithoutOutletNestedInput
   foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutOutletNestedInput
+  approvalPolicies?: Prisma.ApprovalPolicyUncheckedUpdateManyWithoutOutletNestedInput
 }
 
 export type OutletUncheckedUpdateManyWithoutOrganizationInput = {
@@ -9475,6 +9894,7 @@ export type OutletCountOutputType = {
   kitchenStations: number
   manufacturingOrders: number
   foodWasteLogs: number
+  approvalPolicies: number
 }
 
 export type OutletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -9503,6 +9923,7 @@ export type OutletCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   kitchenStations?: boolean | OutletCountOutputTypeCountKitchenStationsArgs
   manufacturingOrders?: boolean | OutletCountOutputTypeCountManufacturingOrdersArgs
   foodWasteLogs?: boolean | OutletCountOutputTypeCountFoodWasteLogsArgs
+  approvalPolicies?: boolean | OutletCountOutputTypeCountApprovalPoliciesArgs
 }
 
 /**
@@ -9690,6 +10111,13 @@ export type OutletCountOutputTypeCountFoodWasteLogsArgs<ExtArgs extends runtime.
   where?: Prisma.FoodWasteLogWhereInput
 }
 
+/**
+ * OutletCountOutputType without action
+ */
+export type OutletCountOutputTypeCountApprovalPoliciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApprovalPolicyWhereInput
+}
+
 
 export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -9759,6 +10187,7 @@ export type OutletSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   kitchenStations?: boolean | Prisma.Outlet$kitchenStationsArgs<ExtArgs>
   manufacturingOrders?: boolean | Prisma.Outlet$manufacturingOrdersArgs<ExtArgs>
   foodWasteLogs?: boolean | Prisma.Outlet$foodWasteLogsArgs<ExtArgs>
+  approvalPolicies?: boolean | Prisma.Outlet$approvalPoliciesArgs<ExtArgs>
   _count?: boolean | Prisma.OutletCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["outlet"]>
 
@@ -9924,6 +10353,7 @@ export type OutletInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   kitchenStations?: boolean | Prisma.Outlet$kitchenStationsArgs<ExtArgs>
   manufacturingOrders?: boolean | Prisma.Outlet$manufacturingOrdersArgs<ExtArgs>
   foodWasteLogs?: boolean | Prisma.Outlet$foodWasteLogsArgs<ExtArgs>
+  approvalPolicies?: boolean | Prisma.Outlet$approvalPoliciesArgs<ExtArgs>
   _count?: boolean | Prisma.OutletCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OutletIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -9962,6 +10392,7 @@ export type $OutletPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     kitchenStations: Prisma.$KitchenStationPayload<ExtArgs>[]
     manufacturingOrders: Prisma.$ManufacturingOrderPayload<ExtArgs>[]
     foodWasteLogs: Prisma.$FoodWasteLogPayload<ExtArgs>[]
+    approvalPolicies: Prisma.$ApprovalPolicyPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -10425,6 +10856,7 @@ export interface Prisma__OutletClient<T, Null = never, ExtArgs extends runtime.T
   kitchenStations<T extends Prisma.Outlet$kitchenStationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$kitchenStationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KitchenStationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   manufacturingOrders<T extends Prisma.Outlet$manufacturingOrdersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$manufacturingOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManufacturingOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   foodWasteLogs<T extends Prisma.Outlet$foodWasteLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$foodWasteLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FoodWasteLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  approvalPolicies<T extends Prisma.Outlet$approvalPoliciesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Outlet$approvalPoliciesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApprovalPolicyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11488,6 +11920,30 @@ export type Outlet$foodWasteLogsArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.FoodWasteLogScalarFieldEnum | Prisma.FoodWasteLogScalarFieldEnum[]
+}
+
+/**
+ * Outlet.approvalPolicies
+ */
+export type Outlet$approvalPoliciesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApprovalPolicy
+   */
+  select?: Prisma.ApprovalPolicySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApprovalPolicy
+   */
+  omit?: Prisma.ApprovalPolicyOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApprovalPolicyInclude<ExtArgs> | null
+  where?: Prisma.ApprovalPolicyWhereInput
+  orderBy?: Prisma.ApprovalPolicyOrderByWithRelationInput | Prisma.ApprovalPolicyOrderByWithRelationInput[]
+  cursor?: Prisma.ApprovalPolicyWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApprovalPolicyScalarFieldEnum | Prisma.ApprovalPolicyScalarFieldEnum[]
 }
 
 /**

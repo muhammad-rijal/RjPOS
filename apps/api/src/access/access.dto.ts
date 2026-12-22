@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
   IsArray,
   IsEmail,
@@ -148,12 +149,14 @@ export class AuditQueryDto {
   @IsInt()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   page?: number;
 
   @ApiPropertyOptional({ type: Number, example: 50, default: 50 })
   @IsInt()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   limit?: number;
 
   @ApiPropertyOptional({ type: String, example: 'auth.login.success', description: 'Filter by audit action substring' })

@@ -131,7 +131,7 @@ export function QuantityWithUomInput({
   const numQty = typeof qty === 'number' ? qty : parseFloat(String(qty)) || 0;
   const isNonBase = Boolean(activeUom && !activeUom.isBase && (activeUom.conversionRatio || 1) !== 1 && numQty > 0);
   const baseQty = numQty * (activeUom?.conversionRatio || 1);
-  const baseUomCode = availableUoms.find((u) => u.isBase)?.code || currentProduct.baseUom?.code || currentProduct.baseUom?.name || 'Unit';
+  const baseUomCode = availableUoms.find((u) => u.isBase)?.code || currentProduct?.baseUom?.code || currentProduct?.baseUom?.name || 'Unit';
 
   return (
     <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px', ...style }}>
@@ -187,7 +187,7 @@ export function QuantityWithUomInput({
               fontSize: isSmall ? '11px' : '12px',
               fontWeight: 700,
               color: 'var(--brand-ocean, #38bdf8)',
-              backgroundColor: 'rgba(56, 189, 248, 0.08)',
+              backgroundColor: 'var(--color-info-bg)',
               border: 'none',
               borderLeft: '1px solid var(--border-subtle, rgba(255,255,255,0.1))',
               cursor: disabled ? 'not-allowed' : 'pointer',
@@ -213,7 +213,7 @@ export function QuantityWithUomInput({
               fontSize: isSmall ? '11px' : '12px',
               fontWeight: 700,
               color: activeUom?.code ? 'var(--brand-ocean, #38bdf8)' : 'var(--text-muted, #94a3b8)',
-              backgroundColor: 'rgba(56, 189, 248, 0.06)',
+              backgroundColor: 'var(--color-info-bg)',
               borderLeft: '1px solid var(--border-subtle, rgba(255,255,255,0.1))',
               whiteSpace: 'nowrap',
               userSelect: 'none',

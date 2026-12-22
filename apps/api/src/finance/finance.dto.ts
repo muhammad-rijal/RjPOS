@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { QueryBoolean } from '../common/validation/query-transforms';
 import {
   IsArray,
   IsBoolean,
@@ -63,6 +64,11 @@ export class CheckCreditLimitDto {
   @IsString()
   @IsOptional()
   supervisorUserId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Outlet transaksi (kebijakan TOP & akses pemberi persetujuan per outlet)' })
+  @IsString()
+  @IsOptional()
+  outletId?: string;
 }
 
 // ----- Payment Allocation Item -----
@@ -265,18 +271,21 @@ export class ArQueryDto {
   @ApiPropertyOptional({ type: Boolean,  description: 'Only show overdue invoices' })
   @IsBoolean()
   @IsOptional()
+  @QueryBoolean()
   overdueOnly?: boolean;
 
   @ApiPropertyOptional({ type: Number,  description: 'Page number', default: 1 })
   @IsNumber()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   page?: number;
 
   @ApiPropertyOptional({ type: Number,  description: 'Page limit', default: 20 })
   @IsNumber()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   limit?: number;
 }
 

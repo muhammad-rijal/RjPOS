@@ -9,6 +9,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
 import { generateBarcode128Svg } from '@/lib/barcode-svg';
+import { differsFromStandard, findStandardFactor, roundFactor, type UomStandardConversion } from '@/lib/uom-standard';
 
 interface ProductItem {
   id: string;
@@ -206,7 +207,7 @@ function MultiTaxSelectDropdown({
   selectedTaxIds,
   onChange,
   accentColor = 'var(--brand-ocean)',
-  accentBg = 'rgba(37, 141, 203, 0.12)',
+  accentBg = 'var(--color-info-bg)',
   placeholder,
   helperText,
 }: {
@@ -333,7 +334,7 @@ function MultiTaxSelectDropdown({
                   title={locale === 'id' ? 'Hapus pajak ini' : 'Remove tax'}
                   style={{
                     cursor: 'pointer',
-                    fontWeight: 800,
+                    fontWeight: 700,
                     marginLeft: '2px',
                     padding: '0 2px',
                     borderRadius: '3px',
@@ -572,7 +573,6 @@ function ComboProductSearchPicker({
           transition: 'all 0.15s ease',
         }}
       >
-        <span style={{ marginRight: '8px', fontSize: '13px', opacity: 0.7 }}>🔍</span>
         <input
           ref={inputRef}
           type="text"
@@ -748,6 +748,7 @@ export default function ProductsPage() {
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [brands, setBrands] = useState<BrandOption[]>([]);
   const [uoms, setUoms] = useState<UomOption[]>([]);
+  const [uomStandards, setUomStandards] = useState<UomStandardConversion[]>([]);
   const [warehouses, setWarehouses] = useState<WarehouseOption[]>([]);
   const [outlets, setOutlets] = useState<OutletOption[]>([]);
   const [taxes, setTaxes] = useState<TaxOption[]>([]);
@@ -906,6 +907,9 @@ export default function ProductsPage() {
         setOutlets(outletRes || []);
         setTaxes(taxRes || []);
         setAttributes(attrRes || []);
+        // Faktor konversi standar master Satuan (acuan isi otomatis rasio & peringatan); tidak wajib ada
+        const stdRes = await api.get<UomStandardConversion[]>('/catalog/uom-standard-conversions').catch(() => []);
+        setUomStandards(Array.isArray(stdRes) ? stdRes : []);
       } catch (err) {
         console.warn('Could not load metadata:', err);
       }
@@ -962,9 +966,9 @@ export default function ProductsPage() {
       if (res?.id) setFormData((prev) => ({ ...prev, categoryId: res.id }));
       setQuickCatOpen(false);
       setQuickCatForm({ code: '', name: '' });
-      showNotification('success', `Kategori "${quickCatForm.name}" berhasil dibuat`);
+      showNotification('success', (locale === 'id' ? `Kategori "${quickCatForm.name}" berhasil dibuat` : `Category "${quickCatForm.name}" created successfully`));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal membuat kategori');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal membuat kategori' : 'Failed to create category'));
     }
   };
 
@@ -981,9 +985,9 @@ export default function ProductsPage() {
       if (res?.id) setFormData((prev) => ({ ...prev, brandId: res.id }));
       setQuickBrandOpen(false);
       setQuickBrandForm({ code: '', name: '' });
-      showNotification('success', `Brand "${quickBrandForm.name}" berhasil dibuat`);
+      showNotification('success', (locale === 'id' ? `Brand "${quickBrandForm.name}" berhasil dibuat` : `Brand "${quickBrandForm.name}" created successfully`));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal membuat brand');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal membuat brand' : 'Failed to create brand'));
     }
   };
 
@@ -1001,9 +1005,9 @@ export default function ProductsPage() {
       if (res?.id) setFormData((prev) => ({ ...prev, baseUomId: res.id }));
       setQuickUomOpen(false);
       setQuickUomForm({ code: '', name: '', symbol: '' });
-      showNotification('success', `Satuan "${quickUomForm.name}" berhasil dibuat`);
+      showNotification('success', (locale === 'id' ? `Satuan "${quickUomForm.name}" berhasil dibuat` : `Unit "${quickUomForm.name}" created successfully`));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal membuat satuan');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal membuat satuan' : 'Failed to create unit'));
     }
   };
 
@@ -1011,7 +1015,7 @@ export default function ProductsPage() {
   const addComponentToCombo = (componentProductId: string) => {
     if (!componentProductId) return;
     if (formData.comboItems.some((ci) => ci.componentProductId === componentProductId)) {
-      showNotification('error', 'Produk ini sudah ada di dalam daftar komponen bundling');
+      showNotification('error', (locale === 'id' ? 'Produk ini sudah ada di dalam daftar komponen bundling' : 'This product is already in the bundle component list'));
       return;
     }
     setFormData((prev) => ({
@@ -1153,7 +1157,7 @@ export default function ProductsPage() {
     const usedAttrIds = formData.attributeLines.map((al) => al.attributeId);
     const availableAttr = attributes.find((a) => !usedAttrIds.includes(a.id));
     if (!availableAttr) {
-      showNotification('error', 'Semua dimensi master atribut sudah ditambahkan ke produk ini');
+      showNotification('error', (locale === 'id' ? 'Semua dimensi master atribut sudah ditambahkan ke produk ini' : 'All master attribute dimensions have already been added to this product'));
       return;
     }
     setFormData((prev) => ({
@@ -1241,7 +1245,7 @@ export default function ProductsPage() {
     );
     const defaultFromUom = remainingUoms[0] || uoms.find((u) => u.id !== formData.baseUomId);
     if (!defaultFromUom) {
-      showNotification('error', 'Semua master satuan sudah ditambahkan sebagai konversi');
+      showNotification('error', (locale === 'id' ? 'Semua master satuan sudah ditambahkan sebagai konversi' : 'All master units have already been added as conversions'));
       return;
     }
     setFormData((prev) => ({
@@ -1251,7 +1255,8 @@ export default function ProductsPage() {
         {
           fromUomId: defaultFromUom.id,
           toUomId: prev.baseUomId,
-          conversionRatio: 1,
+          // Isi otomatis dari konversi standar master Satuan bila ada (mis. KG -> GRAM = 1000)
+          conversionRatio: findStandardFactor(uomStandards, defaultFromUom.id, prev.baseUomId) ?? 1,
           fromUomCode: defaultFromUom.code,
           fromUomName: defaultFromUom.name,
         },
@@ -1277,6 +1282,9 @@ export default function ProductsPage() {
         target.fromUomId = value || '';
         target.fromUomCode = found?.code;
         target.fromUomName = found?.name;
+        // Ganti satuan -> isi otomatis rasio dari konversi standar bila ada (tetap bisa diubah manual)
+        const std = findStandardFactor(uomStandards, target.fromUomId, prev.baseUomId);
+        if (std !== null) target.conversionRatio = std;
       } else if (field === 'conversionRatio') {
         target.conversionRatio = value === '' ? ('' as any) : Math.max(0.0001, Number(value));
       }
@@ -1580,10 +1588,10 @@ export default function ProductsPage() {
         ),
       }));
 
-      showNotification('success', 'Nilai valuasi produk dan pergerakan stok berhasil diperbarui!');
+      showNotification('success', (locale === 'id' ? 'Nilai valuasi produk dan pergerakan stok berhasil diperbarui!' : 'Product valuation and stock movements updated successfully!'));
       setValAdjustModalOpen(false);
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyesuaikan nilai valuasi');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyesuaikan nilai valuasi' : 'Failed to adjust valuation'));
     } finally {
       setIsAdjustingVal(false);
     }
@@ -1609,7 +1617,15 @@ export default function ProductsPage() {
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.sku.trim() || !formData.baseUomId) {
-      setFormError('Mohon lengkapi Nama Produk, SKU, dan Satuan Dasar (UOM)');
+      setFormError((locale === 'id' ? 'Mohon lengkapi Nama Produk, SKU, dan Satuan Dasar (UOM)' : 'Please complete Product Name, SKU, and Base Unit (UOM)'));
+      return;
+    }
+    if (formData.isExpiryTracked && !(Number(formData.shelfLifeDays) > 0)) {
+      setFormError(
+        locale === 'id'
+          ? 'Produk wajib lacak kedaluwarsa harus memiliki Masa Simpan (hari) lebih dari 0.'
+          : 'Expiry-tracked products require a Shelf Life (days) greater than 0.',
+      );
       return;
     }
 
@@ -1701,16 +1717,16 @@ export default function ProductsPage() {
 
       if (editingId) {
         await api.put(`/catalog/products/${editingId}`, payload);
-        showNotification('success', 'Produk berhasil diperbarui');
+        showNotification('success', (locale === 'id' ? 'Produk berhasil diperbarui' : 'Product updated successfully'));
       } else {
         payload.code = formData.code.trim() || `PRD-${Date.now().toString().slice(-6)}`;
         await api.post('/catalog/products', payload);
-        showNotification('success', 'Produk baru berhasil ditambahkan');
+        showNotification('success', (locale === 'id' ? 'Produk baru berhasil ditambahkan' : 'New product added successfully'));
       }
       setModalOpen(false);
       loadProducts();
     } catch (err: any) {
-      setFormError(err.message || 'Gagal menyimpan produk');
+      setFormError(err.message || (locale === 'id' ? 'Gagal menyimpan produk' : 'Failed to save product'));
     } finally {
       setIsSaving(false);
     }
@@ -1721,14 +1737,14 @@ export default function ProductsPage() {
     try {
       if (p.isArchived) {
         await api.post(`/catalog/products/${p.id}/unarchive`, {});
-        showNotification('success', `Produk '${p.name}' berhasil diaktifkan kembali`);
+        showNotification('success', (locale === 'id' ? `Produk '${p.name}' berhasil diaktifkan kembali` : `Product '${p.name}' reactivated successfully`));
       } else {
         await api.post(`/catalog/products/${p.id}/archive`, {});
-        showNotification('success', `Produk '${p.name}' berhasil diarsipkan`);
+        showNotification('success', (locale === 'id' ? `Produk '${p.name}' berhasil diarsipkan` : `Product '${p.name}' archived successfully`));
       }
       loadProducts();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal mengubah status arsip produk');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengubah status arsip produk' : 'Failed to change product archive status'));
     }
   };
 
@@ -1737,7 +1753,7 @@ export default function ProductsPage() {
     try {
       const data = await api.get<any[]>('/catalog/products-export');
       if (!data || data.length === 0) {
-        showNotification('error', 'Tidak ada data produk untuk diekspor');
+        showNotification('error', (locale === 'id' ? 'Tidak ada data produk untuk diekspor' : 'No product data to export'));
         return;
       }
 
@@ -1787,7 +1803,7 @@ export default function ProductsPage() {
       document.body.removeChild(link);
       showNotification('success', t('master.exportSuccess'));
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal mengekspor data produk');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengekspor data produk' : 'Failed to export product data'));
     }
   };
 
@@ -1842,7 +1858,7 @@ export default function ProductsPage() {
       const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '');
 
       if (lines.length <= 1) {
-        setImportErrors(['File CSV kosong atau hanya berisi baris judul.']);
+        setImportErrors([(locale === 'id' ? 'File CSV kosong atau hanya berisi baris judul.' : 'CSV file is empty or contains only the header row.')]);
         setIsImporting(false);
         return;
       }
@@ -1918,7 +1934,7 @@ export default function ProductsPage() {
       if (err.errors && Array.isArray(err.errors)) {
         setImportErrors(err.errors);
       } else {
-        setImportErrors([err.message || 'Gagal meng-import produk. Periksa kembali format file Anda.']);
+        setImportErrors([err.message || (locale === 'id' ? 'Gagal meng-import produk. Periksa kembali format file Anda.' : 'Failed to import products. Please check your file format.')]);
       }
     } finally {
       setIsImporting(false);
@@ -1990,7 +2006,7 @@ export default function ProductsPage() {
             <input
               type="text"
               className="form-input"
-              placeholder={`${t('common.search')} (SKU, Barcode, Nama)...`}
+              placeholder={`${t('common.search')} (SKU, Barcode, ${locale === 'id' ? 'Nama' : 'Name'})...`}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -2070,7 +2086,7 @@ export default function ProductsPage() {
             ) : products.length === 0 ? (
               <tr>
                 <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                  Tidak ada produk ditemukan.
+                  {locale === 'id' ? "Tidak ada produk ditemukan." : "No products found."}
                 </td>
               </tr>
             ) : (
@@ -2114,24 +2130,24 @@ export default function ProductsPage() {
                       <span>{p.name}</span>
                       {p.type === 'COMBO' && (
                         <span className="badge" style={{ backgroundColor: 'rgba(147, 51, 234, 0.15)', color: '#9333EA', fontSize: '10px', padding: '2px 6px', fontWeight: 700 }}>
-                          🎁 {t('product.badgeCombo')}
+                          {t('product.badgeCombo')}
                         </span>
                       )}
                       {p.type === 'SERVICE' && (
-                        <span className="badge" style={{ backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#CA8A04', fontSize: '10px', padding: '2px 6px', fontWeight: 700 }}>
-                          ⚡ {t('product.badgeService')}
+                        <span className="badge" style={{ backgroundColor: 'rgba(234, 179, 8, 0.15)', color: 'var(--color-warning-text)', fontSize: '10px', padding: '2px 6px', fontWeight: 700 }}>
+                          {t('product.badgeService')}
                         </span>
                       )}
                       {p.type === 'CONSUMABLE' && (
                         <span className="badge badge-neutral" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                          ☕ {t('product.badgeConsumable')}
+                          {t('product.badgeConsumable')}
                         </span>
                       )}
                       {p.hasVariants && (
                         <span
                           className="badge"
                           style={{
-                            backgroundColor: 'rgba(37, 141, 203, 0.15)',
+                            backgroundColor: 'var(--color-info-bg)',
                             color: 'var(--brand-ocean)',
                             fontSize: '10px',
                             padding: '2px 7px',
@@ -2139,30 +2155,30 @@ export default function ProductsPage() {
                             borderRadius: '12px',
                           }}
                         >
-                          🧩 {p.variants?.length ? `${p.variants.length} Varian` : 'Multi-Varian'}
+                          {p.variants?.length ? `${p.variants.length} Varian` : 'Multi-Varian'}
                         </span>
                       )}
                       {p.isAddon && (
                         <span
                           className="badge"
                           style={{
-                            backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                            color: '#059669',
+                            backgroundColor: 'var(--color-success-bg)',
+                            color: 'var(--color-success-text)',
                             fontSize: '10px',
                             padding: '2px 7px',
                             fontWeight: 700,
                             borderRadius: '12px',
                           }}
                         >
-                          ➕ Add-on / Topping
+                          Add-on / Topping
                         </span>
                       )}
                       {p.hasActiveKitBom && (
                         <span
                           className="badge"
                           style={{
-                            backgroundColor: 'rgba(245, 158, 11, 0.15)',
-                            color: '#B45309',
+                            backgroundColor: 'var(--color-warning-bg)',
+                            color: 'var(--color-warning-text)',
                             fontSize: '10px',
                             padding: '2px 7px',
                             fontWeight: 700,
@@ -2170,7 +2186,7 @@ export default function ProductsPage() {
                           }}
                           title={`Estimasi porsi tersedia: ${p.availableStock ?? 0}`}
                         >
-                          🍲 Resep BoM ({p.availableStock ?? 0} porsi)
+                          {locale === 'id' ? 'Resep BoM' : 'BoM Recipe'} ({p.availableStock ?? 0} {locale === 'id' ? 'porsi' : 'portions'})
                         </span>
                       )}
                       {Number(p.takeawayPackagingFee || 0) > 0 && (
@@ -2185,15 +2201,15 @@ export default function ProductsPage() {
                             borderRadius: '12px',
                           }}
                         >
-                          🥡 Kemasan +Rp {Number(p.takeawayPackagingFee).toLocaleString(currencyLocale)}
+                          Kemasan +Rp {Number(p.takeawayPackagingFee).toLocaleString(currencyLocale)}
                         </span>
                       )}
                       {p.isSoldOut && (
                         <span
                           className="badge badge-danger"
-                          style={{ fontSize: '10px', padding: '2px 7px', fontWeight: 800, borderRadius: '12px' }}
+                          style={{ fontSize: '10px', padding: '2px 7px', fontWeight: 700, borderRadius: '12px' }}
                         >
-                          ⛔ 86 Habis
+                          {locale === 'id' ? "86 Habis" : "86 Sold Out"}
                         </span>
                       )}
                     </div>
@@ -2222,7 +2238,7 @@ export default function ProductsPage() {
                             <span
                               key={i}
                               className="badge badge-subtle"
-                              style={{ fontSize: '10px', padding: '1px 6px', background: 'rgba(16, 185, 129, 0.1)', color: '#059669', border: '1px solid rgba(16, 185, 129, 0.25)' }}
+                              style={{ fontSize: '10px', padding: '1px 6px', background: 'var(--color-success-bg)', color: 'var(--color-success-text)', border: '1px solid rgba(16, 185, 129, 0.25)' }}
                               title={`1 ${c.fromUom?.code || c.fromUom?.name || 'Satuan'} = ${c.conversionRatio} ${p.baseUom?.code || p.baseUom?.name || 'Unit'}`}
                             >
                               1 {c.fromUom?.code || c.fromUom?.name || 'Unit'} = {c.conversionRatio} {p.baseUom?.code || p.baseUom?.name || 'Unit'}
@@ -2240,27 +2256,21 @@ export default function ProductsPage() {
                     </strong>
                   </td>
 
-                  {/* Badges / Status */}
+                  {/* Status: satu badge + atribut ringkas */}
                   <td>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
-                      <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-                        {p.canBeSold !== false && (
-                          <span className="badge badge-success" style={{ fontSize: '10px', padding: '2px 5px' }} title="Dapat Dijual (POS & Sales)">
-                            🛒 Jual
-                          </span>
-                        )}
-                        {p.canBePurchased !== false && (
-                          <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 5px' }} title="Dapat Dibeli (PO)">
-                            📦 Beli
-                          </span>
-                        )}
-                      </div>
-                      {p.isLotTracked && <span className="badge badge-neutral" style={{ fontSize: '10px' }}>Lot & Exp</span>}
-                      {p.isArchived ? (
-                        <span className="badge badge-danger">Archived</span>
-                      ) : (
-                        <span className="badge badge-success">Active</span>
-                      )}
+                    {p.isArchived ? (
+                      <span className="badge badge-danger">{locale === 'id' ? 'Diarsipkan' : 'Archived'}</span>
+                    ) : (
+                      <span className="badge badge-success">{locale === 'id' ? 'Aktif' : 'Active'}</span>
+                    )}
+                    <div style={{ fontSize: '11.5px', color: 'var(--text-subtle)', marginTop: '4px', whiteSpace: 'nowrap' }}>
+                      {[
+                        p.canBeSold !== false ? (locale === 'id' ? 'Jual' : 'Sell') : null,
+                        p.canBePurchased !== false ? (locale === 'id' ? 'Beli' : 'Buy') : null,
+                        p.isLotTracked ? 'Lot' : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </div>
                   </td>
 
@@ -2273,7 +2283,7 @@ export default function ProductsPage() {
                         ...(p.hasVariants
                           ? [
                               {
-                                label: 'Lihat Daftar Varian',
+                                label: (locale === 'id' ? 'Lihat Daftar Varian' : 'View Variant List'),
                                 onClick: () => {
                                   window.location.href = `/catalog/variants?productId=${p.id}`;
                                 },
@@ -2363,7 +2373,7 @@ export default function ProductsPage() {
             setLimit(sz);
             setPage(1);
           }}
-          itemLabel="produk"
+          itemLabel={locale === 'id' ? 'produk' : 'products'}
         />
       </div>
 
@@ -2405,7 +2415,7 @@ export default function ProductsPage() {
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  backgroundColor: 'rgba(37, 141, 203, 0.12)',
+                  backgroundColor: 'var(--color-info-bg)',
                   display: 'grid',
                   placeItems: 'center',
                   fontSize: '20px',
@@ -2415,11 +2425,11 @@ export default function ProductsPage() {
                 📦
               </div>
               <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-                  {editingId ? `Edit Master Produk: ${formData.name || formData.sku}` : 'Tambah Master Produk Baru'}
+                <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+                  {editingId ? (locale === 'id' ? `Edit Master Produk: ${formData.name || formData.sku}` : `Edit Product Master: ${formData.name || formData.sku}`) : (locale === 'id' ? "Tambah Master Produk Baru" : "Add New Product Master")}
                 </h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                  {editingId ? 'Atur data katalog master, harga acuan dasar, dan penyesuaian khusus per outlet.' : 'Lengkapi data produk baru untuk katalog penjualan POS dan inventori.'}
+                  {editingId ? (locale === 'id' ? "Atur data katalog master, harga acuan dasar, dan penyesuaian khusus per outlet." : "Manage master catalog data, base reference prices, and per-outlet adjustments.") : (locale === 'id' ? "Lengkapi data produk baru untuk katalog penjualan POS dan inventori." : "Complete the new product data for the POS sales catalog and inventory.")}
                 </p>
               </div>
             </div>
@@ -2452,7 +2462,7 @@ export default function ProductsPage() {
                 padding: '8px 18px',
                 borderRadius: '8px',
                 border: activeModalTab === 'master' ? '1px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                backgroundColor: activeModalTab === 'master' ? 'rgba(37, 141, 203, 0.1)' : 'transparent',
+                backgroundColor: activeModalTab === 'master' ? 'var(--color-info-bg)' : 'transparent',
                 color: activeModalTab === 'master' ? 'var(--brand-ocean)' : 'var(--text-muted)',
                 fontWeight: activeModalTab === 'master' ? 700 : 500,
                 fontSize: '13px',
@@ -2463,7 +2473,6 @@ export default function ProductsPage() {
                 transition: 'all 0.15s ease',
               }}
             >
-              <span>🏷️</span>
               <span>1. Informasi Utama & Master</span>
             </button>
 
@@ -2474,7 +2483,7 @@ export default function ProductsPage() {
                 padding: '8px 18px',
                 borderRadius: '8px',
                 border: activeModalTab === 'outlets' ? '1px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                backgroundColor: activeModalTab === 'outlets' ? 'rgba(37, 141, 203, 0.1)' : 'transparent',
+                backgroundColor: activeModalTab === 'outlets' ? 'var(--color-info-bg)' : 'transparent',
                 color: activeModalTab === 'outlets' ? 'var(--brand-ocean)' : 'var(--text-muted)',
                 fontWeight: activeModalTab === 'outlets' ? 700 : 500,
                 fontSize: '13px',
@@ -2485,7 +2494,6 @@ export default function ProductsPage() {
                 transition: 'all 0.15s ease',
               }}
             >
-              <span>🏢</span>
               <span>2. {locale === 'id' ? `Pengaturan per Outlet (${displayOutlets.length} Cabang)` : `Per-Outlet Configuration (${displayOutlets.length} Outlets)`}</span>
             </button>
 
@@ -2496,7 +2504,7 @@ export default function ProductsPage() {
                 padding: '8px 18px',
                 borderRadius: '8px',
                 border: activeModalTab === 'variants' ? '1px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                backgroundColor: activeModalTab === 'variants' ? 'rgba(37, 141, 203, 0.1)' : 'transparent',
+                backgroundColor: activeModalTab === 'variants' ? 'var(--color-info-bg)' : 'transparent',
                 color: activeModalTab === 'variants' ? 'var(--brand-ocean)' : 'var(--text-muted)',
                 fontWeight: activeModalTab === 'variants' ? 700 : 500,
                 fontSize: '13px',
@@ -2507,8 +2515,7 @@ export default function ProductsPage() {
                 transition: 'all 0.15s ease',
               }}
             >
-              <span>🧩</span>
-              <span>3. Atribut & Varian ({formData.hasVariants ? `${matrixCombinations.length} Varian` : 'Nonaktif'})</span>
+              <span>{locale === 'id' ? '3. Atribut & Varian' : '3. Attributes & Variants'} ({formData.hasVariants ? `${matrixCombinations.length} ${locale === 'id' ? 'Varian' : 'Variants'}` : (locale === 'id' ? 'Nonaktif' : 'Disabled')})</span>
             </button>
           </div>
 
@@ -2540,7 +2547,7 @@ export default function ProductsPage() {
                       fontWeight: 600,
                     }}
                   >
-                    ⚠️ {formError}
+                    {formError}
                   </div>
                 )}
 
@@ -2557,7 +2564,7 @@ export default function ProductsPage() {
                       }}
                     >
                       <h3 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 16px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span>📦</span> {locale === 'id' ? 'Identitas SKU & Katalog Produk' : 'SKU & Catalog Identity'}
+                        {locale === 'id' ? 'Identitas SKU & Katalog Produk' : 'SKU & Catalog Identity'}
                       </h3>
 
                       {/* Photo Upload & Preview Row */}
@@ -2632,7 +2639,7 @@ export default function ProductsPage() {
                             <input
                               type="text"
                               className="form-input"
-                              placeholder="Atau URL gambar web..."
+                              placeholder={(locale === 'id' ? "Atau URL gambar web..." : "Or web image URL...")}
                               value={formData.imageUrl}
                               onChange={(e) => setFormData((prev) => ({ ...prev, imageUrl: e.target.value }))}
                               style={{ fontSize: '12px', flex: '1 1 200px' }}
@@ -2644,7 +2651,7 @@ export default function ProductsPage() {
                       {/* SKU & Barcode */}
                       <div className="grid-2" style={{ marginBottom: '14px' }}>
                         <div className="form-group" style={{ margin: 0 }}>
-                          <label className="form-label">{t('product.sku')} <span style={{ color: '#EF4444' }}>*</span></label>
+                          <label className="form-label">{t('product.sku')} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
                           <input
                             type="text"
                             className="form-input"
@@ -2661,7 +2668,7 @@ export default function ProductsPage() {
                           <input
                             type="text"
                             className="form-input"
-                            placeholder="Scan atau ketik barcode UPC..."
+                            placeholder={locale === 'id' ? "Scan atau ketik barcode UPC..." : "Scan or type UPC barcode..."}
                             value={formData.barcode}
                             onChange={(e) => setFormData((prev) => ({ ...prev, barcode: e.target.value }))}
                             style={{ fontFamily: 'monospace' }}
@@ -2671,11 +2678,11 @@ export default function ProductsPage() {
 
                       {/* Product Name */}
                       <div className="form-group" style={{ marginBottom: '14px' }}>
-                        <label className="form-label">{t('product.name')} <span style={{ color: '#EF4444' }}>*</span></label>
+                        <label className="form-label">{t('product.name')} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
                         <input
                           type="text"
                           className="form-input"
-                          placeholder="Contoh: Indomie Goreng Spesial 85g"
+                          placeholder={locale === 'id' ? "Contoh: Indomie Goreng Spesial 85g" : "Example: Instant Fried Noodles 85g"}
                           value={formData.name}
                           onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                           required
@@ -2686,7 +2693,7 @@ export default function ProductsPage() {
                       {/* Product Type Selector */}
                       <div style={{ marginBottom: '16px', padding: '14px 16px', borderRadius: '10px', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
                         <label className="form-label" style={{ marginBottom: '8px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span>🏷️</span> {t('product.type')} <span style={{ color: '#EF4444' }}>*</span>
+                          {t('product.type')} <span style={{ color: 'var(--color-danger)' }}>*</span>
                         </label>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px' }}>
                           {[
@@ -2705,7 +2712,7 @@ export default function ProductsPage() {
                                   padding: '10px 12px',
                                   borderRadius: '8px',
                                   border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-strong)',
-                                  backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.1)' : 'var(--bg-surface)',
+                                  backgroundColor: isSelected ? 'var(--color-info-bg)' : 'var(--bg-surface)',
                                   color: isSelected ? 'var(--brand-ocean)' : 'var(--text-main)',
                                   textAlign: 'left',
                                   cursor: 'pointer',
@@ -2716,7 +2723,6 @@ export default function ProductsPage() {
                                 }}
                               >
                                 <div style={{ fontWeight: 700, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <span>{tOption.icon}</span>
                                   <span>{tOption.label}</span>
                                 </div>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{tOption.desc}</span>
@@ -2786,7 +2792,7 @@ export default function ProductsPage() {
 
                         <div className="form-group" style={{ margin: 0 }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                            <label className="form-label" style={{ margin: 0 }}>{t('product.uom')} <span style={{ color: '#EF4444' }}>*</span></label>
+                            <label className="form-label" style={{ margin: 0 }}>{t('product.uom')} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
                             <button
                               type="button"
                               onClick={() => {
@@ -2821,13 +2827,13 @@ export default function ProductsPage() {
                         padding: '20px',
                         borderRadius: '12px',
                         border: '1px solid rgba(16, 185, 129, 0.3)',
-                        backgroundColor: 'rgba(16, 185, 129, 0.03)',
+                        backgroundColor: 'var(--color-success-bg)',
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                         <div>
                           <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, color: 'var(--color-success)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span>⚖️</span> {locale === 'id' ? 'Konversi Satuan Produk (UoM Conversions)' : 'Product UoM Conversions'}
+                            {locale === 'id' ? 'Konversi Satuan Produk (UoM Conversions)' : 'Product UoM Conversions'}
                           </h3>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '3px 0 0' }}>
                             {locale === 'id'
@@ -2841,8 +2847,8 @@ export default function ProductsPage() {
                           disabled={!formData.baseUomId}
                           className="btn btn-sm"
                           style={{
-                            background: 'rgba(16, 185, 129, 0.15)',
-                            color: '#059669',
+                            background: 'var(--color-success-bg)',
+                            color: 'var(--color-success-text)',
                             border: '1px solid rgba(16, 185, 129, 0.35)',
                             fontWeight: 700,
                             padding: '6px 14px',
@@ -2856,11 +2862,11 @@ export default function ProductsPage() {
 
                       {!formData.baseUomId ? (
                         <div style={{ padding: '16px', textAlign: 'center', background: 'var(--bg-surface)', borderRadius: '8px', border: '1px dashed var(--border-subtle)', color: 'var(--text-muted)', fontSize: '12px' }}>
-                          💡 {locale === 'id' ? 'Pilih Satuan Dasar (Base UoM) terlebih dahulu untuk mengaktifkan pengaturan konversi satuan.' : 'Select Base UoM first to enable conversion configuration.'}
+                          {locale === 'id' ? 'Pilih Satuan Dasar (Base UoM) terlebih dahulu untuk mengaktifkan pengaturan konversi satuan.' : 'Select Base UoM first to enable conversion configuration.'}
                         </div>
                       ) : formData.uomConversions.length === 0 ? (
                         <div style={{ padding: '16px', textAlign: 'center', background: 'var(--bg-surface)', borderRadius: '8px', border: '1px dashed var(--border-subtle)', color: 'var(--text-muted)', fontSize: '12px' }}>
-                          📦 {locale === 'id' ? 'Belum ada konversi satuan. Produk ini menggunakan satuan dasar' : 'No conversion yet. Product uses base unit'}{' '}
+                          {locale === 'id' ? 'Belum ada konversi satuan. Produk ini menggunakan satuan dasar' : 'No conversion yet. Product uses base unit'}{' '}
                           <strong>{uoms.find((u) => u.id === formData.baseUomId)?.code || uoms.find((u) => u.id === formData.baseUomId)?.name || 'Unit'}</strong>.{' '}
                           {locale === 'id' ? 'Klik tombol di atas jika produk ini juga diperjualbelikan dalam Dus, Pak, Karton, dll.' : 'Click button above if sold in Boxes, Packs, etc.'}
                         </div>
@@ -2868,7 +2874,7 @@ export default function ProductsPage() {
                         <div style={{ overflowX: 'auto', backgroundColor: 'var(--bg-surface)', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
                           <table className="data-table" style={{ margin: 0, fontSize: '12px' }}>
                             <thead>
-                              <tr style={{ backgroundColor: 'rgba(16, 185, 129, 0.08)' }}>
+                              <tr style={{ backgroundColor: 'var(--color-success-bg)' }}>
                                 <th style={{ width: '35%' }}>{locale === 'id' ? 'Satuan Konversi / Kemasan' : 'Conversion Unit'}</th>
                                 <th style={{ width: '25%', textAlign: 'center' }}>{locale === 'id' ? 'Jumlah Satuan Dasar' : 'Ratio to Base'}</th>
                                 <th style={{ width: '30%' }}>{locale === 'id' ? 'Satuan Dasar (Base)' : 'Base Unit'}</th>
@@ -2881,6 +2887,7 @@ export default function ProductsPage() {
                                 const availableFromUoms = uoms.filter((u) => u.id !== formData.baseUomId);
                                 const currentRatio = typeof conv.conversionRatio === 'number' ? conv.conversionRatio : 1;
                                 const currentFromUom = uoms.find((u) => u.id === conv.fromUomId);
+                                const stdFactor = findStandardFactor(uomStandards, conv.fromUomId, formData.baseUomId);
 
                                 return (
                                   <tr key={idx}>
@@ -2893,7 +2900,7 @@ export default function ProductsPage() {
                                       >
                                         {availableFromUoms.map((u) => (
                                           <option key={u.id} value={u.id}>
-                                            📦 1 {u.name} ({u.code})
+                                            1 {u.name} ({u.code})
                                           </option>
                                         ))}
                                       </select>
@@ -2913,6 +2920,16 @@ export default function ProductsPage() {
                                           required
                                         />
                                       </div>
+                                      {stdFactor !== null && differsFromStandard(Number(conv.conversionRatio), stdFactor) && (
+                                        <div
+                                          role="alert"
+                                          style={{ marginTop: '6px', fontSize: '11px', fontWeight: 600, color: 'var(--color-warning-text)', textAlign: 'center' }}
+                                        >
+                                          ⚠ {locale === 'id'
+                                            ? `Standar: 1 ${currentFromUom?.code || ''} = ${roundFactor(stdFactor)} ${selectedBaseUom?.code || ''}. Pastikan angka ini benar.`
+                                            : `Standard: 1 ${currentFromUom?.code || ''} = ${roundFactor(stdFactor)} ${selectedBaseUom?.code || ''}. Make sure this is correct.`}
+                                        </div>
+                                      )}
                                     </td>
                                     <td>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -2930,9 +2947,9 @@ export default function ProductsPage() {
                                         onClick={() => handleRemoveUomConversion(idx)}
                                         className="btn btn-ghost btn-sm"
                                         style={{ color: 'var(--color-danger)', fontSize: '14px', padding: '4px 8px' }}
-                                        title="Hapus Konversi"
+                                        title={locale === 'id' ? "Hapus Konversi" : "Remove Conversion"}
                                       >
-                                        🗑️
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                                       </button>
                                     </td>
                                   </tr>
@@ -2957,7 +2974,7 @@ export default function ProductsPage() {
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '12px' }}>
                           <div>
                             <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, color: '#9333EA', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <span>🎁</span> {t('product.comboComponents')}
+                              {t('product.comboComponents')}
                             </h3>
                             <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '3px 0 0' }}>
                               {t('product.comboComponentsDesc')}
@@ -2987,7 +3004,7 @@ export default function ProductsPage() {
                               fontSize: '13px',
                             }}
                           >
-                            🎁 {t('product.noComponents')}
+                            {t('product.noComponents')}
                             <div style={{ fontSize: '12px', marginTop: '6px', color: 'var(--text-subtle)' }}>
                               {t('product.noComponentsHint')}
                             </div>
@@ -3077,7 +3094,7 @@ export default function ProductsPage() {
                             >
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
                                 <h4 style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <span>📊</span> {t('product.proportionalAllocation')}
+                                  {t('product.proportionalAllocation')}
                                 </h4>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                                   {t('product.proportionalAllocationDesc')}
@@ -3092,14 +3109,14 @@ export default function ProductsPage() {
                                   </strong>
                                 </div>
 
-                                <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'rgba(37, 141, 203, 0.08)', border: '1px solid rgba(37, 141, 203, 0.2)' }}>
+                                <div style={{ padding: '10px 14px', borderRadius: '8px', background: 'var(--color-info-bg)', border: '1px solid rgba(37, 141, 203, 0.2)' }}>
                                   <span style={{ fontSize: '11px', color: 'var(--brand-ocean)', display: 'block' }}>{t('product.packagePrice')}:</span>
                                   <strong style={{ fontSize: '15px', color: 'var(--brand-ocean)' }}>
                                     Rp {comboBreakdown.packagePrice.toLocaleString(currencyLocale)}
                                   </strong>
                                 </div>
 
-                                <div style={{ padding: '10px 14px', borderRadius: '8px', background: comboBreakdown.packageDiscount > 0 ? 'rgba(16, 185, 129, 0.08)' : 'var(--bg-subtle)' }}>
+                                <div style={{ padding: '10px 14px', borderRadius: '8px', background: comboBreakdown.packageDiscount > 0 ? 'var(--color-success-bg)' : 'var(--bg-subtle)' }}>
                                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>{t('product.packageDiscount')}:</span>
                                   <strong style={{ fontSize: '15px', color: comboBreakdown.packageDiscount > 0 ? 'var(--color-success)' : 'var(--text-main)' }}>
                                     Rp {comboBreakdown.packageDiscount.toLocaleString(currencyLocale)} ({comboBreakdown.packageDiscountPercent.toFixed(1)}%)
@@ -3152,21 +3169,21 @@ export default function ProductsPage() {
                         padding: '20px',
                         borderRadius: '12px',
                         border: '1px solid rgba(37, 141, 203, 0.25)',
-                        backgroundColor: 'rgba(37, 141, 203, 0.04)',
+                        backgroundColor: 'var(--color-info-bg)',
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                         <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span>💰</span> {locale === 'id' ? 'Harga & Pajak Master Perusahaan' : 'Company Master Pricing & Taxes'}
+                          {locale === 'id' ? 'Harga & Pajak Master Perusahaan' : 'Company Master Pricing & Taxes'}
                         </h3>
                         <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                          Acuan default untuk seluruh cabang outlet & modul transaksi
+                          {locale === 'id' ? "Acuan default untuk seluruh cabang outlet & modul transaksi" : "Default reference for all outlets & transaction modules"}
                         </span>
                       </div>
 
                       <div className="grid-2" style={{ marginBottom: '16px' }}>
                         <div className="form-group" style={{ margin: 0 }}>
-                          <label className="form-label">{t('product.sellingPrice')} Master (Rp) <span style={{ color: '#EF4444' }}>*</span></label>
+                          <label className="form-label">{t('product.sellingPrice')} Master (Rp) <span style={{ color: 'var(--color-danger)' }}>*</span></label>
                           <input
                             type="number"
                             min="0"
@@ -3186,7 +3203,7 @@ export default function ProductsPage() {
                             style={{ fontWeight: 700, fontSize: '15px' }}
                           />
                           <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                            Harga jual acuan di kasir POS seluruh outlet.
+                            {locale === 'id' ? "Harga jual acuan di kasir POS seluruh outlet." : "Reference selling price at the POS of every outlet."}
                           </span>
                         </div>
 
@@ -3210,7 +3227,7 @@ export default function ProductsPage() {
                             style={{ fontSize: '15px' }}
                           />
                           <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                            Estimasi harga beli/pokok pengadaan (PO).
+                            {locale === 'id' ? "Estimasi harga beli/pokok pengadaan (PO)." : "Estimated purchase/cost price for procurement (PO)."}
                           </span>
                         </div>
                       </div>
@@ -3261,23 +3278,23 @@ export default function ProductsPage() {
                       }}
                     >
                       <h3 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 16px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span>⚙️</span> {locale === 'id' ? 'Kebijakan Stok & Deskripsi' : 'Stock Policy & Description'}
+                        {locale === 'id' ? 'Kebijakan Stok & Deskripsi' : 'Stock Policy & Description'}
                       </h3>
 
                       <div className="grid-3" style={{ marginBottom: '16px', gap: '12px' }}>
                         {/* Kebijakan Stok Minus */}
                         <div className="form-group" style={{ margin: 0 }}>
                           <label className="form-label" style={{ fontWeight: 600 }}>
-                            Kebijakan Stok Minus
+                            {locale === 'id' ? "Kebijakan Stok Minus" : "Negative Stock Policy"}
                           </label>
                           <select
                             className="form-select"
                             value={formData.negativeStockMode}
                             onChange={(e) => setFormData((prev) => ({ ...prev, negativeStockMode: e.target.value as any }))}
                           >
-                            <option value="INHERIT">🌐 Ikuti Pengaturan Umum</option>
-                            <option value="ALLOW">{locale === 'id' ? '✅ Izinkan Stok Minus' : '✅ Allow Negative Stock'}</option>
-                            <option value="BLOCK">{locale === 'id' ? '⛔ Blokir Jika Stok Kurang' : '⛔ Block on Insufficient Stock'}</option>
+                            <option value="INHERIT">{locale === 'id' ? "Ikuti Pengaturan Umum" : "Follow General Settings"}</option>
+                            <option value="ALLOW">{locale === 'id' ? 'Izinkan Stok Minus' : 'Allow Negative Stock'}</option>
+                            <option value="BLOCK">{locale === 'id' ? 'Blokir Jika Stok Kurang' : 'Block on Insufficient Stock'}</option>
                           </select>
                         </div>
 
@@ -3301,15 +3318,15 @@ export default function ProductsPage() {
                         {/* Status Aktif Perusahaan */}
                         <div className="form-group" style={{ margin: 0 }}>
                           <label className="form-label" style={{ fontWeight: 600 }}>
-                            Status Master Produk
+                            {locale === 'id' ? "Status Master Produk" : "Product Master Status"}
                           </label>
                           <select
                             className="form-select"
                             value={formData.isActive ? 'ACTIVE' : 'INACTIVE'}
                             onChange={(e) => setFormData((prev) => ({ ...prev, isActive: e.target.value === 'ACTIVE' }))}
                           >
-                            <option value="ACTIVE">{locale === 'id' ? '🟢 Aktif (Tersedia)' : '🟢 Active (Available)'}</option>
-                            <option value="INACTIVE">{locale === 'id' ? '🔴 Non-Aktif / Arsip' : '🔴 Inactive / Archived'}</option>
+                            <option value="ACTIVE">{locale === 'id' ? 'Aktif (Tersedia)' : 'Active (Available)'}</option>
+                            <option value="INACTIVE">{locale === 'id' ? 'Non-Aktif / Arsip' : 'Inactive / Archived'}</option>
                           </select>
                         </div>
                       </div>
@@ -3336,7 +3353,7 @@ export default function ProductsPage() {
                           />
                           <div>
                             <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
-                              🛒 {locale === 'id' ? 'Dapat Dijual (Can be Sold)' : 'Can be Sold'}
+                              {locale === 'id' ? 'Dapat Dijual (Can be Sold)' : 'Can be Sold'}
                             </span>
                             <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '1px' }}>
                               {locale === 'id'
@@ -3355,7 +3372,7 @@ export default function ProductsPage() {
                           />
                           <div>
                             <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
-                              📦 {locale === 'id' ? 'Dapat Dibeli (Can be Purchased)' : 'Can be Purchased'}
+                              {locale === 'id' ? 'Dapat Dibeli (Can be Purchased)' : 'Can be Purchased'}
                             </span>
                             <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '1px' }}>
                               {locale === 'id'
@@ -3391,7 +3408,7 @@ export default function ProductsPage() {
                           />
                           <div>
                             <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
-                              🏷️📅 {locale === 'id' ? 'Lacak Lot & Tanggal Kedaluwarsa (Lot & Expiry Tracking)' : 'Lot & Expiry Tracking'}
+                              {locale === 'id' ? 'Lacak Lot & Tanggal Kedaluwarsa (Lot & Expiry Tracking)' : 'Lot & Expiry Tracking'}
                             </span>
                             <span style={{ fontSize: '11.5px', color: 'var(--text-muted)', display: 'block', marginTop: '2px' }}>
                               {locale === 'id'
@@ -3407,17 +3424,17 @@ export default function ProductsPage() {
                         style={{
                           padding: '16px',
                           borderRadius: '10px',
-                          backgroundColor: 'rgba(245, 158, 11, 0.05)',
+                          backgroundColor: 'var(--color-warning-bg)',
                           border: '1px solid rgba(245, 158, 11, 0.3)',
                           marginBottom: '16px',
                         }}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-                          <h4 style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: '#B45309', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span>🍽️</span> Pengaturan Menu Restoran, Kemasan Takeaway & Masa Simpan Dapur (WIP)
+                          <h4 style={{ fontSize: '13px', fontWeight: 700, margin: 0, color: 'var(--color-warning-text)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            {locale === 'id' ? "Pengaturan Menu Restoran, Kemasan Takeaway & Masa Simpan Dapur (WIP)" : "Restaurant Menu, Takeaway Packaging & Kitchen Shelf Life (WIP)"}
                           </h4>
                           <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                            Opsional — aktif pada POS Restoran & Produksi Dapur (MO)
+                            {locale === 'id' ? "Opsional — aktif pada POS Restoran & Produksi Dapur (MO)" : "Optional — active in Restaurant POS & Kitchen Production (MO)"}
                           </span>
                         </div>
 
@@ -3436,14 +3453,14 @@ export default function ProductsPage() {
                                 type="checkbox"
                                 checked={formData.isAddon}
                                 onChange={(e) => setFormData((prev) => ({ ...prev, isAddon: e.target.checked }))}
-                                style={{ width: '16px', height: '16px', marginTop: '2px', accentColor: '#059669', cursor: 'pointer' }}
+                                style={{ width: '16px', height: '16px', marginTop: '2px', accentColor: 'var(--color-success-text)', cursor: 'pointer' }}
                               />
                               <div>
                                 <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--text-main)', display: 'block' }}>
-                                  ➕ Menu Add-on / Topping
+                                  Menu Add-on / Topping
                                 </span>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '2px' }}>
-                                  Tampil di pilihan ekstra/topping POS Restoran & tetap bisa dijual terpisah.
+                                  {locale === 'id' ? "Tampil di pilihan ekstra/topping POS Restoran & tetap bisa dijual terpisah." : "Shown as extra/topping option in Restaurant POS & can still be sold separately."}
                                 </span>
                               </div>
                             </label>
@@ -3452,7 +3469,7 @@ export default function ProductsPage() {
                           {/* Takeaway Packaging Fee */}
                           <div className="form-group" style={{ margin: 0 }}>
                             <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
-                              🥡 Biaya Kemasan Takeaway / Porsi (Rp)
+                              {locale === 'id' ? "Biaya Kemasan Takeaway / Porsi (Rp)" : "Takeaway Packaging Fee / Portion (Rp)"}
                             </label>
                             <input
                               type="number"
@@ -3471,21 +3488,22 @@ export default function ProductsPage() {
                               onFocus={(e) => e.target.select()}
                             />
                             <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginTop: '3px' }}>
-                              Otomatis ditambahkan saat Takeaway atau Delivery (BASE_PLUS_TAKEAWAY_FEE).
+                              {locale === 'id' ? "Otomatis ditambahkan saat Takeaway atau Delivery (BASE_PLUS_TAKEAWAY_FEE)." : "Added automatically for Takeaway or Delivery (BASE_PLUS_TAKEAWAY_FEE)."}
                             </span>
                           </div>
 
                           {/* Default Shelf-Life Days for WIP Manufacturing */}
                           <div className="form-group" style={{ margin: 0 }}>
                             <label className="form-label" style={{ fontSize: '12px', fontWeight: 700 }}>
-                              ⏳ Masa Simpan Produksi Dapur (Hari)
+                              {locale === 'id' ? "Masa Simpan Produksi Dapur (Hari)" : "Kitchen Production Shelf Life (Days)"}
+                              {formData.isExpiryTracked && <span style={{ color: 'var(--color-danger)' }}> *</span>}
                             </label>
                             <input
                               type="number"
                               min="0"
                               step="1"
                               className="form-input"
-                              placeholder="Contoh: 3 (hari)"
+                              placeholder={locale === 'id' ? "Contoh: 3 (hari)" : "Example: 3 (days)"}
                               value={formData.shelfLifeDays}
                               onChange={(e) =>
                                 setFormData((prev) => ({
@@ -3495,7 +3513,7 @@ export default function ProductsPage() {
                               }
                             />
                             <span style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginTop: '3px' }}>
-                              Otomatis mengisi tanggal kedaluwarsa Lot saat selesai diproduksi di MO.
+                              {locale === 'id' ? "Otomatis mengisi tanggal kedaluwarsa Lot saat selesai diproduksi di MO." : "Auto-fills Lot expiry date when production completes in MO."}
                             </span>
                           </div>
                         </div>
@@ -3507,7 +3525,7 @@ export default function ProductsPage() {
                         <textarea
                           className="form-textarea"
                           rows={2}
-                          placeholder="Catatan / keterangan spesifikasi produk..."
+                          placeholder={locale === 'id' ? "Catatan / keterangan spesifikasi produk..." : "Notes / product specification details..."}
                           value={formData.description}
                           onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
                         />
@@ -3524,7 +3542,7 @@ export default function ProductsPage() {
                       style={{
                         padding: '12px 16px',
                         borderRadius: '10px',
-                        backgroundColor: 'rgba(37, 141, 203, 0.08)',
+                        backgroundColor: 'var(--color-info-bg)',
                         border: '1px solid rgba(37, 141, 203, 0.2)',
                         display: 'flex',
                         alignItems: 'center',
@@ -3533,9 +3551,8 @@ export default function ProductsPage() {
                         color: 'var(--text-main)',
                       }}
                     >
-                      <span style={{ fontSize: '20px' }}>💡</span>
                       <div>
-                        <strong>Petunjuk Pengaturan Outlet:</strong> Kosongkan kolom jika outlet mengikuti pengaturan master default (Harga Jual: <strong>Rp {Number(formData.baseSellingPrice || 0).toLocaleString(currencyLocale)}</strong>, Harga Beli: <strong>Rp {Number(formData.basePurchasePrice || 0).toLocaleString(currencyLocale)}</strong>, Pajak: <strong>{formData.salesTaxIds.length} Sales / {formData.purchaseTaxIds.length} Purchase</strong>). Atur nilai khusus jika cabang memiliki kebijakan tersendiri.
+                        <strong>{locale === 'id' ? "Petunjuk Pengaturan Outlet:" : "Outlet Settings Guide:"}</strong> {locale === 'id' ? "Kosongkan kolom jika outlet mengikuti pengaturan master default (Harga Jual:" : "Leave fields empty to follow the master default settings (Selling Price:"} <strong>Rp {Number(formData.baseSellingPrice || 0).toLocaleString(currencyLocale)}</strong>{locale === 'id' ? ", Harga Beli:" : ", Purchase Price:"} <strong>Rp {Number(formData.basePurchasePrice || 0).toLocaleString(currencyLocale)}</strong>{locale === 'id' ? ", Pajak:" : ", Tax:"} <strong>{formData.salesTaxIds.length} Sales / {formData.purchaseTaxIds.length} Purchase</strong>). Atur nilai khusus jika cabang memiliki kebijakan tersendiri.
                       </div>
                     </div>
 
@@ -3559,8 +3576,8 @@ export default function ProductsPage() {
                         {/* Top Row: Quick Dropdown Switcher + Prev/Next buttons */}
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 300px' }}>
-                            <label style={{ fontSize: '12px', fontWeight: 800, color: 'var(--text-main)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <span>🏢</span> Pilih Cabang ({displayOutlets.length} Outlet):
+                            <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                              Pilih Cabang ({displayOutlets.length} Outlet):
                             </label>
                             <select
                               value={selectedOutletTabId}
@@ -3581,7 +3598,7 @@ export default function ProductsPage() {
                                     opItem.minStock !== '' ||
                                     opItem.maxStock !== '' ||
                                     opItem.isActive === false);
-                                const statusText = opItem?.isActive === false ? ' [Nonaktif]' : hasCustom ? ' [Khusus/Override]' : ' [Default Master]';
+                                const statusText = opItem?.isActive === false ? (locale === 'id' ? ' [Nonaktif]' : ' [Inactive]') : hasCustom ? ' [Khusus/Override]' : ' [Default Master]';
                                 return (
                                   <option key={ot.id} value={ot.id}>
                                     {idx + 1}. {ot.name} ({ot.code}){statusText}
@@ -3604,9 +3621,9 @@ export default function ProductsPage() {
                                   setSelectedOutletTabId(prevOutlet.id);
                                 }
                               }}
-                              title="Pindah ke outlet sebelumnya"
+                              title={locale === 'id' ? "Pindah ke outlet sebelumnya" : "Go to previous outlet"}
                             >
-                              ← Outlet Sebelumnya
+                              {locale === 'id' ? "← Outlet Sebelumnya" : "← Previous Outlet"}
                             </button>
                             <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', padding: '0 4px' }}>
                               {displayOutlets.findIndex((o) => o.id === selectedOutletTabId) + 1} / {displayOutlets.length}
@@ -3622,9 +3639,9 @@ export default function ProductsPage() {
                                   setSelectedOutletTabId(nextOutlet.id);
                                 }
                               }}
-                              title="Pindah ke outlet berikutnya"
+                              title={locale === 'id' ? "Pindah ke outlet berikutnya" : "Go to next outlet"}
                             >
-                              Outlet Berikutnya →
+                              {locale === 'id' ? "Outlet Berikutnya →" : "Next Outlet →"}
                             </button>
                           </div>
                         </div>
@@ -3663,7 +3680,7 @@ export default function ProductsPage() {
                                   padding: '6px 12px',
                                   borderRadius: '8px',
                                   border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-strong)',
-                                  backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.14)' : 'var(--bg-subtle)',
+                                  backgroundColor: isSelected ? 'var(--color-info-bg)' : 'var(--bg-subtle)',
                                   color: isSelected ? 'var(--brand-ocean)' : 'var(--text-main)',
                                   fontWeight: isSelected ? 800 : 500,
                                   fontSize: '12px',
@@ -3676,14 +3693,14 @@ export default function ProductsPage() {
                                   transition: 'all 0.15s ease',
                                 }}
                               >
-                                <span>🏬 {ot.name}</span>
+                                <span>{ot.name}</span>
                                 {opItem?.isActive === false ? (
-                                  <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '6px', backgroundColor: '#FEE2E2', color: '#991B1B', fontWeight: 700 }}>
+                                  <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '6px', backgroundColor: 'var(--color-danger-bg)', color: 'var(--color-danger-text)', fontWeight: 700 }}>
                                     Off
                                   </span>
                                 ) : hasCustomOverride ? (
-                                  <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '6px', backgroundColor: '#FEF3C7', color: '#92400E', fontWeight: 700 }}>
-                                    ✨ Khusus
+                                  <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '6px', backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', fontWeight: 700 }}>
+                                    Khusus
                                   </span>
                                 ) : (
                                   <span style={{ fontSize: '10px', padding: '1px 5px', borderRadius: '6px', backgroundColor: 'var(--bg-surface)', color: 'var(--text-muted)' }}>
@@ -3778,7 +3795,7 @@ export default function ProductsPage() {
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                               <div>
                                 <strong style={{ fontSize: '14px', color: 'var(--text-main)', display: 'block' }}>
-                                  🏬 {currentOutlet?.name} ({currentOutlet?.code})
+                                  {currentOutlet?.name} ({currentOutlet?.code})
                                 </strong>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                                   Acuan Master: Jual <strong>Rp {Number(formData.baseSellingPrice || 0).toLocaleString(currencyLocale)}</strong> | Beli <strong>Rp {Number(formData.basePurchasePrice || 0).toLocaleString(currencyLocale)}</strong>
@@ -3793,12 +3810,12 @@ export default function ProductsPage() {
                                   gap: '6px',
                                   padding: '4px 12px',
                                   borderRadius: '20px',
-                                  backgroundColor: op.isActive ? 'rgba(34, 197, 94, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                                  backgroundColor: op.isActive ? 'rgba(34, 197, 94, 0.12)' : 'var(--color-danger-bg)',
                                   border: op.isActive ? '1px solid rgba(34, 197, 94, 0.3)' : '1px solid rgba(239, 68, 68, 0.3)',
                                   cursor: 'pointer',
                                   fontSize: '12px',
                                   fontWeight: 700,
-                                  color: op.isActive ? '#166534' : '#991B1B',
+                                  color: op.isActive ? '#166534' : 'var(--color-danger-text)',
                                 }}
                               >
                                 <input
@@ -3807,7 +3824,7 @@ export default function ProductsPage() {
                                   onChange={(e) => updateCurrentOutletField('isActive', e.target.checked)}
                                   style={{ cursor: 'pointer' }}
                                 />
-                                {op.isActive ? '🟢 Aktif di Outlet Ini' : '🔴 Non-Aktif di Outlet Ini'}
+                                {op.isActive ? (locale === 'id' ? 'Aktif di Outlet Ini' : 'Active at This Outlet') : (locale === 'id' ? 'Non-Aktif di Outlet Ini' : 'Inactive at This Outlet')}
                               </label>
 
                               {/* 86 / Sold Out per Outlet Toggle */}
@@ -3818,22 +3835,22 @@ export default function ProductsPage() {
                                   gap: '6px',
                                   padding: '4px 12px',
                                   borderRadius: '20px',
-                                  backgroundColor: op.isSoldOut ? 'rgba(239, 68, 68, 0.15)' : 'var(--bg-surface)',
+                                  backgroundColor: op.isSoldOut ? 'var(--color-danger-bg)' : 'var(--bg-surface)',
                                   border: op.isSoldOut ? '1px solid rgba(239, 68, 68, 0.4)' : '1px solid var(--border-subtle)',
                                   cursor: 'pointer',
                                   fontSize: '12px',
                                   fontWeight: 700,
-                                  color: op.isSoldOut ? '#B91C1C' : 'var(--text-muted)',
+                                  color: op.isSoldOut ? 'var(--color-danger-text)' : 'var(--text-muted)',
                                 }}
-                                title="Tandai 86 / Habis sementara di outlet ini tanpa menonaktifkan produk permanen"
+                                title={locale === 'id' ? "Tandai 86 / Habis sementara di outlet ini tanpa menonaktifkan produk permanen" : "Mark as 86 / temporarily sold out at this outlet without deactivating the product"}
                               >
                                 <input
                                   type="checkbox"
                                   checked={Boolean(op.isSoldOut)}
                                   onChange={(e) => updateCurrentOutletField('isSoldOut', e.target.checked)}
-                                  style={{ cursor: 'pointer', accentColor: '#EF4444' }}
+                                  style={{ cursor: 'pointer', accentColor: 'var(--color-danger)' }}
                                 />
-                                {op.isSoldOut ? '⛔ Status: 86 / Habis di Outlet Ini' : '🍽️ Tersedia (Tidak 86)'}
+                                {op.isSoldOut ? (locale === 'id' ? 'Status: 86 / Habis di Outlet Ini' : 'Status: 86 / Sold Out at This Outlet') : (locale === 'id' ? 'Tersedia (Tidak 86)' : 'Available (Not 86)')}
                               </label>
                             </div>
 
@@ -3847,9 +3864,9 @@ export default function ProductsPage() {
                                   updateCurrentOutletField('sellingPrice', formData.baseSellingPrice);
                                   updateCurrentOutletField('purchasePrice', formData.basePurchasePrice);
                                 }}
-                                title="Salin angka harga jual & beli master ke isian outlet ini"
+                                title={locale === 'id' ? "Salin angka harga jual & beli master ke isian outlet ini" : "Copy master selling & purchase prices into this outlet"}
                               >
-                                📋 Salin Harga Master
+                                {locale === 'id' ? "Salin Harga Master" : "Copy Master Prices"}
                               </button>
                               <button
                                 type="button"
@@ -3865,9 +3882,9 @@ export default function ProductsPage() {
                                   updateCurrentOutletField('minStock', '');
                                   updateCurrentOutletField('maxStock', '');
                                 }}
-                                title="Kosongkan nilai agar otomatis mengikuti harga & pajak master"
+                                title={locale === 'id' ? "Kosongkan nilai agar otomatis mengikuti harga & pajak master" : "Clear values to automatically follow master price & tax"}
                               >
-                                🔄 Reset ke Default Master
+                                Reset ke Default Master
                               </button>
                             </div>
                           </div>
@@ -3884,7 +3901,7 @@ export default function ProductsPage() {
                               }}
                             >
                               <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span>💰</span> {locale === 'id' ? 'Kebijakan Harga Jual & Valuasi Outlet' : 'Outlet Pricing & Valuation Policy'}
+                                {locale === 'id' ? 'Kebijakan Harga Jual & Valuasi Outlet' : 'Outlet Pricing & Valuation Policy'}
                               </div>
 
                               <div className="grid-2" style={{ marginBottom: '14px' }}>
@@ -3892,16 +3909,16 @@ export default function ProductsPage() {
                                 <div className="form-group" style={{ margin: 0 }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                                     <label className="form-label" style={{ fontSize: '12px', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>
-                                      Harga Jual Outlet (Rp)
+                                      {locale === 'id' ? "Harga Jual Outlet (Rp)" : "Outlet Selling Price (Rp)"}
                                     </label>
                                     <button
                                       type="button"
                                       className="btn btn-ghost btn-xs"
                                       style={{ fontSize: '11px', padding: '2px 8px', color: 'var(--brand-ocean)', fontWeight: 600 }}
                                       onClick={() => updateCurrentOutletField('sellingPrice', formData.baseSellingPrice)}
-                                      title="Salin harga jual master ke field ini"
+                                      title={locale === 'id' ? "Salin harga jual master ke field ini" : "Copy master selling price into this field"}
                                     >
-                                      📋 Salin dari Master
+                                      {locale === 'id' ? "Salin dari Master" : "Copy from Master"}
                                     </button>
                                   </div>
                                   <input
@@ -3915,7 +3932,7 @@ export default function ProductsPage() {
                                     style={{ fontWeight: op.sellingPrice !== '' ? 700 : 400 }}
                                   />
                                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                                    {op.sellingPrice === '' ? 'Otomatis mengikuti harga jual master' : 'Harga jual khusus transaksi di outlet ini (POS)'}
+                                    {op.sellingPrice === '' ? 'Otomatis mengikuti harga jual master' : (locale === 'id' ? 'Harga jual khusus transaksi di outlet ini (POS)' : 'Outlet-specific selling price (POS)')}
                                   </span>
                                 </div>
 
@@ -3923,16 +3940,16 @@ export default function ProductsPage() {
                                 <div className="form-group" style={{ margin: 0 }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                                     <label className="form-label" style={{ fontSize: '12px', margin: 0, fontWeight: 700, color: 'var(--text-main)' }}>
-                                      Harga Beli / Biaya PO Outlet (Rp)
+                                      {locale === 'id' ? "Harga Beli / Biaya PO Outlet (Rp)" : "Outlet Purchase Price / PO Cost (Rp)"}
                                     </label>
                                     <button
                                       type="button"
                                       className="btn btn-ghost btn-xs"
                                       style={{ fontSize: '11px', padding: '2px 8px', color: 'var(--brand-ocean)', fontWeight: 600 }}
                                       onClick={() => updateCurrentOutletField('purchasePrice', formData.basePurchasePrice)}
-                                      title="Salin harga beli master ke field ini"
+                                      title={locale === 'id' ? "Salin harga beli master ke field ini" : "Copy master purchase price into this field"}
                                     >
-                                      📋 Salin dari Master
+                                      {locale === 'id' ? "Salin dari Master" : "Copy from Master"}
                                     </button>
                                   </div>
                                   <input
@@ -3946,7 +3963,7 @@ export default function ProductsPage() {
                                     style={{ fontWeight: op.purchasePrice !== '' ? 700 : 400 }}
                                   />
                                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                                    {op.purchasePrice === '' ? 'Otomatis mengikuti harga beli master' : 'Harga beli khusus pesanan pengadaan (PO) outlet ini'}
+                                    {op.purchasePrice === '' ? 'Otomatis mengikuti harga beli master' : (locale === 'id' ? 'Harga beli khusus pesanan pengadaan (PO) outlet ini' : 'Outlet-specific purchase price (PO)')}
                                   </span>
                                 </div>
                               </div>
@@ -3955,7 +3972,7 @@ export default function ProductsPage() {
                               <div className="form-group" style={{ margin: 0 }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                                   <label className="form-label" style={{ fontSize: '12px', margin: 0, fontWeight: 700, color: 'var(--brand-ocean)' }}>
-                                    💎 Nilai Valuasi HPP Outlet (Rp)
+                                    {locale === 'id' ? "Nilai Valuasi HPP Outlet (Rp)" : "Outlet COGS Valuation (Rp)"}
                                   </label>
                                   {editingId && (
                                     <button
@@ -3963,9 +3980,9 @@ export default function ProductsPage() {
                                       className="btn btn-primary-outline btn-xs"
                                       style={{ fontSize: '11px', padding: '2px 8px', fontWeight: 600 }}
                                       onClick={() => openValuationAdjustModal(currentOutletId, op.valuationCost)}
-                                      title="Lakukan penyesuaian nilai valuasi dengan pencatatan mutasi stok"
+                                      title={locale === 'id' ? "Lakukan penyesuaian nilai valuasi dengan pencatatan mutasi stok" : "Adjust valuation with a recorded stock movement"}
                                     >
-                                      ⚡ Sesuaikan Valuasi
+                                      Sesuaikan Valuasi
                                     </button>
                                   )}
                                 </div>
@@ -3974,12 +3991,12 @@ export default function ProductsPage() {
                                   min="0"
                                   step="any"
                                   className="form-input"
-                                  placeholder="Rp 0 (Belum ada valuasi/mutasi aktual)"
+                                  placeholder={locale === 'id' ? "Rp 0 (Belum ada valuasi/mutasi aktual)" : "Rp 0 (No valuation/actual movement yet)"}
                                   value={op.valuationCost}
                                   onChange={(e) => updateCurrentOutletField('valuationCost', e.target.value === '' ? '' : parseFloat(e.target.value))}
                                 />
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                                  Nilai HPP unit persediaan aktual dari transaksi/penerimaan barang (tidak ada nilai default).
+                                  {locale === 'id' ? "Nilai HPP unit persediaan aktual dari transaksi/penerimaan barang (tidak ada nilai default)." : "Actual unit COGS from transactions/goods receipts (no default value)."}
                                 </span>
                               </div>
                             </div>
@@ -3994,43 +4011,43 @@ export default function ProductsPage() {
                               }}
                             >
                               <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span>📦</span> Kontrol Persediaan & Pajak Outlet
+                                {locale === 'id' ? "Kontrol Persediaan & Pajak Outlet" : "Outlet Inventory & Tax Control"}
                               </div>
 
                               <div className="grid-2" style={{ marginBottom: '16px' }}>
                                 {/* Min Stock */}
                                 <div className="form-group" style={{ margin: 0 }}>
                                   <label className="form-label" style={{ fontSize: '12px', marginBottom: '4px', fontWeight: 700, color: 'var(--text-main)' }}>
-                                    Min Stok / Batas Reorder Outlet
+                                    {locale === 'id' ? "Min Stok / Batas Reorder Outlet" : "Outlet Min Stock / Reorder Point"}
                                   </label>
                                   <input
                                     type="number"
                                     min="0"
                                     className="form-input"
-                                    placeholder="0 (Tanpa batas)"
+                                    placeholder={locale === 'id' ? "0 (Tanpa batas)" : "0 (No limit)"}
                                     value={op.minStock}
                                     onChange={(e) => updateCurrentOutletField('minStock', e.target.value === '' ? '' : parseFloat(e.target.value))}
                                   />
                                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                                    Peringatan saat saldo stok cabang berada di bawah batas ini.
+                                    {locale === 'id' ? "Peringatan saat saldo stok cabang berada di bawah batas ini." : "Warn when outlet stock falls below this limit."}
                                   </span>
                                 </div>
 
                                 {/* Max Stock */}
                                 <div className="form-group" style={{ margin: 0 }}>
                                   <label className="form-label" style={{ fontSize: '12px', marginBottom: '4px', fontWeight: 700, color: 'var(--text-main)' }}>
-                                    Max Kapasitas Stok Outlet
+                                    {locale === 'id' ? "Max Kapasitas Stok Outlet" : "Outlet Max Stock Capacity"}
                                   </label>
                                   <input
                                     type="number"
                                     min="0"
                                     className="form-input"
-                                    placeholder="0 (Tidak terbatas)"
+                                    placeholder={locale === 'id' ? "0 (Tidak terbatas)" : "0 (Unlimited)"}
                                     value={op.maxStock}
                                     onChange={(e) => updateCurrentOutletField('maxStock', e.target.value === '' ? '' : parseFloat(e.target.value))}
                                   />
                                   <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                                    Batas maksimal kapasitas penyimpanan persediaan di cabang ini.
+                                    {locale === 'id' ? "Batas maksimal kapasitas penyimpanan persediaan di cabang ini." : "Maximum inventory storage capacity at this outlet."}
                                   </span>
                                 </div>
                               </div>
@@ -4041,7 +4058,7 @@ export default function ProductsPage() {
                                 <div style={{ backgroundColor: 'var(--bg-surface)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                                     <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                      <span>🛒</span> Pajak Penjualan Outlet
+                                      {locale === 'id' ? "Pajak Penjualan Outlet" : "Outlet Sales Tax"}
                                     </label>
                                     {op.salesTaxIds === null ? (
                                       <button
@@ -4050,7 +4067,7 @@ export default function ProductsPage() {
                                         className="btn btn-primary-outline btn-xs"
                                         style={{ fontSize: '11px', padding: '2px 8px', fontWeight: 600 }}
                                       >
-                                        ⚙️ {locale === 'id' ? 'Kustomisasi' : 'Customize'}
+                                        {locale === 'id' ? 'Kustomisasi' : 'Customize'}
                                       </button>
                                     ) : (
                                       <button
@@ -4059,13 +4076,13 @@ export default function ProductsPage() {
                                         className="btn btn-ghost btn-xs"
                                         style={{ fontSize: '11px', color: 'var(--text-muted)' }}
                                       >
-                                        🔄 {locale === 'id' ? 'Ikuti Master' : 'Follow Master'}
+                                        {locale === 'id' ? 'Ikuti Master' : 'Follow Master'}
                                       </button>
                                     )}
                                   </div>
                                   {op.salesTaxIds === null ? (
                                     <div style={{ fontSize: '11px', color: 'var(--brand-ocean)', backgroundColor: 'var(--bg-subtle)', padding: '8px 10px', borderRadius: '6px' }}>
-                                      🌐 <strong>{locale === 'id' ? 'Mengikuti Master:' : 'Following Master:'}</strong>{' '}
+                                      <strong>{locale === 'id' ? 'Mengikuti Master:' : 'Following Master:'}</strong>{' '}
                                       {formData.salesTaxIds.length > 0
                                         ? taxes
                                             .filter((t) => formData.salesTaxIds.includes(t.id))
@@ -4091,16 +4108,16 @@ export default function ProductsPage() {
                                 <div style={{ backgroundColor: 'var(--bg-surface)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                                     <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                      <span>📦</span> {locale === 'id' ? 'Pajak Pembelian Outlet' : 'Outlet Purchase Taxes'}
+                                      {locale === 'id' ? 'Pajak Pembelian Outlet' : 'Outlet Purchase Taxes'}
                                     </label>
                                     {op.purchaseTaxIds === null ? (
                                       <button
                                         type="button"
                                         onClick={() => updateCurrentOutletField('purchaseTaxIds', [...formData.purchaseTaxIds])}
                                         className="btn btn-primary-outline btn-xs"
-                                        style={{ fontSize: '11px', padding: '2px 8px', fontWeight: 600, color: '#854D0E', borderColor: '#EAB308' }}
+                                        style={{ fontSize: '11px', padding: '2px 8px', fontWeight: 600, color: 'var(--color-warning-text)', borderColor: 'var(--color-warning)' }}
                                       >
-                                        ⚙️ Kustomisasi
+                                        Kustomisasi
                                       </button>
                                     ) : (
                                       <button
@@ -4109,13 +4126,13 @@ export default function ProductsPage() {
                                         className="btn btn-ghost btn-xs"
                                         style={{ fontSize: '11px', color: 'var(--text-muted)' }}
                                       >
-                                        🔄 Ikuti Master
+                                        Ikuti Master
                                       </button>
                                     )}
                                   </div>
                                   {op.purchaseTaxIds === null ? (
-                                    <div style={{ fontSize: '11px', color: '#854D0E', backgroundColor: 'var(--bg-subtle)', padding: '8px 10px', borderRadius: '6px' }}>
-                                      🌐 <strong>Mengikuti Master:</strong>{' '}
+                                    <div style={{ fontSize: '11px', color: 'var(--color-warning-text)', backgroundColor: 'var(--bg-subtle)', padding: '8px 10px', borderRadius: '6px' }}>
+                                      <strong>Mengikuti Master:</strong>{' '}
                                       {formData.purchaseTaxIds.length > 0
                                         ? taxes
                                             .filter((t) => formData.purchaseTaxIds.includes(t.id))
@@ -4153,7 +4170,7 @@ export default function ProductsPage() {
                       style={{
                         padding: '18px 20px',
                         borderRadius: '12px',
-                        backgroundColor: formData.hasVariants ? 'rgba(37, 141, 203, 0.08)' : 'var(--bg-subtle)',
+                        backgroundColor: formData.hasVariants ? 'var(--color-info-bg)' : 'var(--bg-subtle)',
                         border: formData.hasVariants ? '1px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
                         display: 'flex',
                         alignItems: 'center',
@@ -4163,13 +4180,12 @@ export default function ProductsPage() {
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                        <span style={{ fontSize: '24px' }}>🧩</span>
                         <div>
-                          <div style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-main)' }}>
-                            Produk ini memiliki beberapa varian (Ukuran, Warna, dll.)
+                          <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-main)' }}>
+                            {locale === 'id' ? "Produk ini memiliki beberapa varian (Ukuran, Warna, dll.)" : "This product has multiple variants (Size, Color, etc.)"}
                           </div>
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                            Aktifkan untuk memilih dimensi atribut dan menentukan penyesuaian harga (+/-). Sistem akan mengkalkulasi matriks kombinasi secara otomatis.
+                            {locale === 'id' ? "Aktifkan untuk memilih dimensi atribut dan menentukan penyesuaian harga (+/-). Sistem akan mengkalkulasi matriks kombinasi secara otomatis." : "Enable to choose attribute dimensions and set price adjustments (+/-). The system calculates the combination matrix automatically."}
                           </div>
                         </div>
                       </div>
@@ -4231,11 +4247,11 @@ export default function ProductsPage() {
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
                             <div>
-                              <h3 style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <span>🏷️</span> Dimensi Atribut & Nilai Opsi
+                              <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                {locale === 'id' ? "Dimensi Atribut & Nilai Opsi" : "Attribute Dimensions & Option Values"}
                               </h3>
                               <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-                                Pilih atribut master, klik nilai untuk memilihnya, dan masukkan (+/-) harga jika varian tersebut berbeda dari harga dasar.
+                                {locale === 'id' ? "Pilih atribut master, klik nilai untuk memilihnya, dan masukkan (+/-) harga jika varian tersebut berbeda dari harga dasar." : "Select a master attribute, click values to choose them, and enter a (+/-) price if that variant differs from the base price."}
                               </p>
                             </div>
                             <button
@@ -4244,14 +4260,13 @@ export default function ProductsPage() {
                               className="btn btn-secondary btn-sm"
                               style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}
                             >
-                              <span>➕</span>
-                              <span>Tambah Dimensi Atribut</span>
+                              <span>{locale === 'id' ? "Tambah Dimensi Atribut" : "Add Attribute Dimension"}</span>
                             </button>
                           </div>
 
                           {formData.attributeLines.length === 0 ? (
                             <div style={{ padding: '24px', textAlign: 'center', background: 'var(--bg-card)', borderRadius: '8px', border: '1px dashed var(--border-subtle)', color: 'var(--text-muted)', fontSize: '13px' }}>
-                              Belum ada atribut varian yang dipilih. Klik tombol <strong>+ Tambah Dimensi Atribut</strong> di atas untuk menambahkan (contoh: Ukuran atau Warna).
+                              Belum ada atribut varian yang dipilih. Klik tombol <strong>{locale === 'id' ? "+ Tambah Dimensi Atribut" : "+ Add Attribute Dimension"}</strong> di atas untuk menambahkan (contoh: Ukuran atau Warna).
                             </div>
                           ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -4270,7 +4285,7 @@ export default function ProductsPage() {
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '12px' }}>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 260px' }}>
                                         <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', whiteSpace: 'nowrap' }}>
-                                          Dimensi Atribut:
+                                          {locale === 'id' ? "Dimensi Atribut:" : "Attribute Dimension:"}
                                         </label>
                                         <select
                                           className="form-select"
@@ -4286,7 +4301,7 @@ export default function ProductsPage() {
                                           style={{ fontSize: '13px', fontWeight: 700, borderColor: 'var(--brand-ocean)' }}
                                         >
                                           {attributes.map((a) => {
-                                            const dtLabel = a.displayType === 'SELECT' ? '🔽 Dropdown' : a.displayType === 'RADIO' ? '🔘 Radio' : a.displayType === 'COLOR' ? '🎨 Warna' : '🔲 Tombol';
+                                            const dtLabel = a.displayType === 'SELECT' ? 'Dropdown' : a.displayType === 'RADIO' ? 'Radio' : a.displayType === 'COLOR' ? 'Warna' : 'Tombol';
                                             return (
                                               <option key={a.id} value={a.id}>
                                                 {a.name} ({a.code}) — {dtLabel}
@@ -4306,7 +4321,7 @@ export default function ProductsPage() {
                                               whiteSpace: 'nowrap',
                                             }}
                                           >
-                                            Tipe Tampilan: <strong>{selectedAttr.displayType === 'SELECT' ? '🔽 Dropdown' : selectedAttr.displayType === 'RADIO' ? '🔘 Radio' : selectedAttr.displayType === 'COLOR' ? '🎨 Warna' : '🔲 Tombol'}</strong>
+                                            Tipe Tampilan: <strong>{selectedAttr.displayType === 'SELECT' ? 'Dropdown' : selectedAttr.displayType === 'RADIO' ? 'Radio' : selectedAttr.displayType === 'COLOR' ? 'Warna' : 'Tombol'}</strong>
                                           </span>
                                         )}
                                       </div>
@@ -4315,18 +4330,17 @@ export default function ProductsPage() {
                                         type="button"
                                         onClick={() => handleRemoveAttributeLine(lineIdx)}
                                         className="btn btn-ghost btn-sm"
-                                        style={{ color: '#EF4444', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}
-                                        title="Hapus baris atribut"
+                                        style={{ color: 'var(--color-danger)', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '4px' }}
+                                        title={locale === 'id' ? "Hapus baris atribut" : "Remove attribute row"}
                                       >
-                                        <span>🗑️</span>
-                                        <span>Hapus Dimensi</span>
+                                        <span>{locale === 'id' ? "Hapus Dimensi" : "Remove Dimension"}</span>
                                       </button>
                                     </div>
 
                                     {/* Attribute Values Selection Chips */}
                                     <div style={{ marginTop: '8px' }}>
                                       <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '8px', textTransform: 'uppercase' }}>
-                                        Pilih Nilai yang Tersedia untuk Produk Ini:
+                                        {locale === 'id' ? "Pilih Nilai yang Tersedia untuk Produk Ini:" : "Select Values Available for This Product:"}
                                       </div>
 
                                       {selectedAttr?.values && selectedAttr.values.length > 0 ? (
@@ -4344,7 +4358,7 @@ export default function ProductsPage() {
                                                   gap: '6px',
                                                   padding: '8px 12px',
                                                   borderRadius: '8px',
-                                                  backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.08)' : 'var(--bg-surface)',
+                                                  backgroundColor: isSelected ? 'var(--color-info-bg)' : 'var(--bg-surface)',
                                                   border: isSelected ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
                                                   transition: 'all 0.15s ease',
                                                 }}
@@ -4408,9 +4422,9 @@ export default function ProductsPage() {
                                                         backgroundColor: 'var(--bg-surface)',
                                                         fontSize: '11px',
                                                         fontWeight: 700,
-                                                        color: (lineVal?.priceExtra || 0) > 0 ? '#10B981' : (lineVal?.priceExtra || 0) < 0 ? '#EF4444' : 'var(--text-main)',
+                                                        color: (lineVal?.priceExtra || 0) > 0 ? 'var(--color-success)' : (lineVal?.priceExtra || 0) < 0 ? 'var(--color-danger)' : 'var(--text-main)',
                                                       }}
-                                                      title="Penambahan/Pengurangan Harga (contoh: 1000 atau -500)"
+                                                      title={locale === 'id' ? "Penambahan/Pengurangan Harga (contoh: 1000 atau -500)" : "Price Increase/Decrease (e.g. 1000 or -500)"}
                                                     />
                                                   </div>
                                                 )}
@@ -4420,7 +4434,7 @@ export default function ProductsPage() {
                                         </div>
                                       ) : (
                                         <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                                          Atribut ini belum memiliki nilai terdaftar. Buka Master Atribut untuk menambahkan nilai opsi.
+                                          {locale === 'id' ? "Atribut ini belum memiliki nilai terdaftar. Buka Master Atribut untuk menambahkan nilai opsi." : "This attribute has no values yet. Open Attribute Master to add option values."}
                                         </div>
                                       )}
                                     </div>
@@ -4442,8 +4456,8 @@ export default function ProductsPage() {
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
                             <div>
-                              <h3 style={{ fontSize: '14px', fontWeight: 800, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <span>⚡</span> Pratinjau Matriks Kombinasi Varian ({matrixCombinations.length} Varian Dihasilkan)
+                              <h3 style={{ fontSize: '14px', fontWeight: 700, color: 'var(--text-main)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                Pratinjau Matriks Kombinasi Varian ({matrixCombinations.length} Varian Dihasilkan)
                               </h3>
                               <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                                 Kombinasi ini dihitung secara otomatis (perkalian silang nilai atribut) terhadap harga dasar <strong>Rp {Number(formData.baseSellingPrice || 0).toLocaleString(currencyLocale)}</strong>.
@@ -4457,15 +4471,14 @@ export default function ProductsPage() {
                                 className="btn btn-secondary btn-xs"
                                 style={{ display: 'flex', alignItems: 'center', gap: '4px' }}
                               >
-                                <span>↗️</span>
-                                <span>Buka Menu Varian Produk</span>
+                                <span>{locale === 'id' ? "Buka Menu Varian Produk" : "Open Product Variants Menu"}</span>
                               </Link>
                             )}
                           </div>
 
                           {matrixCombinations.length === 0 ? (
                             <div style={{ padding: '24px', textAlign: 'center', background: 'var(--bg-subtle)', borderRadius: '8px', color: 'var(--text-muted)', fontSize: '13px' }}>
-                              Belum ada kombinasi varian yang terbentuk. Pastikan setiap baris dimensi atribut memiliki minimal 1 nilai yang dicentang.
+                              {locale === 'id' ? "Belum ada kombinasi varian yang terbentuk. Pastikan setiap baris dimensi atribut memiliki minimal 1 nilai yang dicentang." : "No variant combinations yet. Make sure every attribute dimension row has at least 1 value checked."}
                             </div>
                           ) : (
                             <div style={{ overflowX: 'auto', border: '1px solid var(--border-subtle)', borderRadius: '8px' }}>
@@ -4495,7 +4508,7 @@ export default function ProductsPage() {
                                                 padding: '2px 8px',
                                                 borderRadius: '6px',
                                                 fontSize: '11px',
-                                                backgroundColor: 'rgba(37, 141, 203, 0.08)',
+                                                backgroundColor: 'var(--color-info-bg)',
                                                 border: '1px solid rgba(37, 141, 203, 0.25)',
                                                 color: 'var(--brand-ocean)',
                                                 fontWeight: 600,
@@ -4522,19 +4535,19 @@ export default function ProductsPage() {
                                           {m.sku}
                                         </div>
                                         <div style={{ fontFamily: 'monospace', fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                                          🏷️ {m.barcode}
+                                          {m.barcode}
                                         </div>
                                       </td>
                                       <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 700 }}>
                                         <span
                                           style={{
-                                            color: m.totalExtra > 0 ? '#10B981' : m.totalExtra < 0 ? '#EF4444' : 'var(--text-muted)',
+                                            color: m.totalExtra > 0 ? 'var(--color-success)' : m.totalExtra < 0 ? 'var(--color-danger)' : 'var(--text-muted)',
                                           }}
                                         >
                                           {m.totalExtra > 0 ? `+Rp ${m.totalExtra.toLocaleString(currencyLocale)}` : m.totalExtra < 0 ? `-Rp ${Math.abs(m.totalExtra).toLocaleString(currencyLocale)}` : 'Rp 0'}
                                         </span>
                                       </td>
-                                      <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 800, color: 'var(--text-main)', fontSize: '13px' }}>
+                                      <td style={{ padding: '10px 14px', textAlign: 'right', fontWeight: 700, color: 'var(--text-main)', fontSize: '13px' }}>
                                         Rp {m.finalPrice.toLocaleString(currencyLocale)}
                                       </td>
                                     </tr>
@@ -4545,7 +4558,6 @@ export default function ProductsPage() {
                           )}
 
                           <div style={{ marginTop: '14px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', color: 'var(--text-muted)' }}>
-                            <span>💡</span>
                             <span>
                               {locale === 'id' ? 'Kombinasi varian di atas akan otomatis disimpan dan di-sinkronisasikan saat Anda menekan tombol ' : 'The variant combinations above will be automatically saved when you click '}<strong>{locale === 'id' ? 'Simpan' : 'Save'}</strong>.{locale === 'id' ? ' Barcode khusus dan foto individual tiap varian dapat diatur kapan saja di menu Varian Produk.' : ' Custom barcodes and photos for each variant can be managed anytime in Product Variants.'}
                             </span>
@@ -4579,7 +4591,7 @@ export default function ProductsPage() {
                       className="btn btn-secondary btn-sm"
                       style={{ fontSize: '13px' }}
                     >
-                      Lanjut ke Pengaturan Outlet →
+                      {locale === 'id' ? "Lanjut ke Pengaturan Outlet →" : "Continue to Outlet Settings →"}
                     </button>
                   )}
                   {activeModalTab === 'outlets' && (
@@ -4590,7 +4602,7 @@ export default function ProductsPage() {
                         className="btn btn-secondary btn-sm"
                         style={{ fontSize: '13px' }}
                       >
-                        ← Kembali ke Master
+                        {locale === 'id' ? "← Kembali ke Master" : "← Back to Master"}
                       </button>
                       <button
                         type="button"
@@ -4598,7 +4610,7 @@ export default function ProductsPage() {
                         className="btn btn-secondary btn-sm"
                         style={{ fontSize: '13px' }}
                       >
-                        Lanjut ke Atribut & Varian →
+                        {locale === 'id' ? "Lanjut ke Atribut & Varian →" : "Continue to Attributes & Variants →"}
                       </button>
                     </div>
                   )}
@@ -4609,7 +4621,7 @@ export default function ProductsPage() {
                       className="btn btn-secondary btn-sm"
                       style={{ fontSize: '13px' }}
                     >
-                      ← Kembali ke Pengaturan Outlet
+                      {locale === 'id' ? "← Kembali ke Pengaturan Outlet" : "← Back to Outlet Settings"}
                     </button>
                   )}
                 </div>
@@ -4624,7 +4636,7 @@ export default function ProductsPage() {
                     {t('common.cancel')}
                   </button>
                   <button type="submit" className="btn btn-primary" disabled={isSaving}>
-                    {isSaving ? t('common.loading') : (editingId ? 'Simpan Perubahan' : 'Buat Produk')}
+                    {isSaving ? t('common.loading') : (editingId ? (locale === 'id' ? "Simpan Perubahan" : "Save Changes") : (locale === 'id' ? "Buat Produk" : "Create Product"))}
                   </button>
                 </div>
               </div>
@@ -4637,10 +4649,10 @@ export default function ProductsPage() {
           <div className="card-header">
             <div>
               <h2 style={{ fontSize: '18px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>⚡</span> Penyesuaian Nilai Valuasi (HPP)
+                {locale === 'id' ? "Penyesuaian Nilai Valuasi (HPP)" : "Valuation Adjustment (COGS)"}
               </h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Perubahan nilai valuasi akan memperbarui laporan valuasi persediaan dan mencatat mutasi penyesuaian stok.
+                {locale === 'id' ? "Perubahan nilai valuasi akan memperbarui laporan valuasi persediaan dan mencatat mutasi penyesuaian stok." : "Changing the valuation updates the inventory valuation report and records a stock adjustment movement."}
               </p>
             </div>
             <button
@@ -4655,7 +4667,7 @@ export default function ProductsPage() {
           <div style={{ padding: '16px 0' }}>
             <div className="form-group" style={{ marginBottom: '14px' }}>
               <label className="form-label" style={{ fontWeight: 600 }}>
-                Nilai Valuasi Baru per Unit (Rp) *
+                {locale === 'id' ? "Nilai Valuasi Baru per Unit (Rp) *" : "New Valuation per Unit (Rp) *"}
               </label>
               <input
                 type="number"
@@ -4670,12 +4682,12 @@ export default function ProductsPage() {
 
             <div className="form-group" style={{ marginBottom: '14px' }}>
               <label className="form-label" style={{ fontWeight: 600 }}>
-                Alasan Penyesuaian / Catatan
+                {locale === 'id' ? "Alasan Penyesuaian / Catatan" : "Adjustment Reason / Notes"}
               </label>
               <textarea
                 className="form-textarea"
                 rows={3}
-                placeholder="Contoh: Penyesuaian harga pasar / evaluasi biaya stok akhir periode..."
+                placeholder={locale === 'id' ? "Contoh: Penyesuaian harga pasar / evaluasi biaya stok akhir periode..." : "Example: Market price adjustment / end-of-period stock cost review..."}
                 value={valAdjustReason}
                 onChange={(e) => setValAdjustReason(e.target.value)}
               />
@@ -4692,7 +4704,7 @@ export default function ProductsPage() {
                 lineHeight: 1.5,
               }}
             >
-              💡 <strong>Catatan Sistem:</strong> Sistem akan mencatat riwayat pergerakan stok (Stock Movement) dengan tipe <em>ADJUSTMENT_IN</em> dan referensi <em>VALUATION_ADJUSTMENT</em> agar laporan valuasi dan histori audit terlacak akurat.
+              <strong>{locale === 'id' ? "Catatan Sistem:" : "System Note:"}</strong> {locale === 'id' ? "Sistem akan mencatat riwayat pergerakan stok (Stock Movement) dengan tipe" : "The system will record a stock movement history of type"} <em>ADJUSTMENT_IN</em> {locale === 'id' ? "dan referensi" : "and reference"} <em>VALUATION_ADJUSTMENT</em> agar laporan valuasi dan histori audit terlacak akurat.
             </div>
           </div>
 
@@ -4703,7 +4715,7 @@ export default function ProductsPage() {
               className="btn btn-secondary"
               disabled={isAdjustingVal}
             >
-              Batal
+              {locale === 'id' ? "Batal" : "Cancel"}
             </button>
             <button
               type="button"
@@ -4711,7 +4723,7 @@ export default function ProductsPage() {
               className="btn btn-primary"
               disabled={isAdjustingVal || valAdjustCost <= 0}
             >
-              {isAdjustingVal ? 'Menyimpan...' : 'Terapkan Penyesuaian'}
+              {isAdjustingVal ? 'Menyimpan...' : (locale === 'id' ? 'Terapkan Penyesuaian' : 'Apply Adjustment')}
             </button>
           </div>
         </div>
@@ -4741,13 +4753,13 @@ export default function ProductsPage() {
               borderRadius: 'var(--radius-md)',
               backgroundColor: 'var(--color-warning-bg)',
               border: '1px solid var(--color-warning)',
-              color: '#92400E',
+              color: 'var(--color-warning-text)',
               fontSize: '13px',
               lineHeight: 1.5,
               marginBottom: '18px',
             }}
           >
-            <strong>⚠️ {t('master.importStrictWarning')}</strong>
+            <strong>{t('master.importStrictWarning')}</strong>
           </div>
 
           {/* Template Download Button */}
@@ -4765,7 +4777,7 @@ export default function ProductsPage() {
             <div>
               <strong style={{ display: 'block', fontSize: '13px' }}>Template CSV Siap Pakai</strong>
               <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Unduh format kolom resmi RjPOS sebelum mengisi data.
+                {locale === 'id' ? "Unduh format kolom resmi RjPOS sebelum mengisi data." : "Download the official RjPOS column format before filling in data."}
               </span>
             </div>
             <button
@@ -4773,7 +4785,7 @@ export default function ProductsPage() {
               onClick={handleDownloadTemplate}
               className="btn btn-secondary btn-sm"
             >
-              📥 {t('master.downloadTemplate')}
+              {t('master.downloadTemplate')}
             </button>
           </div>
 
@@ -4845,7 +4857,7 @@ export default function ProductsPage() {
                 {t('common.cancel')}
               </button>
               <button type="submit" className="btn btn-primary" disabled={isImporting || !importFile}>
-                {isImporting ? 'Memvalidasi & Mengimpor...' : 'Mulai Import Produk →'}
+                {isImporting ? 'Memvalidasi & Mengimpor...' : (locale === 'id' ? 'Mulai Import Produk →' : 'Start Product Import →')}
               </button>
             </div>
           </form>
@@ -4895,7 +4907,7 @@ export default function ProductsPage() {
                   width: '40px',
                   height: '40px',
                   borderRadius: '10px',
-                  backgroundColor: 'rgba(37, 141, 203, 0.12)',
+                  backgroundColor: 'var(--color-info-bg)',
                   display: 'grid',
                   placeItems: 'center',
                   fontSize: '20px',
@@ -4905,8 +4917,8 @@ export default function ProductsPage() {
                 📦
               </div>
               <div>
-                <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-                  Sebaran Stok per Gudang
+                <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+                  {locale === 'id' ? "Sebaran Stok per Gudang" : "Stock Distribution per Warehouse"}
                 </h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
                   {stockBreakdownData ? (
@@ -4947,7 +4959,7 @@ export default function ProductsPage() {
           >
             {stockBreakdownLoading ? (
               <div style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
-                ⏳ Memuat sebaran stok gudang & outlet...
+                {locale === 'id' ? "Memuat sebaran stok gudang & outlet..." : "Loading warehouse & outlet stock distribution..."}
               </div>
             ) : stockBreakdownData ? (
               <>
@@ -4965,7 +4977,7 @@ export default function ProductsPage() {
                 >
                   <div>
                     <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', textTransform: 'uppercase' }}>
-                      Total Stok Fisik (On-Hand)
+                      {locale === 'id' ? "Total Stok Fisik (On-Hand)" : "Total Physical Stock (On-Hand)"}
                     </span>
                     <strong style={{ fontSize: '20px', color: stockBreakdownData.totals.qtyOnHand > 0 ? 'var(--text-main)' : 'var(--color-danger)' }}>
                       {stockBreakdownData.totals.qtyOnHand.toLocaleString(currencyLocale)} {stockBreakdownData.product.uomName}
@@ -4992,7 +5004,7 @@ export default function ProductsPage() {
 
                   <div>
                     <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', display: 'block', textTransform: 'uppercase' }}>
-                      Total Nilai Valuasi HPP
+                      {locale === 'id' ? "Total Nilai Valuasi HPP" : "Total COGS Valuation"}
                     </span>
                     <strong style={{ fontSize: '20px', color: 'var(--brand-ocean)' }}>
                       Rp {Math.round(stockBreakdownData.totals.totalValuation).toLocaleString(currencyLocale)}
@@ -5009,7 +5021,7 @@ export default function ProductsPage() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                         <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span>🏛️</span> Rincian per Gudang ({displayedWarehouses.length} {stockModalOnlyWithStock ? 'Gudang Ada Stok' : 'Semua Gudang'})
+                          Rincian per Gudang ({displayedWarehouses.length} {stockModalOnlyWithStock ? (locale === 'id' ? 'Gudang Ada Stok' : 'Warehouses with Stock') : (locale === 'id' ? 'Semua Gudang' : 'All Warehouses')})
                         </div>
 
                         <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--text-main)', cursor: 'pointer' }}>
@@ -5041,7 +5053,7 @@ export default function ProductsPage() {
                                 <td colSpan={6} style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--text-muted)' }}>
                                   <div style={{ fontSize: '24px', marginBottom: '6px' }}>📦</div>
                                   <strong style={{ fontSize: '14px', color: 'var(--text-main)', display: 'block' }}>
-                                    Belum ada saldo stok fisik di gudang manapun
+                                    {locale === 'id' ? "Belum ada saldo stok fisik di gudang manapun" : "No physical stock in any warehouse yet"}
                                   </strong>
                                   <p style={{ fontSize: '12px', margin: '4px 0 12px', color: 'var(--text-muted)' }}>
                                     Semua {stockBreakdownData.warehouses.length} gudang saat ini memiliki saldo 0 {stockBreakdownData.product.uomName}.
@@ -5060,7 +5072,7 @@ export default function ProductsPage() {
                             ) : (
                               displayedWarehouses.map((wh) => (
                                 <React.Fragment key={wh.warehouseId}>
-                                  <tr style={{ background: wh.qtyOnHand > 0 ? 'rgba(37, 141, 203, 0.03)' : undefined }}>
+                                  <tr style={{ background: wh.qtyOnHand > 0 ? 'var(--color-info-bg)' : undefined }}>
                                     <td>
                                       <strong style={{ color: 'var(--text-main)', display: 'block' }}>{wh.warehouseName}</strong>
                                       <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -5092,7 +5104,7 @@ export default function ProductsPage() {
                                     <tr>
                                       <td colSpan={6} style={{ padding: '8px 16px', background: 'var(--bg-subtle)' }}>
                                         <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '4px' }}>
-                                          🏷️ Rincian Lot di {wh.warehouseName}:
+                                          Rincian Lot di {wh.warehouseName}:
                                         </div>
                                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                                           {wh.lots.map((lot) => (
@@ -5155,7 +5167,7 @@ export default function ProductsPage() {
                   className="btn btn-secondary btn-sm"
                   style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                 >
-                  📜 Lihat Riwayat Kartu Stok →
+                  {locale === 'id' ? "Lihat Riwayat Kartu Stok →" : "View Stock Card History →"}
                 </Link>
               )}
             </div>
@@ -5169,7 +5181,7 @@ export default function ProductsPage() {
                 }}
                 className="btn btn-secondary"
               >
-                Tutup
+                {locale === 'id' ? "Tutup" : "Close"}
               </button>
             </div>
           </div>
@@ -5197,7 +5209,7 @@ export default function ProductsPage() {
           </div>
           <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Kode Kategori' : 'Category Code'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Kode Kategori' : 'Category Code'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
@@ -5208,7 +5220,7 @@ export default function ProductsPage() {
               />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Nama Kategori' : 'Category Name'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Nama Kategori' : 'Category Name'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
@@ -5248,7 +5260,7 @@ export default function ProductsPage() {
           </div>
           <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Kode Brand' : 'Brand Code'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Kode Brand' : 'Brand Code'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
@@ -5259,7 +5271,7 @@ export default function ProductsPage() {
               />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Nama Brand / Merek' : 'Brand Name'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Nama Brand / Merek' : 'Brand Name'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
@@ -5299,7 +5311,7 @@ export default function ProductsPage() {
           </div>
           <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Kode Satuan (Huruf Besar)' : 'Unit Code (Uppercase)'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Kode Satuan (Huruf Besar)' : 'Unit Code (Uppercase)'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
@@ -5311,7 +5323,7 @@ export default function ProductsPage() {
               />
             </div>
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Nama Satuan' : 'Unit Name'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Nama Satuan' : 'Unit Name'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
@@ -5375,9 +5387,8 @@ export default function ProductsPage() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '18px' }}>🏷️</span>
                 <div>
-                  <h3 style={{ fontSize: '15px', fontWeight: 800, margin: 0 }}>
+                  <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
                     {locale === 'id' ? 'Cetak Label Barcode & Rak' : 'Print Barcode & Shelf Labels'}
                   </h3>
                   <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -5418,8 +5429,8 @@ export default function ProductsPage() {
                   onChange={(e) => setLabelType(e.target.value as any)}
                   style={{ fontSize: '12px', padding: '6px 10px' }}
                 >
-                  <option value="barcode_thermal">🏷️ Stiker Barcode Produk (40x30mm)</option>
-                  <option value="shelf_price_tag">🔖 Label Rak Toko (70x35mm)</option>
+                  <option value="barcode_thermal">{locale === 'id' ? "Stiker Barcode Produk (40x30mm)" : "Product Barcode Sticker (40x30mm)"}</option>
+                  <option value="shelf_price_tag">{locale === 'id' ? "Label Rak Toko (70x35mm)" : "Store Shelf Label (70x35mm)"}</option>
                 </select>
               </div>
 
@@ -5466,7 +5477,7 @@ export default function ProductsPage() {
                   className="btn btn-primary btn-sm"
                   style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontWeight: 700 }}
                 >
-                  🖨️ {locale === 'id' ? 'Cetak' : 'Print'}
+                  {locale === 'id' ? 'Cetak' : 'Print'}
                 </button>
               </div>
             </div>
@@ -5524,13 +5535,13 @@ export default function ProductsPage() {
                           alignItems: 'center',
                         }}
                       >
-                        <div style={{ fontSize: '8px', textTransform: 'uppercase', letterSpacing: '0.5px', color: '#475569', fontWeight: 700 }}>
+                        <div style={{ fontSize: '8px', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-muted)', fontWeight: 700 }}>
                           {selectedProductForLabel.brand?.name || 'RjPOS RETAIL'}
                         </div>
                         <div
                           style={{
                             fontSize: '10px',
-                            fontWeight: 800,
+                            fontWeight: 700,
                             lineHeight: 1.2,
                             maxHeight: '24px',
                             overflow: 'hidden',
@@ -5547,11 +5558,11 @@ export default function ProductsPage() {
                           dangerouslySetInnerHTML={{ __html: svgHtml }}
                         />
 
-                        <div style={{ fontSize: '8.5px', fontFamily: 'monospace', letterSpacing: '1px', marginTop: '1px', color: '#334155' }}>
+                        <div style={{ fontSize: '8.5px', fontFamily: 'monospace', letterSpacing: '1px', marginTop: '1px', color: 'var(--text-main)' }}>
                           {barcodeValue}
                         </div>
 
-                        <div style={{ fontSize: '13px', fontWeight: 900, marginTop: '3px', color: '#000000' }}>
+                        <div style={{ fontSize: '13px', fontWeight: 700, marginTop: '3px', color: '#000000' }}>
                           Rp {Number(displayPrice || 0).toLocaleString('id-ID')}
                         </div>
                       </div>
@@ -5575,10 +5586,10 @@ export default function ProductsPage() {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid #cbd5e1', paddingBottom: '4px', marginBottom: '6px' }}>
                         <div>
-                          <div style={{ fontSize: '8px', textTransform: 'uppercase', color: '#64748b', fontWeight: 700 }}>
+                          <div style={{ fontSize: '8px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700 }}>
                             {selectedProductForLabel.category?.name || 'UMUM'}
                           </div>
-                          <div style={{ fontSize: '12px', fontWeight: 800, lineHeight: 1.2 }}>
+                          <div style={{ fontSize: '12px', fontWeight: 700, lineHeight: 1.2 }}>
                             {displayName}
                           </div>
                         </div>
@@ -5595,13 +5606,13 @@ export default function ProductsPage() {
                             style={{ width: '130px', margin: '0 0 2px 0' }}
                             dangerouslySetInnerHTML={{ __html: svgHtml }}
                           />
-                          <div style={{ fontSize: '8.5px', fontFamily: 'monospace', color: '#475569' }}>
+                          <div style={{ fontSize: '8.5px', fontFamily: 'monospace', color: 'var(--text-muted)' }}>
                             {barcodeValue}
                           </div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
-                          <div style={{ fontSize: '7.5px', color: '#64748b', textTransform: 'uppercase' }}>Harga Satuan</div>
-                          <div style={{ fontSize: '16px', fontWeight: 900, letterSpacing: '-0.5px' }}>
+                          <div style={{ fontSize: '7.5px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>{locale === 'id' ? "Harga Satuan" : "Unit Price"}</div>
+                          <div style={{ fontSize: '16px', fontWeight: 700, letterSpacing: '-0.5px' }}>
                             Rp {Number(displayPrice || 0).toLocaleString('id-ID')}
                           </div>
                         </div>
@@ -5625,7 +5636,7 @@ export default function ProductsPage() {
               }}
             >
               <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                ℹ️ Format thermal bersih otomatis tanpa latar belakang gelap.
+                {locale === 'id' ? "Format thermal bersih otomatis tanpa latar belakang gelap." : "Clean thermal format automatically, without dark background."}
               </div>
               <button
                 type="button"

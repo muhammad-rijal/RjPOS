@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { resolveDocumentTimezone, yearMonthInTimezone } from '../common/timezone.util';
 import { AuditService } from '../audit/audit.service';
 import { CompanyService } from '../company/company.service';
 import { InventoryService } from './inventory.service';
@@ -63,15 +64,22 @@ export class ProcurementService {
     }
 
     const count = await this.db.purchaseOrder.count({ where: { organizationId } });
-    const poNumber = dto.poNumber?.trim() || `PO-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${(count + 1).toString().padStart(4, '0')}`;
+    // Bulan nomor dokumen mengikuti zona waktu outlet (bukan jam server/UTC).
+    const poYm = yearMonthInTimezone(await resolveDocumentTimezone(this.db, organizationId, { outletId: resolvedOutletId, warehouseId: resolvedWarehouseId }));
+    const poNumber = dto.poNumber?.trim() || `PO-${poYm}-${(count + 1).toString().padStart(4, '0')}`;
 
     let totalAmount = 0;
     const lineData = await Promise.all(
       dto.lines.map(async (line) => {
         const product = await this.db.product.findUnique({
           where: { id: line.productId },
-          select: { id: true, name: true, hasVariants: true, baseUomId: true, basePurchasePrice: true },
+          select: { id: true, name: true, hasVariants: true, baseUomId: true, basePurchasePrice: true, canBePurchased: true },
         });
+
+        // Master flag "Dapat Dibeli" ditegakkan di backend
+        if (product && product.canBePurchased === false) {
+          throw new BadRequestException(`Produk "${product.name}" tidak diatur sebagai produk yang dapat dibeli.`);
+        }
 
         if (product?.hasVariants && !line.variantId) {
           const activeVariantsCount = await this.db.productVariant.count({
@@ -96,17 +104,10 @@ export class ProcurementService {
         let qtyOrdered = Number(line.qtyOrdered ?? (line as any).qty ?? 1);
         let unitPrice = Number(line.unitPrice ?? product?.basePurchasePrice ?? 0);
 
-        // Validate that chosen UoM is valid (either base UoM or registered conversion)
-        if (line.uomId && product?.baseUomId && line.uomId !== product.baseUomId) {
-          const conv = await this.db.productUomConversion.findFirst({
-            where: { productId: product.id, fromUomId: line.uomId },
-          });
-          if (!conv || Number(conv.conversionRatio) <= 0) {
-            throw new BadRequestException(
-              `Satuan '${line.uomId}' tidak valid atau belum memiliki konversi untuk produk '${product.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
-            );
-          }
-        }
+        // Validasi UoM terhadap master + snapshot rasio di baris PO (ANM-05)
+        const uomRatio = product
+          ? await this.inventoryService.resolveUomRatio(this.db, product, uomId)
+          : 1;
 
         let taxRate = Number(line.taxRate ?? 0);
         if ((!taxRate || isNaN(taxRate) || taxRate === 0) && Array.isArray(line.taxIds) && line.taxIds.length > 0) {
@@ -127,6 +128,7 @@ export class ProcurementService {
           productId: line.productId,
           variantId: line.variantId || null,
           uomId,
+          uomRatio,
           qtyOrdered: isNaN(qtyOrdered) ? 1 : qtyOrdered,
           unitPrice: isNaN(unitPrice) ? 0 : unitPrice,
           taxRate: isNaN(taxRate) ? 0 : taxRate,
@@ -311,8 +313,9 @@ export class ProcurementService {
     const enrichedLines = po.lines.map((line) => {
       const qtyOrdered = line.qtyOrdered;
       const baseUomId = line.product?.baseUomId || line.product?.baseUom?.id;
-      let poRatio = 1;
-      if (line.uomId && baseUomId && line.uomId !== baseUomId) {
+      // ANM-05: snapshot rasio baris PO diutamakan; data lama memakai master
+      let poRatio = Number((line as any).uomRatio) > 0 ? Number((line as any).uomRatio) : 1;
+      if (!(Number((line as any).uomRatio) > 0) && line.uomId && baseUomId && line.uomId !== baseUomId) {
         const conv = (line.product?.uomConversions || []).find((c: any) => c.fromUomId === line.uomId);
         if (conv && Number(conv.conversionRatio) > 0) {
           poRatio = Number(conv.conversionRatio);
@@ -371,36 +374,23 @@ export class ProcurementService {
     const po = await this.db.purchaseOrder.findFirst({ where: { id: poId, organizationId } });
     if (!po) throw new NotFoundException('Purchase Order not found');
     if (po.status !== 'DRAFT') {
-      throw new Error(`Cannot confirm PO in status: ${po.status}`);
+      throw new BadRequestException(`Cannot confirm PO in status: ${po.status}`);
     }
-
-    const updated = await this.db.purchaseOrder.update({
-      where: { id: poId },
-      data: { status: 'SUBMITTED' },
-    });
-
-    await this.audit.record({
-      organizationId,
-      actorUserId,
-      action: 'purchase_order.confirm',
-      entityType: 'PurchaseOrder',
-      entityId: poId,
-      metadata: { from: 'DRAFT', to: 'SUBMITTED' },
-    });
-
-    return updated;
+    // ANM-46: konfirmasi = persetujuan PO (DRAFT → SUBMITTED), wajib lewat kebijakan poApproval yang sama.
+    // Dulu endpoint ini mengubah status tanpa cek peran/ambang/outlet sehingga approval PO bisa dilewati.
+    return this.approvePurchaseOrder(organizationId, actorUserId, poId);
   }
 
   async approvePurchaseOrder(organizationId: string, actorUserId: string, poId: string) {
     const po = await this.db.purchaseOrder.findFirst({ where: { id: poId, organizationId } });
     if (!po) throw new NotFoundException('Purchase Order not found');
     if (!['DRAFT', 'SUBMITTED'].includes(po.status)) {
-      throw new Error(`Cannot approve PO in status: ${po.status}`);
+      throw new BadRequestException(`PO berstatus ${po.status} tidak dapat disetujui.`);
     }
 
     // Role-based PO approval check based on organization / outlet policy
     await this.companyService.ensureApprovalSettingsHydrated(organizationId);
-    const policy = this.companyService.getApprovalSettingsPolicy(organizationId, (po as any).outletId || undefined);
+    const policy = await this.companyService.getApprovalSettingsPolicy(organizationId, (po as any).outletId || undefined);
     const poConfig = policy?.poApproval;
     const isRequired = poConfig?.required !== false;
     const threshold = Number(poConfig?.thresholdAmount || 0);
@@ -408,7 +398,7 @@ export class ProcurementService {
 
     const allowedRoles: string[] = (poConfig?.allowedRoleCodes && poConfig.allowedRoleCodes.length > 0)
       ? poConfig.allowedRoleCodes.map((r: string) => r.toUpperCase())
-      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'PURCHASING'];
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'PROCUREMENT'];
 
     const userWithRoles = await this.db.user.findUnique({
       where: { id: actorUserId },
@@ -417,11 +407,16 @@ export class ProcurementService {
     const userRoles = userWithRoles?.roles.map((r) => r.role.code.toUpperCase()) || [];
 
     if (isRequired && (threshold <= 0 || poTotal >= threshold)) {
-      const isAuthorized = userRoles.some((code) => allowedRoles.includes(code));
+      // ANM-32/33: peran dinormalisasi & wajib berhak atas outlet PO. Pembuat PO boleh menyetujui
+      // PO-nya sendiri selama perannya termasuk approver (keputusan 15-12-2026).
+      const isAuthorized = await this.companyService.actorHasApproverRole(organizationId, actorUserId, allowedRoles, {
+        outletId: (po as any).outletId,
+        warehouseId: (po as any).warehouseId,
+      });
 
       if (!isAuthorized) {
         throw new ForbiddenException(
-          `Approval Purchase Order hanya berhak disetujui oleh jabatan/role terpilih: ${allowedRoles.join(', ')}`,
+          `Approval Purchase Order hanya berhak disetujui oleh jabatan/role terpilih (${allowedRoles.join(', ')}) yang memiliki akses ke outlet PO.`,
         );
       }
     }
@@ -526,6 +521,11 @@ export class ProcurementService {
       throw new NotFoundException('Warehouse not found');
     }
 
+    // ANM-47: GRN wajib berdasarkan PO yang sudah disetujui; tanpa PO, stok & HPP bisa masuk tanpa approval PO.
+    if (!dto.purchaseOrderId) {
+      throw new BadRequestException('Penerimaan barang (GRN) wajib berdasarkan Purchase Order (PO) yang sudah disetujui.');
+    }
+
     if (dto.purchaseOrderId) {
       const po = await this.db.purchaseOrder.findFirst({
         where: { id: dto.purchaseOrderId, organizationId },
@@ -551,11 +551,40 @@ export class ProcurementService {
     }
 
     const count = await this.db.purchaseReceipt.count({ where: { organizationId } });
-    const receiptNumber = `GRN-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${(count + 1).toString().padStart(4, '0')}`;
+    const grnYm = yearMonthInTimezone(await resolveDocumentTimezone(this.db, organizationId, { warehouseId: dto.warehouseId }));
+    const receiptNumber = `GRN-${grnYm}-${(count + 1).toString().padStart(4, '0')}`;
 
     const receiptLinesToCreate = [];
 
-    for (const line of dto.lines) {
+    // Validasi seluruh baris sebelum ada mutasi stok (hindari GRN tercatat sebagian):
+    // UoM wajib punya konversi di master, expiry wajib untuk produk ber-expiry.
+    const uomRatioByLine = new Map<number, number>();
+    const expiryByLine = new Map<number, string | undefined>();
+    for (const [idx, line] of dto.lines.entries()) {
+      const product = await this.db.product.findFirst({
+        where: { id: line.productId, organizationId },
+      });
+      if (!product) {
+        throw new NotFoundException(`Product ${line.productId} not found`);
+      }
+      uomRatioByLine.set(idx, await this.inventoryService.resolveUomRatio(this.db, product, line.uomId));
+
+      let expiryDate: string | undefined = line.expiryDate || undefined;
+      if (product.isLotTracked && product.isExpiryTracked && !expiryDate) {
+        if (product.shelfLifeDays && product.shelfLifeDays > 0) {
+          const exp = new Date();
+          exp.setDate(exp.getDate() + product.shelfLifeDays);
+          expiryDate = exp.toISOString().slice(0, 10);
+        } else {
+          throw new BadRequestException(
+            `Produk ${product.name} wajib mengisi tanggal kedaluwarsa (atau atur masa simpan di master produk).`,
+          );
+        }
+      }
+      expiryByLine.set(idx, expiryDate);
+    }
+
+    for (const [idx, line] of dto.lines.entries()) {
       const product = await this.db.product.findFirst({
         where: { id: line.productId, organizationId },
       });
@@ -563,13 +592,14 @@ export class ProcurementService {
         throw new NotFoundException(`Product ${line.productId} not found`);
       }
 
+      // Lot hanya untuk produk lot-tracked (nomor lot pada produk non-lot diabaikan)
       let lotId: string | null = null;
-      if (product.isLotTracked || line.lotNumber) {
+      if (product.isLotTracked) {
         const lotNumber = line.lotNumber || `LOT-${Date.now()}`;
         const lot = await this.inventoryService.createLot(organizationId, receivedById, {
           productId: line.productId,
           lotNumber,
-          expiryDate: line.expiryDate,
+          expiryDate: expiryByLine.get(idx),
           supplierId: dto.supplierId,
         });
         lotId = lot.id;
@@ -599,15 +629,11 @@ export class ProcurementService {
       }
 
       if (line.uomId && product.baseUomId && line.uomId !== product.baseUomId) {
-        const conv = await this.db.productUomConversion.findFirst({
-          where: { productId: product.id, fromUomId: line.uomId },
-        });
-        const ratio = Number(conv?.conversionRatio) || 1;
-        if (ratio > 0) {
-          qtyReceived = qtyReceived * ratio;
-          unitCost = unitCost / ratio;
-          uomIdToUse = product.baseUomId;
-        }
+        // Rasio dari master (sudah divalidasi di atas; tidak ada fallback rasio 1)
+        const ratio = uomRatioByLine.get(idx) ?? 1;
+        qtyReceived = qtyReceived * ratio;
+        unitCost = unitCost / ratio;
+        uomIdToUse = product.baseUomId;
       }
 
       let resolvedVariantId = line.variantId;
@@ -651,15 +677,9 @@ export class ProcurementService {
         if (poLine) {
           let qtyReceivedInPoUom = Number(line.qtyReceived ?? (line as any).qty ?? 1);
           if (line.uomId && poLine.uomId && line.uomId !== poLine.uomId) {
-            const inputConv = await this.db.productUomConversion.findFirst({
-              where: { productId: product.id, fromUomId: line.uomId },
-            });
-            const inputRatio = Number(inputConv?.conversionRatio) || 1;
+            const inputRatio = uomRatioByLine.get(idx) ?? 1;
             const inBase = qtyReceivedInPoUom * inputRatio;
-            const poConv = await this.db.productUomConversion.findFirst({
-              where: { productId: product.id, fromUomId: poLine.uomId },
-            });
-            const poRatio = Number(poConv?.conversionRatio) || 1;
+            const poRatio = await this.inventoryService.lineUomRatio(this.db, product, poLine.uomId, poLine.uomRatio);
             qtyReceivedInPoUom = poRatio > 0 ? inBase / poRatio : inBase;
           }
           const newQtyReceived = poLine.qtyReceived + qtyReceivedInPoUom;
@@ -815,6 +835,7 @@ export class ProcurementService {
               },
             },
             lot: true,
+            variant: { select: { id: true, variantName: true } },
             uom: true,
             poLine: true,
           },
@@ -861,6 +882,8 @@ export class ProcurementService {
           const notes = m.notes || '';
           return (
             m.productId === line.productId &&
+            (m.variantId ?? null) === (line.variantId ?? null) &&
+            (!line.lotId || m.lotId === line.lotId) &&
             (notes.includes(receipt.receiptNumber) || notes.includes(receipt.id))
           );
         });
@@ -873,6 +896,7 @@ export class ProcurementService {
             organizationId,
             warehouseId: receipt.warehouseId,
             productId: line.productId,
+            variantId: line.variantId ?? null,
             lotId: line.lotId ?? null,
           },
         });
@@ -898,6 +922,8 @@ export class ProcurementService {
           poLineId: line.poLineId,
           productId: line.productId,
           productName: line.product.name,
+          variantId: line.variantId ?? null,
+          variantName: (line as any).variant?.variantName ?? null,
           sku: line.product.sku,
           code: line.product.code,
           lotId: line.lotId,
@@ -941,14 +967,22 @@ export class ProcurementService {
   }
 
   async createPurchaseReturn(organizationId: string, actorUserId: string, dto: CreatePurchaseReturnDto, activeOutletId?: string) {
-    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // ANM-30/31: kebijakan & pemberi persetujuan mengikuti outlet gudang penerimaan yang diretur
+    const returnReceipt = dto.purchaseReceiptId
+      ? await this.db.purchaseReceipt.findFirst({ where: { id: dto.purchaseReceiptId, organizationId }, select: { warehouseId: true } })
+      : null;
+    const approvalPolicy = await this.companyService.getApprovalSettingsPolicy(
+      organizationId,
+      await this.companyService.outletIdOfWarehouse(organizationId, returnReceipt?.warehouseId),
+    );
     if (approvalPolicy.purchaseReturn?.required || dto.supervisorPin) {
-      const allowedRoles = approvalPolicy.purchaseReturn?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'PURCHASING', 'OWNER'];
+      const allowedRoles = approvalPolicy.purchaseReturn?.allowedRoleCodes || ['ADMIN', 'ADMIN_HEAD', 'SUPERVISOR', 'PROCUREMENT', 'OWNER'];
       const supervisorAuth = await this.companyService.verifyRolePin(
         organizationId,
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { warehouseId: returnReceipt?.warehouseId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(
@@ -1017,7 +1051,8 @@ export class ProcurementService {
     const count = await this.db.stockMovement.count({
       where: { organizationId, referenceType: 'PURCHASE_RETURN' },
     });
-    const returnNumber = `PRET-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${(count + 1).toString().padStart(4, '0')}`;
+    const pretYm = yearMonthInTimezone(await resolveDocumentTimezone(this.db, organizationId, { warehouseId }));
+    const returnNumber = `PRET-${pretYm}-${(count + 1).toString().padStart(4, '0')}`;
 
     const movements = [];
     let totalReturnAmount = 0;
@@ -1029,20 +1064,30 @@ export class ProcurementService {
         throw new BadRequestException('Kuantitas retur per item harus lebih dari 0.');
       }
 
-      const receiptLine = receipt.lines.find(
-        (rl) => ((line as any).receiptLineId && rl.id === (line as any).receiptLineId) ||
-                (line.lotId && rl.productId === line.productId && rl.lotId === line.lotId) ||
-                (rl.productId === line.productId)
-      );
+      // ANM-11: cocokkan baris GRN berdasarkan id baris; bila tidak ada, wajib sama produk + varian (+ lot bila dikirim)
+      const receiptLine = line.receiptLineId
+        ? receipt.lines.find((rl) => rl.id === line.receiptLineId && rl.productId === line.productId)
+        : receipt.lines.find(
+            (rl) =>
+              rl.productId === line.productId &&
+              ((rl as any).variantId ?? null) === (line.variantId ?? null) &&
+              (!line.lotId || rl.lotId === line.lotId),
+          );
       if (!receiptLine) {
         throw new BadRequestException(`Produk tidak ditemukan dalam surat penerimaan barang ${receipt.receiptNumber}.`);
       }
 
-      // Calculate previously returned qty
+      // ANM-11: varian & lot retur mengikuti baris GRN
+      const returnVariantId: string | null = (receiptLine as any).variantId ?? (line as any).variantId ?? null;
+      const returnLotId: string | null = line.lotId ?? receiptLine.lotId ?? null;
+
+      // Calculate previously returned qty (per produk + varian + lot baris GRN)
       const prevReturns = existingReturns.filter((m) => {
         const notes = m.notes || '';
         return (
           m.productId === line.productId &&
+          (m.variantId ?? null) === returnVariantId &&
+          (!receiptLine.lotId || m.lotId === receiptLine.lotId) &&
           (notes.includes(receipt.receiptNumber) || notes.includes(receipt.id))
         );
       });
@@ -1061,7 +1106,8 @@ export class ProcurementService {
           organizationId,
           warehouseId,
           productId: line.productId,
-          lotId: line.lotId ?? receiptLine.lotId ?? null,
+          variantId: returnVariantId,
+          lotId: returnLotId,
         },
       });
       const availableStock = stockBalance?.qtyOnHand ?? 0;
@@ -1098,8 +1144,8 @@ export class ProcurementService {
       const movement = await this.inventoryService.recordMovement(organizationId, actorUserId, {
         warehouseId,
         productId: line.productId,
-        variantId: (line as any).variantId ?? (receiptLine as any).variantId ?? undefined,
-        lotId: line.lotId ?? receiptLine.lotId ?? undefined,
+        variantId: returnVariantId ?? undefined,
+        lotId: returnLotId ?? undefined,
         uomId: receiptLine.uomId,
         movementType: StockMovementTypeEnum.OUT,
         quantity: -Math.abs(returnQty),
@@ -1116,10 +1162,7 @@ export class ProcurementService {
         if (poLine) {
           let poLineReturnDelta = returnQty;
           if (poLine.uomId && receiptLine.product?.baseUomId && poLine.uomId !== receiptLine.product.baseUomId) {
-            const poConv = await this.db.productUomConversion.findFirst({
-              where: { productId: receiptLine.productId, fromUomId: poLine.uomId },
-            });
-            const poRatio = Number(poConv?.conversionRatio) || 1;
+            const poRatio = await this.inventoryService.lineUomRatio(this.db, receiptLine.product, poLine.uomId, poLine.uomRatio);
             if (poRatio > 0) {
               poLineReturnDelta = returnQty / poRatio;
             }
@@ -1339,6 +1382,7 @@ export class ProcurementService {
               },
             },
             uom: true,
+            variant: { select: { id: true, variantName: true, sku: true } },
           },
         },
         receipts: {
@@ -1379,11 +1423,11 @@ export class ProcurementService {
       const qtyOrdered = line.qtyOrdered;
       const qtyReceived = line.qtyReceived;
 
-      // Calculate already billed quantity for this product in this PO
+      // Calculate already billed quantity for this product + variant in this PO (ANM-11)
       let alreadyBilledQty = 0;
       for (const inv of existingInvoices) {
         for (const invLine of inv.lines) {
-          if (invLine.productId === line.productId) {
+          if (invLine.productId === line.productId && (invLine.variantId ?? null) === (line.variantId ?? null)) {
             alreadyBilledQty += invLine.qty;
           }
         }
@@ -1406,6 +1450,8 @@ export class ProcurementService {
       return {
         poLineId: line.id,
         productId: line.productId,
+        variantId: line.variantId ?? null,
+        variantName: (line as any).variant?.variantName ?? null,
         productName: line.product.name,
         sku: line.product.sku,
         code: line.product.code,
@@ -1531,18 +1577,28 @@ export class ProcurementService {
       for (const line of requestedLines) {
         const product = await this.db.product.findUnique({
           where: { id: line.productId },
-          select: { id: true, name: true, baseUomId: true, invoicePolicy: true, basePurchasePrice: true },
+          select: { id: true, name: true, baseUomId: true, invoicePolicy: true, basePurchasePrice: true, hasVariants: true },
         });
         if (!product) throw new NotFoundException(`Produk ${line.productId} tidak ditemukan.`);
 
         const invoicePolicy = product.invoicePolicy || 'RECEIVED_QTY';
-        const poLine = po?.lines?.find((pl: any) => pl.productId === line.productId);
 
-        // Compute already billed qty
+        // ANM-11: baris dicocokkan per produk + varian. Bila varian tidak dikirim dan PO hanya punya
+        // satu baris untuk produk ini, varian diambil dari baris PO tersebut.
+        const productPoLines = (po?.lines || []).filter((pl: any) => pl.productId === line.productId);
+        let variantId: string | null = line.variantId || null;
+        if (!variantId && productPoLines.length === 1) variantId = productPoLines[0].variantId ?? null;
+        if (!variantId && product.hasVariants && productPoLines.length > 1) {
+          throw new BadRequestException(`Produk "${product.name}" memiliki beberapa varian di PO. Pilih varian pada baris faktur.`);
+        }
+        const sameItem = (x: any) => x.productId === line.productId && (x.variantId ?? null) === variantId;
+        const poLine = productPoLines.find(sameItem) ?? (variantId ? undefined : productPoLines[0]);
+
+        // Compute already billed qty (per produk + varian)
         let alreadyBilled = 0;
         for (const inv of existingInvoices) {
           for (const invLine of inv.lines) {
-            if (invLine.productId === line.productId) {
+            if (sameItem(invLine)) {
               alreadyBilled += invLine.qty;
             }
           }
@@ -1555,7 +1611,9 @@ export class ProcurementService {
 
         // Domain Guard by Invoice Policy
         if (invoicePolicy === 'RECEIVED_QTY') {
-          const qtyReceived = poLine ? poLine.qtyReceived : (receipt?.lines?.find((rl: any) => rl.productId === line.productId)?.qtyReceived ?? 0);
+          const qtyReceived = poLine
+            ? poLine.qtyReceived
+            : (receipt?.lines?.filter(sameItem).reduce((sum: number, rl: any) => sum + Number(rl.qtyReceived || 0), 0) ?? 0);
           const maxBillable = Math.max(0, qtyReceived - alreadyBilled);
 
           if (qtyReceived === 0) {
@@ -1587,6 +1645,7 @@ export class ProcurementService {
 
         linesToCreate.push({
           productId: line.productId,
+          variantId,
           uomId: line.uomId || poLine?.uomId || product.baseUomId || '',
           qty: qtyRequested,
           unitPrice,
@@ -1600,7 +1659,7 @@ export class ProcurementService {
         let alreadyBilled = 0;
         for (const inv of existingInvoices) {
           for (const invLine of inv.lines) {
-            if (invLine.productId === line.productId) {
+            if (invLine.productId === line.productId && (invLine.variantId ?? null) === (line.variantId ?? null)) {
               alreadyBilled += invLine.qty;
             }
           }
@@ -1615,6 +1674,7 @@ export class ProcurementService {
           subtotal += lineSubtotal;
           linesToCreate.push({
             productId: line.productId,
+            variantId: line.variantId ?? null,
             uomId: line.uomId,
             qty: maxBillable,
             unitPrice: line.unitPrice,
@@ -1631,7 +1691,8 @@ export class ProcurementService {
     }
 
     const count = await this.db.purchaseInvoice.count({ where: { organizationId } });
-    const invoiceNumber = `PINV-${new Date().getFullYear()}${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${(count + 1).toString().padStart(4, '0')}`;
+    const pinvYm = yearMonthInTimezone(await resolveDocumentTimezone(this.db, organizationId, { outletId: po?.outletId, warehouseId: po?.warehouseId }));
+    const invoiceNumber = `PINV-${pinvYm}-${(count + 1).toString().padStart(4, '0')}`;
 
     const taxAmount = Number(dto.taxAmount || 0);
     const totalAmount = subtotal + taxAmount;
@@ -1912,11 +1973,16 @@ export class ProcurementService {
     allocationId: string,
     dto: VoidApPaymentDto,
   ) {
-    await this.companyService.ensureApprovalSettingsHydrated(organizationId);
-    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // ANM-30/31: kebijakan & pemberi persetujuan mengikuti outlet faktur pemasok
+    const apScope = await this.db.apPaymentAllocation.findFirst({
+      where: { id: allocationId, organizationId },
+      select: { purchaseInvoice: { select: { outletId: true } } },
+    });
+    const apOutletId = apScope?.purchaseInvoice?.outletId ?? null;
+    const approvalPolicy = await this.companyService.getApprovalSettingsPolicy(organizationId, apOutletId);
     const allowedRoles: string[] = (approvalPolicy.poBillVoid?.allowedRoleCodes && approvalPolicy.poBillVoid.allowedRoleCodes.length > 0)
       ? approvalPolicy.poBillVoid.allowedRoleCodes.map((r: string) => r.toUpperCase())
-      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE', 'SUPERVISOR', 'STORE_MANAGER'];
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'];
 
     let authorizedByName = actorUserId;
     if (approvalPolicy.poBillVoid?.required !== false || dto.supervisorPin) {
@@ -1925,6 +1991,7 @@ export class ProcurementService {
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { outletId: apOutletId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(
@@ -2015,11 +2082,13 @@ export class ProcurementService {
     invoiceId: string,
     dto: VoidPurchaseInvoiceDto,
   ) {
-    await this.companyService.ensureApprovalSettingsHydrated(organizationId);
-    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // ANM-30/31: kebijakan & pemberi persetujuan mengikuti outlet faktur pemasok
+    const billScope = await this.db.purchaseInvoice.findFirst({ where: { id: invoiceId, organizationId }, select: { outletId: true } });
+    const billOutletId = billScope?.outletId ?? null;
+    const approvalPolicy = await this.companyService.getApprovalSettingsPolicy(organizationId, billOutletId);
     const allowedRoles: string[] = (approvalPolicy.poBillVoid?.allowedRoleCodes && approvalPolicy.poBillVoid.allowedRoleCodes.length > 0)
       ? approvalPolicy.poBillVoid.allowedRoleCodes.map((r: string) => r.toUpperCase())
-      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE', 'SUPERVISOR', 'STORE_MANAGER'];
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'];
 
     let authorizedByName = actorUserId;
     if (approvalPolicy.poBillVoid?.required !== false || dto.supervisorPin) {
@@ -2028,6 +2097,7 @@ export class ProcurementService {
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { outletId: billOutletId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(

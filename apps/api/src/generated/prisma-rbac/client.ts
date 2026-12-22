@@ -136,6 +136,20 @@ export type ProductVariantOutletPrice = Prisma.ProductVariantOutletPriceModel
  */
 export type ProductUomConversion = Prisma.ProductUomConversionModel
 /**
+ * Model ApprovalPolicy
+ * Faktor konversi standar (mis. 1 KG = 1000 GRAM) di master Satuan.
+ * Hanya acuan: mengisi otomatis rasio & memberi peringatan di form konversi produk.
+ * Perhitungan stok tetap memakai ProductUomConversion per produk (resolveUomRatio) dan snapshot uomRatio transaksi.
+ * ANM-31: kebijakan otorisasi & approval berjenjang per organisasi (scopeKey "ALL") atau per outlet (scopeKey = outletId).
+ * Sebelumnya hanya di memori proses + dipulihkan dari audit log.
+ */
+export type ApprovalPolicy = Prisma.ApprovalPolicyModel
+/**
+ * Model UomStandardConversion
+ * 
+ */
+export type UomStandardConversion = Prisma.UomStandardConversionModel
+/**
  * Model ProductComboItem
  * 
  */

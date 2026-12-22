@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { CompanyService } from '../company/company.service';
+import { CompanyService, type ApprovalScope } from '../company/company.service';
 import {
   ClosePosSessionDto,
   OpenPosSessionDto,
@@ -58,6 +58,12 @@ export class PosSessionService {
     if (!warehouse.isSalesWarehouse) {
       throw new BadRequestException('Hanya gudang penjualan (Sales Warehouse) yang dapat digunakan untuk transaksi POS');
     }
+    // ANM-36: sesi kasir terkunci pada gudang milik outlet sesi (AGENTS.md §2.2).
+    if (warehouse.outletId !== dto.outletId) {
+      throw new BadRequestException(
+        `Gudang "${warehouse.name}" bukan milik outlet sesi. Pilih gudang penjualan outlet tersebut.`,
+      );
+    }
 
     const register = await this.db.register.findFirst({
       where: { id: dto.registerId, outletId: dto.outletId },
@@ -65,16 +71,21 @@ export class PosSessionService {
     if (!register) {
       throw new NotFoundException('Register not found for this outlet');
     }
+    // ANM-36: register nonaktif (termasuk REG-BACKOFFICE penampung dokumen backoffice) tidak bisa dipakai shift kasir.
+    if (register.status === 'INACTIVE') {
+      throw new BadRequestException(`Register "${register.name}" tidak aktif dan tidak dapat dipakai untuk membuka sesi kasir.`);
+    }
 
-    // 1b. Check POS Open Session Authorization Policy
-    const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
+    // 1b. Check POS Open Session Authorization Policy (ANM-31: kebijakan per outlet)
+    const policy = await this.companyService.getPosAuthorizationPolicy(organizationId, dto.outletId);
     if (policy?.openSession?.required || dto.supervisorPin) {
-      const allowedRoles = policy?.openSession?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+      const allowedRoles = policy?.openSession?.allowedRoleCodes || ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
       const supervisorAuth = await this.verifySupervisor(
         organizationId,
         dto.supervisorPin,
         dto.supervisorUserId,
         allowedRoles,
+        { outletId: dto.outletId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(
@@ -83,67 +94,74 @@ export class PosSessionService {
       }
     }
 
-    // 2. Check if cashier already has an OPEN session
-    const existingCashierSession = await this.db.posSession.findFirst({
-      where: {
-        organizationId,
-        cashierUserId,
-        status: 'OPEN',
-      },
-      include: { register: true, outlet: true },
-    });
-    if (existingCashierSession) {
-      throw new BadRequestException(
-        `Kasir sudah memiliki sesi aktif (${existingCashierSession.sessionNumber}) pada register "${existingCashierSession.register?.name || '-'}" di outlet ${existingCashierSession.outlet?.name || '-'}. Satu kasir hanya dapat membuka satu sesi aktif.`,
-      );
-    }
+    // 2–4 dijalankan dalam satu transaksi berkunci (advisory lock per organisasi) agar
+    // klik ganda / request bersamaan tidak lolos cek dan membuat >1 sesi OPEN pada
+    // kasir atau register yang sama (juga mencegah bentrok nomor sesi).
+    const session = await this.db.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`pos_session_open:${organizationId}`}))`;
 
-    // 2b. Check if the register is already in use by another cashier in an OPEN session
-    const existingRegisterSession = await this.db.posSession.findFirst({
-      where: {
-        organizationId,
-        registerId: dto.registerId,
-        status: 'OPEN',
-      },
-      include: { register: true, cashier: true },
-    });
-    if (existingRegisterSession) {
-      const occupiedBy = existingRegisterSession.cashier?.displayName || existingRegisterSession.cashier?.email || 'Kasir lain';
-      const registerName = existingRegisterSession.register?.name || 'Register';
-      throw new BadRequestException(
-        `Register "${registerName}" sedang digunakan oleh kasir ${occupiedBy} (Sesi: ${existingRegisterSession.sessionNumber}). Satu register tidak dapat digunakan bersamaan oleh kasir lain.`,
-      );
-    }
+      // 2. Check if cashier already has an OPEN session
+      const existingCashierSession = await tx.posSession.findFirst({
+        where: {
+          organizationId,
+          cashierUserId,
+          status: 'OPEN',
+        },
+        include: { register: true, outlet: true },
+      });
+      if (existingCashierSession) {
+        throw new BadRequestException(
+          `Kasir sudah memiliki sesi aktif (${existingCashierSession.sessionNumber}) pada register "${existingCashierSession.register?.name || '-'}" di outlet ${existingCashierSession.outlet?.name || '-'}. Satu kasir hanya dapat membuka satu sesi aktif.`,
+        );
+      }
 
-    // 3. Generate session number: SES-YYYYMMDD-XXXX using outlet's timezone
-    const { startOfDay, dateStr } = getStartAndEndOfDayInTimezone(new Date(), outlet.timezone || DEFAULT_OUTLET_TIMEZONE);
-    const sessionCount = await this.db.posSession.count({
-      where: {
-        organizationId,
-        createdAt: { gte: startOfDay },
-      },
-    });
-    const sessionNumber = `SES-${dateStr}-${(sessionCount + 1).toString().padStart(4, '0')}`;
+      // 2b. Check if the register is already in use by another cashier in an OPEN session
+      const existingRegisterSession = await tx.posSession.findFirst({
+        where: {
+          organizationId,
+          registerId: dto.registerId,
+          status: 'OPEN',
+        },
+        include: { register: true, cashier: true },
+      });
+      if (existingRegisterSession) {
+        const occupiedBy = existingRegisterSession.cashier?.displayName || existingRegisterSession.cashier?.email || 'Kasir lain';
+        const registerName = existingRegisterSession.register?.name || 'Register';
+        throw new BadRequestException(
+          `Register "${registerName}" sedang digunakan oleh kasir ${occupiedBy} (Sesi: ${existingRegisterSession.sessionNumber}). Satu register tidak dapat digunakan bersamaan oleh kasir lain.`,
+        );
+      }
 
-    // 4. Create POS Session
-    const session = await this.db.posSession.create({
-      data: {
-        organizationId,
-        outletId: dto.outletId,
-        warehouseId: dto.warehouseId,
-        registerId: dto.registerId,
-        cashierUserId,
-        sessionNumber,
-        status: 'OPEN',
-        openingCashFloat: dto.openingCashFloat ?? dto.openingBalance ?? 0,
-        openedAt: new Date(),
-      },
-      include: {
-        outlet: { select: { id: true, name: true, code: true } },
-        warehouse: { select: { id: true, name: true, code: true } },
-        register: { select: { id: true, name: true, code: true } },
-        cashier: { select: { id: true, displayName: true, email: true } },
-      },
+      // 3. Generate session number: SES-YYYYMMDD-XXXX using outlet's timezone
+      const { startOfDay, dateStr } = getStartAndEndOfDayInTimezone(new Date(), outlet.timezone || DEFAULT_OUTLET_TIMEZONE);
+      const sessionCount = await tx.posSession.count({
+        where: {
+          organizationId,
+          createdAt: { gte: startOfDay },
+        },
+      });
+      const sessionNumber = `SES-${dateStr}-${(sessionCount + 1).toString().padStart(4, '0')}`;
+
+      // 4. Create POS Session
+      return tx.posSession.create({
+        data: {
+          organizationId,
+          outletId: dto.outletId,
+          warehouseId: dto.warehouseId,
+          registerId: dto.registerId,
+          cashierUserId,
+          sessionNumber,
+          status: 'OPEN',
+          openingCashFloat: dto.openingCashFloat ?? dto.openingBalance ?? 0,
+          openedAt: new Date(),
+        },
+        include: {
+          outlet: { select: { id: true, name: true, code: true } },
+          warehouse: { select: { id: true, name: true, code: true } },
+          register: { select: { id: true, name: true, code: true } },
+          cashier: { select: { id: true, displayName: true, email: true } },
+        },
+      });
     });
 
     await this.audit.record({
@@ -153,7 +171,7 @@ export class PosSessionService {
       entityType: 'PosSession',
       entityId: session.id,
       metadata: {
-        sessionNumber,
+        sessionNumber: session.sessionNumber,
         openingCashFloat: dto.openingCashFloat,
         registerId: dto.registerId,
         warehouseId: dto.warehouseId,
@@ -733,12 +751,14 @@ export class PosSessionService {
     supervisorPin?: string,
     supervisorUserId?: string,
     allowedRoleCodes?: string[],
+    scope?: ApprovalScope,
   ): Promise<{ authorized: boolean; supervisor?: { id: string; displayName: string } }> {
     return this.companyService.verifyRolePin(
       organizationId,
       supervisorPin,
       allowedRoleCodes,
       supervisorUserId,
+      scope,
     );
   }
 
@@ -831,25 +851,15 @@ export class PosSessionService {
       },
     });
 
-    // Determine if the cashier user closing the session already possesses a supervisor / manager / admin role
-    const cashierUser = await this.db.user.findUnique({
-      where: { id: cashierUserId },
-      include: {
-        roles: {
-          include: { role: true },
-        },
-      },
-    });
-    const cashierRoleCodes = cashierUser?.roles.map((r) => r.role.code) || [];
-    const cashierHasSupervisorRole = cashierRoleCodes.some((code) =>
-      ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'].includes(code),
-    );
-
-    // POS Authorization Policy evaluation
-    const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
+    // POS Authorization Policy evaluation (ANM-31: kebijakan per outlet sesi)
+    const policy = await this.companyService.getPosAuthorizationPolicy(organizationId, session.outletId);
     let requireSupervisorAuth = false;
     let authReason = '';
-    let allowedRoles = ['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+    let allowedRoles = ['ADMIN', 'SUPER_ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
+    const approvalScope = { outletId: session.outletId };
+    // ANM-40: kewenangan kasir dinilai dari role kebijakan + cakupan outlet, bukan daftar role tetap.
+    const cashierIsApprover = (roles: string[]) =>
+      this.companyService.actorHasApproverRole(organizationId, cashierUserId, roles, approvalScope);
 
     if (policy.closeSession?.required) {
       requireSupervisorAuth = true;
@@ -862,7 +872,7 @@ export class PosSessionService {
     } else if (heldCartsCount > 0) {
       requireSupervisorAuth = true;
       authReason = `Terdapat ${heldCartsCount} pesanan tertahan (Held Cart) yang belum diselesaikan: Penutupan sesi memerlukan otorisasi supervisor.`;
-    } else if (activeSessionsInWarehouse === 1 && !cashierHasSupervisorRole) {
+    } else if (activeSessionsInWarehouse === 1 && !(await cashierIsApprover(allowedRoles))) {
       requireSupervisorAuth = true;
       authReason = 'Multi-Cashier Closing Guard (BR-009): Penutupan sesi kasir terakhir/satu-satunya di outlet ini memerlukan otorisasi supervisor.';
     }
@@ -870,8 +880,14 @@ export class PosSessionService {
     let supervisorApprovedById: string | null = null;
 
     if (requireSupervisorAuth || dto.supervisorPin) {
-      // If the cashier user is already an Admin / Manager / Supervisor, has no discrepancy, no held carts, and no external PIN was provided, allow self-authorization
-      if (cashierHasSupervisorRole && !hasDiscrepancy && heldCartsCount === 0 && !dto.supervisorPin) {
+      // ANM-40: tanpa PIN, kasir hanya boleh menyetujui sendiri bila memegang role yang diizinkan kebijakan
+      // untuk alasan ini dan berwenang di outlet sesi; selisih kas / pesanan tertahan tetap wajib PIN.
+      if (
+        !dto.supervisorPin &&
+        !hasDiscrepancy &&
+        heldCartsCount === 0 &&
+        (await cashierIsApprover(allowedRoles))
+      ) {
         supervisorApprovedById = cashierUserId;
       } else {
         const supervisorAuth = await this.verifySupervisor(
@@ -879,6 +895,7 @@ export class PosSessionService {
           dto.supervisorPin,
           dto.supervisorUserId,
           allowedRoles,
+          approvalScope,
         );
 
         if (!supervisorAuth.authorized) {
@@ -1003,6 +1020,30 @@ export class PosSessionService {
       throw new NotFoundException('Active POS session not found');
     }
 
+    // Kebijakan "Kas Masuk / Keluar Sesi" (posAuth.cashAdjust) per outlet sesi. Bila wajib: pelaku dengan peran
+    // approver boleh langsung; selain itu wajib PIN approver yang berwenang di outlet sesi.
+    const approvalScope = { outletId: session.outletId };
+    const posPolicy = await this.companyService.getPosAuthorizationPolicy(organizationId, session.outletId);
+    const cashRule = posPolicy?.cashAdjust;
+    const cashRoles: string[] = cashRule?.allowedRoleCodes?.length
+      ? cashRule.allowedRoleCodes
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
+    let approvedBy: { id: string; displayName: string } | undefined;
+    if (dto.supervisorPin) {
+      const auth = await this.companyService.verifyRolePin(organizationId, dto.supervisorPin, cashRoles, dto.supervisorUserId, approvalScope);
+      if (!auth.authorized || !auth.supervisor) {
+        throw new ForbiddenException(`Kas Masuk/Keluar Gagal: PIN tidak valid atau tidak memiliki wewenang dari role [${cashRoles.join(', ')}].`);
+      }
+      approvedBy = auth.supervisor;
+    } else if (cashRule?.required) {
+      const actorIsApprover = await this.companyService.actorHasApproverRole(organizationId, cashierUserId, cashRoles, approvalScope);
+      if (!actorIsApprover) {
+        throw new ForbiddenException(
+          `Kas Masuk/Keluar wajib otorisasi: masukkan PIN approver dengan role [${cashRoles.join(', ')}] yang berwenang di outlet sesi ini.`,
+        );
+      }
+    }
+
     await this.audit.record({
       organizationId,
       actorUserId: cashierUserId,
@@ -1013,6 +1054,7 @@ export class PosSessionService {
         type: dto.type,
         amount: dto.amount,
         reason: dto.reason,
+        ...(approvedBy ? { approvedById: approvedBy.id, approvedByName: approvedBy.displayName } : {}),
       },
     });
 

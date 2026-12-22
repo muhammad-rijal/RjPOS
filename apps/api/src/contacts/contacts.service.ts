@@ -5,7 +5,6 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import * as argon2 from 'argon2';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import type {
@@ -339,7 +338,6 @@ export class ContactsService {
     organizationId: string,
     customerId: string,
     additionalAmount: number,
-    options?: { supervisorPin?: string },
   ) {
     const customer = await this.getCustomer(organizationId, customerId);
 
@@ -378,28 +376,28 @@ export class ContactsService {
       },
     });
 
-    const currentDebt = openDebts.reduce((sum, d) => sum + d.remainingAmount, 0);
+    // ANM-34: SO TOP yang belum difakturkan ikut memakai limit (sama dengan CustomerCreditService).
+    const uninvoicedTopOrders = await this.prisma.salesOrder.findMany({
+      where: {
+        organizationId,
+        customerId,
+        orderType: 'TOP_CREDIT',
+        status: { not: 'VOIDED' },
+        invoices: { none: { status: { not: 'VOIDED' } } },
+      },
+      select: { totalAmount: true, paidAmount: true },
+    });
+    const uninvoicedOrderAmount = uninvoicedTopOrders.reduce(
+      (sum, o) => sum + Math.max(0, Number(o.totalAmount) - Number(o.paidAmount || 0)),
+      0,
+    );
+    const currentDebt = openDebts.reduce((sum, d) => sum + d.remainingAmount, 0) + uninvoicedOrderAmount;
     const newTotalDebt = currentDebt + additionalAmount;
     const availableCredit = Math.max(0, customer.creditLimit - currentDebt);
 
-    let supervisorApproved = false;
-    if (options?.supervisorPin && options.supervisorPin.length >= 4) {
-      const supervisors = await this.prisma.user.findMany({
-        where: {
-          organizationId,
-          status: 'ACTIVE',
-          pinHash: { not: null },
-          roles: { some: { role: { code: { in: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'SUPERVISOR', 'STORE_MANAGER', 'MANAGER'] } } } },
-        },
-        select: { id: true, pinHash: true },
-      });
-      for (const sup of supervisors) {
-        if (sup.pinHash && (await argon2.verify(sup.pinHash, options.supervisorPin))) {
-          supervisorApproved = true;
-          break;
-        }
-      }
-    }
+    // ANM-34: override PIN tidak lagi diproses di sini (dulu memakai daftar peran tetap tanpa kebijakan & cakupan outlet).
+    // Endpoint ini hanya pratinjau; override limit/otorisasi TOP lewat POST /finance/credit-check & saat membuat SO TOP.
+    const supervisorApproved = false;
 
     const exceedsLimit = newTotalDebt > customer.creditLimit;
     const eligible = !exceedsLimit || supervisorApproved;

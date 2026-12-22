@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { getStartAndEndOfDayInTimezone, DEFAULT_OUTLET_TIMEZONE } from '../common/timezone.util';
 import { AuditService } from '../audit/audit.service';
 import { InventoryService } from '../inventory/inventory.service';
 import { StockMovementTypeEnum } from '../inventory/inventory.dto';
@@ -318,6 +319,23 @@ export class BomService {
       if (!p) {
         throw new NotFoundException(`Produk bahan baku (${item.productId}) tidak ditemukan.`);
       }
+      // ANM-09: bahan bervarian wajib menyebut varian; varian harus milik produk bahan
+      if (item.variantId) {
+        const v = await this.prisma.productVariant.findFirst({
+          where: { id: item.variantId, productId: item.productId, organizationId },
+          select: { id: true },
+        });
+        if (!v) {
+          throw new BadRequestException(`Varian yang dipilih bukan milik bahan baku '${p.name}'.`);
+        }
+      } else if (p.hasVariants) {
+        const activeVariants = await this.prisma.productVariant.count({
+          where: { productId: item.productId, organizationId, isActive: true },
+        });
+        if (activeVariants > 0) {
+          throw new BadRequestException(`Bahan baku '${p.name}' memiliki varian. Pilih varian bahan pada resep.`);
+        }
+      }
       if (item.uomId && item.uomId !== p.baseUomId) {
         const isValidConv = (p.uomConversions ?? []).some((c: any) => c.fromUomId === item.uomId && Number(c.conversionRatio) > 0);
         if (!isValidConv) {
@@ -446,6 +464,21 @@ export class BomService {
       for (const item of dto.items) {
         const p = productMap.get(item.productId);
         if (!p) throw new NotFoundException(`Produk komponen ${item.productId} tidak ditemukan.`);
+        // ANM-09: bahan bervarian wajib menyebut varian; varian harus milik produk bahan
+        if (item.variantId) {
+          const v = await this.prisma.productVariant.findFirst({
+            where: { id: item.variantId, productId: item.productId, organizationId },
+            select: { id: true },
+          });
+          if (!v) throw new BadRequestException(`Varian yang dipilih bukan milik bahan baku '${p.name}'.`);
+        } else if (p.hasVariants) {
+          const activeVariants = await this.prisma.productVariant.count({
+            where: { productId: item.productId, organizationId, isActive: true },
+          });
+          if (activeVariants > 0) {
+            throw new BadRequestException(`Bahan baku '${p.name}' memiliki varian. Pilih varian bahan pada resep.`);
+          }
+        }
         if (item.uomId && item.uomId !== p.baseUomId) {
           const isValidConv = (p.uomConversions ?? []).some((c: any) => c.fromUomId === item.uomId && Number(c.conversionRatio) > 0);
           if (!isValidConv) {
@@ -716,7 +749,36 @@ export class BomService {
     }
 
     const batchMultiplier = Number(dto.batchCount || 1);
-    const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+
+    // BoM lama (tanpa baris output) disamakan dengan aturan createBom: output default = produk BoM sebanyak yieldQuantity.
+    // Tanpa ini MO menghabiskan bahan baku tanpa menghasilkan stok produk jadi.
+    let bomOutputs: Array<{ productId: string; variantId: string | null; uomId: string; targetQuantity: number; costAllocationPercent: number }> =
+      bom.outputs.map((out) => ({
+        productId: out.productId,
+        variantId: out.variantId,
+        uomId: out.uomId,
+        targetQuantity: Number(out.targetQuantity),
+        costAllocationPercent: Number(out.costAllocationPercent),
+      }));
+    if (bomOutputs.length === 0 && !bom.expenseOnCompletion) {
+      const finished = bom.productId
+        ? await this.prisma.product.findFirst({ where: { id: bom.productId, organizationId }, select: { id: true, baseUomId: true } })
+        : null;
+      if (!finished) {
+        throw new BadRequestException(
+          `BoM ${bom.code} tidak memiliki produk hasil produksi (Output). Lengkapi output BoM atau aktifkan opsi Habis Pakai di Meja.`,
+        );
+      }
+      bomOutputs = [
+        { productId: finished.id, variantId: null, uomId: finished.baseUomId, targetQuantity: Number(bom.yieldQuantity || 1), costAllocationPercent: 100 },
+      ];
+    }
+
+    // Tanggal nomor MO mengikuti zona waktu outlet (bukan UTC).
+    const moOutletTz = resolvedOutletId
+      ? (await this.prisma.outlet.findFirst({ where: { id: resolvedOutletId, organizationId }, select: { timezone: true } }))?.timezone
+      : null;
+    const datePart = getStartAndEndOfDayInTimezone(new Date(), moOutletTz || DEFAULT_OUTLET_TIMEZONE).dateStr;
     const randPart = Math.floor(1000 + Math.random() * 9000);
     const moNumber = `MO-${datePart}-${randPart}`;
 
@@ -747,13 +809,13 @@ export class BomService {
           })),
         },
         outputs: {
-          create: bom.outputs.map((out) => ({
+          create: bomOutputs.map((out) => ({
             productId: out.productId,
             variantId: out.variantId,
             uomId: out.uomId,
-            targetQuantity: Number(out.targetQuantity) * batchMultiplier,
-            actualQuantity: Number(out.targetQuantity) * batchMultiplier,
-            costAllocationPercent: Number(out.costAllocationPercent),
+            targetQuantity: out.targetQuantity * batchMultiplier,
+            actualQuantity: out.targetQuantity * batchMultiplier,
+            costAllocationPercent: out.costAllocationPercent,
             allocatedTotalCost: 0,
             unitCost: 0,
           })),
@@ -812,13 +874,8 @@ export class BomService {
       });
       if (!product) continue;
 
-      let conversionRatio = 1;
-      if (line.uomId && line.uomId !== product.baseUomId) {
-        const conv = product.uomConversions.find((c) => c.fromUomId === line.uomId);
-        if (conv && Number(conv.conversionRatio) > 0) {
-          conversionRatio = Number(conv.conversionRatio);
-        }
-      }
+      // Konversi UoM dari master (mendukung rantai; tolak bila konversi tidak terdaftar)
+      const conversionRatio = await this.inventoryService.resolveUomRatio(this.prisma, product, line.uomId);
 
       const qtyNeededInBase = Number(line.qtyRequired) * conversionRatio;
       const allocations = await this.inventoryService.allocateStock(
@@ -830,6 +887,17 @@ export class BomService {
       );
 
       plannedConsumptions.push({ line, product, allocations });
+    }
+
+    // 1a-2. ANM-22: validasi expiry produk hasil sebelum bahan dipotong (hindari konsumsi parsial bila output ditolak)
+    if (!mo.expenseOnCompletion) {
+      for (const out of mo.outputs) {
+        const outProd = await this.prisma.product.findFirst({
+          where: { id: out.productId, organizationId },
+          select: { name: true, isExpiryTracked: true, shelfLifeDays: true },
+        });
+        if (outProd) this.inventoryService.resolveAutoLotExpiry(outProd);
+      }
     }
 
     // 1b. Consume raw materials (MANUFACTURE_OUT) using the validated FIFO/FEFO allocations
@@ -860,9 +928,16 @@ export class BomService {
       totalMaterialCost += lineTotalCost;
       const lineUnitCost = Number(line.qtyRequired) > 0 ? lineTotalCost / Number(line.qtyRequired) : 0;
 
+      // Traceability (ANM-10): simpan lot bahan utama (qty terbesar). Rincian multi-lot ada di StockMovement (referenceId = MO).
+      const primaryLotId =
+        [...allocations]
+          .filter((a) => a.lotId && a.qtyAllocated > 0)
+          .sort((a, b) => b.qtyAllocated - a.qtyAllocated)[0]?.lotId ?? null;
+
       await this.prisma.manufacturingOrderLine.update({
         where: { id: line.id },
         data: {
+          lotId: primaryLotId,
           qtyConsumed: line.qtyRequired,
           unitCost: lineUnitCost,
           totalCost: lineTotalCost,
@@ -871,7 +946,11 @@ export class BomService {
     }
 
     // 2. Produce outputs (MANUFACTURE_IN) unless expenseOnCompletion is true (Direct-to-Floor table condiments)
-    const dateCode = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    // Tanggal kode lot hasil produksi mengikuti zona waktu outlet MO (bukan UTC).
+    const lotOutletTz = mo.outletId
+      ? (await this.prisma.outlet.findFirst({ where: { id: mo.outletId, organizationId }, select: { timezone: true } }))?.timezone
+      : null;
+    const dateCode = getStartAndEndOfDayInTimezone(new Date(), lotOutletTz || DEFAULT_OUTLET_TIMEZONE).dateStr;
 
     if (!mo.expenseOnCompletion) {
       for (const out of mo.outputs) {
@@ -903,9 +982,8 @@ export class BomService {
 
         const shelfLifeDays = outProd.shelfLifeDays != null ? Number(outProd.shelfLifeDays) : null;
         if (outProd.isLotTracked || outProd.isExpiryTracked || (shelfLifeDays !== null && shelfLifeDays > 0)) {
-          if (shelfLifeDays !== null && shelfLifeDays > 0) {
-            computedExpiryDate = new Date(Date.now() + shelfLifeDays * 24 * 60 * 60 * 1000);
-          }
+          // ANM-22: aturan sama dengan GRN/opname — hari ini + shelfLifeDays; produk wajib expiry tanpa umur simpan ditolak
+          computedExpiryDate = this.inventoryService.resolveAutoLotExpiry(outProd);
           const randSuffix = Math.floor(100 + Math.random() * 900);
           createdLotNumber = `LOT-MFG-${(outProd.sku || 'WIP').slice(0, 12).toUpperCase()}-${dateCode}-${randSuffix}`;
 

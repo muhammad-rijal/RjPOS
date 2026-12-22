@@ -8,6 +8,7 @@ import { api } from '@/lib/api';
 import { useToast } from '@/lib/toast-context';
 import { Pagination } from '@/components/common/Pagination';
 import { ModalPortal } from '@/components/common/Modal';
+import { StatCard } from '@/components/common/StatCard';
 
 interface ApAllocationItem {
   id: string;
@@ -193,19 +194,17 @@ function ProcurementPaymentsContent() {
   const handleVoidPaymentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!allocationToVoid) return;
-    if (!voidSupervisorPin.trim() || !voidReason.trim()) {
-      showToast('PIN Supervisor dan Alasan Batal Bayar wajib diisi', 'error');
+    // ANM-48: PIN hanya diminta bila kebijakan poBillVoid mewajibkan (diputuskan server).
+    if (!voidReason.trim()) {
+      showToast((locale === 'id' ? 'Alasan Batal Bayar wajib diisi' : 'Payment Cancellation Reason is required'), 'error');
       return;
     }
-    if (supervisors.length > 0 && !voidSupervisorUserId) {
-      showToast('Pilih User Supervisor yang memberikan otorisasi', 'error');
-      return;
-    }
+    // ANM-51: memilih supervisor opsional; server mencocokkan PIN ke approver sah (supervisorUserId hanya mempersempit).
 
     setSubmittingVoid(true);
     try {
       await api.post(`/procurement/purchase-invoices/payments/${allocationToVoid.id}/void`, {
-        supervisorPin: voidSupervisorPin,
+        supervisorPin: voidSupervisorPin.trim() || undefined,
         supervisorUserId: voidSupervisorUserId || undefined,
         reason: voidReason,
       });
@@ -214,7 +213,7 @@ function ProcurementPaymentsContent() {
       setAllocationToVoid(null);
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal membatalkan pembayaran hutang', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal membatalkan pembayaran hutang' : 'Failed to cancel payable payment'), 'error');
     } finally {
       setSubmittingVoid(false);
     }
@@ -236,12 +235,12 @@ function ProcurementPaymentsContent() {
   const handlePayBillSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedBillId) {
-      showToast('Silakan pilih tagihan faktur yang akan dibayar', 'error');
+      showToast((locale === 'id' ? 'Silakan pilih tagihan faktur yang akan dibayar' : 'Please select the bill invoices to pay'), 'error');
       return;
     }
     const numAmount = Number(payForm.amount);
     if (!numAmount || numAmount <= 0) {
-      showToast('Nominal pembayaran harus lebih dari 0', 'error');
+      showToast((locale === 'id' ? 'Nominal pembayaran harus lebih dari 0' : 'Payment amount must be greater than 0'), 'error');
       return;
     }
 
@@ -264,7 +263,7 @@ function ProcurementPaymentsContent() {
       setPayModalOpen(false);
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal mencatat pembayaran hutang', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal mencatat pembayaran hutang' : 'Failed to record payable payment'), 'error');
     } finally {
       setPaySubmitting(false);
     }
@@ -320,51 +319,41 @@ function ProcurementPaymentsContent() {
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '10px' }}>
           <button type="button" className="btn btn-primary" onClick={() => handleOpenPayModal()}>
-            ➕ {locale === 'id' ? 'Catat Pembayaran Hutang' : 'Record AP Payment'}
+            {locale === 'id' ? 'Catat Pembayaran Hutang' : 'Record AP Payment'}
           </button>
           <Link href="/procurement/bills" className="btn btn-secondary">
-            📑 {locale === 'id' ? 'Daftar Tagihan Vendor' : 'Vendor Bills'}
+            {locale === 'id' ? 'Daftar Tagihan Vendor' : 'Vendor Bills'}
           </Link>
         </div>
       </div>
 
       {/* KPI Stat Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'TOTAL PENGELUARAN AP' : 'TOTAL AP DISBURSED'}
-          </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: 'var(--success)' }}>
-            {fmtCurrency(totalPaidVolume)}
-          </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {allocations.length} {locale === 'id' ? 'transaksi pembayaran dicatat' : 'payment transactions'}
-          </div>
-        </div>
+        <StatCard
+          label={<>{locale === 'id' ? 'TOTAL PENGELUARAN AP' : 'TOTAL AP DISBURSED'}</>}
+          value={<>{fmtCurrency(totalPaidVolume)}</>}
+          hint={<>{allocations.length} {locale === 'id' ? 'transaksi pembayaran dicatat' : 'payment transactions'}</>}
+        />
 
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'SISA TOTAL HUTANG TERBUKA' : 'TOTAL OPEN AP DEBT'}
-          </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: totalOutstandingAP > 0 ? 'var(--danger)' : 'var(--success)' }}>
-            {fmtCurrency(totalOutstandingAP)}
-          </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            {unpaidBills.length} {locale === 'id' ? 'faktur tagihan belum lunas' : 'unpaid vendor bills'}
-          </div>
-        </div>
+        <StatCard
 
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'METODE PEMBAYARAN AKTIF' : 'PAYMENT METHODS'}
-          </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: 'var(--brand-ocean)' }}>
-            {paymentMethods.length} {locale === 'id' ? 'Metode' : 'Methods'}
-          </div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-            Bank Transfer, Giro, Kas Tunai
-          </div>
-        </div>
+          label={<>{locale === 'id' ? 'SISA TOTAL HUTANG TERBUKA' : 'TOTAL OPEN AP DEBT'}</>}
+
+          value={<>{fmtCurrency(totalOutstandingAP)}</>}
+
+          hint={<>{unpaidBills.length} {locale === 'id' ? 'faktur tagihan belum lunas' : 'unpaid vendor bills'}</>}
+
+        />
+
+        <StatCard
+
+          label={<>{locale === 'id' ? 'METODE PEMBAYARAN AKTIF' : 'PAYMENT METHODS'}</>}
+
+          value={<>{paymentMethods.length} {locale === 'id' ? 'Metode' : 'Methods'}</>}
+
+          hint={<>{locale === 'id' ? "Bank Transfer, Giro, Kas Tunai" : "Bank Transfer, Giro, Cash"}</>}
+
+        />
       </div>
 
       {/* Filter Bar */}
@@ -472,9 +461,9 @@ function ProcurementPaymentsContent() {
                         className="btn btn-danger btn-sm"
                         style={{ padding: '2px 8px', fontSize: '11px' }}
                         onClick={() => handleOpenVoidPayment(alloc)}
-                        title="Batalkan pembayaran ini dengan PIN Supervisor"
+                        title={locale === 'id' ? "Batalkan pembayaran ini dengan PIN Supervisor" : "Void this payment with Supervisor PIN"}
                       >
-                        ❌ {locale === 'id' ? 'Batal Bayar' : 'Void'}
+                        {locale === 'id' ? 'Batal Bayar' : 'Void'}
                       </button>
                     </td>
                   </tr>
@@ -490,7 +479,7 @@ function ProcurementPaymentsContent() {
           pageSize={pageSize}
           onPageChange={setCurrentPage}
           onPageSizeChange={setPageSize}
-          itemLabel="pembayaran hutang"
+          itemLabel={locale === 'id' ? 'pembayaran hutang' : 'payable payments'}
         />
       </div>
 
@@ -499,7 +488,7 @@ function ProcurementPaymentsContent() {
         <ModalPortal isOpen={payModalOpen} onClose={() => setPayModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '520px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
                 {locale === 'id' ? 'Catat Pembayaran Hutang Supplier (AP)' : 'Record AP Payment'}
               </h3>
               <button
@@ -515,8 +504,8 @@ function ProcurementPaymentsContent() {
             <form onSubmit={handlePayBillSubmit}>
               <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', background: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
-                  <span>🏬 Cabang / Outlet Transaksi: <strong>{activeOutlet?.name || '-'}</strong></span>
-                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                  <span>{locale === 'id' ? "Cabang / Outlet Transaksi:" : "Transaction Outlet:"} <strong>{activeOutlet?.name || '-'}</strong></span>
+                  <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Otomatis" : "Automatic"}</span>
                 </div>
 
                 <div>
@@ -552,7 +541,7 @@ function ProcurementPaymentsContent() {
                       <strong>{selectedBillObj.supplier?.name}</strong>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Sisa Hutang:</span>
+                      <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Sisa Hutang:" : "Outstanding Payable:"}</span>
                       <strong style={{ color: 'var(--danger)', fontSize: '15px' }}>{fmtCurrency(selectedBillObj.outstandingAmount)}</strong>
                     </div>
                   </div>
@@ -669,7 +658,7 @@ function ProcurementPaymentsContent() {
         <ModalPortal isOpen={voidModalOpen} onClose={() => setVoidModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '480px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--danger)' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--danger)' }}>
                 {locale === 'id' ? 'Otorisasi Batal Bayar (Void AP Payment)' : 'Void AP Payment Authorization'}
               </h3>
               <button
@@ -693,18 +682,17 @@ function ProcurementPaymentsContent() {
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--danger)', marginTop: '6px' }}>
                     {locale === 'id'
-                      ? '⚠️ Pembatalan pembayaran ini akan memulihkan sisa hutang pada tagihan vendor & kartu hutang supplier.'
-                      : '⚠️ Voiding this payment will restore the outstanding debt balance.'}
+                      ? 'Pembatalan pembayaran ini akan memulihkan sisa hutang pada tagihan vendor & kartu hutang supplier.'
+                      : 'Voiding this payment will restore the outstanding debt balance.'}
                   </div>
                 </div>
 
                 <div>
-                  <label className="form-label">{locale === 'id' ? 'Supervisor / Otorisator *' : 'Supervisor / Authorizer *'}</label>
+                  <label className="form-label">{locale === 'id' ? 'Supervisor / Otorisator' : 'Supervisor / Authorizer'}</label>
                   <select
                     className="form-control"
                     value={voidSupervisorUserId}
                     onChange={(e) => setVoidSupervisorUserId(e.target.value)}
-                    required
                   >
                     <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
                     {supervisors.map((s) => (
@@ -716,15 +704,14 @@ function ProcurementPaymentsContent() {
                 </div>
 
                 <div>
-                  <label className="form-label">{locale === 'id' ? 'PIN Supervisor *' : 'Supervisor PIN *'}</label>
+                  <label className="form-label">{locale === 'id' ? 'PIN Supervisor (jika diwajibkan kebijakan)' : 'Supervisor PIN (if required by policy)'}</label>
                   <input
                     type="password"
                     maxLength={6}
-                    placeholder="Masukkan 6 digit PIN"
+                    placeholder={locale === 'id' ? "Masukkan 6 digit PIN" : 'Enter 6-digit PIN'}
                     className="form-control"
                     value={voidSupervisorPin}
                     onChange={(e) => setVoidSupervisorPin(e.target.value)}
-                    required
                     autoFocus
                   />
                 </div>
@@ -754,7 +741,7 @@ function ProcurementPaymentsContent() {
                 <button
                   type="submit"
                   className="btn btn-danger"
-                  disabled={submittingVoid || !voidSupervisorPin.trim() || !voidReason.trim()}
+                  disabled={submittingVoid || !voidReason.trim()}
                 >
                   {submittingVoid ? (locale === 'id' ? 'Membatalkan...' : 'Voiding...') : (locale === 'id' ? 'Konfirmasi Batal Bayar' : 'Confirm Void Payment')}
                 </button>
@@ -769,7 +756,7 @@ function ProcurementPaymentsContent() {
 
 export default function ProcurementPaymentsPage() {
   return (
-    <Suspense fallback={<div style={{ padding: '20px' }}>Memuat riwayat pembayaran hutang...</div>}>
+    <Suspense fallback={<div style={{ padding: '20px' }}><span className="spinner spinner-sm" /></div>}>
       <ProcurementPaymentsContent />
     </Suspense>
   );

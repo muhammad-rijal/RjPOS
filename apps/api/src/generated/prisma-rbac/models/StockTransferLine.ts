@@ -26,6 +26,7 @@ export type AggregateStockTransferLine = {
 }
 
 export type StockTransferLineAvgAggregateOutputType = {
+  uomRatio: number | null
   qtySent: number | null
   qtyReceived: number | null
   qtyFailed: number | null
@@ -33,6 +34,7 @@ export type StockTransferLineAvgAggregateOutputType = {
 }
 
 export type StockTransferLineSumAggregateOutputType = {
+  uomRatio: number | null
   qtySent: number | null
   qtyReceived: number | null
   qtyFailed: number | null
@@ -46,6 +48,7 @@ export type StockTransferLineMinAggregateOutputType = {
   variantId: string | null
   lotId: string | null
   uomId: string | null
+  uomRatio: number | null
   qtySent: number | null
   qtyReceived: number | null
   qtyFailed: number | null
@@ -60,6 +63,7 @@ export type StockTransferLineMaxAggregateOutputType = {
   variantId: string | null
   lotId: string | null
   uomId: string | null
+  uomRatio: number | null
   qtySent: number | null
   qtyReceived: number | null
   qtyFailed: number | null
@@ -74,6 +78,7 @@ export type StockTransferLineCountAggregateOutputType = {
   variantId: number
   lotId: number
   uomId: number
+  uomRatio: number
   qtySent: number
   qtyReceived: number
   qtyFailed: number
@@ -84,6 +89,7 @@ export type StockTransferLineCountAggregateOutputType = {
 
 
 export type StockTransferLineAvgAggregateInputType = {
+  uomRatio?: true
   qtySent?: true
   qtyReceived?: true
   qtyFailed?: true
@@ -91,6 +97,7 @@ export type StockTransferLineAvgAggregateInputType = {
 }
 
 export type StockTransferLineSumAggregateInputType = {
+  uomRatio?: true
   qtySent?: true
   qtyReceived?: true
   qtyFailed?: true
@@ -104,6 +111,7 @@ export type StockTransferLineMinAggregateInputType = {
   variantId?: true
   lotId?: true
   uomId?: true
+  uomRatio?: true
   qtySent?: true
   qtyReceived?: true
   qtyFailed?: true
@@ -118,6 +126,7 @@ export type StockTransferLineMaxAggregateInputType = {
   variantId?: true
   lotId?: true
   uomId?: true
+  uomRatio?: true
   qtySent?: true
   qtyReceived?: true
   qtyFailed?: true
@@ -132,6 +141,7 @@ export type StockTransferLineCountAggregateInputType = {
   variantId?: true
   lotId?: true
   uomId?: true
+  uomRatio?: true
   qtySent?: true
   qtyReceived?: true
   qtyFailed?: true
@@ -233,6 +243,7 @@ export type StockTransferLineGroupByOutputType = {
   variantId: string | null
   lotId: string | null
   uomId: string | null
+  uomRatio: number | null
   qtySent: number
   qtyReceived: number
   qtyFailed: number
@@ -270,6 +281,7 @@ export type StockTransferLineWhereInput = {
   variantId?: Prisma.StringNullableFilter<"StockTransferLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockTransferLine"> | string | null
   uomId?: Prisma.StringNullableFilter<"StockTransferLine"> | string | null
+  uomRatio?: Prisma.FloatNullableFilter<"StockTransferLine"> | number | null
   qtySent?: Prisma.FloatFilter<"StockTransferLine"> | number
   qtyReceived?: Prisma.FloatFilter<"StockTransferLine"> | number
   qtyFailed?: Prisma.FloatFilter<"StockTransferLine"> | number
@@ -289,6 +301,7 @@ export type StockTransferLineOrderByWithRelationInput = {
   variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrderInput | Prisma.SortOrder
+  uomRatio?: Prisma.SortOrderInput | Prisma.SortOrder
   qtySent?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
   qtyFailed?: Prisma.SortOrder
@@ -311,6 +324,7 @@ export type StockTransferLineWhereUniqueInput = Prisma.AtLeast<{
   variantId?: Prisma.StringNullableFilter<"StockTransferLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockTransferLine"> | string | null
   uomId?: Prisma.StringNullableFilter<"StockTransferLine"> | string | null
+  uomRatio?: Prisma.FloatNullableFilter<"StockTransferLine"> | number | null
   qtySent?: Prisma.FloatFilter<"StockTransferLine"> | number
   qtyReceived?: Prisma.FloatFilter<"StockTransferLine"> | number
   qtyFailed?: Prisma.FloatFilter<"StockTransferLine"> | number
@@ -330,6 +344,7 @@ export type StockTransferLineOrderByWithAggregationInput = {
   variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrderInput | Prisma.SortOrder
+  uomRatio?: Prisma.SortOrderInput | Prisma.SortOrder
   qtySent?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
   qtyFailed?: Prisma.SortOrder
@@ -352,6 +367,7 @@ export type StockTransferLineScalarWhereWithAggregatesInput = {
   variantId?: Prisma.StringNullableWithAggregatesFilter<"StockTransferLine"> | string | null
   lotId?: Prisma.StringNullableWithAggregatesFilter<"StockTransferLine"> | string | null
   uomId?: Prisma.StringNullableWithAggregatesFilter<"StockTransferLine"> | string | null
+  uomRatio?: Prisma.FloatNullableWithAggregatesFilter<"StockTransferLine"> | number | null
   qtySent?: Prisma.FloatWithAggregatesFilter<"StockTransferLine"> | number
   qtyReceived?: Prisma.FloatWithAggregatesFilter<"StockTransferLine"> | number
   qtyFailed?: Prisma.FloatWithAggregatesFilter<"StockTransferLine"> | number
@@ -361,6 +377,7 @@ export type StockTransferLineScalarWhereWithAggregatesInput = {
 
 export type StockTransferLineCreateInput = {
   id?: string
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -380,6 +397,7 @@ export type StockTransferLineUncheckedCreateInput = {
   variantId?: string | null
   lotId?: string | null
   uomId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -389,6 +407,7 @@ export type StockTransferLineUncheckedCreateInput = {
 
 export type StockTransferLineUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -408,6 +427,7 @@ export type StockTransferLineUncheckedUpdateInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -422,6 +442,7 @@ export type StockTransferLineCreateManyInput = {
   variantId?: string | null
   lotId?: string | null
   uomId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -431,6 +452,7 @@ export type StockTransferLineCreateManyInput = {
 
 export type StockTransferLineUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -445,6 +467,7 @@ export type StockTransferLineUncheckedUpdateManyInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -469,6 +492,7 @@ export type StockTransferLineCountOrderByAggregateInput = {
   variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  uomRatio?: Prisma.SortOrder
   qtySent?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
   qtyFailed?: Prisma.SortOrder
@@ -477,6 +501,7 @@ export type StockTransferLineCountOrderByAggregateInput = {
 }
 
 export type StockTransferLineAvgOrderByAggregateInput = {
+  uomRatio?: Prisma.SortOrder
   qtySent?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
   qtyFailed?: Prisma.SortOrder
@@ -490,6 +515,7 @@ export type StockTransferLineMaxOrderByAggregateInput = {
   variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  uomRatio?: Prisma.SortOrder
   qtySent?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
   qtyFailed?: Prisma.SortOrder
@@ -504,6 +530,7 @@ export type StockTransferLineMinOrderByAggregateInput = {
   variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  uomRatio?: Prisma.SortOrder
   qtySent?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
   qtyFailed?: Prisma.SortOrder
@@ -512,6 +539,7 @@ export type StockTransferLineMinOrderByAggregateInput = {
 }
 
 export type StockTransferLineSumOrderByAggregateInput = {
+  uomRatio?: Prisma.SortOrder
   qtySent?: Prisma.SortOrder
   qtyReceived?: Prisma.SortOrder
   qtyFailed?: Prisma.SortOrder
@@ -730,6 +758,7 @@ export type StockTransferLineUncheckedUpdateManyWithoutStockTransferNestedInput 
 
 export type StockTransferLineCreateWithoutUomInput = {
   id?: string
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -747,6 +776,7 @@ export type StockTransferLineUncheckedCreateWithoutUomInput = {
   productId: string
   variantId?: string | null
   lotId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -790,6 +820,7 @@ export type StockTransferLineScalarWhereInput = {
   variantId?: Prisma.StringNullableFilter<"StockTransferLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"StockTransferLine"> | string | null
   uomId?: Prisma.StringNullableFilter<"StockTransferLine"> | string | null
+  uomRatio?: Prisma.FloatNullableFilter<"StockTransferLine"> | number | null
   qtySent?: Prisma.FloatFilter<"StockTransferLine"> | number
   qtyReceived?: Prisma.FloatFilter<"StockTransferLine"> | number
   qtyFailed?: Prisma.FloatFilter<"StockTransferLine"> | number
@@ -799,6 +830,7 @@ export type StockTransferLineScalarWhereInput = {
 
 export type StockTransferLineCreateWithoutProductInput = {
   id?: string
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -816,6 +848,7 @@ export type StockTransferLineUncheckedCreateWithoutProductInput = {
   variantId?: string | null
   lotId?: string | null
   uomId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -851,6 +884,7 @@ export type StockTransferLineUpdateManyWithWhereWithoutProductInput = {
 
 export type StockTransferLineCreateWithoutVariantInput = {
   id?: string
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -868,6 +902,7 @@ export type StockTransferLineUncheckedCreateWithoutVariantInput = {
   productId: string
   lotId?: string | null
   uomId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -903,6 +938,7 @@ export type StockTransferLineUpdateManyWithWhereWithoutVariantInput = {
 
 export type StockTransferLineCreateWithoutLotInput = {
   id?: string
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -920,6 +956,7 @@ export type StockTransferLineUncheckedCreateWithoutLotInput = {
   productId: string
   variantId?: string | null
   uomId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -955,6 +992,7 @@ export type StockTransferLineUpdateManyWithWhereWithoutLotInput = {
 
 export type StockTransferLineCreateWithoutStockTransferInput = {
   id?: string
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -972,6 +1010,7 @@ export type StockTransferLineUncheckedCreateWithoutStockTransferInput = {
   variantId?: string | null
   lotId?: string | null
   uomId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -1011,6 +1050,7 @@ export type StockTransferLineCreateManyUomInput = {
   productId: string
   variantId?: string | null
   lotId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -1020,6 +1060,7 @@ export type StockTransferLineCreateManyUomInput = {
 
 export type StockTransferLineUpdateWithoutUomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1037,6 +1078,7 @@ export type StockTransferLineUncheckedUpdateWithoutUomInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1050,6 +1092,7 @@ export type StockTransferLineUncheckedUpdateManyWithoutUomInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1063,6 +1106,7 @@ export type StockTransferLineCreateManyProductInput = {
   variantId?: string | null
   lotId?: string | null
   uomId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -1072,6 +1116,7 @@ export type StockTransferLineCreateManyProductInput = {
 
 export type StockTransferLineUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1089,6 +1134,7 @@ export type StockTransferLineUncheckedUpdateWithoutProductInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1102,6 +1148,7 @@ export type StockTransferLineUncheckedUpdateManyWithoutProductInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1115,6 +1162,7 @@ export type StockTransferLineCreateManyVariantInput = {
   productId: string
   lotId?: string | null
   uomId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -1124,6 +1172,7 @@ export type StockTransferLineCreateManyVariantInput = {
 
 export type StockTransferLineUpdateWithoutVariantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1141,6 +1190,7 @@ export type StockTransferLineUncheckedUpdateWithoutVariantInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1154,6 +1204,7 @@ export type StockTransferLineUncheckedUpdateManyWithoutVariantInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1167,6 +1218,7 @@ export type StockTransferLineCreateManyLotInput = {
   productId: string
   variantId?: string | null
   uomId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -1176,6 +1228,7 @@ export type StockTransferLineCreateManyLotInput = {
 
 export type StockTransferLineUpdateWithoutLotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1193,6 +1246,7 @@ export type StockTransferLineUncheckedUpdateWithoutLotInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1206,6 +1260,7 @@ export type StockTransferLineUncheckedUpdateManyWithoutLotInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1219,6 +1274,7 @@ export type StockTransferLineCreateManyStockTransferInput = {
   variantId?: string | null
   lotId?: string | null
   uomId?: string | null
+  uomRatio?: number | null
   qtySent: number
   qtyReceived?: number
   qtyFailed?: number
@@ -1228,6 +1284,7 @@ export type StockTransferLineCreateManyStockTransferInput = {
 
 export type StockTransferLineUpdateWithoutStockTransferInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1245,6 +1302,7 @@ export type StockTransferLineUncheckedUpdateWithoutStockTransferInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1258,6 +1316,7 @@ export type StockTransferLineUncheckedUpdateManyWithoutStockTransferInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   qtySent?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyReceived?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyFailed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1274,6 +1333,7 @@ export type StockTransferLineSelect<ExtArgs extends runtime.Types.Extensions.Int
   variantId?: boolean
   lotId?: boolean
   uomId?: boolean
+  uomRatio?: boolean
   qtySent?: boolean
   qtyReceived?: boolean
   qtyFailed?: boolean
@@ -1293,6 +1353,7 @@ export type StockTransferLineSelectCreateManyAndReturn<ExtArgs extends runtime.T
   variantId?: boolean
   lotId?: boolean
   uomId?: boolean
+  uomRatio?: boolean
   qtySent?: boolean
   qtyReceived?: boolean
   qtyFailed?: boolean
@@ -1312,6 +1373,7 @@ export type StockTransferLineSelectUpdateManyAndReturn<ExtArgs extends runtime.T
   variantId?: boolean
   lotId?: boolean
   uomId?: boolean
+  uomRatio?: boolean
   qtySent?: boolean
   qtyReceived?: boolean
   qtyFailed?: boolean
@@ -1331,6 +1393,7 @@ export type StockTransferLineSelectScalar = {
   variantId?: boolean
   lotId?: boolean
   uomId?: boolean
+  uomRatio?: boolean
   qtySent?: boolean
   qtyReceived?: boolean
   qtyFailed?: boolean
@@ -1338,7 +1401,7 @@ export type StockTransferLineSelectScalar = {
   unitCost?: boolean
 }
 
-export type StockTransferLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "transferId" | "productId" | "variantId" | "lotId" | "uomId" | "qtySent" | "qtyReceived" | "qtyFailed" | "failureReason" | "unitCost", ExtArgs["result"]["stockTransferLine"]>
+export type StockTransferLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "transferId" | "productId" | "variantId" | "lotId" | "uomId" | "uomRatio" | "qtySent" | "qtyReceived" | "qtyFailed" | "failureReason" | "unitCost", ExtArgs["result"]["stockTransferLine"]>
 export type StockTransferLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   stockTransfer?: boolean | Prisma.StockTransferDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1377,6 +1440,7 @@ export type $StockTransferLinePayload<ExtArgs extends runtime.Types.Extensions.I
     variantId: string | null
     lotId: string | null
     uomId: string | null
+    uomRatio: number | null
     qtySent: number
     qtyReceived: number
     qtyFailed: number
@@ -1816,6 +1880,7 @@ export interface StockTransferLineFieldRefs {
   readonly variantId: Prisma.FieldRef<"StockTransferLine", 'String'>
   readonly lotId: Prisma.FieldRef<"StockTransferLine", 'String'>
   readonly uomId: Prisma.FieldRef<"StockTransferLine", 'String'>
+  readonly uomRatio: Prisma.FieldRef<"StockTransferLine", 'Float'>
   readonly qtySent: Prisma.FieldRef<"StockTransferLine", 'Float'>
   readonly qtyReceived: Prisma.FieldRef<"StockTransferLine", 'Float'>
   readonly qtyFailed: Prisma.FieldRef<"StockTransferLine", 'Float'>

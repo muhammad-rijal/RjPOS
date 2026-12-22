@@ -76,7 +76,7 @@ docker compose -f docker-compose.dev.yml --env-file .env.dev up -d --build
 ### Langkah 3: Terapkan Skema Database & Data Awal
 ```bash
 # 1. Terapkan tabel Prisma
-docker compose -f docker-compose.dev.yml exec rjpos-dev-api npx prisma db push --schema=/app/prisma/schema.prisma
+docker compose -f docker-compose.dev.yml exec rjpos-dev-api npx prisma migrate deploy --schema=/app/prisma/schema.prisma
 
 # 2. Masukkan data seed awal
 docker compose -f docker-compose.dev.yml exec rjpos-dev-api npx tsx /app/prisma/seed.ts
@@ -120,7 +120,7 @@ docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --bui
 ### Langkah 3: Terapkan Skema Database & Data Awal (Opsional Transaksi)
 ```bash
 # 1. Terapkan tabel Prisma
-docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx prisma db push --schema=/app/prisma/schema.prisma
+docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx prisma migrate deploy --schema=/app/prisma/schema.prisma
 
 # 2. Pilihan Pengisian Data:
 
@@ -168,7 +168,7 @@ docker compose up -d --build
 ### Langkah 3: Terapkan Skema Database & Inisialisasi Akun Awal
 ```bash
 # 1. Terapkan tabel Prisma
-docker compose exec rjpos-api npx prisma db push --schema=/app/prisma/schema.prisma
+docker compose exec rjpos-api npx prisma migrate deploy --schema=/app/prisma/schema.prisma
 
 # 2. Inisialisasi Akun Superadmin & Setting Toko
 docker compose exec rjpos-api npx tsx /app/prisma/seed.ts --only=settings
@@ -211,9 +211,9 @@ Di lingkungan DEV, seluruh folder kodingan Anda di-mount secara langsung (_live 
 
 * **Edit Frontend (`apps/web`):** Cukup simpan file di IDE $\rightarrow$ Tampilan browser langsung berubah otomatis via **Next.js Fast Refresh** (tanpa reload).
 * **Edit Backend API (`apps/api`):** Cukup simpan file di IDE $\rightarrow$ Server NestJS otomatis restart dalam hitungan detik via **Watch Mode**.
-* **Jika Ada Perubahan Skema Database (`prisma/schema.prisma`):**
+* **Jika Ada Perubahan Skema Database (`prisma/schema.prisma`):** buat file migrasi baru, lalu commit folder `prisma/migrations/<timestamp>_<nama>` bersama kodenya.
   ```bash
-  docker compose -f docker-compose.dev.yml exec rjpos-dev-api npx prisma db push --schema=/app/prisma/schema.prisma
+  docker compose -f docker-compose.dev.yml exec rjpos-dev-api npx prisma migrate dev --name <nama_perubahan> --schema=/app/prisma/schema.prisma
   ```
 * **Jika Menambah Library / Package npm Baru:**
   ```bash
@@ -241,7 +241,7 @@ Gunakan perintah ini saat memperbarui kode di server testing:
   ```bash
   git pull
   docker compose -f docker-compose.staging.yml up -d --build
-  docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx prisma db push --schema=/app/prisma/schema.prisma
+  docker compose -f docker-compose.staging.yml exec rjpos-staging-api npx prisma migrate deploy --schema=/app/prisma/schema.prisma
   ```
 
 ---
@@ -269,8 +269,30 @@ Gunakan skema _Zero-Downtime_ ini agar operasional kasir toko tidak terganggu:
   docker compose up -d --build
 
   # 3. Sinkronkan kolom database baru (data lama tetap utuh dan aman)
-  docker compose exec rjpos-api npx prisma db push --schema=/app/prisma/schema.prisma
+  docker compose exec rjpos-api npx prisma migrate deploy --schema=/app/prisma/schema.prisma
   ```
+
+---
+
+### 🧱 Migrasi Prisma & Baseline (sejak 22-12-2026)
+
+Skema database dikelola dengan **Prisma Migrate** di folder `prisma/migrations/`. Baseline `0_init` berisi seluruh skema per 22-12-2026. `prisma db push` tidak dipakai lagi di staging/production.
+
+* **Database baru / kosong:** `npx prisma migrate deploy` membuat semua tabel dari migrasi.
+* **Database lama yang dulu disinkronkan dengan `db push`** (satu kali saja, setelah kode terbaru ter-deploy):
+  ```bash
+  # 1. Pastikan database sudah sama persis dengan skema (output harus "-- This is an empty migration.")
+  docker compose exec rjpos-api sh -c 'npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel /app/prisma/schema.prisma --script'
+  # Jika ada selisih: jalankan dulu 'npx prisma db push' versi kode ini, lalu ulangi langkah 1.
+
+  # 2. Tandai baseline sebagai sudah diterapkan (tidak mengubah tabel/data)
+  docker compose exec rjpos-api npx prisma migrate resolve --applied 0_init --schema=/app/prisma/schema.prisma
+
+  # 3. Cek status: harus "Database schema is up to date!"
+  docker compose exec rjpos-api npx prisma migrate status --schema=/app/prisma/schema.prisma
+  ```
+* **Perubahan skema berikutnya (developer):** ubah `prisma/schema.prisma`, lalu buat file migrasi di DEV:
+  `npx prisma migrate dev --name <nama_perubahan> --schema=/app/prisma/schema.prisma`. Commit folder migrasi baru bersama kodenya. Server staging/production cukup menjalankan `migrate deploy`.
 
 ---
 

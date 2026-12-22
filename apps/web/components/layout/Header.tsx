@@ -170,7 +170,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
           gap: '8px',
           outline: 'none',
         }}
-        title="Klik untuk membuka menu akun & profil"
+        title={locale === 'id' ? "Klik untuk membuka menu akun & profil" : "Click to open account & profile menu"}
       >
         <div className="header-user-avatar">
           {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
@@ -236,7 +236,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                   borderRadius: '50%',
                   background: 'linear-gradient(135deg, var(--brand-ocean), var(--brand-sky))',
                   color: '#fff',
-                  fontWeight: 800,
+                  fontWeight: 700,
                   fontSize: '16px',
                   display: 'flex',
                   alignItems: 'center',
@@ -248,7 +248,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 {user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U'}
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontWeight: 800, fontSize: '13px', color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text-main)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {user.displayName || 'Pengguna'}
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -282,7 +282,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 transition: 'background 0.15s ease',
               }}
             >
-              <span>👤</span> {locale === 'id' ? 'Profil Saya & Pengaturan' : 'My Profile & Settings'}
+              {locale === 'id' ? 'Profil Saya & Pengaturan' : 'My Profile & Settings'}
             </Link>
 
             <Link
@@ -302,7 +302,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 transition: 'background 0.15s ease',
               }}
             >
-              <span>🔒</span> {locale === 'id' ? 'Ubah Kata Sandi' : 'Change Password'}
+              {locale === 'id' ? 'Ubah Kata Sandi' : 'Change Password'}
             </Link>
 
             <Link
@@ -322,7 +322,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 transition: 'background 0.15s ease',
               }}
             >
-              <span>🔑</span> {locale === 'id' ? 'PIN Supervisor / Kasir' : 'Supervisor PIN'}
+              {locale === 'id' ? 'PIN Supervisor / Kasir' : 'Supervisor PIN'}
             </Link>
 
             <Link
@@ -342,7 +342,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 transition: 'background 0.15s ease',
               }}
             >
-              <span>📖</span> {locale === 'id' ? 'Buku Panduan Sistem' : 'System Manual'}
+              {locale === 'id' ? 'Buku Panduan Sistem' : 'System Manual'}
             </Link>
 
             <div style={{ height: '1px', background: 'var(--border-subtle)', margin: '4px 6px' }} />
@@ -371,7 +371,7 @@ function UserProfileDropdown({ user, logout, locale }: UserProfileDropdownProps)
                 transition: 'background 0.15s ease',
               }}
             >
-              <span>🚪</span> {locale === 'id' ? 'Keluar Akun (Sign Out)' : 'Sign Out'}
+              {locale === 'id' ? 'Keluar Akun (Sign Out)' : 'Sign Out'}
             </button>
           </div>
         </div>
@@ -401,6 +401,7 @@ function OutletSwitcherPopover({
   onSelectOnlyActive,
   t,
 }: OutletSwitcherPopoverProps) {
+  const { locale } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [isSwitching, setIsSwitching] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
@@ -470,7 +471,7 @@ function OutletSwitcherPopover({
           opacity: isSwitching ? 0.7 : 1,
           transition: 'all 0.15s ease',
         }}
-        title="Klik untuk memilih outlet aktif dan mengatur filter tampilan cabang"
+        title={locale === 'id' ? "Klik untuk memilih outlet aktif dan mengatur filter tampilan cabang" : "Click to select the active outlet and set the outlet view filter"}
       >
         {isSwitching ? (
           <span
@@ -506,7 +507,7 @@ function OutletSwitcherPopover({
             {t('header.outlet') || 'Outlet'}:
           </span>
           <span style={{ color: 'var(--text-main)', fontWeight: 700 }}>
-            {activeOutlet?.name || 'Pilih Outlet'}
+            {activeOutlet?.name || (locale === 'id' ? 'Pilih Outlet' : 'Select Outlet')}
           </span>
           <span
             style={{
@@ -517,9 +518,9 @@ function OutletSwitcherPopover({
               color: 'var(--color-primary)',
               fontWeight: 700,
             }}
-            title="Outlet aktif untuk transaksi baru"
+            title={locale === 'id' ? "Outlet aktif untuk transaksi baru" : "Active outlet for new transactions"}
           >
-            ● Aktif
+            {locale === 'id' ? "● Aktif" : "● Active"}
           </span>
           {multiCount > 1 && (
             <span
@@ -527,13 +528,13 @@ function OutletSwitcherPopover({
                 fontSize: '10px',
                 padding: '1px 6px',
                 borderRadius: '4px',
-                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                backgroundColor: 'var(--color-success-bg)',
                 color: 'var(--color-success)',
                 fontWeight: 700,
               }}
               title={`Melihat data dari ${multiCount} cabang yang dicentang`}
             >
-              ☑ {allSelected ? 'Semua' : `${multiCount} Cabang`}
+              {allSelected ? 'Semua' : `${multiCount} Cabang`}
             </span>
           )}
         </div>
@@ -576,7 +577,7 @@ function OutletSwitcherPopover({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <strong style={{ fontSize: '13px', color: 'var(--text-main)' }}>
-                  🏬 Pilihan Outlet & Cabang
+                  {locale === 'id' ? "Pilihan Outlet & Cabang" : "Outlet & Branch Selection"}
                 </strong>
                 <span style={{ fontSize: '10.5px', padding: '1px 6px', borderRadius: '10px', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-muted)' }}>
                   {outlets.length} Diizinkan
@@ -592,9 +593,9 @@ function OutletSwitcherPopover({
                     }
                   }}
                   style={{ fontSize: '11px', padding: '2px 6px' }}
-                  title="Centang semua outlet yang diizinkan untuk melihat seluruh data"
+                  title={locale === 'id' ? "Centang semua outlet yang diizinkan untuk melihat seluruh data" : "Check all allowed outlets to view all data"}
                 >
-                  ☑ Pilih Semua
+                  {locale === 'id' ? "Pilih Semua" : "Select All"}
                 </button>
                 <button
                   type="button"
@@ -605,14 +606,14 @@ function OutletSwitcherPopover({
                     }
                   }}
                   style={{ fontSize: '11px', padding: '2px 6px' }}
-                  title="Hanya centang outlet aktif saat ini"
+                  title={locale === 'id' ? "Hanya centang outlet aktif saat ini" : "Check only the current active outlet"}
                 >
-                  ● Hanya Aktif
+                  {locale === 'id' ? "● Hanya Aktif" : "● Active Only"}
                 </button>
               </div>
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.4 }}>
-              Gunakan <strong>centang ☑</strong> untuk memilih outlet yang ditampilkan di laporan/data, dan pilih <strong>radio ●</strong> untuk outlet transaksi aktif.
+              Gunakan <strong>centang</strong> {locale === 'id' ? "untuk memilih outlet yang ditampilkan di laporan/data, dan pilih" : "to choose the outlets shown in reports/data, and select"} <strong>radio ●</strong> untuk outlet transaksi aktif.
             </div>
           </div>
 
@@ -645,7 +646,7 @@ function OutletSwitcherPopover({
                     cursor: 'pointer',
                     transition: 'all 0.15s ease',
                   }}
-                  title="Klik untuk memilih outlet transaksi aktif"
+                  title={locale === 'id' ? "Klik untuk memilih outlet transaksi aktif" : "Click to select the active transaction outlet"}
                 >
                   {/* Left: Checkbox (Multi-Outlet Filter) + Info */}
                   <div
@@ -671,7 +672,7 @@ function OutletSwitcherPopover({
                         cursor: 'pointer',
                         accentColor: 'var(--color-primary)',
                       }}
-                      title={isChecked ? 'Klik untuk sembunyikan outlet ini dari filter data' : 'Klik untuk tampilkan data outlet ini'}
+                      title={isChecked ? (locale === 'id' ? 'Klik untuk sembunyikan outlet ini dari filter data' : 'Click to hide this outlet from the data filter') : (locale === 'id' ? 'Klik untuk tampilkan data outlet ini' : 'Click to show this outlet\'s data')}
                     />
                     <div style={{ flex: 1 }}>
                       <div
@@ -706,7 +707,7 @@ function OutletSwitcherPopover({
                         border: isActive ? '1px solid rgba(37, 99, 235, 0.25)' : '1px solid transparent',
                         margin: 0,
                       }}
-                      title="Outlet transaksi aktif"
+                      title={locale === 'id' ? "Outlet transaksi aktif" : "Active transaction outlet"}
                     >
                       <input
                         type="radio"
@@ -715,7 +716,7 @@ function OutletSwitcherPopover({
                         onChange={() => handleSelectActive(ot)}
                         style={{ cursor: 'pointer', accentColor: 'var(--color-primary)' }}
                       />
-                      <span>{isActive ? '● Aktif' : 'Pilih'}</span>
+                      <span>{isActive ? (locale === 'id' ? '● Aktif' : '● Active') : 'Pilih'}</span>
                     </div>
                   </div>
                 </div>
@@ -737,12 +738,12 @@ function OutletSwitcherPopover({
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ color: 'var(--color-success)', fontWeight: 700 }}>☑ Centang:</span>
-              <span>Filter / tampilkan data & laporan dari cabang terpilih</span>
+              <span style={{ color: 'var(--color-success)', fontWeight: 700 }}>Centang:</span>
+              <span>{locale === 'id' ? "Filter / tampilkan data & laporan dari cabang terpilih" : "Filter / show data & reports from selected outlets"}</span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span style={{ color: 'var(--color-primary)', fontWeight: 700 }}>● Radio:</span>
-              <span>Konteks outlet saat membuat transaksi baru (POS, Sales, Mutasi)</span>
+              <span>{locale === 'id' ? "Konteks outlet saat membuat transaksi baru (POS, Sales, Mutasi)" : "Outlet context when creating new transactions (POS, Sales, Transfers)"}</span>
             </div>
           </div>
         </div>

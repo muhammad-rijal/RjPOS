@@ -2,7 +2,6 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
   IsBoolean,
-  IsEnum,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -10,6 +9,7 @@ import {
   IsString,
   Min,
   ValidateNested,
+  IsIn,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -123,7 +123,7 @@ export class ClosePosSessionDto {
 
 export class PosCashInOutDto {
   @ApiProperty({ enum: ['CASH_IN', 'CASH_OUT'], example: 'CASH_OUT', description: 'Cash In or Out' })
-  @IsEnum(['CASH_IN', 'CASH_OUT'])
+  @IsIn(['CASH_IN', 'CASH_OUT'])
   type!: 'CASH_IN' | 'CASH_OUT';
 
   @ApiProperty({ type: Number, example: 50000, description: 'Cash adjustment amount' })
@@ -135,6 +135,16 @@ export class PosCashInOutDto {
   @IsString()
   @IsNotEmpty()
   reason!: string;
+
+  @ApiPropertyOptional({ type: String, example: '123456', description: 'PIN approver bila kebijakan Kas Masuk/Keluar mewajibkan otorisasi' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'ID approver (opsional, hanya mempersempit pencocokan PIN)' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
 }
 
 export class SupervisorOverrideDto {
@@ -296,7 +306,7 @@ export class SplitCartLineDto {
 
 export class UpdateCartRestaurantContextDto {
   @ApiPropertyOptional({ enum: ['DINE_IN', 'TAKE_AWAY', 'DELIVERY'], example: 'DINE_IN' })
-  @IsEnum(['DINE_IN', 'TAKE_AWAY', 'DELIVERY'])
+  @IsIn(['DINE_IN', 'TAKE_AWAY', 'DELIVERY'])
   @IsOptional()
   diningType?: 'DINE_IN' | 'TAKE_AWAY' | 'DELIVERY';
 
@@ -444,7 +454,7 @@ export class CheckoutPosCartDto {
   roundingPrecision?: number;
 
   @ApiPropertyOptional({ enum: ['NEAREST', 'UP', 'DOWN'], example: 'NEAREST', description: 'Rounding mode' })
-  @IsEnum(['NEAREST', 'UP', 'DOWN'])
+  @IsIn(['NEAREST', 'UP', 'DOWN'])
   @IsOptional()
   roundingMode?: 'NEAREST' | 'UP' | 'DOWN';
 
@@ -632,6 +642,16 @@ export class CreateBackOfficeInvoiceDto {
   @IsOptional()
   otpCode?: string;
 
+  @ApiPropertyOptional({ type: String, description: 'PIN approver TOP bila faktur belum lunas (kebijakan topTransaction / override limit kredit, ANM-42)' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'User approver TOP (opsional, mempersempit pencocokan PIN)' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
+
   @ApiPropertyOptional({ type: String, description: 'Notes' })
   @IsString()
   @IsOptional()
@@ -756,6 +776,16 @@ export class CreateSalesOrderDto {
   @IsString()
   @IsOptional()
   notes?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'PIN approver TOP (kebijakan topTransaction / override limit kredit)' })
+  @IsString()
+  @IsOptional()
+  supervisorPin?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'User approver TOP (opsional, mempersempit pencocokan PIN)' })
+  @IsString()
+  @IsOptional()
+  supervisorUserId?: string;
 }
 
 export class CreateInvoiceFromOrdersDto {
@@ -801,10 +831,11 @@ export class VoidPaymentDto {
   @IsOptional()
   supervisorUserId?: string;
 
-  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  // ANM-43: opsional di DTO; kewajiban PIN ditentukan kebijakan topInvoiceVoid di service.
+  @ApiPropertyOptional({ type: String, example: '123456', description: 'Supervisor PIN (wajib bila kebijakan topInvoiceVoid aktif)' })
   @IsString()
-  @IsNotEmpty()
-  supervisorPin!: string;
+  @IsOptional()
+  supervisorPin?: string;
 
   @ApiProperty({ type: String, example: 'Salah input nominal pembayaran / double payment', description: 'Reason for voiding payment' })
   @IsString()
@@ -818,10 +849,11 @@ export class VoidInvoiceDto {
   @IsOptional()
   supervisorUserId?: string;
 
-  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  // ANM-43: opsional di DTO; kewajiban PIN ditentukan kebijakan topInvoiceVoid di service.
+  @ApiPropertyOptional({ type: String, example: '123456', description: 'Supervisor PIN (wajib bila kebijakan topInvoiceVoid aktif)' })
   @IsString()
-  @IsNotEmpty()
-  supervisorPin!: string;
+  @IsOptional()
+  supervisorPin?: string;
 
   @ApiProperty({ type: String, example: 'Pembatalan transaksi oleh pelanggan', description: 'Reason for voiding invoice' })
   @IsString()

@@ -97,3 +97,33 @@ export function formatDateTimeInTimezone(
   }
 }
 
+
+/**
+ * Zona waktu untuk penomoran dokumen: zona waktu outlet (langsung atau via gudang), fallback DEFAULT_OUTLET_TIMEZONE.
+ * `db` = PrismaService atau klien transaksi.
+ */
+export async function resolveDocumentTimezone(
+  db: any,
+  organizationId: string,
+  hint: { outletId?: string | null; warehouseId?: string | null },
+): Promise<string> {
+  try {
+    let outletId = hint.outletId || null;
+    if (!outletId && hint.warehouseId) {
+      const wh = await db.warehouse.findFirst({ where: { id: hint.warehouseId, organizationId }, select: { outletId: true } });
+      outletId = wh?.outletId || null;
+    }
+    if (outletId) {
+      const outlet = await db.outlet.findFirst({ where: { id: outletId, organizationId }, select: { timezone: true } });
+      if (outlet?.timezone) return outlet.timezone;
+    }
+  } catch {
+    // abaikan: pakai zona waktu bawaan
+  }
+  return DEFAULT_OUTLET_TIMEZONE;
+}
+
+/** 'YYYYMM' menurut kalender zona waktu yang diberikan (bukan jam server/UTC). */
+export function yearMonthInTimezone(timeZone: string = DEFAULT_OUTLET_TIMEZONE, date: Date = new Date()): string {
+  return getStartAndEndOfDayInTimezone(date, timeZone).dateStr.slice(0, 6);
+}

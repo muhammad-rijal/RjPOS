@@ -19,6 +19,8 @@ interface ProductOption {
   shelfLifeDays?: number | null;
   baseUomId: string;
   baseUom?: { id: string; code: string; name: string };
+  hasVariants?: boolean;
+  variants?: Array<{ id: string; name: string; sku?: string; isActive?: boolean }>;
   uomConversions?: Array<{
     id: string;
     fromUomId: string;
@@ -59,6 +61,7 @@ interface UomOption {
 
 interface BomItemRow {
   productId: string;
+  variantId?: string;
   quantity: number;
   uomId: string;
   notes: string;
@@ -155,7 +158,7 @@ export default function BillOfMaterialsPage() {
       const res = await api.get<any[]>(`/bom?${params.toString()}`);
       setBoms(res || []);
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal memuat daftar Resep / BoM');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal memuat daftar Resep / BoM' : 'Failed to load Recipes / BoM'));
     } finally {
       setLoading(false);
     }
@@ -210,6 +213,7 @@ export default function BillOfMaterialsPage() {
         ? [
             {
               productId: defaultProd.id,
+              variantId: defaultProd.variants?.[0]?.id || '',
               quantity: 1,
               uomId: defaultProd.baseUomId || defaultProd.baseUom?.id || '',
               notes: '',
@@ -246,6 +250,7 @@ export default function BillOfMaterialsPage() {
       notes: bom.notes || '',
       items: (bom.items || []).map((i: any) => ({
         productId: i.productId,
+        variantId: i.variantId || '',
         quantity: Number(i.quantity || 1),
         uomId: i.uomId || i.product?.baseUomId || '',
         notes: i.notes || '',
@@ -270,6 +275,7 @@ export default function BillOfMaterialsPage() {
         ...prev.items,
         {
           productId: firstProd.id,
+          variantId: firstProd.variants?.[0]?.id || '',
           quantity: 1,
           uomId: firstProd.baseUomId || firstProd.baseUom?.id || '',
           notes: '',
@@ -285,6 +291,8 @@ export default function BillOfMaterialsPage() {
       if (field === 'productId') {
         const p = productMap.get(value);
         current.productId = value;
+        // Bahan bervarian wajib memilih varian (stok dipotong per varian)
+        current.variantId = p?.variants?.[0]?.id || '';
         if (p) current.uomId = p.baseUomId || p.baseUom?.id || current.uomId;
       } else {
         (current as any)[field] = value;
@@ -348,20 +356,20 @@ export default function BillOfMaterialsPage() {
     setFormError(null);
 
     if (!formData.name.trim()) {
-      setFormError('Nama Resep / BoM wajib diisi.');
+      setFormError((locale === 'id' ? 'Nama Resep / BoM wajib diisi.' : 'Recipe / BoM name is required.'));
       return;
     }
     if (formData.items.length === 0) {
-      setFormError('Minimal harus ada 1 bahan baku (komponen).');
+      setFormError((locale === 'id' ? 'Minimal harus ada 1 bahan baku (komponen).' : 'At least 1 raw material (component) is required.'));
       return;
     }
     if (formData.bomType === 'KIT' && !formData.productId) {
-      setFormError('Resep bertipe KIT wajib memilih Produk Menu tujuan.');
+      setFormError((locale === 'id' ? 'Resep bertipe KIT wajib memilih Produk Menu tujuan.' : 'KIT recipes must select a target Menu Product.'));
       return;
     }
     if (formData.bomType === 'MANUFACTURE' && !formData.expenseOnCompletion) {
       if (formData.outputs.length === 0) {
-        setFormError('Resep MANUFACTURE wajib memiliki minimal 1 produk hasil (Output).');
+        setFormError((locale === 'id' ? 'Resep MANUFACTURE wajib memiliki minimal 1 produk hasil (Output).' : 'MANUFACTURE recipes must have at least 1 output product.'));
         return;
       }
       if (Math.abs(totalAllocationPercent - 100) > 0.05) {
@@ -383,6 +391,7 @@ export default function BillOfMaterialsPage() {
         notes: formData.notes.trim() || null,
         items: formData.items.map((i) => ({
           productId: i.productId,
+          variantId: i.variantId || null,
           quantity: Number(i.quantity),
           uomId: i.uomId || undefined,
           notes: i.notes || undefined,
@@ -401,15 +410,15 @@ export default function BillOfMaterialsPage() {
 
       if (editingId) {
         await api.put(`/bom/${editingId}`, payload);
-        showToast('success', 'Resep / BoM berhasil diperbarui');
+        showToast('success', (locale === 'id' ? 'Resep / BoM berhasil diperbarui' : "Recipe / BoM updated successfully"));
       } else {
         await api.post('/bom', payload);
-        showToast('success', 'Resep / BoM baru berhasil ditambahkan');
+        showToast('success', (locale === 'id' ? 'Resep / BoM baru berhasil ditambahkan' : "New recipe / BoM added successfully"));
       }
       setModalOpen(false);
       loadBoms();
     } catch (err: any) {
-      setFormError(err.message || 'Gagal menyimpan Resep / BoM');
+      setFormError(err.message || (locale === 'id' ? 'Gagal menyimpan Resep / BoM' : 'Failed to save Recipe / BoM'));
     } finally {
       setIsSaving(false);
     }
@@ -425,11 +434,11 @@ export default function BillOfMaterialsPage() {
     setIsDeleting(true);
     try {
       const res = await api.delete<any>(`/bom/${deleteTarget.id}`);
-      showToast('success', res?.message || 'Resep BoM berhasil dihapus');
+      showToast('success', res?.message || (locale === 'id' ? 'Resep BoM berhasil dihapus' : 'BoM recipe deleted'));
       setDeleteTarget(null);
       loadBoms();
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal menghapus Resep BoM');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal menghapus Resep BoM' : 'Failed to delete BoM recipe'));
     } finally {
       setIsDeleting(false);
     }
@@ -441,22 +450,22 @@ export default function BillOfMaterialsPage() {
       <div className="page-header-container">
         <div>
           <h1 style={{ fontSize: '24px', marginBottom: '4px' }}>
-            🍲 Master Resep & Bill of Materials (BoM)
+            {locale === 'id' ? "Master Resep & Bill of Materials (BoM)" : "Recipe Master & Bill of Materials (BoM)"}
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-            Kelola resep masakan langsung per porsi (<strong>KiT / Phantom BoM</strong>) dan resep produksi dapur setengah jadi / dekonstruksi bahan (<strong>Manufacture & Multi-Output WIP</strong>).
+            {(locale === 'id' ? "Kelola resep masakan langsung per porsi (" : "Manage direct per-portion dish recipes (")}<strong>KiT / Phantom BoM</strong>{locale === 'id' ? ") dan resep produksi dapur setengah jadi / dekonstruksi bahan (" : ") and semi-finished kitchen production / ingredient deconstruction recipes ("}<strong>Manufacture & Multi-Output WIP</strong>).
           </p>
         </div>
 
         <div className="page-header-actions" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <Link href="/inventory/manufacturing" className="btn btn-secondary">
-            🍳 Buka Produksi Dapur (MO)
+            {locale === 'id' ? "Buka Produksi Dapur (MO)" : "Open Kitchen Production (MO)"}
           </Link>
           <button type="button" onClick={() => openCreateModal('MANUFACTURE')} className="btn btn-secondary">
-            + Resep Produksi WIP (Manufacture)
+            {locale === 'id' ? "+ Resep Produksi WIP (Manufacture)" : "+ WIP Production Recipe (Manufacture)"}
           </button>
           <button type="button" onClick={() => openCreateModal('KIT')} className="btn btn-primary">
-            + Resep Menu Masakan (KiT)
+            {locale === 'id' ? "+ Resep Menu Masakan (KiT)" : "+ Menu Dish Recipe (KiT)"}
           </button>
         </div>
       </div>
@@ -466,9 +475,9 @@ export default function BillOfMaterialsPage() {
         <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {[
-              { id: 'ALL', label: 'Semua Resep BoM' },
-              { id: 'KIT', label: '🍲 KiT (Masak Langsung per Porsi)' },
-              { id: 'MANUFACTURE', label: '🏭 Manufacture (WIP / Multi-Output / Sambal Meja)' },
+              { id: 'ALL', label: (locale === 'id' ? 'Semua Resep BoM' : 'All BoM Recipes') },
+              { id: 'KIT', label: (locale === 'id' ? "KiT (Masak Langsung per Porsi)" : "KiT (Cooked per Portion)") },
+              { id: 'MANUFACTURE', label: (locale === 'id' ? "Manufacture (WIP / Multi-Output / Sambal Meja)" : "Manufacture (WIP / Multi-Output / Table Condiments)") },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -485,7 +494,7 @@ export default function BillOfMaterialsPage() {
             <input
               type="text"
               className="form-input"
-              placeholder="Cari nama resep, kode BoM, atau nama menu..."
+              placeholder={locale === 'id' ? "Cari nama resep, kode BoM, atau nama menu..." : "Search recipe name, BoM code, or menu name..."}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -495,7 +504,7 @@ export default function BillOfMaterialsPage() {
                 checked={includeInactive}
                 onChange={(e) => setIncludeInactive(e.target.checked)}
               />
-              Tampilkan Nonaktif
+              {locale === 'id' ? "Tampilkan Nonaktif" : "Show Inactive"}
             </label>
           </div>
         </div>
@@ -519,13 +528,13 @@ export default function BillOfMaterialsPage() {
             {loading ? (
               <tr>
                 <td colSpan={7} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                  Memuat daftar Resep & Bill of Materials...
+                  {locale === 'id' ? "Memuat daftar Resep & Bill of Materials..." : "Loading recipes & bills of materials..."}
                 </td>
               </tr>
             ) : boms.length === 0 ? (
               <tr>
                 <td colSpan={7} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                  Belum ada Resep / Bill of Materials. Klik tombol <strong>+ Resep Menu Masakan (KiT)</strong> atau <strong>+ Resep Produksi WIP</strong> di kanan atas.
+                  Belum ada Resep / Bill of Materials. Klik tombol <strong>{locale === 'id' ? "+ Resep Menu Masakan (KiT)" : "+ Menu Dish Recipe (KiT)"}</strong> {locale === 'id' ? "atau" : "or"} <strong>{locale === 'id' ? "+ Resep Produksi WIP" : "+ WIP Production Recipe"}</strong> di kanan atas.
                 </td>
               </tr>
             ) : (
@@ -536,22 +545,22 @@ export default function BillOfMaterialsPage() {
                       {bom.code}
                     </strong>
                     <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>{bom.name}</div>
-                    {!bom.isActive && <span className="badge badge-danger" style={{ fontSize: '10px' }}>Nonaktif</span>}
+                    {!bom.isActive && <span className="badge badge-danger" style={{ fontSize: '10px' }}>{locale === 'id' ? "Nonaktif" : "Inactive"}</span>}
                   </td>
 
                   <td>
                     {bom.bomType === 'KIT' ? (
-                      <span className="badge" style={{ backgroundColor: 'rgba(16, 185, 129, 0.14)', color: '#059669', fontWeight: 700 }}>
-                        🍲 KiT (Phantom / Masak Langsung)
+                      <span className="badge" style={{ backgroundColor: 'var(--color-success-bg)', color: 'var(--color-success-text)', fontWeight: 700 }}>
+                        KiT (Phantom / Masak Langsung)
                       </span>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
-                        <span className="badge" style={{ backgroundColor: 'rgba(245, 158, 11, 0.16)', color: '#B45309', fontWeight: 700 }}>
-                          🏭 Manufacture (Produksi WIP)
+                        <span className="badge" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', fontWeight: 700 }}>
+                          {locale === 'id' ? "Manufacture (Produksi WIP)" : "Manufacture (WIP Production)"}
                         </span>
                         {bom.expenseOnCompletion && (
                           <span className="badge badge-danger" style={{ fontSize: '10px' }}>
-                            🌶️ Habis Pakai di Meja (Expense)
+                            {locale === 'id' ? "Habis Pakai di Meja (Expense)" : "Table Consumable (Expense)"}
                           </span>
                         )}
                       </div>
@@ -595,7 +604,7 @@ export default function BillOfMaterialsPage() {
                       </div>
                     ) : (
                       <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                        Bumbu Meja Gratis (Tanpa Stok Output)
+                        {locale === 'id' ? "Bumbu Meja Gratis (Tanpa Stok Output)" : "Free Table Condiment (No Stock Output)"}
                       </span>
                     )}
                   </td>
@@ -632,7 +641,7 @@ export default function BillOfMaterialsPage() {
                       style={{ fontWeight: 700 }}
                     >
                       {bom.bomType === 'KIT'
-                        ? `${bom.estimatedPortions ?? 0} Porsi Tersedia`
+                        ? (locale === 'id' ? `${bom.estimatedPortions ?? 0} Porsi Tersedia` : `${bom.estimatedPortions ?? 0} Portions Available`)
                         : `${bom.maxBatchesAvailable ?? 0} Batch Bisa Dimasak`}
                     </span>
                   </td>
@@ -645,7 +654,7 @@ export default function BillOfMaterialsPage() {
                           className="btn btn-secondary btn-sm"
                           style={{ fontSize: '12px', padding: '4px 10px' }}
                         >
-                          🍳 Produksi
+                          {locale === 'id' ? "Produksi" : "Production"}
                         </Link>
                       )}
                       <button
@@ -654,7 +663,7 @@ export default function BillOfMaterialsPage() {
                         className="btn btn-ghost btn-sm"
                         style={{ fontSize: '12px', padding: '4px 8px' }}
                       >
-                        ✏️ Edit
+                        Edit
                       </button>
                       <button
                         type="button"
@@ -662,7 +671,7 @@ export default function BillOfMaterialsPage() {
                         className="btn btn-ghost btn-sm"
                         style={{ fontSize: '12px', padding: '4px 8px', color: 'var(--color-danger)' }}
                       >
-                        🗑️
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></svg>
                       </button>
                     </div>
                   </td>
@@ -705,10 +714,10 @@ export default function BillOfMaterialsPage() {
           <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <h2 style={{ fontSize: '18px', margin: 0 }}>
-                {editingId ? '✏️ Edit Resep / Bill of Material' : '🍲 Buat Resep / Bill of Material Baru'}
+                {editingId ? (locale === 'id' ? 'Edit Resep / Bill of Material' : 'Edit Recipe / Bill of Material') : (locale === 'id' ? 'Buat Resep / Bill of Material Baru' : 'Create New Recipe / Bill of Material')}
               </h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                Konfigurasi takaran bahan baku, perhitungan HPP otomatis, dan alokasi biaya multi-output.
+                {locale === 'id' ? "Konfigurasi takaran bahan baku, perhitungan HPP otomatis, dan alokasi biaya multi-output." : "Configure ingredient quantities, automatic COGS calculation, and multi-output cost allocation."}
               </p>
             </div>
             <button type="button" onClick={() => setModalOpen(false)} className="btn btn-ghost btn-sm">
@@ -718,8 +727,8 @@ export default function BillOfMaterialsPage() {
 
           <form onSubmit={handleSaveBom} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {formError && (
-              <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#FEE2E2', color: '#991B1B', fontSize: '13px', fontWeight: 600 }}>
-                ⚠️ {formError}
+              <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'var(--color-danger-bg)', color: 'var(--color-danger-text)', fontSize: '13px', fontWeight: 600 }}>
+                {formError}
               </div>
             )}
 
@@ -728,13 +737,13 @@ export default function BillOfMaterialsPage() {
               {[
                 {
                   type: 'KIT' as const,
-                  title: '🍲 KiT (Phantom BoM — Menu Masakan Langsung)',
-                  desc: 'Tidak menyimpan stok jadi. Saat menu dipesan & dimasak di KDS, sistem langsung memotong bahan baku mentah sesuai takaran.',
+                  title: 'KiT (Phantom BoM — Menu Masakan Langsung)',
+                  desc: (locale === 'id' ? 'Tidak menyimpan stok jadi. Saat menu dipesan & dimasak di KDS, sistem langsung memotong bahan baku mentah sesuai takaran.' : 'Holds no finished stock. When a menu item is ordered and cooked in the KDS, the system deducts raw materials per the recipe.'),
                 },
                 {
                   type: 'MANUFACTURE' as const,
-                  title: '🏭 Manufacture (Produksi WIP & Multi-Output)',
-                  desc: 'Memasak batch bahan setengah jadi (kuah, ungkep, potong ayam utuh jadi dada/paha/kaldu) dengan nomor Lot & tanggal expired otomatis.',
+                  title: (locale === 'id' ? 'Manufacture (Produksi WIP & Multi-Output)' : "Manufacture (WIP Production & Multi-Output)"),
+                  desc: (locale === 'id' ? 'Memasak batch bahan setengah jadi (kuah, ungkep, potong ayam utuh jadi dada/paha/kaldu) dengan nomor Lot & tanggal expired otomatis.' : 'Cooks batches of semi-finished goods (broth, marinated, whole chicken cut into breast/thigh/stock) with automatic Lot numbers & expiry dates.'),
                 },
               ].map((opt) => {
                 const active = formData.bomType === opt.type;
@@ -766,10 +775,10 @@ export default function BillOfMaterialsPage() {
                       textAlign: 'left',
                       cursor: 'pointer',
                       border: active ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                      backgroundColor: active ? 'rgba(37, 141, 203, 0.1)' : 'var(--bg-subtle)',
+                      backgroundColor: active ? 'var(--color-info-bg)' : 'var(--bg-subtle)',
                     }}
                   >
-                    <div style={{ fontWeight: 800, fontSize: '13px', color: active ? 'var(--brand-ocean)' : 'var(--text-main)' }}>
+                    <div style={{ fontWeight: 700, fontSize: '13px', color: active ? 'var(--brand-ocean)' : 'var(--text-main)' }}>
                       {opt.title}
                     </div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>{opt.desc}</div>
@@ -780,7 +789,7 @@ export default function BillOfMaterialsPage() {
 
             <div className="grid-3" style={{ gap: '12px' }}>
               <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label">Kode Resep *</label>
+                <label className="form-label">{locale === 'id' ? "Kode Resep *" : "Recipe Code *"}</label>
                 <input
                   type="text"
                   className="form-input"
@@ -791,11 +800,11 @@ export default function BillOfMaterialsPage() {
               </div>
 
               <div className="form-group" style={{ margin: 0, gridColumn: 'span 2' }}>
-                <label className="form-label">Nama Resep / BoM *</label>
+                <label className="form-label">{locale === 'id' ? "Nama Resep / BoM *" : "Recipe / BoM Name *"}</label>
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Contoh: Resep Nasi Goreng Spesial / Dekonstruksi Ayam Utuh"
+                  placeholder={locale === 'id' ? "Contoh: Resep Nasi Goreng Spesial / Dekonstruksi Ayam Utuh" : "Example: Special Fried Rice Recipe / Whole Chicken Deconstruction"}
                   value={formData.name}
                   onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                   required
@@ -806,7 +815,7 @@ export default function BillOfMaterialsPage() {
             {formData.bomType === 'KIT' ? (
               <div className="grid-2" style={{ gap: '12px', padding: '14px', borderRadius: '10px', backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Produk Menu Jadi (POS) *</label>
+                  <label className="form-label">{locale === 'id' ? "Produk Menu Jadi (POS) *" : "Finished Menu Product (POS) *"}</label>
                   <select
                     className="form-select"
                     value={formData.productId}
@@ -820,7 +829,7 @@ export default function BillOfMaterialsPage() {
                     }}
                     required
                   >
-                    <option value="">-- Pilih Produk Menu --</option>
+                    <option value="">{locale === 'id' ? "-- Pilih Produk Menu --" : "-- Select Menu Product --"}</option>
                     {products.map((p) => (
                       <option key={p.id} value={p.id}>
                         {p.name} ({p.sku}) - {formatCurrency(p.baseSellingPrice)}
@@ -830,7 +839,7 @@ export default function BillOfMaterialsPage() {
                 </div>
 
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Hasil Porsi per Resep (Yield Quantity)</label>
+                  <label className="form-label">{locale === 'id' ? "Hasil Porsi per Resep (Yield Quantity)" : "Portions per Recipe (Yield Quantity)"}</label>
                   <input
                     type="number"
                     min="0.01"
@@ -842,7 +851,7 @@ export default function BillOfMaterialsPage() {
                 </div>
               </div>
             ) : (
-              <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: 'rgba(245, 158, 11, 0.06)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
+              <div style={{ padding: '14px', borderRadius: '10px', backgroundColor: 'var(--color-warning-bg)', border: '1px solid rgba(245, 158, 11, 0.3)' }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', marginBottom: formData.expenseOnCompletion ? 0 : '12px' }}>
                   <input
                     type="checkbox"
@@ -851,11 +860,11 @@ export default function BillOfMaterialsPage() {
                     style={{ width: '16px', height: '16px' }}
                   />
                   <div>
-                    <strong style={{ fontSize: '13px', color: '#B45309' }}>
-                      🌶️ Habis Pakai di Meja / Direct-to-Floor Expense (Contoh: Sambal Meja / Acar Gratis)
+                    <strong style={{ fontSize: '13px', color: 'var(--color-warning-text)' }}>
+                      {locale === 'id' ? "Habis Pakai di Meja / Direct-to-Floor Expense (Contoh: Sambal Meja / Acar Gratis)" : "Table Consumable / Direct-to-Floor Expense (e.g. Table Sambal / Free Pickles)"}
                     </strong>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      Jika dicentang, saat produksi selesai bahan baku dipotong dan langsung dicatat sebagai beban dapur tanpa menambah stok jualan.
+                      {locale === 'id' ? "Jika dicentang, saat produksi selesai bahan baku dipotong dan langsung dicatat sebagai beban dapur tanpa menambah stok jualan." : "If checked, when production completes the ingredients are deducted and recorded directly as a kitchen expense without adding sellable stock."}
                     </div>
                   </div>
                 </label>
@@ -864,7 +873,7 @@ export default function BillOfMaterialsPage() {
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <div>
-                        <strong style={{ fontSize: '13px' }}>Daftar Produk Hasil Produksi (Multi-Output)</strong>
+                        <strong style={{ fontSize: '13px' }}>{locale === 'id' ? "Daftar Produk Hasil Produksi (Multi-Output)" : "Production Output Products (Multi-Output)"}</strong>
                         <span
                           className={`badge ${Math.abs(totalAllocationPercent - 100) <= 0.05 ? 'badge-success' : 'badge-danger'}`}
                           style={{ marginLeft: '8px', fontSize: '11px' }}
@@ -873,7 +882,7 @@ export default function BillOfMaterialsPage() {
                         </span>
                       </div>
                       <button type="button" onClick={handleAddOutput} className="btn btn-secondary btn-xs">
-                        + Tambah Produk Output
+                        {locale === 'id' ? "+ Tambah Produk Output" : "+ Add Output Product"}
                       </button>
                     </div>
 
@@ -978,13 +987,13 @@ export default function BillOfMaterialsPage() {
             <div style={{ padding: '14px', borderRadius: '10px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <div>
-                  <strong style={{ fontSize: '14px' }}>🥩 Komponen Bahan Baku (Input Resep)</strong>
+                  <strong style={{ fontSize: '14px' }}>{locale === 'id' ? "Komponen Bahan Baku (Input Resep)" : "Ingredient Components (Recipe Input)"}</strong>
                   <span style={{ fontSize: '12px', color: 'var(--brand-ocean)', fontWeight: 700, marginLeft: '12px' }}>
                     Estimasi Total Bahan per Batch: {formatCurrency(liveBatchCost)}
                   </span>
                 </div>
                 <button type="button" onClick={handleAddItem} className="btn btn-primary btn-xs">
-                  + Tambah Bahan Baku
+                  {locale === 'id' ? "+ Tambah Bahan Baku" : "+ Add Ingredient"}
                 </button>
               </div>
 
@@ -1020,6 +1029,21 @@ export default function BillOfMaterialsPage() {
                               </option>
                             ))}
                           </select>
+                          {(p?.variants?.length ?? 0) > 0 && (
+                            <select
+                              className="form-select"
+                              style={{ marginTop: '4px' }}
+                              value={item.variantId || ''}
+                              onChange={(e) => handleUpdateItem(idx, 'variantId', e.target.value)}
+                              title={locale === 'id' ? 'Varian bahan' : 'Material variant'}
+                            >
+                              {p!.variants!.map((v) => (
+                                <option key={v.id} value={v.id}>
+                                  {locale === 'id' ? 'Varian' : 'Variant'}: {v.name}{v.sku ? ` (${v.sku})` : ''}
+                                </option>
+                              ))}
+                            </select>
+                          )}
                         </td>
                         <td>
                           <input
@@ -1057,7 +1081,7 @@ export default function BillOfMaterialsPage() {
                           <input
                             type="text"
                             className="form-input"
-                            placeholder="Opsional..."
+                            placeholder={locale === 'id' ? "Opsional..." : "Optional..."}
                             value={item.notes}
                             onChange={(e) => handleUpdateItem(idx, 'notes', e.target.value)}
                           />
@@ -1081,10 +1105,10 @@ export default function BillOfMaterialsPage() {
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '8px' }}>
               <button type="button" onClick={() => setModalOpen(false)} className="btn btn-secondary">
-                Batal
+                {locale === 'id' ? "Batal" : "Cancel"}
               </button>
               <button type="submit" disabled={isSaving} className="btn btn-primary">
-                {isSaving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan Resep' : 'Simpan Resep BoM'}
+                {isSaving ? 'Menyimpan...' : editingId ? (locale === 'id' ? 'Simpan Perubahan Resep' : 'Save Recipe Changes') : (locale === 'id' ? 'Simpan Resep BoM' : 'Save BoM Recipe')}
               </button>
             </div>
           </form>

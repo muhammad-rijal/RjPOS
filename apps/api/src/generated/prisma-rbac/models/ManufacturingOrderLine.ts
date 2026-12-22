@@ -44,6 +44,7 @@ export type ManufacturingOrderLineMinAggregateOutputType = {
   manufacturingOrderId: string | null
   productId: string | null
   variantId: string | null
+  lotId: string | null
   uomId: string | null
   qtyRequired: number | null
   qtyConsumed: number | null
@@ -56,6 +57,7 @@ export type ManufacturingOrderLineMaxAggregateOutputType = {
   manufacturingOrderId: string | null
   productId: string | null
   variantId: string | null
+  lotId: string | null
   uomId: string | null
   qtyRequired: number | null
   qtyConsumed: number | null
@@ -68,6 +70,7 @@ export type ManufacturingOrderLineCountAggregateOutputType = {
   manufacturingOrderId: number
   productId: number
   variantId: number
+  lotId: number
   uomId: number
   qtyRequired: number
   qtyConsumed: number
@@ -96,6 +99,7 @@ export type ManufacturingOrderLineMinAggregateInputType = {
   manufacturingOrderId?: true
   productId?: true
   variantId?: true
+  lotId?: true
   uomId?: true
   qtyRequired?: true
   qtyConsumed?: true
@@ -108,6 +112,7 @@ export type ManufacturingOrderLineMaxAggregateInputType = {
   manufacturingOrderId?: true
   productId?: true
   variantId?: true
+  lotId?: true
   uomId?: true
   qtyRequired?: true
   qtyConsumed?: true
@@ -120,6 +125,7 @@ export type ManufacturingOrderLineCountAggregateInputType = {
   manufacturingOrderId?: true
   productId?: true
   variantId?: true
+  lotId?: true
   uomId?: true
   qtyRequired?: true
   qtyConsumed?: true
@@ -219,6 +225,7 @@ export type ManufacturingOrderLineGroupByOutputType = {
   manufacturingOrderId: string
   productId: string
   variantId: string | null
+  lotId: string | null
   uomId: string
   qtyRequired: number
   qtyConsumed: number
@@ -254,6 +261,7 @@ export type ManufacturingOrderLineWhereInput = {
   manufacturingOrderId?: Prisma.StringFilter<"ManufacturingOrderLine"> | string
   productId?: Prisma.StringFilter<"ManufacturingOrderLine"> | string
   variantId?: Prisma.StringNullableFilter<"ManufacturingOrderLine"> | string | null
+  lotId?: Prisma.StringNullableFilter<"ManufacturingOrderLine"> | string | null
   uomId?: Prisma.StringFilter<"ManufacturingOrderLine"> | string
   qtyRequired?: Prisma.FloatFilter<"ManufacturingOrderLine"> | number
   qtyConsumed?: Prisma.FloatFilter<"ManufacturingOrderLine"> | number
@@ -262,6 +270,7 @@ export type ManufacturingOrderLineWhereInput = {
   manufacturingOrder?: Prisma.XOR<Prisma.ManufacturingOrderScalarRelationFilter, Prisma.ManufacturingOrderWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
+  lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   uom?: Prisma.XOR<Prisma.UomScalarRelationFilter, Prisma.UomWhereInput>
 }
 
@@ -270,6 +279,7 @@ export type ManufacturingOrderLineOrderByWithRelationInput = {
   manufacturingOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   variantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
   qtyRequired?: Prisma.SortOrder
   qtyConsumed?: Prisma.SortOrder
@@ -278,6 +288,7 @@ export type ManufacturingOrderLineOrderByWithRelationInput = {
   manufacturingOrder?: Prisma.ManufacturingOrderOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
   variant?: Prisma.ProductVariantOrderByWithRelationInput
+  lot?: Prisma.ProductLotOrderByWithRelationInput
   uom?: Prisma.UomOrderByWithRelationInput
 }
 
@@ -289,6 +300,7 @@ export type ManufacturingOrderLineWhereUniqueInput = Prisma.AtLeast<{
   manufacturingOrderId?: Prisma.StringFilter<"ManufacturingOrderLine"> | string
   productId?: Prisma.StringFilter<"ManufacturingOrderLine"> | string
   variantId?: Prisma.StringNullableFilter<"ManufacturingOrderLine"> | string | null
+  lotId?: Prisma.StringNullableFilter<"ManufacturingOrderLine"> | string | null
   uomId?: Prisma.StringFilter<"ManufacturingOrderLine"> | string
   qtyRequired?: Prisma.FloatFilter<"ManufacturingOrderLine"> | number
   qtyConsumed?: Prisma.FloatFilter<"ManufacturingOrderLine"> | number
@@ -297,6 +309,7 @@ export type ManufacturingOrderLineWhereUniqueInput = Prisma.AtLeast<{
   manufacturingOrder?: Prisma.XOR<Prisma.ManufacturingOrderScalarRelationFilter, Prisma.ManufacturingOrderWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
   variant?: Prisma.XOR<Prisma.ProductVariantNullableScalarRelationFilter, Prisma.ProductVariantWhereInput> | null
+  lot?: Prisma.XOR<Prisma.ProductLotNullableScalarRelationFilter, Prisma.ProductLotWhereInput> | null
   uom?: Prisma.XOR<Prisma.UomScalarRelationFilter, Prisma.UomWhereInput>
 }, "id">
 
@@ -305,6 +318,7 @@ export type ManufacturingOrderLineOrderByWithAggregationInput = {
   manufacturingOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   variantId?: Prisma.SortOrderInput | Prisma.SortOrder
+  lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
   qtyRequired?: Prisma.SortOrder
   qtyConsumed?: Prisma.SortOrder
@@ -325,6 +339,7 @@ export type ManufacturingOrderLineScalarWhereWithAggregatesInput = {
   manufacturingOrderId?: Prisma.StringWithAggregatesFilter<"ManufacturingOrderLine"> | string
   productId?: Prisma.StringWithAggregatesFilter<"ManufacturingOrderLine"> | string
   variantId?: Prisma.StringNullableWithAggregatesFilter<"ManufacturingOrderLine"> | string | null
+  lotId?: Prisma.StringNullableWithAggregatesFilter<"ManufacturingOrderLine"> | string | null
   uomId?: Prisma.StringWithAggregatesFilter<"ManufacturingOrderLine"> | string
   qtyRequired?: Prisma.FloatWithAggregatesFilter<"ManufacturingOrderLine"> | number
   qtyConsumed?: Prisma.FloatWithAggregatesFilter<"ManufacturingOrderLine"> | number
@@ -341,6 +356,7 @@ export type ManufacturingOrderLineCreateInput = {
   manufacturingOrder: Prisma.ManufacturingOrderCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutMoLinesInput
   variant?: Prisma.ProductVariantCreateNestedOneWithoutMoLinesInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutMoLinesInput
   uom: Prisma.UomCreateNestedOneWithoutMoLinesInput
 }
 
@@ -349,6 +365,7 @@ export type ManufacturingOrderLineUncheckedCreateInput = {
   manufacturingOrderId: string
   productId: string
   variantId?: string | null
+  lotId?: string | null
   uomId: string
   qtyRequired: number
   qtyConsumed?: number
@@ -365,6 +382,7 @@ export type ManufacturingOrderLineUpdateInput = {
   manufacturingOrder?: Prisma.ManufacturingOrderUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutMoLinesNestedInput
   variant?: Prisma.ProductVariantUpdateOneWithoutMoLinesNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutMoLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutMoLinesNestedInput
 }
 
@@ -373,6 +391,7 @@ export type ManufacturingOrderLineUncheckedUpdateInput = {
   manufacturingOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -385,6 +404,7 @@ export type ManufacturingOrderLineCreateManyInput = {
   manufacturingOrderId: string
   productId: string
   variantId?: string | null
+  lotId?: string | null
   uomId: string
   qtyRequired: number
   qtyConsumed?: number
@@ -405,6 +425,7 @@ export type ManufacturingOrderLineUncheckedUpdateManyInput = {
   manufacturingOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -427,6 +448,7 @@ export type ManufacturingOrderLineCountOrderByAggregateInput = {
   manufacturingOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
+  lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   qtyRequired?: Prisma.SortOrder
   qtyConsumed?: Prisma.SortOrder
@@ -446,6 +468,7 @@ export type ManufacturingOrderLineMaxOrderByAggregateInput = {
   manufacturingOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
+  lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   qtyRequired?: Prisma.SortOrder
   qtyConsumed?: Prisma.SortOrder
@@ -458,6 +481,7 @@ export type ManufacturingOrderLineMinOrderByAggregateInput = {
   manufacturingOrderId?: Prisma.SortOrder
   productId?: Prisma.SortOrder
   variantId?: Prisma.SortOrder
+  lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
   qtyRequired?: Prisma.SortOrder
   qtyConsumed?: Prisma.SortOrder
@@ -598,6 +622,48 @@ export type ManufacturingOrderLineUncheckedUpdateManyWithoutVariantNestedInput =
   deleteMany?: Prisma.ManufacturingOrderLineScalarWhereInput | Prisma.ManufacturingOrderLineScalarWhereInput[]
 }
 
+export type ManufacturingOrderLineCreateNestedManyWithoutLotInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderLineCreateWithoutLotInput, Prisma.ManufacturingOrderLineUncheckedCreateWithoutLotInput> | Prisma.ManufacturingOrderLineCreateWithoutLotInput[] | Prisma.ManufacturingOrderLineUncheckedCreateWithoutLotInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderLineCreateOrConnectWithoutLotInput | Prisma.ManufacturingOrderLineCreateOrConnectWithoutLotInput[]
+  createMany?: Prisma.ManufacturingOrderLineCreateManyLotInputEnvelope
+  connect?: Prisma.ManufacturingOrderLineWhereUniqueInput | Prisma.ManufacturingOrderLineWhereUniqueInput[]
+}
+
+export type ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderLineCreateWithoutLotInput, Prisma.ManufacturingOrderLineUncheckedCreateWithoutLotInput> | Prisma.ManufacturingOrderLineCreateWithoutLotInput[] | Prisma.ManufacturingOrderLineUncheckedCreateWithoutLotInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderLineCreateOrConnectWithoutLotInput | Prisma.ManufacturingOrderLineCreateOrConnectWithoutLotInput[]
+  createMany?: Prisma.ManufacturingOrderLineCreateManyLotInputEnvelope
+  connect?: Prisma.ManufacturingOrderLineWhereUniqueInput | Prisma.ManufacturingOrderLineWhereUniqueInput[]
+}
+
+export type ManufacturingOrderLineUpdateManyWithoutLotNestedInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderLineCreateWithoutLotInput, Prisma.ManufacturingOrderLineUncheckedCreateWithoutLotInput> | Prisma.ManufacturingOrderLineCreateWithoutLotInput[] | Prisma.ManufacturingOrderLineUncheckedCreateWithoutLotInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderLineCreateOrConnectWithoutLotInput | Prisma.ManufacturingOrderLineCreateOrConnectWithoutLotInput[]
+  upsert?: Prisma.ManufacturingOrderLineUpsertWithWhereUniqueWithoutLotInput | Prisma.ManufacturingOrderLineUpsertWithWhereUniqueWithoutLotInput[]
+  createMany?: Prisma.ManufacturingOrderLineCreateManyLotInputEnvelope
+  set?: Prisma.ManufacturingOrderLineWhereUniqueInput | Prisma.ManufacturingOrderLineWhereUniqueInput[]
+  disconnect?: Prisma.ManufacturingOrderLineWhereUniqueInput | Prisma.ManufacturingOrderLineWhereUniqueInput[]
+  delete?: Prisma.ManufacturingOrderLineWhereUniqueInput | Prisma.ManufacturingOrderLineWhereUniqueInput[]
+  connect?: Prisma.ManufacturingOrderLineWhereUniqueInput | Prisma.ManufacturingOrderLineWhereUniqueInput[]
+  update?: Prisma.ManufacturingOrderLineUpdateWithWhereUniqueWithoutLotInput | Prisma.ManufacturingOrderLineUpdateWithWhereUniqueWithoutLotInput[]
+  updateMany?: Prisma.ManufacturingOrderLineUpdateManyWithWhereWithoutLotInput | Prisma.ManufacturingOrderLineUpdateManyWithWhereWithoutLotInput[]
+  deleteMany?: Prisma.ManufacturingOrderLineScalarWhereInput | Prisma.ManufacturingOrderLineScalarWhereInput[]
+}
+
+export type ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput = {
+  create?: Prisma.XOR<Prisma.ManufacturingOrderLineCreateWithoutLotInput, Prisma.ManufacturingOrderLineUncheckedCreateWithoutLotInput> | Prisma.ManufacturingOrderLineCreateWithoutLotInput[] | Prisma.ManufacturingOrderLineUncheckedCreateWithoutLotInput[]
+  connectOrCreate?: Prisma.ManufacturingOrderLineCreateOrConnectWithoutLotInput | Prisma.ManufacturingOrderLineCreateOrConnectWithoutLotInput[]
+  upsert?: Prisma.ManufacturingOrderLineUpsertWithWhereUniqueWithoutLotInput | Prisma.ManufacturingOrderLineUpsertWithWhereUniqueWithoutLotInput[]
+  createMany?: Prisma.ManufacturingOrderLineCreateManyLotInputEnvelope
+  set?: Prisma.ManufacturingOrderLineWhereUniqueInput | Prisma.ManufacturingOrderLineWhereUniqueInput[]
+  disconnect?: Prisma.ManufacturingOrderLineWhereUniqueInput | Prisma.ManufacturingOrderLineWhereUniqueInput[]
+  delete?: Prisma.ManufacturingOrderLineWhereUniqueInput | Prisma.ManufacturingOrderLineWhereUniqueInput[]
+  connect?: Prisma.ManufacturingOrderLineWhereUniqueInput | Prisma.ManufacturingOrderLineWhereUniqueInput[]
+  update?: Prisma.ManufacturingOrderLineUpdateWithWhereUniqueWithoutLotInput | Prisma.ManufacturingOrderLineUpdateWithWhereUniqueWithoutLotInput[]
+  updateMany?: Prisma.ManufacturingOrderLineUpdateManyWithWhereWithoutLotInput | Prisma.ManufacturingOrderLineUpdateManyWithWhereWithoutLotInput[]
+  deleteMany?: Prisma.ManufacturingOrderLineScalarWhereInput | Prisma.ManufacturingOrderLineScalarWhereInput[]
+}
+
 export type ManufacturingOrderLineCreateNestedManyWithoutManufacturingOrderInput = {
   create?: Prisma.XOR<Prisma.ManufacturingOrderLineCreateWithoutManufacturingOrderInput, Prisma.ManufacturingOrderLineUncheckedCreateWithoutManufacturingOrderInput> | Prisma.ManufacturingOrderLineCreateWithoutManufacturingOrderInput[] | Prisma.ManufacturingOrderLineUncheckedCreateWithoutManufacturingOrderInput[]
   connectOrCreate?: Prisma.ManufacturingOrderLineCreateOrConnectWithoutManufacturingOrderInput | Prisma.ManufacturingOrderLineCreateOrConnectWithoutManufacturingOrderInput[]
@@ -649,6 +715,7 @@ export type ManufacturingOrderLineCreateWithoutUomInput = {
   manufacturingOrder: Prisma.ManufacturingOrderCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutMoLinesInput
   variant?: Prisma.ProductVariantCreateNestedOneWithoutMoLinesInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutMoLinesInput
 }
 
 export type ManufacturingOrderLineUncheckedCreateWithoutUomInput = {
@@ -656,6 +723,7 @@ export type ManufacturingOrderLineUncheckedCreateWithoutUomInput = {
   manufacturingOrderId: string
   productId: string
   variantId?: string | null
+  lotId?: string | null
   qtyRequired: number
   qtyConsumed?: number
   unitCost?: number
@@ -696,6 +764,7 @@ export type ManufacturingOrderLineScalarWhereInput = {
   manufacturingOrderId?: Prisma.StringFilter<"ManufacturingOrderLine"> | string
   productId?: Prisma.StringFilter<"ManufacturingOrderLine"> | string
   variantId?: Prisma.StringNullableFilter<"ManufacturingOrderLine"> | string | null
+  lotId?: Prisma.StringNullableFilter<"ManufacturingOrderLine"> | string | null
   uomId?: Prisma.StringFilter<"ManufacturingOrderLine"> | string
   qtyRequired?: Prisma.FloatFilter<"ManufacturingOrderLine"> | number
   qtyConsumed?: Prisma.FloatFilter<"ManufacturingOrderLine"> | number
@@ -711,6 +780,7 @@ export type ManufacturingOrderLineCreateWithoutProductInput = {
   totalCost?: number
   manufacturingOrder: Prisma.ManufacturingOrderCreateNestedOneWithoutLinesInput
   variant?: Prisma.ProductVariantCreateNestedOneWithoutMoLinesInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutMoLinesInput
   uom: Prisma.UomCreateNestedOneWithoutMoLinesInput
 }
 
@@ -718,6 +788,7 @@ export type ManufacturingOrderLineUncheckedCreateWithoutProductInput = {
   id?: string
   manufacturingOrderId: string
   variantId?: string | null
+  lotId?: string | null
   uomId: string
   qtyRequired: number
   qtyConsumed?: number
@@ -759,6 +830,7 @@ export type ManufacturingOrderLineCreateWithoutVariantInput = {
   totalCost?: number
   manufacturingOrder: Prisma.ManufacturingOrderCreateNestedOneWithoutLinesInput
   product: Prisma.ProductCreateNestedOneWithoutMoLinesInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutMoLinesInput
   uom: Prisma.UomCreateNestedOneWithoutMoLinesInput
 }
 
@@ -766,6 +838,7 @@ export type ManufacturingOrderLineUncheckedCreateWithoutVariantInput = {
   id?: string
   manufacturingOrderId: string
   productId: string
+  lotId?: string | null
   uomId: string
   qtyRequired: number
   qtyConsumed?: number
@@ -799,6 +872,56 @@ export type ManufacturingOrderLineUpdateManyWithWhereWithoutVariantInput = {
   data: Prisma.XOR<Prisma.ManufacturingOrderLineUpdateManyMutationInput, Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutVariantInput>
 }
 
+export type ManufacturingOrderLineCreateWithoutLotInput = {
+  id?: string
+  qtyRequired: number
+  qtyConsumed?: number
+  unitCost?: number
+  totalCost?: number
+  manufacturingOrder: Prisma.ManufacturingOrderCreateNestedOneWithoutLinesInput
+  product: Prisma.ProductCreateNestedOneWithoutMoLinesInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutMoLinesInput
+  uom: Prisma.UomCreateNestedOneWithoutMoLinesInput
+}
+
+export type ManufacturingOrderLineUncheckedCreateWithoutLotInput = {
+  id?: string
+  manufacturingOrderId: string
+  productId: string
+  variantId?: string | null
+  uomId: string
+  qtyRequired: number
+  qtyConsumed?: number
+  unitCost?: number
+  totalCost?: number
+}
+
+export type ManufacturingOrderLineCreateOrConnectWithoutLotInput = {
+  where: Prisma.ManufacturingOrderLineWhereUniqueInput
+  create: Prisma.XOR<Prisma.ManufacturingOrderLineCreateWithoutLotInput, Prisma.ManufacturingOrderLineUncheckedCreateWithoutLotInput>
+}
+
+export type ManufacturingOrderLineCreateManyLotInputEnvelope = {
+  data: Prisma.ManufacturingOrderLineCreateManyLotInput | Prisma.ManufacturingOrderLineCreateManyLotInput[]
+  skipDuplicates?: boolean
+}
+
+export type ManufacturingOrderLineUpsertWithWhereUniqueWithoutLotInput = {
+  where: Prisma.ManufacturingOrderLineWhereUniqueInput
+  update: Prisma.XOR<Prisma.ManufacturingOrderLineUpdateWithoutLotInput, Prisma.ManufacturingOrderLineUncheckedUpdateWithoutLotInput>
+  create: Prisma.XOR<Prisma.ManufacturingOrderLineCreateWithoutLotInput, Prisma.ManufacturingOrderLineUncheckedCreateWithoutLotInput>
+}
+
+export type ManufacturingOrderLineUpdateWithWhereUniqueWithoutLotInput = {
+  where: Prisma.ManufacturingOrderLineWhereUniqueInput
+  data: Prisma.XOR<Prisma.ManufacturingOrderLineUpdateWithoutLotInput, Prisma.ManufacturingOrderLineUncheckedUpdateWithoutLotInput>
+}
+
+export type ManufacturingOrderLineUpdateManyWithWhereWithoutLotInput = {
+  where: Prisma.ManufacturingOrderLineScalarWhereInput
+  data: Prisma.XOR<Prisma.ManufacturingOrderLineUpdateManyMutationInput, Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotInput>
+}
+
 export type ManufacturingOrderLineCreateWithoutManufacturingOrderInput = {
   id?: string
   qtyRequired: number
@@ -807,6 +930,7 @@ export type ManufacturingOrderLineCreateWithoutManufacturingOrderInput = {
   totalCost?: number
   product: Prisma.ProductCreateNestedOneWithoutMoLinesInput
   variant?: Prisma.ProductVariantCreateNestedOneWithoutMoLinesInput
+  lot?: Prisma.ProductLotCreateNestedOneWithoutMoLinesInput
   uom: Prisma.UomCreateNestedOneWithoutMoLinesInput
 }
 
@@ -814,6 +938,7 @@ export type ManufacturingOrderLineUncheckedCreateWithoutManufacturingOrderInput 
   id?: string
   productId: string
   variantId?: string | null
+  lotId?: string | null
   uomId: string
   qtyRequired: number
   qtyConsumed?: number
@@ -852,6 +977,7 @@ export type ManufacturingOrderLineCreateManyUomInput = {
   manufacturingOrderId: string
   productId: string
   variantId?: string | null
+  lotId?: string | null
   qtyRequired: number
   qtyConsumed?: number
   unitCost?: number
@@ -867,6 +993,7 @@ export type ManufacturingOrderLineUpdateWithoutUomInput = {
   manufacturingOrder?: Prisma.ManufacturingOrderUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutMoLinesNestedInput
   variant?: Prisma.ProductVariantUpdateOneWithoutMoLinesNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutMoLinesNestedInput
 }
 
 export type ManufacturingOrderLineUncheckedUpdateWithoutUomInput = {
@@ -874,6 +1001,7 @@ export type ManufacturingOrderLineUncheckedUpdateWithoutUomInput = {
   manufacturingOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -885,6 +1013,7 @@ export type ManufacturingOrderLineUncheckedUpdateManyWithoutUomInput = {
   manufacturingOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
   unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -895,6 +1024,7 @@ export type ManufacturingOrderLineCreateManyProductInput = {
   id?: string
   manufacturingOrderId: string
   variantId?: string | null
+  lotId?: string | null
   uomId: string
   qtyRequired: number
   qtyConsumed?: number
@@ -910,6 +1040,7 @@ export type ManufacturingOrderLineUpdateWithoutProductInput = {
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
   manufacturingOrder?: Prisma.ManufacturingOrderUpdateOneRequiredWithoutLinesNestedInput
   variant?: Prisma.ProductVariantUpdateOneWithoutMoLinesNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutMoLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutMoLinesNestedInput
 }
 
@@ -917,6 +1048,7 @@ export type ManufacturingOrderLineUncheckedUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   manufacturingOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -928,6 +1060,7 @@ export type ManufacturingOrderLineUncheckedUpdateManyWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   manufacturingOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -939,6 +1072,7 @@ export type ManufacturingOrderLineCreateManyVariantInput = {
   id?: string
   manufacturingOrderId: string
   productId: string
+  lotId?: string | null
   uomId: string
   qtyRequired: number
   qtyConsumed?: number
@@ -954,6 +1088,7 @@ export type ManufacturingOrderLineUpdateWithoutVariantInput = {
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
   manufacturingOrder?: Prisma.ManufacturingOrderUpdateOneRequiredWithoutLinesNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutMoLinesNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutMoLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutMoLinesNestedInput
 }
 
@@ -961,6 +1096,7 @@ export type ManufacturingOrderLineUncheckedUpdateWithoutVariantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   manufacturingOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -972,6 +1108,55 @@ export type ManufacturingOrderLineUncheckedUpdateManyWithoutVariantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   manufacturingOrderId?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
+}
+
+export type ManufacturingOrderLineCreateManyLotInput = {
+  id?: string
+  manufacturingOrderId: string
+  productId: string
+  variantId?: string | null
+  uomId: string
+  qtyRequired: number
+  qtyConsumed?: number
+  unitCost?: number
+  totalCost?: number
+}
+
+export type ManufacturingOrderLineUpdateWithoutLotInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  manufacturingOrder?: Prisma.ManufacturingOrderUpdateOneRequiredWithoutLinesNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutMoLinesNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutMoLinesNestedInput
+  uom?: Prisma.UomUpdateOneRequiredWithoutMoLinesNestedInput
+}
+
+export type ManufacturingOrderLineUncheckedUpdateWithoutLotInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  manufacturingOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
+  qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
+  unitCost?: Prisma.FloatFieldUpdateOperationsInput | number
+  totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
+}
+
+export type ManufacturingOrderLineUncheckedUpdateManyWithoutLotInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  manufacturingOrderId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -983,6 +1168,7 @@ export type ManufacturingOrderLineCreateManyManufacturingOrderInput = {
   id?: string
   productId: string
   variantId?: string | null
+  lotId?: string | null
   uomId: string
   qtyRequired: number
   qtyConsumed?: number
@@ -998,6 +1184,7 @@ export type ManufacturingOrderLineUpdateWithoutManufacturingOrderInput = {
   totalCost?: Prisma.FloatFieldUpdateOperationsInput | number
   product?: Prisma.ProductUpdateOneRequiredWithoutMoLinesNestedInput
   variant?: Prisma.ProductVariantUpdateOneWithoutMoLinesNestedInput
+  lot?: Prisma.ProductLotUpdateOneWithoutMoLinesNestedInput
   uom?: Prisma.UomUpdateOneRequiredWithoutMoLinesNestedInput
 }
 
@@ -1005,6 +1192,7 @@ export type ManufacturingOrderLineUncheckedUpdateWithoutManufacturingOrderInput 
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1016,6 +1204,7 @@ export type ManufacturingOrderLineUncheckedUpdateManyWithoutManufacturingOrderIn
   id?: Prisma.StringFieldUpdateOperationsInput | string
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
   qtyRequired?: Prisma.FloatFieldUpdateOperationsInput | number
   qtyConsumed?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1030,6 +1219,7 @@ export type ManufacturingOrderLineSelect<ExtArgs extends runtime.Types.Extension
   manufacturingOrderId?: boolean
   productId?: boolean
   variantId?: boolean
+  lotId?: boolean
   uomId?: boolean
   qtyRequired?: boolean
   qtyConsumed?: boolean
@@ -1038,6 +1228,7 @@ export type ManufacturingOrderLineSelect<ExtArgs extends runtime.Types.Extension
   manufacturingOrder?: boolean | Prisma.ManufacturingOrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.ManufacturingOrderLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.ManufacturingOrderLine$lotArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["manufacturingOrderLine"]>
 
@@ -1046,6 +1237,7 @@ export type ManufacturingOrderLineSelectCreateManyAndReturn<ExtArgs extends runt
   manufacturingOrderId?: boolean
   productId?: boolean
   variantId?: boolean
+  lotId?: boolean
   uomId?: boolean
   qtyRequired?: boolean
   qtyConsumed?: boolean
@@ -1054,6 +1246,7 @@ export type ManufacturingOrderLineSelectCreateManyAndReturn<ExtArgs extends runt
   manufacturingOrder?: boolean | Prisma.ManufacturingOrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.ManufacturingOrderLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.ManufacturingOrderLine$lotArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["manufacturingOrderLine"]>
 
@@ -1062,6 +1255,7 @@ export type ManufacturingOrderLineSelectUpdateManyAndReturn<ExtArgs extends runt
   manufacturingOrderId?: boolean
   productId?: boolean
   variantId?: boolean
+  lotId?: boolean
   uomId?: boolean
   qtyRequired?: boolean
   qtyConsumed?: boolean
@@ -1070,6 +1264,7 @@ export type ManufacturingOrderLineSelectUpdateManyAndReturn<ExtArgs extends runt
   manufacturingOrder?: boolean | Prisma.ManufacturingOrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.ManufacturingOrderLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.ManufacturingOrderLine$lotArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["manufacturingOrderLine"]>
 
@@ -1078,6 +1273,7 @@ export type ManufacturingOrderLineSelectScalar = {
   manufacturingOrderId?: boolean
   productId?: boolean
   variantId?: boolean
+  lotId?: boolean
   uomId?: boolean
   qtyRequired?: boolean
   qtyConsumed?: boolean
@@ -1085,23 +1281,26 @@ export type ManufacturingOrderLineSelectScalar = {
   totalCost?: boolean
 }
 
-export type ManufacturingOrderLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "manufacturingOrderId" | "productId" | "variantId" | "uomId" | "qtyRequired" | "qtyConsumed" | "unitCost" | "totalCost", ExtArgs["result"]["manufacturingOrderLine"]>
+export type ManufacturingOrderLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "manufacturingOrderId" | "productId" | "variantId" | "lotId" | "uomId" | "qtyRequired" | "qtyConsumed" | "unitCost" | "totalCost", ExtArgs["result"]["manufacturingOrderLine"]>
 export type ManufacturingOrderLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   manufacturingOrder?: boolean | Prisma.ManufacturingOrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.ManufacturingOrderLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.ManufacturingOrderLine$lotArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }
 export type ManufacturingOrderLineIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   manufacturingOrder?: boolean | Prisma.ManufacturingOrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.ManufacturingOrderLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.ManufacturingOrderLine$lotArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }
 export type ManufacturingOrderLineIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   manufacturingOrder?: boolean | Prisma.ManufacturingOrderDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
   variant?: boolean | Prisma.ManufacturingOrderLine$variantArgs<ExtArgs>
+  lot?: boolean | Prisma.ManufacturingOrderLine$lotArgs<ExtArgs>
   uom?: boolean | Prisma.UomDefaultArgs<ExtArgs>
 }
 
@@ -1111,6 +1310,7 @@ export type $ManufacturingOrderLinePayload<ExtArgs extends runtime.Types.Extensi
     manufacturingOrder: Prisma.$ManufacturingOrderPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
     variant: Prisma.$ProductVariantPayload<ExtArgs> | null
+    lot: Prisma.$ProductLotPayload<ExtArgs> | null
     uom: Prisma.$UomPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1118,6 +1318,7 @@ export type $ManufacturingOrderLinePayload<ExtArgs extends runtime.Types.Extensi
     manufacturingOrderId: string
     productId: string
     variantId: string | null
+    lotId: string | null
     uomId: string
     qtyRequired: number
     qtyConsumed: number
@@ -1520,6 +1721,7 @@ export interface Prisma__ManufacturingOrderLineClient<T, Null = never, ExtArgs e
   manufacturingOrder<T extends Prisma.ManufacturingOrderDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ManufacturingOrderDefaultArgs<ExtArgs>>): Prisma.Prisma__ManufacturingOrderClient<runtime.Types.Result.GetResult<Prisma.$ManufacturingOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   variant<T extends Prisma.ManufacturingOrderLine$variantArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ManufacturingOrderLine$variantArgs<ExtArgs>>): Prisma.Prisma__ProductVariantClient<runtime.Types.Result.GetResult<Prisma.$ProductVariantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  lot<T extends Prisma.ManufacturingOrderLine$lotArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ManufacturingOrderLine$lotArgs<ExtArgs>>): Prisma.Prisma__ProductLotClient<runtime.Types.Result.GetResult<Prisma.$ProductLotPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   uom<T extends Prisma.UomDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UomDefaultArgs<ExtArgs>>): Prisma.Prisma__UomClient<runtime.Types.Result.GetResult<Prisma.$UomPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1554,6 +1756,7 @@ export interface ManufacturingOrderLineFieldRefs {
   readonly manufacturingOrderId: Prisma.FieldRef<"ManufacturingOrderLine", 'String'>
   readonly productId: Prisma.FieldRef<"ManufacturingOrderLine", 'String'>
   readonly variantId: Prisma.FieldRef<"ManufacturingOrderLine", 'String'>
+  readonly lotId: Prisma.FieldRef<"ManufacturingOrderLine", 'String'>
   readonly uomId: Prisma.FieldRef<"ManufacturingOrderLine", 'String'>
   readonly qtyRequired: Prisma.FieldRef<"ManufacturingOrderLine", 'Float'>
   readonly qtyConsumed: Prisma.FieldRef<"ManufacturingOrderLine", 'Float'>
@@ -1971,6 +2174,25 @@ export type ManufacturingOrderLine$variantArgs<ExtArgs extends runtime.Types.Ext
    */
   include?: Prisma.ProductVariantInclude<ExtArgs> | null
   where?: Prisma.ProductVariantWhereInput
+}
+
+/**
+ * ManufacturingOrderLine.lot
+ */
+export type ManufacturingOrderLine$lotArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductLot
+   */
+  select?: Prisma.ProductLotSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductLot
+   */
+  omit?: Prisma.ProductLotOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductLotInclude<ExtArgs> | null
+  where?: Prisma.ProductLotWhereInput
 }
 
 /**

@@ -176,7 +176,7 @@ export default function LoyaltyPage() {
       showToast('Konfigurasi program loyalty berhasil diperbarui.', 'success');
       await loadAllData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal menyimpan konfigurasi loyalty', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal menyimpan konfigurasi loyalty' : 'Failed to save loyalty configuration'), 'error');
     } finally {
       setIsSavingConfig(false);
     }
@@ -219,7 +219,7 @@ export default function LoyaltyPage() {
   const handleSaveTier = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tierForm.code || !tierForm.name) {
-      showToast('Kode dan Nama tier wajib diisi', 'error');
+      showToast((locale === 'id' ? 'Kode dan Nama tier wajib diisi' : 'Tier code and name are required'), 'error');
       return;
     }
     setIsSavingTier(true);
@@ -255,7 +255,7 @@ export default function LoyaltyPage() {
       setTierModalOpen(false);
       await loadAllData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal menyimpan member tier', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal menyimpan member tier' : 'Failed to save member tier'), 'error');
     } finally {
       setIsSavingTier(false);
     }
@@ -297,7 +297,7 @@ export default function LoyaltyPage() {
         await loadAllData();
       }
     } catch (err: any) {
-      showToast(err.message || 'Gagal menjalankan evaluasi tier', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal menjalankan evaluasi tier' : 'Failed to run tier evaluation'), 'error');
     } finally {
       setEvaluating(false);
     }
@@ -306,7 +306,7 @@ export default function LoyaltyPage() {
   const handleAdjustPoints = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adjustCustomerId || !adjustPoints) {
-      showToast('Pilih pelanggan dan masukkan nominal poin', 'error');
+      showToast((locale === 'id' ? 'Pilih pelanggan dan masukkan nominal poin' : 'Select a customer and enter the points amount'), 'error');
       return;
     }
     setIsAdjusting(true);
@@ -316,11 +316,11 @@ export default function LoyaltyPage() {
         type: adjustType,
         notes: adjustNotes,
       });
-      showToast('Penyesuaian poin berhasil dicatat.', 'success');
+      showToast((locale === 'id' ? 'Penyesuaian poin berhasil dicatat.' : 'Points adjustment recorded.'), 'success');
       setAdjustModalOpen(false);
       await loadAllData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal menyesuaikan poin', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal menyesuaikan poin' : 'Failed to adjust points'), 'error');
     } finally {
       setIsAdjusting(false);
     }
@@ -359,19 +359,19 @@ export default function LoyaltyPage() {
       <div className="page-header-container">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', fontSize: '13px', color: 'var(--text-muted)' }}>
-            <span>Promosi & Pelanggan</span>
+            <span>{locale === 'id' ? "Promosi & Pelanggan" : "Promotions & Customers"}</span>
             <span>/</span>
             <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>Loyalty & Member Tier</span>
           </div>
           <h1 style={{ fontSize: '24px', marginBottom: '6px' }}>Program Loyalty & Tingkatan Member</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
-            Atur aturan konversi poin belanja, tingkatan member kustom (Bronze, Silver, Gold, Platinum), kebijakan evaluasi otomatis, dan audit mutasi poin.
+            {locale === 'id' ? "Atur aturan konversi poin belanja, tingkatan member kustom (Bronze, Silver, Gold, Platinum), kebijakan evaluasi otomatis, dan audit mutasi poin." : "Configure purchase point conversion rules, custom member tiers (Bronze, Silver, Gold, Platinum), automatic evaluation policy, and point movement audit."}
           </p>
         </div>
 
         <div className="page-header-actions">
           <button className="btn btn-secondary" onClick={() => setAdjustModalOpen(true)}>
-            ± Sesuaikan Poin Manual
+            {locale === 'id' ? "± Sesuaikan Poin Manual" : "± Adjust Points Manually"}
           </button>
         </div>
       </div>
@@ -379,10 +379,10 @@ export default function LoyaltyPage() {
       {/* Tabs */}
       <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-color)', paddingBottom: '8px' }}>
         {[
-          { key: 'CONFIG', label: '⚙️ Konfigurasi Dasar Program' },
-          { key: 'TIERS', label: `🏆 Tingkatan Member Tier (${tiers.length})` },
-          { key: 'EVALUATION', label: '🔄 Evaluasi & Siklus Tier' },
-          { key: 'LEDGER', label: '📜 Riwayat Mutasi Ledger Poin' },
+          { key: 'CONFIG', label: 'Konfigurasi Dasar Program' },
+          { key: 'TIERS', label: `Tingkatan Member Tier (${tiers.length})` },
+          { key: 'EVALUATION', label: 'Evaluasi & Siklus Tier' },
+          { key: 'LEDGER', label: (locale === 'id' ? "Riwayat Mutasi Ledger Poin" : "Point Ledger History") },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -406,7 +406,7 @@ export default function LoyaltyPage() {
       {activeTab === 'CONFIG' && (
         <form onSubmit={handleSaveConfig} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           <div className="card" style={{ padding: '24px' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '16px' }}>Pengaturan Konversi Poin Belanja</h3>
+            <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '16px' }}>{locale === 'id' ? "Pengaturan Konversi Poin Belanja" : "Purchase Point Conversion Settings"}</h3>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px', padding: '12px', backgroundColor: 'var(--bg-secondary)', borderRadius: '6px' }}>
               <input
@@ -417,14 +417,14 @@ export default function LoyaltyPage() {
                 style={{ width: '18px', height: '18px' }}
               />
               <label htmlFor="loyaltyActive" style={{ fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}>
-                Aktifkan Program Loyalty Member pada POS & Transaksi
+                {locale === 'id' ? "Aktifkan Program Loyalty Member pada POS & Transaksi" : "Enable Member Loyalty Program in POS & Transactions"}
               </label>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px' }}>
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label">
-                  Nilai Belanja untuk 1 Poin (Earn Rate Rp)
+                  {locale === 'id' ? "Nilai Belanja untuk 1 Poin (Earn Rate Rp)" : "Spend per 1 Point (Earn Rate Rp)"}
                 </label>
                 <input
                   type="number"
@@ -434,12 +434,12 @@ export default function LoyaltyPage() {
                   onChange={(e) => setConfig((prev) => ({ ...prev, earnRateAmount: Number(e.target.value) }))}
                   required
                 />
-                <span className="form-hint">Contoh: Rp 10.000 belanja = 1 Poin didapat</span>
+                <span className="form-hint">{locale === 'id' ? "Contoh: Rp 10.000 belanja = 1 Poin didapat" : "Example: Rp 10,000 spent = 1 Point earned"}</span>
               </div>
 
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label">
-                  Nilai Tukar 1 Poin ke Rupiah (Redeem Rate Rp)
+                  {locale === 'id' ? "Nilai Tukar 1 Poin ke Rupiah (Redeem Rate Rp)" : "1 Point Value in Rupiah (Redeem Rate Rp)"}
                 </label>
                 <input
                   type="number"
@@ -449,12 +449,12 @@ export default function LoyaltyPage() {
                   onChange={(e) => setConfig((prev) => ({ ...prev, redeemRateValue: Number(e.target.value) }))}
                   required
                 />
-                <span className="form-hint">Contoh: 1 Poin dapat memotong tagihan Rp 100</span>
+                <span className="form-hint">{locale === 'id' ? "Contoh: 1 Poin dapat memotong tagihan Rp 100" : "Example: 1 Point deducts Rp 100 from the bill"}</span>
               </div>
 
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label">
-                  Minimum Poin untuk Dapat Ditukar
+                  {locale === 'id' ? "Minimum Poin untuk Dapat Ditukar" : "Minimum Points to Redeem"}
                 </label>
                 <input
                   type="number"
@@ -464,12 +464,12 @@ export default function LoyaltyPage() {
                   onChange={(e) => setConfig((prev) => ({ ...prev, minRedeemPoints: Number(e.target.value) }))}
                   required
                 />
-                <span className="form-hint">Minimal saldo poin agar dapat digunakan saat kasir</span>
+                <span className="form-hint">{locale === 'id' ? "Minimal saldo poin agar dapat digunakan saat kasir" : "Minimum point balance before it can be used at checkout"}</span>
               </div>
 
               <div className="form-group" style={{ marginBottom: 0 }}>
                 <label className="form-label">
-                  Maksimum Persentase Pemotongan Tagihan (%)
+                  {locale === 'id' ? "Maksimum Persentase Pemotongan Tagihan (%)" : "Maximum Bill Deduction (%)"}
                 </label>
                 <input
                   type="number"
@@ -480,14 +480,14 @@ export default function LoyaltyPage() {
                   onChange={(e) => setConfig((prev) => ({ ...prev, maxRedeemPercent: Number(e.target.value) }))}
                   required
                 />
-                <span className="form-hint">Maksimum diskon dari poin terhadap total tagihan</span>
+                <span className="form-hint">{locale === 'id' ? "Maksimum diskon dari poin terhadap total tagihan" : "Maximum point discount relative to the bill total"}</span>
               </div>
             </div>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <button type="submit" className="btn btn-primary" disabled={isSavingConfig}>
-              {isSavingConfig ? 'Menyimpan...' : 'Simpan Pengaturan Loyalty'}
+              {isSavingConfig ? (locale === 'id' ? "Menyimpan..." : "Saving...") : (locale === 'id' ? "Simpan Pengaturan Loyalty" : "Save Loyalty Settings")}
             </button>
           </div>
         </form>
@@ -500,11 +500,11 @@ export default function LoyaltyPage() {
             <div>
               <h3 style={{ fontSize: '16px', fontWeight: 700 }}>Daftar Tingkatan Member Tier</h3>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-                Urutan tier menentukan prioritas kenaikan tingkat, multiplier perolehan poin belanja, dan diskon otomatis.
+                {locale === 'id' ? "Urutan tier menentukan prioritas kenaikan tingkat, multiplier perolehan poin belanja, dan diskon otomatis." : "Tier order determines upgrade priority, purchase point multiplier, and automatic discount."}
               </p>
             </div>
             <button className="btn btn-primary btn-sm" onClick={openCreateTierModal}>
-              + Tambah Tier Baru
+              {locale === 'id' ? "+ Tambah Tier Baru" : "+ Add New Tier"}
             </button>
           </div>
 
@@ -528,7 +528,7 @@ export default function LoyaltyPage() {
                   {tiers.length === 0 ? (
                     <tr>
                       <td colSpan={9} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
-                        Belum ada tingkatan member. Klik tombol Tambah Tier Baru.
+                        {locale === 'id' ? "Belum ada tingkatan member. Klik tombol Tambah Tier Baru." : "No member tiers yet. Click Add New Tier."}
                       </td>
                     </tr>
                   ) : (
@@ -590,7 +590,7 @@ export default function LoyaltyPage() {
           <div className="card" style={{ padding: '24px' }}>
             <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '8px' }}>Kebijakan Siklus Evaluasi Tier Member</h3>
             <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '20px' }}>
-              Pilih mode periode evaluasi untuk menghitung akumulasi poin tier pelanggan dan menentukan apakah member berhak naik tier (*Upgrade*), tetap bertahan (*Maintain*), atau diturunkan (*Downgrade*).
+              {locale === 'id' ? "Pilih mode periode evaluasi untuk menghitung akumulasi poin tier pelanggan dan menentukan apakah member berhak naik tier (*Upgrade*), tetap bertahan (*Maintain*), atau diturunkan (*Downgrade*)." : "Choose the evaluation period mode used to accumulate customer tier points and decide whether a member is upgraded (*Upgrade*), maintained (*Maintain*), or downgraded (*Downgrade*)."}
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '20px' }}>
@@ -604,16 +604,16 @@ export default function LoyaltyPage() {
                   onChange={(e) => setConfig((prev) => ({ ...prev, evaluationPeriodType: e.target.value as any }))}
                 >
                   <option value="YEARLY_CALENDAR">Kalender Tahunan (1 Jan - 31 Des)</option>
-                  <option value="ROLLING_MONTHS">Rolling 12 Bulan (12 bulan terakhir sejak transaksi)</option>
-                  <option value="MONTHLY">Bulanan (Reset setiap akhir bulan)</option>
-                  <option value="CUSTOM">Kustom Tanggal Tetap</option>
+                  <option value="ROLLING_MONTHS">{locale === 'id' ? "Rolling 12 Bulan (12 bulan terakhir sejak transaksi)" : "Rolling 12 Months (last 12 months since transaction)"}</option>
+                  <option value="MONTHLY">{locale === 'id' ? "Bulanan (Reset setiap akhir bulan)" : "Monthly (Resets every month end)"}</option>
+                  <option value="CUSTOM">{locale === 'id' ? "Kustom Tanggal Tetap" : "Custom Fixed Date"}</option>
                 </select>
               </div>
 
               {config.evaluationPeriodType === 'CUSTOM' && (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Bulan Berakhir</label>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>{locale === 'id' ? "Bulan Berakhir" : "End Month"}</label>
                     <input
                       type="number"
                       className="form-control"
@@ -624,7 +624,7 @@ export default function LoyaltyPage() {
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Hari Berakhir</label>
+                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>{locale === 'id' ? "Hari Berakhir" : "End Day"}</label>
                     <input
                       type="number"
                       className="form-control"
@@ -639,7 +639,7 @@ export default function LoyaltyPage() {
             </div>
 
             <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '20px' }}>
-              <h4 style={{ fontSize: '15px', fontWeight: 600, marginBottom: '8px' }}>Eksekusi Evaluasi Siklus Tier</h4>
+              <h4 style={{ fontSize: '15px', fontWeight: 600, marginBottom: '8px' }}>{locale === 'id' ? "Eksekusi Evaluasi Siklus Tier" : "Run Tier Cycle Evaluation"}</h4>
               <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
                 Jalankan evaluasi untuk seluruh member terdaftar. Anda dapat menjalankan <strong>Simulasi (Dry Run)</strong> terlebih dahulu untuk meninjau proyeksi tanpa mengubah data aktual.
               </p>
@@ -652,7 +652,7 @@ export default function LoyaltyPage() {
                     onChange={(e) => setEvalDryRun(e.target.checked)}
                     style={{ width: '16px', height: '16px' }}
                   />
-                  <span>Mode Simulasi / Dry Run (Tidak mengubah data pelanggan)</span>
+                  <span>{locale === 'id' ? "Mode Simulasi / Dry Run (Tidak mengubah data pelanggan)" : "Simulation Mode / Dry Run (Does not change customer data)"}</span>
                 </label>
 
                 <button
@@ -661,7 +661,7 @@ export default function LoyaltyPage() {
                   disabled={evaluating}
                   onClick={handleRunEvaluation}
                 >
-                  {evaluating ? 'Memproses Evaluasi...' : evalDryRun ? '▶ Jalankan Simulasi Evaluasi' : '⚡ Eksekusi Evaluasi Tier & Terapkan'}
+                  {evaluating ? (locale === 'id' ? 'Memproses Evaluasi...' : 'Running Evaluation...') : evalDryRun ? (locale === 'id' ? '▶ Jalankan Simulasi Evaluasi' : '▶ Run Evaluation Simulation') : (locale === 'id' ? 'Eksekusi Evaluasi Tier & Terapkan' : 'Execute Tier Evaluation & Apply')}
                 </button>
               </div>
 
@@ -704,12 +704,12 @@ export default function LoyaltyPage() {
               <div style={{ minWidth: '240px' }}>
                 <SearchableSelect
                   options={[
-                    { value: '', label: 'Semua Pelanggan' },
+                    { value: '', label: (locale === 'id' ? 'Semua Pelanggan' : 'All Customers') },
                     ...customers.map((c) => ({ value: c.id, label: `${c.name} (${c.phone || c.code})` })),
                   ]}
                   value={filterCustomerId}
                   onChange={(val) => setFilterCustomerId(val)}
-                  placeholder="Filter Pelanggan..."
+                  placeholder={locale === 'id' ? "Filter Pelanggan..." : "Filter Customers..."}
                 />
               </div>
 
@@ -719,7 +719,7 @@ export default function LoyaltyPage() {
                 onChange={(e) => setFilterLedgerType(e.target.value)}
                 style={{ maxWidth: '200px' }}
               >
-                <option value="ALL">Semua Tipe Transaksi</option>
+                <option value="ALL">{locale === 'id' ? "Semua Tipe Transaksi" : "All Transaction Types"}</option>
                 <option value="EARN">Perolehan (EARN)</option>
                 <option value="REDEEM">Penukaran (REDEEM)</option>
                 <option value="TIER_UPGRADE">Kenaikan Tier</option>
@@ -747,7 +747,7 @@ export default function LoyaltyPage() {
                   {filteredLedgers.length === 0 ? (
                     <tr>
                       <td colSpan={7} style={{ textAlign: 'center', padding: '32px', color: 'var(--text-muted)' }}>
-                        Belum ada riwayat mutasi ledger poin.
+                        {locale === 'id' ? "Belum ada riwayat mutasi ledger poin." : "No point ledger movement history yet."}
                       </td>
                     </tr>
                   ) : (
@@ -793,8 +793,8 @@ export default function LoyaltyPage() {
         <ModalPortal isOpen={tierModalOpen} onClose={() => setTierModalOpen(false)}>
           <div className="modal-card modal-card-lg" style={{ maxWidth: '640px', maxHeight: '90vh', overflowY: 'auto' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>
-                {editingTier ? `Edit Member Tier: ${editingTier.name}` : 'Tambah Member Tier Baru'}
+              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
+                {editingTier ? `Edit Member Tier: ${editingTier.name}` : (locale === 'id' ? 'Tambah Member Tier Baru' : 'Add New Member Tier')}
               </h2>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setTierModalOpen(false)}>✕</button>
             </div>
@@ -811,7 +811,7 @@ export default function LoyaltyPage() {
                     value={tierForm.code}
                     disabled={!!editingTier}
                     onChange={(e) => setTierForm((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))}
-                    placeholder="Contoh: GOLD"
+                    placeholder={locale === 'id' ? "Contoh: GOLD" : "Example: GOLD"}
                     required
                   />
                 </div>
@@ -824,7 +824,7 @@ export default function LoyaltyPage() {
                     className="form-control"
                     value={tierForm.name}
                     onChange={(e) => setTierForm((prev) => ({ ...prev, name: e.target.value }))}
-                    placeholder="Contoh: Gold Member"
+                    placeholder={locale === 'id' ? "Contoh: Gold Member" : "Example: Gold Member"}
                     required
                   />
                 </div>
@@ -846,7 +846,7 @@ export default function LoyaltyPage() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                    Poin Multiplier
+                    {locale === 'id' ? "Poin Multiplier" : "Point Multiplier"}
                   </label>
                   <input
                     type="number"
@@ -860,7 +860,7 @@ export default function LoyaltyPage() {
                 </div>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                    Diskon Otomatis (%)
+                    {locale === 'id' ? "Diskon Otomatis (%)" : "Automatic Discount (%)"}
                   </label>
                   <input
                     type="number"
@@ -877,7 +877,7 @@ export default function LoyaltyPage() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>
-                    Min Poin Registrasi
+                    {locale === 'id' ? "Min Poin Registrasi" : "Min Registration Points"}
                   </label>
                   <input
                     type="number"
@@ -922,7 +922,7 @@ export default function LoyaltyPage() {
                   rows={2}
                   value={tierForm.rewardDescription}
                   onChange={(e) => setTierForm((prev) => ({ ...prev, rewardDescription: e.target.value }))}
-                  placeholder="Contoh: Dapatkan diskon 5% seluruh produk dan bonus 1.5x perolehan poin belanja."
+                  placeholder={locale === 'id' ? "Contoh: Dapatkan diskon 5% seluruh produk dan bonus 1.5x perolehan poin belanja." : "Example: Get 5% off all products and a 1.5x purchase point bonus."}
                 />
               </div>
 
@@ -934,16 +934,16 @@ export default function LoyaltyPage() {
                   onChange={(e) => setTierForm((prev) => ({ ...prev, isDefault: e.target.checked }))}
                 />
                 <label htmlFor="tierIsDefault" style={{ fontSize: '13px', cursor: 'pointer' }}>
-                  Jadikan tingkat standar (*Default Tier*) untuk member baru
+                  {locale === 'id' ? "Jadikan tingkat standar (*Default Tier*) untuk member baru" : "Make this the standard tier (*Default Tier*) for new members"}
                 </label>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '12px', borderTop: '1px solid var(--border-color)', paddingTop: '16px' }}>
                 <button type="button" className="btn btn-ghost" onClick={() => setTierModalOpen(false)}>
-                  Batal
+                  {locale === 'id' ? "Batal" : "Cancel"}
                 </button>
                 <button type="submit" className="btn btn-primary" disabled={isSavingTier}>
-                  {isSavingTier ? 'Menyimpan...' : 'Simpan Tier'}
+                  {isSavingTier ? 'Menyimpan...' : (locale === 'id' ? 'Simpan Tier' : 'Save Tier')}
                 </button>
               </div>
             </form>
@@ -956,7 +956,7 @@ export default function LoyaltyPage() {
         <ModalPortal isOpen={adjustModalOpen} onClose={() => setAdjustModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '520px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>{locale === 'id' ? 'Penyesuaian Poin Manual' : 'Manual Point Adjustment'}</h2>
+              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>{locale === 'id' ? 'Penyesuaian Poin Manual' : 'Manual Point Adjustment'}</h2>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAdjustModalOpen(false)}>✕</button>
             </div>
 

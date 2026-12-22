@@ -9,6 +9,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
 import { useI18n } from '@/lib/i18n';
+import { UomStandardConversionsSection } from '@/components/catalog/UomStandardConversionsSection';
 
 interface UomItem {
   id: string;
@@ -173,7 +174,7 @@ export default function UomsPage() {
             <span style={{ color: 'var(--text-subtle)', fontSize: '12px' }}>/</span>
             <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{t('uom.title')}</span>
           </div>
-          <h1 style={{ fontSize: '24px', marginBottom: '4px', fontWeight: 800 }}>{t('uom.title')}</h1>
+          <h1 style={{ fontSize: '24px', marginBottom: '4px', fontWeight: 700 }}>{t('uom.title')}</h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
             {t('uom.subtitle')}
           </p>
@@ -285,6 +286,9 @@ export default function UomsPage() {
         itemLabel={locale === 'id' ? 'satuan' : 'units of measure'}
       />
 
+      {/* Faktor konversi standar (acuan isi otomatis & peringatan di form konversi produk) */}
+      {!loading && <UomStandardConversionsSection uoms={uoms} />}
+
       {/* Modal: Create / Edit UOM */}
       <ModalPortal isOpen={modalOpen} onClose={() => setModalOpen(false)}>
         <form
@@ -337,12 +341,12 @@ export default function UomsPage() {
                   fontWeight: 600,
                 }}
               >
-                ⚠️ {formError}
+                {formError}
               </div>
             )}
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Kode Satuan' : 'UoM Code'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Kode Satuan' : 'UoM Code'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"
@@ -359,7 +363,7 @@ export default function UomsPage() {
             </div>
 
             <div className="form-group" style={{ margin: 0 }}>
-              <label className="form-label">{locale === 'id' ? 'Nama Satuan' : 'UoM Name'} <span style={{ color: '#EF4444' }}>*</span></label>
+              <label className="form-label">{locale === 'id' ? 'Nama Satuan' : 'UoM Name'} <span style={{ color: 'var(--color-danger)' }}>*</span></label>
               <input
                 type="text"
                 className="form-input"

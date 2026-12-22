@@ -705,17 +705,20 @@ export class AuthService {
       throw new UnauthorizedException('PIN supervisor wajib diisi');
     }
 
-    const allowedRoleCodes = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+    // ANM-32: selaras dengan CompanyService.verifyRolePin (peran approver bawaan) + ANM-30: akses outlet.
+    const allowedRoleCodes = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
+    const allOutletRoleCodes = ['OWNER', 'SUPER_ADMIN', 'ADMIN'];
 
-    // Find all active users in organization with candidate supervisor roles
     const candidateUsers = await this.prisma.user.findMany({
       where: {
         organizationId,
         status: 'ACTIVE',
         pinHash: { not: null },
+        roles: { some: { role: { code: { in: allowedRoleCodes } } } },
       },
       include: {
         roles: { include: { role: true } },
+        outletAccess: { select: { outletId: true } },
       },
     });
 
@@ -723,19 +726,21 @@ export class AuthService {
     for (const cand of candidateUsers) {
       if (!cand.pinHash) continue;
       const isMatch = await argon2.verify(cand.pinHash, rawPin).catch(() => false);
-      if (isMatch) {
-        const userRoles = cand.roles.map((r) => r.role.code.toUpperCase());
-        const isAuthorized = userRoles.some((code) => allowedRoleCodes.includes(code));
-        if (isAuthorized) {
-          matchedSupervisor = cand;
-          break;
-        }
+      if (!isMatch) continue;
+      const userRoles = cand.roles.map((r) => r.role.code.toUpperCase());
+      const outletOk =
+        !dto.outletId ||
+        userRoles.some((code) => allOutletRoleCodes.includes(code)) ||
+        cand.outletAccess.some((a) => a.outletId === dto.outletId);
+      if (outletOk) {
+        matchedSupervisor = cand;
+        break;
       }
     }
 
     if (!matchedSupervisor) {
       throw new UnauthorizedException(
-        `PIN tidak valid atau pengguna bukan supervisor/manager yang berwenang (${allowedRoleCodes.join(', ')}).`,
+        'PIN tidak valid atau pengguna bukan pemberi persetujuan yang berwenang untuk outlet ini.',
       );
     }
 

@@ -207,7 +207,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   {
     id: 'procurement',
     icon: '📑',
-    color: '#F59E0B',
+    color: 'var(--color-warning)',
     titleId: 'Pengadaan & Pembelian (Procurement)',
     titleEn: 'Procurement & Purchasing Workflow',
     summaryId: 'Alur pembuatan Purchase Order (PO), approval bertingkat berstatus Draft, nomor PO otomatis, penerimaan barang (GRN), dan tagihan vendor.',
@@ -346,7 +346,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   {
     id: 'inventory',
     icon: '📦',
-    color: '#10B981',
+    color: 'var(--color-success)',
     titleId: 'Inventaris, Multi-Gudang & Valuasi HPP',
     titleEn: 'Inventory, Multi-Warehouse & COGS Valuation',
     summaryId: 'Valuasi moving average otomatis, pelacakan batch & kadaluarsa, stock opname fisik, dan transfer antar gudang berstatus in-transit.',
@@ -372,8 +372,8 @@ const GUIDE_SECTIONS: GuideSection[] = [
         icon: '🚚',
         titleId: '3. Transfer Gudang',
         titleEn: '3. Stock Transfer',
-        descId: 'Draft ➔ In-Transit ➔ Received',
-        descEn: 'Draft ➔ In-Transit ➔ Received',
+        descId: 'Draft In-Transit Received',
+        descEn: 'Draft In-Transit Received',
         type: 'action',
       },
       {
@@ -528,7 +528,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   {
     id: 'security',
     icon: '🛡️',
-    color: '#EF4444',
+    color: 'var(--color-danger)',
     titleId: 'Keamanan, Hak Akses & Audit Trail Log',
     titleEn: 'Security, Permissions & Audit Trail Logs',
     summaryId: 'Manajemen hak akses RBAC, jejak audit log ISO 27001 & UU PDP, pembersihan otomatis (auto-purge scheduler), dan proteksi data.',
@@ -632,8 +632,8 @@ export default function GuidePage() {
       <div className="page-header" style={{ marginBottom: '20px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
           <div>
-            <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span style={{ fontSize: '26px' }}>📖</span> {locale === 'id' ? 'Buku Panduan Sistem RjPOS' : 'RjPOS System Manual & Guides'}
+            <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '10px' }}>
+              {locale === 'id' ? 'Buku Panduan Sistem RjPOS' : 'RjPOS System Manual & Guides'}
             </h1>
             <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
               {locale === 'id'
@@ -643,7 +643,7 @@ export default function GuidePage() {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '11px', fontWeight: 800, padding: '4px 10px', borderRadius: '20px', background: 'rgba(37, 141, 203, 0.12)', color: 'var(--brand-ocean)' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '20px', background: 'var(--color-info-bg)', color: 'var(--brand-ocean)' }}>
               {locale === 'id' ? '🇮🇩 Bahasa Indonesia' : '🇬🇧 English (EN)'}
             </span>
             <span style={{ fontSize: '11px', fontWeight: 700, padding: '4px 10px', borderRadius: '20px', background: 'var(--bg-canvas)', color: 'var(--text-muted)', border: '1px solid var(--border-subtle)' }}>
@@ -656,7 +656,6 @@ export default function GuidePage() {
       {/* Search Input Bar */}
       <div className="card" style={{ padding: '14px 18px', marginBottom: '24px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{ fontSize: '18px' }}>🔍</span>
           <input
             type="text"
             value={searchQuery}
@@ -682,7 +681,7 @@ export default function GuidePage() {
       <div style={{ display: 'grid', gridTemplateColumns: '290px 1fr', gap: '24px', alignItems: 'flex-start' }}>
         {/* Navigation Sidebar */}
         <div className="card" style={{ padding: '14px', background: 'var(--bg-surface)', display: 'flex', flexDirection: 'column', gap: '6px', border: '1px solid var(--border-subtle)' }}>
-          <div style={{ fontSize: '11px', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', padding: '6px 10px', letterSpacing: '0.5px' }}>
+          <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', padding: '6px 10px', letterSpacing: '0.5px' }}>
             {locale === 'id' ? 'Modul Dokumentasi' : 'Documentation Modules'}
           </div>
 
@@ -710,7 +709,6 @@ export default function GuidePage() {
                   fontSize: '13px',
                 }}
               >
-                <span style={{ fontSize: '16px' }}>{sec.icon}</span>
                 <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {locale === 'id' ? sec.titleId : sec.titleEn}
                 </span>
@@ -752,23 +750,8 @@ export default function GuidePage() {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px' }}>
-              <div
-                style={{
-                  width: '48px',
-                  height: '48px',
-                  borderRadius: '12px',
-                  background: 'var(--bg-surface)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '24px',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.06)',
-                }}
-              >
-                {activeSection.icon}
-              </div>
               <div>
-                <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                   {locale === 'id' ? activeSection.titleId : activeSection.titleEn}
                 </h2>
                 <p style={{ margin: '4px 0 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -780,8 +763,8 @@ export default function GuidePage() {
             {/* Visual Process Flow Diagram */}
             {activeSection.globalFlow && (
               <div style={{ marginTop: '16px', background: 'var(--bg-surface)', padding: '16px', borderRadius: '10px', border: '1px solid var(--border-subtle)' }}>
-                <div style={{ fontSize: '11px', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '12px', letterSpacing: '0.5px' }}>
-                  {locale === 'id' ? '🗺️ Visual Alur Proses Operasional:' : '🗺️ Operational Visual Process Flow:'}
+                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '12px', letterSpacing: '0.5px' }}>
+                  {locale === 'id' ? 'Visual Alur Proses Operasional:' : 'Operational Visual Process Flow:'}
                 </div>
                 <div
                   style={{
@@ -808,7 +791,6 @@ export default function GuidePage() {
                           position: 'relative',
                         }}
                       >
-                        <span style={{ fontSize: '20px', marginBottom: '4px' }}>{step.icon}</span>
                         <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--text-main)', marginBottom: '2px' }}>
                           {locale === 'id' ? step.titleId : step.titleEn}
                         </span>
@@ -883,7 +865,7 @@ export default function GuidePage() {
                             background: isExpanded ? 'var(--brand-ocean)' : 'var(--bg-canvas)',
                             color: isExpanded ? '#fff' : 'var(--text-muted)',
                             fontSize: '11px',
-                            fontWeight: 800,
+                            fontWeight: 700,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -898,18 +880,18 @@ export default function GuidePage() {
                               <span
                                 style={{
                                   fontSize: '10px',
-                                  fontWeight: 800,
+                                  fontWeight: 700,
                                   padding: '2px 8px',
                                   borderRadius: '6px',
                                   background:
                                     topic.badge.type === 'primary' ? 'rgba(0, 114, 206, 0.12)' :
-                                    topic.badge.type === 'warning' ? 'rgba(245, 158, 11, 0.12)' :
-                                    topic.badge.type === 'success' ? 'rgba(16, 185, 129, 0.12)' :
+                                    topic.badge.type === 'warning' ? 'var(--color-warning-bg)' :
+                                    topic.badge.type === 'success' ? 'var(--color-success-bg)' :
                                     topic.badge.type === 'purple' ? 'rgba(139, 92, 246, 0.12)' : 'rgba(0, 195, 227, 0.12)',
                                   color:
                                     topic.badge.type === 'primary' ? 'var(--brand-ocean)' :
-                                    topic.badge.type === 'warning' ? '#D97706' :
-                                    topic.badge.type === 'success' ? '#059669' :
+                                    topic.badge.type === 'warning' ? 'var(--color-warning-text)' :
+                                    topic.badge.type === 'success' ? 'var(--color-success-text)' :
                                     topic.badge.type === 'purple' ? '#7C3AED' : '#0891B2',
                                 }}
                               >
@@ -930,13 +912,12 @@ export default function GuidePage() {
                         {/* Topic-specific Micro Flow Diagram */}
                         {topic.flowDiagram && (
                           <div style={{ marginBottom: '16px', background: 'var(--bg-canvas)', padding: '14px', borderRadius: '8px', border: '1px solid var(--border-subtle)' }}>
-                            <div style={{ fontSize: '10px', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '10px' }}>
+                            <div style={{ fontSize: '10px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '10px' }}>
                               {locale === 'id' ? 'Alur Tahapan Fitur:' : 'Feature Stage Flow:'}
                             </div>
                             <div style={{ display: 'grid', gridTemplateColumns: `repeat(${topic.flowDiagram.length}, 1fr)`, gap: '8px' }}>
                               {topic.flowDiagram.map((st, sIdx) => (
                                 <div key={sIdx} style={{ background: 'var(--bg-surface)', padding: '8px 10px', borderRadius: '6px', border: '1px solid var(--border-subtle)', textAlign: 'center' }}>
-                                  <span style={{ fontSize: '18px' }}>{st.icon}</span>
                                   <div style={{ fontSize: '11px', fontWeight: 700, marginTop: '2px', color: 'var(--text-main)' }}>
                                     {locale === 'id' ? st.titleId : st.titleEn}
                                   </div>
@@ -963,7 +944,7 @@ export default function GuidePage() {
                         {(topic.warningsId || topic.warningsEn) && (
                           <div
                             style={{
-                              background: 'rgba(239, 68, 68, 0.08)',
+                              background: 'var(--color-danger-bg)',
                               border: '1px solid rgba(239, 68, 68, 0.25)',
                               borderRadius: '8px',
                               padding: '12px 14px',
@@ -975,7 +956,6 @@ export default function GuidePage() {
                               marginBottom: '10px',
                             }}
                           >
-                            <span style={{ fontSize: '16px' }}>⚠️</span>
                             <div>
                               <strong>{locale === 'id' ? 'Perhatian Penting:' : 'Important Note:'}</strong>{' '}
                               {locale === 'id' ? topic.warningsId : topic.warningsEn}
@@ -998,7 +978,6 @@ export default function GuidePage() {
                               color: 'var(--text-main)',
                             }}
                           >
-                            <span style={{ fontSize: '16px' }}>💡</span>
                             <div>
                               <strong>{locale === 'id' ? 'Tips Terbaik:' : 'Best Practice Tip:'}</strong>{' '}
                               {locale === 'id' ? topic.tipsId : topic.tipsEn}
@@ -1014,7 +993,7 @@ export default function GuidePage() {
 
             {/* Quick Keyboard Shortcuts Reference Card */}
             <div className="card" style={{ padding: '20px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}>
-              <h3 style={{ fontSize: '14px', fontWeight: 800, margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: 700, margin: '0 0 12px 0', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span>⌨️</span> {locale === 'id' ? 'Pintasan Keyboard Cepat (POS Hotkeys)' : 'Quick Keyboard Shortcuts (POS Hotkeys)'}
               </h3>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '10px', fontSize: '12px' }}>

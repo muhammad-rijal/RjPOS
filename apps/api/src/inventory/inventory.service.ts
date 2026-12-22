@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { getStartAndEndOfDayInTimezone, DEFAULT_OUTLET_TIMEZONE } from '../common/timezone.util';
 import { AuditService } from '../audit/audit.service';
 import { CompanyService } from '../company/company.service';
 import {
@@ -37,6 +38,9 @@ function parseSafeExpiryDate(dateVal: string | Date | null | undefined): Date | 
 
 @Injectable()
 export class InventoryService {
+  /** ANM-49: tipe mutasi yang boleh dicatat manual (semuanya tunduk pada kebijakan stockAdjustment). */
+  static readonly MANUAL_MOVEMENT_TYPES = ['ADJUSTMENT_IN', 'ADJUSTMENT_OUT', 'IN', 'OUT'];
+
   constructor(
     @Inject(PrismaService) private readonly db: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
@@ -131,8 +135,21 @@ export class InventoryService {
   // STOCK MOVEMENT LEDGER (IMMUTABLE APPEND-ONLY)
   // -------------------------------------------------------------------------
 
-  async recordMovement(organizationId: string, actorUserId: string, dto: RecordStockMovementDto, tx?: any) {
+  async recordMovement(
+    organizationId: string,
+    actorUserId: string,
+    dto: RecordStockMovementDto,
+    tx?: any,
+    opts?: { uomRatio?: number | null; manualEntry?: boolean },
+  ) {
     const client = tx || this.db;
+    // ANM-49: entri manual (menu Mutasi Stok / impor) hanya boleh tipe penyesuaian; tipe dokumen sistem
+    // (POS_SALE, PO_RECEIPT, TRANSFER_*, dll.) wajib lewat dokumen sumbernya.
+    if (opts?.manualEntry && !InventoryService.MANUAL_MOVEMENT_TYPES.includes(String(dto.movementType))) {
+      throw new BadRequestException(
+        `Tipe mutasi ${dto.movementType} tidak dapat dicatat manual. Gunakan dokumen sumbernya (penjualan, penerimaan, transfer, dll.).`,
+      );
+    }
     const product = await client.product.findFirst({
       where: { id: dto.productId, organizationId },
       include: { category: true },
@@ -147,6 +164,12 @@ export class InventoryService {
         skipped: true,
         reason: `Product type ${product.type} is not storable`,
       };
+    }
+
+    // Produk non-lot: jangan buat lot baru dari nomor lot yang dikirim
+    // (lotId lama tetap dihormati agar saldo ber-lot warisan tetap rekonsiliasi)
+    if (!product.isLotTracked) {
+      dto.lotNumber = undefined;
     }
 
     // Handle new lot creation if lotNumber is provided
@@ -225,15 +248,13 @@ export class InventoryService {
             ? (await client.productVariant.findUnique({ where: { id: dto.variantId } }))?.sku
             : null;
           const cleanCode = (varSku || product.sku || product.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-          const nextYear = new Date();
-          nextYear.setFullYear(nextYear.getFullYear() + 1);
           lot = await client.productLot.create({
             data: {
               organizationId,
               productId: product.id,
               variantId: dto.variantId || null,
               lotNumber: `LOT-${cleanCode}-${Date.now().toString().slice(-4)}`,
-              expiryDate: nextYear,
+              expiryDate: this.resolveAutoLotExpiry(product, dto.expiryDate),
             },
           });
         }
@@ -273,18 +294,8 @@ export class InventoryService {
     let unitCostInBase = dto.unitCost ?? product.basePurchasePrice;
 
     if (dto.uomId && dto.uomId !== product.baseUomId) {
-      const conversion = await client.productUomConversion.findFirst({
-        where: {
-          productId: dto.productId,
-          fromUomId: dto.uomId,
-        },
-      });
-      if (!conversion || Number(conversion.conversionRatio) <= 0) {
-        throw new BadRequestException(
-          `Satuan yang dipilih tidak valid atau belum memiliki konversi untuk produk '${product.name}'. Hanya Satuan Utama dan konversi terdaftar yang diizinkan.`
-        );
-      }
-      const ratio = Number(conversion.conversionRatio);
+      // ANM-05: snapshot rasio baris dokumen (bila dikirim) diutamakan daripada master
+      const ratio = await this.lineUomRatio(client, product, dto.uomId, opts?.uomRatio);
       qtyInBase = dto.quantity * ratio;
       unitCostInBase = unitCostInBase / ratio;
     }
@@ -304,9 +315,10 @@ export class InventoryService {
     }
 
     // Stock adjustment supervisor PIN and role check
-    if (dto.movementType?.includes('ADJUSTMENT')) {
+    // ANM-49: mutasi manual IN/OUT juga penyesuaian stok → ikut kebijakan stockAdjustment yang sama.
+    if (dto.movementType?.includes('ADJUSTMENT') || opts?.manualEntry) {
       const warehouse = await client.warehouse.findUnique({ where: { id: dto.warehouseId } });
-      const policy = this.companyService.getApprovalSettingsPolicy(organizationId, warehouse?.outletId || undefined);
+      const policy = await this.companyService.getApprovalSettingsPolicy(organizationId, warehouse?.outletId || undefined);
       const adjConfig = policy?.stockAdjustment;
 
       if (adjConfig?.required) {
@@ -319,6 +331,7 @@ export class InventoryService {
           dto.supervisorPin,
           allowedRoles,
           dto.supervisorUserId,
+          { warehouseId: dto.warehouseId },
         );
 
         if (!authResult.authorized) {
@@ -412,26 +425,18 @@ export class InventoryService {
   // BULK STOCK ADJUSTMENT (IMPORT)
   // -------------------------------------------------------------------------
 
-  async bulkAdjustMovements(organizationId: string, actorUserId: string, dto: BulkStockAdjustmentDto) {
+  async bulkAdjustMovements(
+    organizationId: string,
+    actorUserId: string,
+    dto: BulkStockAdjustmentDto,
+    canAccessWarehouse?: (wh: { outletId: string | null }) => boolean,
+  ) {
     if (!dto.items || dto.items.length === 0) {
       throw new BadRequestException('Daftar baris penyesuaian stok tidak boleh kosong.');
     }
 
-    // Verify supervisor PIN if provided or required
-    if (dto.supervisorPin || dto.supervisorUserId) {
-      const allowedRoles = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
-      const auth = await this.companyService.verifyRolePin(
-        organizationId,
-        dto.supervisorPin,
-        allowedRoles,
-        dto.supervisorUserId,
-      );
-      if (!auth.authorized) {
-        throw new ForbiddenException(
-          `Penyesuaian stok memerlukan PIN Supervisor dari jabatan/role terpilih: ${allowedRoles.join(', ')}`,
-        );
-      }
-    }
+    // ANM-49: PIN & peran diverifikasi per baris oleh recordMovement sesuai kebijakan stockAdjustment outlet
+    // gudang masing-masing (dulu ada pra-cek dengan daftar peran tetap tanpa cakupan outlet).
 
     // Preload warehouses and products for quick lookup
     const [warehouses, products] = await Promise.all([
@@ -473,6 +478,11 @@ export class InventoryService {
         errors.push(`Baris ${rowNum}: Gudang tidak ditemukan (${item.warehouseCode || item.warehouseId || 'kosong'})`);
         continue;
       }
+      // ANM-49: gudang wajib termasuk akses user
+      if (canAccessWarehouse && !canAccessWarehouse(wh)) {
+        errors.push(`Baris ${rowNum}: Anda tidak memiliki akses ke gudang ${wh.name}`);
+        continue;
+      }
 
       // Resolve product
       let prd = null;
@@ -510,7 +520,7 @@ export class InventoryService {
           supervisorPin: dto.supervisorPin,
         };
 
-        const res = await this.recordMovement(organizationId, actorUserId, recordDto);
+        const res = await this.recordMovement(organizationId, actorUserId, recordDto, undefined, { manualEntry: true });
         results.push(res);
       } catch (err: any) {
         errors.push(`Baris ${rowNum} (${prd.name}): ${err.message || 'Gagal memproses penyesuaian'}`);
@@ -639,8 +649,10 @@ export class InventoryService {
     productId: string,
     qtyNeeded: number,
     variantId?: string | null,
+    tx?: any,
   ) {
-    const product = await this.db.product.findFirst({
+    const client = tx || this.db;
+    const product = await client.product.findFirst({
       where: { id: productId, organizationId },
       include: { category: true },
     });
@@ -663,7 +675,7 @@ export class InventoryService {
     // -------------------------------------------------------------------------
 
     // Load warehouse → outlet in a single round-trip (outlet.allocationPolicy is always set)
-    const warehouse = await this.db.warehouse.findUnique({
+    const warehouse = await client.warehouse.findUnique({
       where: { id: warehouseId },
       include: { outlet: true },
     });
@@ -681,7 +693,7 @@ export class InventoryService {
     }
 
     // Fetch available stock balances per lot
-    const balances = await this.db.stockBalance.findMany({
+    const rawBalances = await client.stockBalance.findMany({
       where: {
         organizationId,
         warehouseId,
@@ -691,6 +703,13 @@ export class InventoryService {
       },
       include: { lot: true },
     });
+
+    // Lot kedaluwarsa tidak dialokasikan otomatis (keluarkan lewat waste/adjustment)
+    const now = Date.now();
+    const balances = rawBalances.filter(
+      (b: any) => !(b.lot?.expiryDate && new Date(b.lot.expiryDate).getTime() < now),
+    );
+    const expiredLotCount = rawBalances.length - balances.length;
 
     // Sort balances according to policy
     if (policy === 'FEFO') {
@@ -731,7 +750,8 @@ export class InventoryService {
       const blockNegativeStock = await this.resolveBlockNegativeStock(organizationId, warehouseId, product);
       if (blockNegativeStock) {
         throw new BadRequestException(
-          `Cannot allocate ${qtyNeeded} units for product ${product.name}. Available: ${qtyNeeded - remaining}`,
+          `Stok ${product.name} tidak cukup. Dibutuhkan: ${qtyNeeded}, tersedia: ${qtyNeeded - remaining}` +
+            (expiredLotCount > 0 ? ` (${expiredLotCount} lot kedaluwarsa tidak dialokasikan)` : ''),
         );
       }
       // If negative stock allowed, allocate remaining from default
@@ -743,6 +763,342 @@ export class InventoryService {
     }
 
     return allocations;
+  }
+
+  /**
+   * ANM-05: rasio UoM sebuah baris transaksi. Snapshot di baris (uomRatio) diutamakan agar
+   * perubahan master tidak mengubah histori; baris lama tanpa snapshot memakai master.
+   */
+  async lineUomRatio(
+    client: any,
+    product: { id: string; name: string; baseUomId: string | null },
+    uomId: string | null | undefined,
+    snapshot?: number | null,
+  ): Promise<number> {
+    if (snapshot !== null && snapshot !== undefined && Number(snapshot) > 0) return Number(snapshot);
+    return this.resolveUomRatio(client, product, uomId);
+  }
+
+  /**
+   * Expiry untuk lot yang dibuat otomatis (opname/penyesuaian), ANM-13:
+   * tanggal input pengguna > hari ini + masa simpan produk (shelfLifeDays).
+   * Produk ber-expiry tanpa keduanya ditolak; produk tanpa expiry tidak diberi tanggal fiktif.
+   */
+  resolveAutoLotExpiry(
+    product: { name: string; isExpiryTracked?: boolean | null; shelfLifeDays?: number | null },
+    explicitExpiry?: string | Date | null,
+  ): Date | null {
+    const parsed = explicitExpiry ? parseSafeExpiryDate(explicitExpiry as any) : null;
+    if (parsed) return parsed;
+    if (product.shelfLifeDays && product.shelfLifeDays > 0) {
+      const exp = new Date();
+      exp.setDate(exp.getDate() + product.shelfLifeDays);
+      return exp;
+    }
+    if (product.isExpiryTracked) {
+      throw new BadRequestException(
+        `Produk ${product.name} wajib memiliki tanggal kedaluwarsa. Isi tanggal kedaluwarsa lot atau atur masa simpan di master produk.`,
+      );
+    }
+    return null;
+  }
+
+  /**
+   * Lot yang terpakai untuk sebuah baris pesanan (traceability food waste):
+   * lotId baris bila ada, jika tidak dari mutasi keluar (KITCHEN_CONSUME/POS_SALE) baris tersebut.
+   */
+  async resolveConsumedLotId(
+    client: any,
+    organizationId: string,
+    salesOrderLineId: string | null | undefined,
+    productId: string,
+    lineLotId?: string | null,
+  ): Promise<string | null> {
+    if (lineLotId) return lineLotId;
+    if (!salesOrderLineId) return null;
+    const mv = await (client || this.db).stockMovement.findFirst({
+      where: {
+        organizationId,
+        productId,
+        referenceId: salesOrderLineId,
+        lotId: { not: null },
+        quantity: { lt: 0 },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: { lotId: true },
+    });
+    return mv?.lotId ?? null;
+  }
+
+  /**
+   * Rasio konversi dari `uomId` ke UoM dasar produk, diambil dari master ProductUomConversion.
+   * Mendukung rantai konversi (mis. BOX -> PACK -> PCS). Melempar error bila konversi tidak terdaftar.
+   */
+  async resolveUomRatio(
+    client: any,
+    product: { id: string; name: string; baseUomId: string | null },
+    uomId?: string | null,
+  ): Promise<number> {
+    if (!uomId || !product.baseUomId || uomId === product.baseUomId) return 1;
+
+    const conversions = await (client || this.db).productUomConversion.findMany({
+      where: { productId: product.id },
+    });
+
+    // Telusuri rantai fromUom -> toUom sampai UoM dasar (maks. 5 tingkat, cegah siklus)
+    let ratio = 1;
+    let current: string = uomId;
+    const visited = new Set<string>();
+    for (let depth = 0; depth < 5 && current !== product.baseUomId; depth++) {
+      visited.add(current);
+      const candidates = conversions.filter(
+        (c: any) => c.fromUomId === current && Number(c.conversionRatio) > 0 && !visited.has(c.toUomId),
+      );
+      const step = candidates.find((c: any) => c.toUomId === product.baseUomId) ?? candidates[0];
+      if (!step) break;
+      ratio *= Number(step.conversionRatio);
+      current = step.toUomId;
+    }
+
+    if (current !== product.baseUomId) {
+      throw new BadRequestException(
+        `Satuan yang dipilih belum memiliki konversi ke satuan dasar untuk produk '${product.name}'. Daftarkan konversinya di master produk.`,
+      );
+    }
+    return ratio;
+  }
+
+  /**
+   * Estimasi HPP 1 porsi menu dari resep BoM KIT (untuk FoodWasteLog): qty bahan dikonversi ke UoM dasar
+   * sebelum dikalikan basePurchasePrice (harga per UoM dasar). Konversi yang tidak ada tidak memblokir void/retur.
+   */
+  async kitBomUnitCost(
+    client: any,
+    bom: { yieldQuantity?: number | null; items?: Array<{ quantity: number; uomId?: string | null; product?: any }> },
+  ): Promise<number> {
+    const yieldQty = Math.max(0.0001, Number(bom.yieldQuantity || 1));
+    let total = 0;
+    for (const bi of bom.items || []) {
+      if (!bi.product) continue;
+      let ratio = 1;
+      try {
+        ratio = await this.resolveUomRatio(client, bi.product, bi.uomId);
+      } catch {
+        ratio = 1;
+      }
+      total += (Number(bi.quantity || 0) * ratio / yieldQty) * Number(bi.product.basePurchasePrice || 0);
+    }
+    return total;
+  }
+
+  /**
+   * Shared core: potong stok keluar (dipakai jalur restoran KITCHEN_CONSUME dan SO TOP back-office OUT):
+   * konversi UoM master -> alokasi lot FEFO/FIFO (lewati lot kedaluwarsa) -> kebijakan stok minus -> recordMovement.
+   * Hanya produk STORABLE yang dipotong (konsisten dengan recordMovement).
+   */
+  async consumeStock(
+    tx: any,
+    organizationId: string,
+    actorUserId: string,
+    params: {
+      warehouseId: string;
+      productId: string;
+      variantId?: string | null;
+      uomId?: string | null;
+      quantity: number;
+      /** Lot pilihan pengguna. Bila diisi, alokasi otomatis dilewati. */
+      lotId?: string | null;
+      /** Wajib eksplisit: KITCHEN_CONSUME (jalur restoran) atau OUT (penjualan back-office) */
+      movementType: string;
+      referenceType: string;
+      referenceId: string;
+      notes?: string;
+    },
+  ): Promise<{
+    totalCost: number;
+    movements: number;
+    qtyInBase: number;
+    allocations: Array<{ lotId: string | null; qty: number; unitCost: number }>;
+  }> {
+    const client = tx || this.db;
+    const product = await client.product.findFirst({
+      where: { id: params.productId, organizationId },
+    });
+    if (!product || product.type !== 'STORABLE') {
+      return { totalCost: 0, movements: 0, qtyInBase: 0, allocations: [] };
+    }
+
+    const ratio = await this.resolveUomRatio(client, product, params.uomId);
+    const qtyInBase = Number(params.quantity || 0) * ratio;
+    if (qtyInBase <= 0) return { totalCost: 0, movements: 0, qtyInBase: 0, allocations: [] };
+
+    let allocations: Array<{ lotId: string | null; qtyAllocated: number; avgCost: number }>;
+    if (params.lotId && product.isLotTracked) {
+      // Lot dipilih pengguna: validasi kepemilikan & kedaluwarsa, kecukupan dicek recordMovement
+      const lot = await client.productLot.findFirst({
+        where: { id: params.lotId, organizationId, productId: product.id },
+      });
+      if (!lot) {
+        throw new BadRequestException(`Lot yang dipilih bukan milik produk ${product.name}.`);
+      }
+      if (lot.expiryDate && new Date(lot.expiryDate).getTime() < Date.now()) {
+        throw new BadRequestException(`Lot ${lot.lotNumber} produk ${product.name} sudah kedaluwarsa.`);
+      }
+      const bal = await client.stockBalance.findFirst({
+        where: {
+          organizationId,
+          warehouseId: params.warehouseId,
+          productId: product.id,
+          variantId: params.variantId ?? null,
+          lotId: lot.id,
+        },
+      });
+      allocations = [{ lotId: lot.id, qtyAllocated: qtyInBase, avgCost: Number(bal?.avgCost ?? product.basePurchasePrice ?? 0) }];
+    } else {
+      allocations = await this.allocateStock(
+        organizationId,
+        params.warehouseId,
+        product.id,
+        qtyInBase,
+        params.variantId ?? null,
+        client,
+      );
+    }
+
+    const result: Array<{ lotId: string | null; qty: number; unitCost: number }> = [];
+    let totalCost = 0;
+    let movements = 0;
+    let lastLotId: string | null = null;
+    for (const alloc of allocations) {
+      const qty = Number(alloc.qtyAllocated || 0);
+      if (qty <= 0) continue;
+
+      let lotId: string | null = alloc.lotId ?? null;
+      if (!lotId && product.isLotTracked) {
+        // Sisa minus (bila stok minus diizinkan) tetap diikat ke lot agar ledger per lot konsisten
+        lotId = lastLotId;
+        if (!lotId) {
+          const latestLot = await client.productLot.findFirst({
+            where: {
+              organizationId,
+              productId: product.id,
+              ...(params.variantId ? { variantId: params.variantId } : {}),
+            },
+            orderBy: { createdAt: 'desc' },
+          });
+          lotId = latestLot?.id ?? null;
+        }
+        if (!lotId) {
+          throw new BadRequestException(
+            `Produk ${product.name} wajib lot, tetapi belum memiliki lot. Lakukan penerimaan barang terlebih dahulu.`,
+          );
+        }
+      }
+      lastLotId = lotId;
+
+      const unitCost = Number(alloc.avgCost ?? product.basePurchasePrice ?? 0);
+      await this.recordMovement(
+        organizationId,
+        actorUserId,
+        {
+          warehouseId: params.warehouseId,
+          productId: product.id,
+          variantId: params.variantId ?? undefined,
+          lotId: lotId ?? undefined,
+          movementType: params.movementType,
+          quantity: qty,
+          unitCost,
+          referenceType: params.referenceType,
+          referenceId: params.referenceId,
+          notes: params.notes,
+        } as any,
+        client,
+      );
+      totalCost += qty * unitCost;
+      movements += 1;
+      result.push({ lotId, qty, unitCost });
+    }
+
+    return { totalCost, movements, qtyInBase, allocations: result };
+  }
+
+  /**
+   * ANM-38: Membalik (restock) seluruh mutasi keluar yang benar-benar tercatat untuk satu dokumen,
+   * per produk/varian/lot persis seperti saat dipotong (termasuk alokasi FEFO yang terpecah ke beberapa lot
+   * dan komponen KIT). Idempoten: pembalikan sebelumnya (reversalReferenceType + referenceId yang sama)
+   * dikurangkan, sehingga dokumen yang sudah dibalik tidak di-restock dua kali.
+   * Saldo dibuat bila belum ada & HPP rata-rata dihitung ulang lewat recordMovement (tipe IN).
+   */
+  async reverseDocumentOutflows(
+    tx: any,
+    organizationId: string,
+    actorUserId: string,
+    params: {
+      warehouseId: string;
+      referenceId: string;
+      sourceReferenceTypes: string[];
+      reversalReferenceType: string;
+      notes: string;
+    },
+  ): Promise<{ movements: number; qty: number }> {
+    const client = tx || this.db;
+    const base = { organizationId, warehouseId: params.warehouseId, referenceId: params.referenceId };
+    const [outflows, reversals] = await Promise.all([
+      client.stockMovement.findMany({
+        where: { ...base, referenceType: { in: params.sourceReferenceTypes }, quantity: { lt: 0 } },
+        select: { productId: true, variantId: true, lotId: true, quantity: true, unitCost: true },
+      }),
+      client.stockMovement.findMany({
+        where: { ...base, referenceType: params.reversalReferenceType, quantity: { gt: 0 } },
+        select: { productId: true, variantId: true, lotId: true, quantity: true },
+      }),
+    ]);
+
+    const groups = new Map<string, { productId: string; variantId: string | null; lotId: string | null; qty: number; cost: number }>();
+    const keyOf = (m: { productId: string; variantId: string | null; lotId: string | null }) =>
+      `${m.productId}|${m.variantId ?? ''}|${m.lotId ?? ''}`;
+    for (const m of outflows) {
+      const k = keyOf(m);
+      const g = groups.get(k) || { productId: m.productId, variantId: m.variantId ?? null, lotId: m.lotId ?? null, qty: 0, cost: 0 };
+      const q = Math.abs(Number(m.quantity));
+      g.qty += q;
+      g.cost += q * Number(m.unitCost || 0);
+      groups.set(k, g);
+    }
+    for (const m of reversals) {
+      const g = groups.get(keyOf(m));
+      if (g) g.qty -= Number(m.quantity);
+    }
+
+    let movements = 0;
+    let qty = 0;
+    for (const g of groups.values()) {
+      if (g.qty <= 1e-9) continue;
+      const totalOutQty = outflows
+        .filter((m: any) => keyOf(m) === keyOf(g))
+        .reduce((s: number, m: any) => s + Math.abs(Number(m.quantity)), 0);
+      const unitCost = totalOutQty > 0 ? g.cost / totalOutQty : 0;
+      await this.recordMovement(
+        organizationId,
+        actorUserId,
+        {
+          warehouseId: params.warehouseId,
+          productId: g.productId,
+          variantId: g.variantId ?? undefined,
+          lotId: g.lotId ?? undefined,
+          movementType: 'IN',
+          quantity: g.qty,
+          unitCost,
+          referenceType: params.reversalReferenceType,
+          referenceId: params.referenceId,
+          notes: params.notes,
+        } as any,
+        client,
+      );
+      movements += 1;
+      qty += g.qty;
+    }
+    return { movements, qty };
   }
 
   // -------------------------------------------------------------------------
@@ -2225,7 +2581,11 @@ export class InventoryService {
     }
 
     const opnameDate = new Date();
-    const dateStr = opnameDate.toISOString().slice(0, 10).replace(/-/g, '');
+    // Tanggal nomor opname mengikuti zona waktu outlet gudang (bukan UTC).
+    const opnameOutletTz = warehouse.outletId
+      ? (await this.db.outlet.findFirst({ where: { id: warehouse.outletId, organizationId }, select: { timezone: true } }))?.timezone
+      : null;
+    const dateStr = getStartAndEndOfDayInTimezone(opnameDate, opnameOutletTz || DEFAULT_OUTLET_TIMEZONE).dateStr;
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const opnameNumber = `OPN-${dateStr}-${randomSuffix}`;
 
@@ -2242,12 +2602,17 @@ export class InventoryService {
       if (!dto.supervisorPin || !dto.supervisorPin.trim()) {
         throw new BadRequestException('PIN Supervisor wajib diisi untuk otorisasi rekonsiliasi opname fisik yang memiliki selisih stok (BR-009).');
       }
-      const allowedRoles = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+      // Rekonsiliasi opname = penyesuaian stok: ikuti kebijakan stockAdjustment outlet gudang (ANM-32)
+      const opnamePolicy = await this.companyService.getApprovalSettingsPolicy(organizationId, warehouse.outletId);
+      const allowedRoles: string[] = opnamePolicy?.stockAdjustment?.allowedRoleCodes?.length
+        ? opnamePolicy.stockAdjustment.allowedRoleCodes
+        : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
       const auth = await this.companyService.verifyRolePin(
         organizationId,
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { warehouseId: dto.warehouseId },
       );
       if (!auth.authorized) {
         throw new ForbiddenException(
@@ -2354,9 +2719,7 @@ export class InventoryService {
                 ? (await this.db.productVariant.findUnique({ where: { id: line.variantId } }))?.sku
                 : null;
               const cleanCode = (varSku || product.sku || product.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-              const nextYear = new Date();
-              nextYear.setFullYear(nextYear.getFullYear() + 1);
-              const expDate = parseSafeExpiryDate(line.newExpiryDate || line.expiryDate) || nextYear;
+              const expDate = this.resolveAutoLotExpiry(product, line.newExpiryDate || line.expiryDate);
               const newLot = await this.db.productLot.create({
                 data: {
                   organizationId,
@@ -2464,15 +2827,13 @@ export class InventoryService {
                   ? (await tx.productVariant.findUnique({ where: { id: line.variantId } }))?.sku
                   : null;
                 const cleanCode = (varSku || prod.sku || prod.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-                const nextYear = new Date();
-                nextYear.setFullYear(nextYear.getFullYear() + 1);
                 lot = await tx.productLot.create({
                   data: {
                     organizationId,
                     productId: prod.id,
                     variantId: line.variantId || null,
                     lotNumber: `LOT-${cleanCode}-${Date.now().toString().slice(-4)}`,
-                    expiryDate: nextYear,
+                    expiryDate: this.resolveAutoLotExpiry(prod, (line as any).newExpiryDate || (line as any).expiryDate),
                   },
                 });
               }
@@ -2533,7 +2894,11 @@ export class InventoryService {
     }
 
     const opnameDate = new Date();
-    const dateStr = opnameDate.toISOString().slice(0, 10).replace(/-/g, '');
+    // Tanggal nomor opname mengikuti zona waktu outlet gudang (bukan UTC).
+    const opnameOutletTz = warehouse.outletId
+      ? (await this.db.outlet.findFirst({ where: { id: warehouse.outletId, organizationId }, select: { timezone: true } }))?.timezone
+      : null;
+    const dateStr = getStartAndEndOfDayInTimezone(opnameDate, opnameOutletTz || DEFAULT_OUTLET_TIMEZONE).dateStr;
     const randomSuffix = Math.floor(1000 + Math.random() * 9000);
     const opnameNumber = `OPN-${dateStr}-${randomSuffix}`;
 
@@ -2846,12 +3211,20 @@ export class InventoryService {
         if (!dto.supervisorPin || !dto.supervisorPin.trim()) {
           throw new BadRequestException('PIN Supervisor wajib diisi untuk otorisasi rekonsiliasi opname fisik yang memiliki selisih stok (BR-009).');
         }
-        const allowedRoles = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'];
+        // Rekonsiliasi opname = penyesuaian stok: ikuti kebijakan stockAdjustment outlet gudang (ANM-32)
+        const opnamePolicy = await this.companyService.getApprovalSettingsPolicy(
+          organizationId,
+          await this.companyService.outletIdOfWarehouse(organizationId, opn.warehouseId),
+        );
+        const allowedRoles: string[] = opnamePolicy?.stockAdjustment?.allowedRoleCodes?.length
+          ? opnamePolicy.stockAdjustment.allowedRoleCodes
+          : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
         const auth = await this.companyService.verifyRolePin(
           organizationId,
           dto.supervisorPin,
           allowedRoles,
           dto.supervisorUserId,
+          { warehouseId: opn.warehouseId },
         );
         if (!auth.authorized) {
           throw new ForbiddenException(
@@ -2881,15 +3254,13 @@ export class InventoryService {
                   ? (await tx.productVariant.findUnique({ where: { id: line.variantId } }))?.sku
                   : null;
                 const cleanCode = (varSku || prod.sku || prod.code || 'OPN').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-                const nextYear = new Date();
-                nextYear.setFullYear(nextYear.getFullYear() + 1);
                 lot = await tx.productLot.create({
                   data: {
                     organizationId,
                     productId: prod.id,
                     variantId: line.variantId || null,
                     lotNumber: `LOT-${cleanCode}-${Date.now().toString().slice(-4)}`,
-                    expiryDate: nextYear,
+                    expiryDate: this.resolveAutoLotExpiry(prod),
                   },
                 });
               }

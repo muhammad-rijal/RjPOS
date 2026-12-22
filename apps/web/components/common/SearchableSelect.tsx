@@ -242,7 +242,6 @@ export function SearchableSelect({
               gap: '6px',
             }}
           >
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>🔍</span>
             <input
               ref={inputRef}
               type="text"
@@ -309,9 +308,9 @@ export function SearchableSelect({
                       cursor: opt.disabled ? 'not-allowed' : 'pointer',
                       opacity: opt.disabled ? 0.6 : 1,
                       backgroundColor: opt.disabled
-                        ? 'rgba(239, 68, 68, 0.05)'
+                        ? 'var(--color-danger-bg)'
                         : isSelected
-                        ? 'rgba(37, 141, 203, 0.12)'
+                        ? 'var(--color-info-bg)'
                         : 'transparent',
                       color: isSelected ? 'var(--brand-ocean)' : opt.disabled ? 'var(--text-subtle)' : 'var(--text-main)',
                       fontWeight: isSelected ? 700 : 400,
@@ -504,7 +503,7 @@ export function SearchableMultiSelect({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '4px',
-                  backgroundColor: 'rgba(37, 141, 203, 0.12)',
+                  backgroundColor: 'var(--color-info-bg)',
                   color: 'var(--brand-ocean)',
                   border: '1px solid rgba(37, 141, 203, 0.25)',
                   borderRadius: '4px',
@@ -599,7 +598,6 @@ export function SearchableMultiSelect({
               gap: '6px',
             }}
           >
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>🔍</span>
             <input
               ref={inputRef}
               type="text"
@@ -643,7 +641,7 @@ export function SearchableMultiSelect({
                       borderRadius: '4px',
                       fontSize: '12px',
                       cursor: 'pointer',
-                      backgroundColor: isSelected ? 'rgba(37, 141, 203, 0.1)' : 'transparent',
+                      backgroundColor: isSelected ? 'var(--color-info-bg)' : 'transparent',
                       color: isSelected ? 'var(--brand-ocean)' : 'var(--text-main)',
                       fontWeight: isSelected ? 600 : 400,
                       transition: 'background-color 0.1s',

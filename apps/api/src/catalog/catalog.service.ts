@@ -17,6 +17,8 @@ import type {
   CreateProductAttributeValueDto,
   CreateProductDto,
   CreateUomConversionDto,
+  CreateUomStandardConversionDto,
+  UpdateUomStandardConversionDto,
   CreateUomDto,
   ProductAttributeLineInputDto,
   ProductQueryDto,
@@ -341,6 +343,179 @@ export class CatalogService {
     });
 
     return { message: `UOM ${existing.code} deleted successfully` };
+  }
+
+  // ----------------------------------------------------
+  // UOM STANDARD CONVERSIONS (faktor acuan, mis. 1 KG = 1000 GRAM)
+  // Hanya dipakai form konversi produk untuk isi otomatis rasio & peringatan rasio janggal.
+  // Tidak dipakai perhitungan stok (tetap ProductUomConversion per produk).
+  // ----------------------------------------------------
+
+  async listUomStandardConversions(actorUserId: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    return this.prisma.uomStandardConversion.findMany({
+      where: { organizationId: actor.organizationId },
+      include: { fromUom: true, toUom: true },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  async createUomStandardConversion(actorUserId: string, dto: CreateUomStandardConversionDto) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const organizationId = actor.organizationId;
+    const factor = this.assertPositiveFactor(dto.factor);
+
+    if (typeof dto.fromUomId !== 'string' || typeof dto.toUomId !== 'string' || !dto.fromUomId || !dto.toUomId) {
+      throw new BadRequestException('Satuan asal dan tujuan wajib dipilih.');
+    }
+    if (dto.fromUomId === dto.toUomId) {
+      throw new BadRequestException('Satuan asal dan tujuan tidak boleh sama.');
+    }
+    const uoms = await this.prisma.uom.findMany({
+      where: { organizationId, id: { in: [dto.fromUomId, dto.toUomId] } },
+    });
+    if (uoms.length !== 2) throw new NotFoundException('Satuan tidak ditemukan.');
+
+    // Satu pasangan satuan cukup didefinisikan satu arah (arah sebaliknya dihitung 1/faktor)
+    const duplicate = await this.prisma.uomStandardConversion.findFirst({
+      where: {
+        organizationId,
+        OR: [
+          { fromUomId: dto.fromUomId, toUomId: dto.toUomId },
+          { fromUomId: dto.toUomId, toUomId: dto.fromUomId },
+        ],
+      },
+    });
+    if (duplicate) {
+      throw new ConflictException('Konversi standar untuk pasangan satuan ini sudah ada. Ubah faktornya bila perlu.');
+    }
+
+    const created = await this.prisma.uomStandardConversion.create({
+      data: { organizationId, fromUomId: dto.fromUomId, toUomId: dto.toUomId, factor },
+      include: { fromUom: true, toUom: true },
+    });
+
+    await this.auditService.record({
+      organizationId,
+      actorUserId,
+      action: 'catalog.uom_standard_conversion.create',
+      entityType: 'UomStandardConversion',
+      entityId: created.id,
+      metadata: { from: created.fromUom.code, to: created.toUom.code, factor: created.factor },
+    });
+    return created;
+  }
+
+  /**
+   * Validasi faktor di service (tidak hanya mengandalkan dekorator DTO; lihat ANM-25:
+   * runtime tsx tidak memancarkan metadata dekorator sehingga ValidationPipe tidak memvalidasi DTO).
+   */
+  private assertPositiveFactor(value: unknown): number {
+    const factor = Number(value);
+    if (value === null || value === undefined || value === '' || !Number.isFinite(factor) || factor <= 0) {
+      throw new BadRequestException('Faktor konversi harus berupa angka lebih dari 0.');
+    }
+    return factor;
+  }
+
+  async updateUomStandardConversion(actorUserId: string, id: string, dto: UpdateUomStandardConversionDto) {
+    const factor = this.assertPositiveFactor(dto.factor);
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const existing = await this.prisma.uomStandardConversion.findFirst({
+      where: { id, organizationId: actor.organizationId },
+    });
+    if (!existing) throw new NotFoundException('Konversi standar tidak ditemukan.');
+
+    const updated = await this.prisma.uomStandardConversion.update({
+      where: { id },
+      data: { factor },
+      include: { fromUom: true, toUom: true },
+    });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'catalog.uom_standard_conversion.update',
+      entityType: 'UomStandardConversion',
+      entityId: id,
+      metadata: { from: updated.fromUom.code, to: updated.toUom.code, oldFactor: existing.factor, newFactor: factor },
+    });
+    return updated;
+  }
+
+  async deleteUomStandardConversion(actorUserId: string, id: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const existing = await this.prisma.uomStandardConversion.findFirst({
+      where: { id, organizationId: actor.organizationId },
+      include: { fromUom: true, toUom: true },
+    });
+    if (!existing) throw new NotFoundException('Konversi standar tidak ditemukan.');
+
+    await this.prisma.uomStandardConversion.delete({ where: { id } });
+
+    await this.auditService.record({
+      organizationId: actor.organizationId,
+      actorUserId,
+      action: 'catalog.uom_standard_conversion.delete',
+      entityType: 'UomStandardConversion',
+      entityId: id,
+      metadata: { from: existing.fromUom.code, to: existing.toUom.code, factor: existing.factor },
+    });
+    return { message: 'Konversi standar dihapus.' };
+  }
+
+  /**
+   * Menambahkan faktor standar umum untuk satuan yang sudah ada di organisasi
+   * (dicocokkan lewat kode satuan). Pasangan yang sudah terdaftar (arah mana pun) dilewati.
+   */
+  async seedDefaultUomStandardConversions(actorUserId: string) {
+    const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    const organizationId = actor.organizationId;
+
+    const DEFAULTS: Array<{ from: string[]; to: string[]; factor: number }> = [
+      { from: ['KG', 'KILOGRAM'], to: ['GRAM', 'GR', 'G'], factor: 1000 },
+      { from: ['GRAM', 'GR', 'G'], to: ['MG', 'MILIGRAM'], factor: 1000 },
+      { from: ['ONS'], to: ['GRAM', 'GR', 'G'], factor: 100 },
+      { from: ['TON'], to: ['KG', 'KILOGRAM'], factor: 1000 },
+      { from: ['LITER', 'LTR', 'L'], to: ['ML', 'MILILITER'], factor: 1000 },
+      { from: ['M', 'METER', 'MTR'], to: ['CM', 'SENTIMETER'], factor: 100 },
+      { from: ['CM', 'SENTIMETER'], to: ['MM', 'MILIMETER'], factor: 10 },
+      { from: ['LUSIN', 'DOZEN', 'DZ'], to: ['PCS', 'PC', 'BUAH'], factor: 12 },
+      { from: ['KODI'], to: ['PCS', 'PC', 'BUAH'], factor: 20 },
+      { from: ['GROSS', 'GROS'], to: ['PCS', 'PC', 'BUAH'], factor: 144 },
+    ];
+
+    const uoms = await this.prisma.uom.findMany({ where: { organizationId } });
+    const byCode = new Map(uoms.map((u) => [u.code.toUpperCase(), u]));
+    const existing = await this.prisma.uomStandardConversion.findMany({ where: { organizationId } });
+    const pairKey = (a: string, b: string) => [a, b].sort().join('|');
+    const taken = new Set(existing.map((c) => pairKey(c.fromUomId, c.toUomId)));
+
+    const created: string[] = [];
+    for (const d of DEFAULTS) {
+      const from = d.from.map((c) => byCode.get(c)).find(Boolean);
+      const to = d.to.map((c) => byCode.get(c)).find(Boolean);
+      if (!from || !to || from.id === to.id) continue;
+      const key = pairKey(from.id, to.id);
+      if (taken.has(key)) continue;
+      await this.prisma.uomStandardConversion.create({
+        data: { organizationId, fromUomId: from.id, toUomId: to.id, factor: d.factor },
+      });
+      taken.add(key);
+      created.push(`1 ${from.code} = ${d.factor} ${to.code}`);
+    }
+
+    if (created.length > 0) {
+      await this.auditService.record({
+        organizationId,
+        actorUserId,
+        action: 'catalog.uom_standard_conversion.seed_defaults',
+        entityType: 'UomStandardConversion',
+        entityId: organizationId,
+        metadata: { created },
+      });
+    }
+    return { createdCount: created.length, created };
   }
 
   // ----------------------------------------------------
@@ -920,8 +1095,18 @@ export class CatalogService {
     };
   }
 
+  /** ANM-22: produk wajib expiry harus punya umur simpan (shelfLifeDays > 0) agar lot otomatis (GRN/MO/opname) selalu ber-expiry. */
+  private assertShelfLifeForExpiry(isExpiryTracked: boolean | null | undefined, shelfLifeDays: number | null | undefined) {
+    if (isExpiryTracked && !(Number(shelfLifeDays) > 0)) {
+      throw new BadRequestException(
+        "Produk yang wajib dilacak tanggal kedaluwarsa harus memiliki Umur Simpan (shelfLifeDays) lebih dari 0 hari.",
+      );
+    }
+  }
+
   async createProduct(actorUserId: string, dto: CreateProductDto) {
     const actor = await this.prisma.user.findUniqueOrThrow({ where: { id: actorUserId } });
+    this.assertShelfLifeForExpiry(dto.isExpiryTracked, dto.shelfLifeDays);
 
     // Validate SKU uniqueness
     const existingSku = await this.prisma.product.findUnique({
@@ -1190,6 +1375,10 @@ export class CatalogService {
       where: { id: productId, organizationId: actor.organizationId },
     });
     if (!existing) throw new NotFoundException(`Product with ID ${productId} not found`);
+    this.assertShelfLifeForExpiry(
+      dto.isExpiryTracked !== undefined ? dto.isExpiryTracked : existing.isExpiryTracked,
+      dto.shelfLifeDays !== undefined ? dto.shelfLifeDays : existing.shelfLifeDays,
+    );
 
     if (dto.sku && dto.sku !== existing.sku) {
       const skuTaken = await this.prisma.product.findUnique({

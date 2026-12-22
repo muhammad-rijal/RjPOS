@@ -177,8 +177,8 @@ export default function ProfilePage() {
     <div className="container" style={{ paddingBottom: '50px' }}>
       {/* Page Header */}
       <div className="page-header" style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span>👤</span> {locale === 'id' ? 'Profil Pengguna & Keamanan' : 'User Profile & Security'}
+        <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {locale === 'id' ? 'Profil Pengguna & Keamanan' : 'User Profile & Security'}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
           {locale === 'id' ? 'Kelola data akun, kata sandi, preferensi bahasa, dan PIN otorisasi supervisor/kasir' : 'Manage your account details, password, language preferences, and supervisor PIN'}
@@ -197,7 +197,7 @@ export default function ProfilePage() {
                 background: 'linear-gradient(135deg, var(--brand-ocean), var(--brand-sky))',
                 color: '#fff',
                 fontSize: '28px',
-                fontWeight: 800,
+                fontWeight: 700,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -207,7 +207,7 @@ export default function ProfilePage() {
             >
               {profile?.displayName ? profile.displayName.charAt(0).toUpperCase() : 'U'}
             </div>
-            <h3 style={{ fontSize: '18px', fontWeight: 800, margin: '0 0 4px 0', color: 'var(--text-main)' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 4px 0', color: 'var(--text-main)' }}>
               {profile?.displayName || (locale === 'id' ? 'Pengguna' : 'User')}
             </h3>
             <span style={{ fontSize: '12px', color: 'var(--text-muted)', wordBreak: 'break-all' }}>
@@ -219,7 +219,7 @@ export default function ProfilePage() {
               </span>
               {profile?.hasPin && (
                 <span className="badge badge-primary" title={locale === 'id' ? 'PIN supervisor aktif' : 'Supervisor PIN active'}>
-                  🔑 {locale === 'id' ? 'PIN Aktif' : 'PIN Active'}
+                  {locale === 'id' ? 'PIN Aktif' : 'PIN Active'}
                 </span>
               )}
             </div>
@@ -252,7 +252,7 @@ export default function ProfilePage() {
                 {profile?.outlets && profile.outlets.length > 0 ? (
                   profile.outlets.map((o) => (
                     <span key={o.id} className="badge badge-secondary" style={{ fontSize: '10px' }}>
-                      🏪 {o.name}
+                      {o.name}
                     </span>
                   ))
                 ) : (
@@ -277,21 +277,21 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('info')}
               className={`btn btn-sm ${activeTab === 'info' ? 'btn-primary' : 'btn-secondary'}`}
             >
-              📝 {locale === 'id' ? 'Informasi Pribadi' : 'Personal Info'}
+              {locale === 'id' ? 'Informasi Pribadi' : 'Personal Info'}
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('password')}
               className={`btn btn-sm ${activeTab === 'password' ? 'btn-primary' : 'btn-secondary'}`}
             >
-              🔒 {locale === 'id' ? 'Ubah Kata Sandi' : 'Change Password'}
+              {locale === 'id' ? 'Ubah Kata Sandi' : 'Change Password'}
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('pin')}
               className={`btn btn-sm ${activeTab === 'pin' ? 'btn-primary' : 'btn-secondary'}`}
             >
-              🔑 {locale === 'id' ? 'PIN Supervisor / Kasir' : 'Supervisor PIN'}
+              {locale === 'id' ? 'PIN Supervisor / Kasir' : 'Supervisor PIN'}
             </button>
           </div>
 
@@ -349,8 +349,8 @@ export default function ProfilePage() {
                   className="btn btn-primary"
                 >
                   {savingProfile
-                    ? (locale === 'id' ? '💾 Menyimpan...' : '💾 Saving...')
-                    : (locale === 'id' ? '💾 Simpan Perubahan Profil' : '💾 Save Profile Changes')}
+                    ? (locale === 'id' ? 'Menyimpan...' : 'Saving...')
+                    : (locale === 'id' ? 'Simpan Perubahan Profil' : 'Save Profile Changes')}
                 </button>
               </div>
             </form>
@@ -419,8 +419,8 @@ export default function ProfilePage() {
                   className="btn btn-primary"
                 >
                   {savingPassword
-                    ? (locale === 'id' ? '🔒 Memperbarui...' : '🔒 Updating...')
-                    : (locale === 'id' ? '🔒 Perbarui Kata Sandi' : '🔒 Update Password')}
+                    ? (locale === 'id' ? 'Memperbarui...' : 'Updating...')
+                    : (locale === 'id' ? 'Perbarui Kata Sandi' : 'Update Password')}
                 </button>
               </div>
             </form>
@@ -429,8 +429,8 @@ export default function ProfilePage() {
           {/* TAB 3: Change PIN */}
           {activeTab === 'pin' && (
             <form onSubmit={handleChangePin} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ background: 'rgba(59, 130, 246, 0.08)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '14px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                ℹ️ <strong>{locale === 'id' ? 'PIN Supervisor / Kasir' : 'Supervisor / Cashier PIN'}</strong> {locale === 'id' ? 'digunakan untuk otorisasi cepat saat transaksi di layar POS (seperti pembatalan pesanan, diskon manual, void item, atau buka laci kas).' : 'is used for quick authorization during POS operations (such as voiding orders, manual discounts, item voids, or opening the cash drawer).'}
+              <div style={{ background: 'var(--color-info-bg)', border: '1px solid var(--border-subtle)', borderRadius: '8px', padding: '14px', fontSize: '12px', color: 'var(--text-muted)' }}>
+                <strong>{locale === 'id' ? 'PIN Supervisor / Kasir' : 'Supervisor / Cashier PIN'}</strong> {locale === 'id' ? 'digunakan untuk otorisasi cepat saat transaksi di layar POS (seperti pembatalan pesanan, diskon manual, void item, atau buka laci kas).' : 'is used for quick authorization during POS operations (such as voiding orders, manual discounts, item voids, or opening the cash drawer).'}
               </div>
 
               {profile?.hasPin && (
@@ -485,8 +485,8 @@ export default function ProfilePage() {
                   className="btn btn-primary"
                 >
                   {savingPin
-                    ? (locale === 'id' ? '🔑 Menyimpan PIN...' : '🔑 Saving PIN...')
-                    : (locale === 'id' ? '🔑 Simpan PIN Otorisasi' : '🔑 Save Authorization PIN')}
+                    ? (locale === 'id' ? 'Menyimpan PIN...' : 'Saving PIN...')
+                    : (locale === 'id' ? 'Simpan PIN Otorisasi' : 'Save Authorization PIN')}
                 </button>
               </div>
             </form>

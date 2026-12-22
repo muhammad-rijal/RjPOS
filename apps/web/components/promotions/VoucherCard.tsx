@@ -25,7 +25,7 @@ export const VOUCHER_CARD_SIZES: Record<
     id: 'STANDARD',
     nameId: 'Standar Kartu (CR80)',
     nameEn: 'Standard Card (CR80)',
-    badge: '💳 85.6 × 54 mm',
+    badge: '85.6 × 54 mm',
     aspectRatio: '1.586 / 1',
     previewWidth: 508,
     previewHeight: 320,
@@ -39,7 +39,7 @@ export const VOUCHER_CARD_SIZES: Record<
     id: 'TICKET',
     nameId: 'Voucher Tiket / Kupon Kasir (Panjang)',
     nameEn: 'Ticket Voucher / Coupon (Long)',
-    badge: '🎫 150 × 65 mm',
+    badge: '150 × 65 mm',
     aspectRatio: '2.308 / 1',
     previewWidth: 580,
     previewHeight: 250,
@@ -53,7 +53,7 @@ export const VOUCHER_CARD_SIZES: Record<
     id: 'WIDESCREEN',
     nameId: 'Modern Widescreen (16:9)',
     nameEn: 'Modern Widescreen (16:9)',
-    badge: '📺 142 × 80 mm',
+    badge: '142 × 80 mm',
     aspectRatio: '16 / 9',
     previewWidth: 533,
     previewHeight: 300,
@@ -67,7 +67,7 @@ export const VOUCHER_CARD_SIZES: Record<
     id: 'COMPACT',
     nameId: 'Mini Pocket Card',
     nameEn: 'Mini Pocket Card',
-    badge: '🏷️ 70 × 42 mm',
+    badge: '70 × 42 mm',
     aspectRatio: '1.667 / 1',
     previewWidth: 420,
     previewHeight: 250,
@@ -301,7 +301,7 @@ export function VoucherCard({
               style={{
                 fontFamily: "'Courier New', Courier, monospace",
                 fontSize: compact ? '12px' : '15px',
-                fontWeight: 800,
+                fontWeight: 700,
                 color: '#0f172a',
                 letterSpacing: '1px',
               }}
@@ -338,12 +338,12 @@ export function VoucherCard({
                   gap: '6px',
                 }}
               >
-                <span>✦</span> GIFT VOUCHER <span>✦</span>
+                GIFT VOUCHER <span>✦</span>
               </div>
               <div
                 style={{
                   fontSize: compact ? '13px' : '16px',
-                  fontWeight: 800,
+                  fontWeight: 700,
                   marginTop: '4px',
                   color: '#0f172a',
                   lineHeight: 1.25,
@@ -363,7 +363,7 @@ export function VoucherCard({
               <div
                 style={{
                   fontSize: compact ? '19px' : '26px',
-                  fontWeight: 900,
+                  fontWeight: 700,
                   color: '#0284c7',
                   letterSpacing: '-0.5px',
                   lineHeight: 1,
@@ -459,7 +459,7 @@ export function VoucherCard({
                   style={{
                     fontFamily: "'Courier New', Courier, monospace",
                     fontSize: compact ? '12px' : '15px',
-                    fontWeight: 800,
+                    fontWeight: 700,
                     color: '#0f172a',
                     letterSpacing: '1px',
                   }}
@@ -538,7 +538,7 @@ export function VoucherCard({
               border: '3px solid rgba(239, 68, 68, 0.7)',
               color: 'rgba(239, 68, 68, 0.85)',
               fontSize: compact ? '22px' : '32px',
-              fontWeight: 900,
+              fontWeight: 700,
               padding: '6px 24px',
               borderRadius: '8px',
               letterSpacing: '3px',

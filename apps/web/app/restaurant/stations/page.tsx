@@ -112,24 +112,24 @@ function getStationTypeMeta(type: KitchenStationType, locale: string) {
   switch (type) {
     case 'PRINT':
       return {
-        label: isEn ? '🖨️ PRINT (Kitchen Thermal Printer)' : '🖨️ PRINT (Thermal Printer Dapur)',
-        badgeBg: 'rgba(59, 130, 246, 0.14)',
-        badgeText: '#2563eb',
-        desc: isEn ? 'Only prints order slips to physical printer. Stock deducted upon order sent or payment.' : 'Hanya mencetak slip order ke printer fisik. Pemotongan stok saat kirim order atau saat bayar.',
+        label: isEn ? 'PRINT (Kitchen Thermal Printer)' : (locale === 'id' ? 'PRINT (Thermal Printer Dapur)' : 'PRINT (Kitchen Thermal Printer)'),
+        badgeBg: 'var(--color-info-bg)',
+        badgeText: 'var(--brand-ocean)',
+        desc: isEn ? 'Only prints order slips to physical printer. Stock deducted upon order sent or payment.' : (locale === 'id' ? 'Hanya mencetak slip order ke printer fisik. Pemotongan stok saat kirim order atau saat bayar.' : 'Only prints order slips to the physical printer. Stock is deducted when the order is sent or paid.'),
       };
     case 'KITCHEN_PRINT':
       return {
-        label: isEn ? '🖥️🖨️ KITCHEN + PRINT (KDS + Auto Print)' : '🖥️🖨️ KITCHEN + PRINT (Layar KDS + Auto Print)',
+        label: isEn ? 'KITCHEN + PRINT (KDS + Auto Print)' : 'KITCHEN + PRINT (Layar KDS + Auto Print)',
         badgeBg: 'rgba(139, 92, 246, 0.14)',
         badgeText: '#7c3aed',
-        desc: isEn ? 'Cook KDS display + auto print slip. Items immediately marked DONE for expeditors.' : 'Layar KDS + print slip. Item langsung berstatus DONE (Siap Saji) untuk dicek dan diverifikasi oleh checker.',
+        desc: isEn ? 'Cook KDS display + auto print slip. Items immediately marked DONE for expeditors.' : (locale === 'id' ? 'Layar KDS + print slip. Item langsung berstatus DONE (Siap Saji) untuk dicek dan diverifikasi oleh checker.' : 'KDS screen + print slip. Items go straight to DONE (Ready to Serve) for the checker to verify.'),
       };
     case 'KITCHEN':
     default:
       return {
-        label: isEn ? '🖥️ KITCHEN (Kitchen KDS Display)' : '🖥️ KITCHEN (Layar KDS Dapur)',
-        badgeBg: 'rgba(16, 185, 129, 0.14)',
-        badgeText: '#059669',
+        label: isEn ? 'KITCHEN (Kitchen KDS Display)' : (locale === 'id' ? 'KITCHEN (Layar KDS Dapur)' : 'KITCHEN (Kitchen KDS Screen)'),
+        badgeBg: 'var(--color-success-bg)',
+        badgeText: 'var(--color-success-text)',
         desc: isEn ? 'Cook KDS screen. Raw ingredient deduction locked to Cook start.' : 'Layar KDS koki memasak. Waktu potong stok bahan baku (BoM) terkunci saat koki menekan "Mulai Masak".',
       };
   }
@@ -140,22 +140,22 @@ function getDeductTriggerMeta(trigger: StockDeductTrigger, locale: string) {
   switch (trigger) {
     case 'ON_SEND_ORDER':
       return {
-        label: isEn ? '📤 On Order Sent to Kitchen' : '📤 Saat Pesanan Dikirim ke Dapur (Send Order)',
-        shortLabel: isEn ? '📤 On Order Sent' : '📤 Saat Kirim Order',
-        color: '#2563eb',
+        label: isEn ? 'On Order Sent to Kitchen' : (locale === 'id' ? 'Saat Pesanan Dikirim ke Dapur (Send Order)' : 'When Order Is Sent to Kitchen (Send Order)'),
+        shortLabel: isEn ? 'On Order Sent' : (locale === 'id' ? 'Saat Kirim Order' : 'On Send Order'),
+        color: 'var(--brand-ocean)',
       };
     case 'ON_PAYMENT':
       return {
-        label: isEn ? '💳 On Full Payment at Cashier' : '💳 Saat Pembayaran Lunas di Kasir',
-        shortLabel: isEn ? '💳 On Payment' : '💳 Saat Bayar Lunas',
-        color: '#059669',
+        label: isEn ? 'On Full Payment at Cashier' : (locale === 'id' ? 'Saat Pembayaran Lunas di Kasir' : 'When Payment Is Settled at Cashier'),
+        shortLabel: isEn ? 'On Payment' : (locale === 'id' ? 'Saat Bayar Lunas' : 'On Payment'),
+        color: 'var(--color-success-text)',
       };
     case 'ON_START_COOKING':
     default:
       return {
-        label: isEn ? '🔥 When Cook Starts Cooking on KDS' : '🔥 Saat Koki Klik "Mulai Masak" di KDS',
-        shortLabel: isEn ? '🔥 On Start Cooking' : '🔥 Saat Mulai Masak',
-        color: '#ea580c',
+        label: isEn ? 'When Cook Starts Cooking on KDS' : (locale === 'id' ? 'Saat Koki Klik "Mulai Masak" di KDS' : 'When Cook Clicks "Start Cooking" in KDS'),
+        shortLabel: isEn ? 'On Start Cooking' : 'Saat Mulai Masak',
+        color: 'var(--color-warning-text)',
       };
   }
 }
@@ -302,7 +302,7 @@ export default function KitchenStationsPage() {
           if (restOutlet) setSelectedOutletId(restOutlet.id);
         }
       } catch (err: any) {
-        showToast(err?.message || 'Gagal memuat data master', 'error');
+        showToast(err?.message || (locale === 'id' ? 'Gagal memuat data master' : 'Failed to load master data'), 'error');
       }
     }
     loadMasters();
@@ -317,7 +317,7 @@ export default function KitchenStationsPage() {
       );
       setStations(Array.isArray(res) ? res : []);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal memuat daftar stasiun dapur', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal memuat daftar stasiun dapur' : 'Failed to load kitchen stations'), 'error');
     } finally {
       setLoading(false);
     }
@@ -332,7 +332,7 @@ export default function KitchenStationsPage() {
       );
       setPreviewItems(Array.isArray(res?.products) ? res.products : []);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal memuat simulasi routing menu', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal memuat simulasi routing menu' : 'Failed to load menu routing simulation'), 'error');
     } finally {
       setLoadingPreview(false);
     }
@@ -427,7 +427,7 @@ export default function KitchenStationsPage() {
       );
       await fetchStations(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal membuat stasiun standar', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal membuat stasiun standar' : 'Failed to create standard stations'), 'error');
     }
   };
 
@@ -448,7 +448,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan USB printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan USB printer' : 'Failed to connect USB printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi USB', 'error');
@@ -474,7 +474,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan Bluetooth printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan Bluetooth printer' : 'Failed to connect Bluetooth printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi Bluetooth', 'error');
@@ -500,7 +500,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan Serial COM printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan Serial COM printer' : 'Failed to connect Serial COM printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi Serial COM', 'error');
@@ -604,7 +604,7 @@ export default function KitchenStationsPage() {
           showToast(res.message || 'Uji cetak WiFi berhasil dikirim!', 'success');
         }
       } catch (err: any) {
-        showToast(err?.message || 'Gagal mengirim uji cetak ke IP printer', 'error');
+        showToast(err?.message || (locale === 'id' ? 'Gagal mengirim uji cetak ke IP printer' : 'Failed to send test print to IP printer'), 'error');
       } finally {
         setTestingPrintStationId(null);
       }
@@ -645,7 +645,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan USB printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan USB printer' : 'Failed to connect USB printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi USB', 'error');
@@ -668,7 +668,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan Bluetooth printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan Bluetooth printer' : 'Failed to connect Bluetooth printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi Bluetooth', 'error');
@@ -691,7 +691,7 @@ export default function KitchenStationsPage() {
           'success',
         );
       } else if (!res.cancelled) {
-        showToast(res.error || 'Gagal menghubungkan Serial COM printer', 'error');
+        showToast(res.error || (locale === 'id' ? 'Gagal menghubungkan Serial COM printer' : 'Failed to connect Serial COM printer'), 'error');
       }
     } catch (e: any) {
       showToast(e.message || 'Error koneksi Serial COM', 'error');
@@ -867,7 +867,7 @@ export default function KitchenStationsPage() {
         ),
       );
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menyimpan pengaturan cabang', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menyimpan pengaturan cabang' : 'Failed to save branch settings'), 'error');
     } finally {
       setSavingOutletSettings(false);
     }
@@ -937,7 +937,7 @@ export default function KitchenStationsPage() {
   const handleSaveStation = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.code.trim() || !form.name.trim()) {
-      showToast('Kode dan Nama Stasiun wajib diisi', 'error');
+      showToast((locale === 'id' ? 'Kode dan Nama Stasiun wajib diisi' : 'Station code and name are required'), 'error');
       return;
     }
 
@@ -952,13 +952,13 @@ export default function KitchenStationsPage() {
 
       if (editingStation) {
         await api.put(`/restaurant/stations/${editingStation.id}`, payload);
-        showToast(`Stasiun "${form.name}" berhasil diperbarui`, 'success');
+        showToast((locale === 'id' ? `Stasiun "${form.name}" berhasil diperbarui` : `Station "${form.name}" updated successfully`), 'success');
       } else {
         await api.post('/restaurant/stations', {
           outletId: selectedOutletId,
           ...payload,
         });
-        showToast(`Stasiun "${form.name}" berhasil ditambahkan`, 'success');
+        showToast((locale === 'id' ? `Stasiun "${form.name}" berhasil ditambahkan` : `Station "${form.name}" added successfully`), 'success');
       }
       setModalOpen(false);
       await fetchStations(selectedOutletId);
@@ -966,7 +966,7 @@ export default function KitchenStationsPage() {
         await fetchRoutingPreview(selectedOutletId);
       }
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menyimpan stasiun dapur', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menyimpan stasiun dapur' : 'Failed to save kitchen station'), 'error');
     } finally {
       setSaving(false);
     }
@@ -978,11 +978,11 @@ export default function KitchenStationsPage() {
       const res = await api.delete<{ deleted: boolean; message?: string }>(
         `/restaurant/stations/${deleteTarget.id}`,
       );
-      showToast(res.message || `Stasiun "${deleteTarget.name}" berhasil dihapus`, 'success');
+      showToast(res.message || (locale === 'id' ? `Stasiun "${deleteTarget.name}" berhasil dihapus` : `Station "${deleteTarget.name}" deleted successfully`), 'success');
       setDeleteTarget(null);
       await fetchStations(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menghapus stasiun dapur', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menghapus stasiun dapur' : 'Failed to delete kitchen station'), 'error');
     }
   };
 
@@ -999,8 +999,8 @@ export default function KitchenStationsPage() {
         }}
       >
         <div>
-          <h1 style={{ fontSize: '22px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-            🍳 {locale === 'id' ? 'Master Stasiun Dapur, Gudang Potong & Routing Menu' : 'Kitchen Stations, Deduction Warehouses & Menu Routing'}
+          <h1 style={{ fontSize: '22px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+            {locale === 'id' ? 'Master Stasiun Dapur, Gudang Potong & Routing Menu' : 'Kitchen Stations, Deduction Warehouses & Menu Routing'}
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
             {locale === 'id'
@@ -1010,19 +1010,6 @@ export default function KitchenStationsPage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          <select
-            className="form-input"
-            style={{ minWidth: '210px', fontWeight: 600 }}
-            value={selectedOutletId}
-            onChange={(e) => setSelectedOutletId(e.target.value)}
-          >
-            {outlets.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.outletType === 'RESTAURANT' ? '🍽️ ' : '🏪 '}
-                {o.code} - {o.name}
-              </option>
-            ))}
-          </select>
 
           {canManage && stations.length === 0 && !loading && (
             <button
@@ -1031,7 +1018,7 @@ export default function KitchenStationsPage() {
               onClick={handleSeedStarterStations}
               style={{ fontWeight: 700 }}
             >
-              ⚡ {locale === 'id' ? 'Buat 3 Stasiun Standar' : 'Create 3 Starter Stations'}
+              {locale === 'id' ? 'Buat 3 Stasiun Standar' : 'Create 3 Starter Stations'}
             </button>
           )}
 
@@ -1059,7 +1046,6 @@ export default function KitchenStationsPage() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={{ fontSize: '24px' }}>⚙️</span>
           <div>
             <strong style={{ fontSize: '13.5px', color: 'var(--text-main)' }}>
               {locale === 'id'
@@ -1085,8 +1071,8 @@ export default function KitchenStationsPage() {
               value={outletUnroutedTrigger}
               onChange={(e) => setOutletUnroutedTrigger(e.target.value as StockDeductTrigger)}
             >
-              <option value="ON_SEND_ORDER">{locale === 'id' ? '📤 Saat Kirim Order (ON_SEND_ORDER)' : '📤 On Order Sent (ON_SEND_ORDER)'}</option>
-              <option value="ON_PAYMENT">{locale === 'id' ? '💳 Saat Bayar Lunas di Kasir (ON_PAYMENT)' : '💳 On Cashier Payment (ON_PAYMENT)'}</option>
+              <option value="ON_SEND_ORDER">{locale === 'id' ? 'Saat Kirim Order (ON_SEND_ORDER)' : 'On Order Sent (ON_SEND_ORDER)'}</option>
+              <option value="ON_PAYMENT">{locale === 'id' ? 'Saat Bayar Lunas di Kasir (ON_PAYMENT)' : 'On Cashier Payment (ON_PAYMENT)'}</option>
             </select>
           </div>
 
@@ -1100,10 +1086,10 @@ export default function KitchenStationsPage() {
               value={outletUnroutedWhId}
               onChange={(e) => setOutletUnroutedWhId(e.target.value)}
             >
-              <option value="">{locale === 'id' ? '🔄 Gudang Utama Outlet (Default)' : '🔄 Main Outlet Warehouse (Default)'}</option>
+              <option value="">{locale === 'id' ? 'Gudang Utama Outlet (Default)' : 'Main Outlet Warehouse (Default)'}</option>
               {outletWarehouses.map((w) => (
                 <option key={w.id} value={w.id}>
-                  📦 {w.code} - {w.name}
+                  {w.code} - {w.name}
                 </option>
               ))}
             </select>
@@ -1119,7 +1105,7 @@ export default function KitchenStationsPage() {
             >
               {savingOutletSettings
                 ? (locale === 'id' ? 'Menyimpan...' : 'Saving...')
-                : (locale === 'id' ? '💾 Simpan Setting Outlet' : '💾 Save Outlet Settings')}
+                : (locale === 'id' ? 'Simpan Setting Outlet' : 'Save Outlet Settings')}
             </button>
           )}
         </div>
@@ -1140,7 +1126,6 @@ export default function KitchenStationsPage() {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <span style={{ fontSize: '26px' }}>📋</span>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                 <strong style={{ fontSize: '14px', color: 'var(--text-main)' }}>
@@ -1152,8 +1137,8 @@ export default function KitchenStationsPage() {
                     fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: '6px',
-                    background: printTableRunnerSlip ? 'rgba(16, 185, 129, 0.12)' : 'rgba(100, 116, 139, 0.12)',
-                    color: printTableRunnerSlip ? '#059669' : 'var(--text-muted)',
+                    background: printTableRunnerSlip ? 'var(--color-success-bg)' : 'rgba(100, 116, 139, 0.12)',
+                    color: printTableRunnerSlip ? 'var(--color-success-text)' : 'var(--text-muted)',
                   }}
                 >
                   {printTableRunnerSlip
@@ -1207,7 +1192,7 @@ export default function KitchenStationsPage() {
               >
                 {savingOutletSettings
                   ? (locale === 'id' ? 'Menyimpan...' : 'Saving...')
-                  : (locale === 'id' ? '💾 Simpan Setting Outlet' : '💾 Save Outlet Settings')}
+                  : (locale === 'id' ? 'Simpan Setting Outlet' : 'Save Outlet Settings')}
               </button>
             )}
           </div>
@@ -1227,17 +1212,17 @@ export default function KitchenStationsPage() {
             }}
           >
             <div>
-              <span style={{ fontSize: '11px', fontWeight: 800, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+              <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                 {locale === 'id' ? 'Tipe Koneksi Printer Slip Meja' : 'Table Runner Printer Connection Interface'}
               </span>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
                 {[
-                  { id: 'CASHIER_ACTIVE', label: locale === 'id' ? '💻 Ikuti Printer Kasir Aktif' : '💻 Follow Active Cashier Printer', desc: locale === 'id' ? 'Gunakan printer receipt kasir yang sedang terhubung di POS (Paling Praktis)' : 'Use the active POS receipt printer (Recommended)' },
-                  { id: 'NETWORK_WIFI', label: locale === 'id' ? '🌐 WiFi / LAN ESC/POS' : '🌐 WiFi / LAN ESC/POS', desc: locale === 'id' ? 'Printer jaringan via alamat IP' : 'Network printer via IP address' },
-                  { id: 'WEB_BLUETOOTH', label: locale === 'id' ? '📶 Bluetooth Thermal' : '📶 Bluetooth Thermal', desc: locale === 'id' ? 'Direct Bluetooth SPP/LE' : 'Direct Bluetooth SPP/LE' },
-                  { id: 'WEB_USB', label: locale === 'id' ? '⚡ WebUSB Thermal' : '⚡ WebUSB Thermal', desc: locale === 'id' ? 'Direct USB Thermal' : 'Direct USB Thermal' },
-                  { id: 'WEB_SERIAL', label: locale === 'id' ? '🔌 Serial COM Port' : '🔌 Serial COM Port', desc: locale === 'id' ? 'Virtual COM / RS232' : 'Virtual COM / RS232' },
-                  { id: 'SYSTEM_DIALOG', label: locale === 'id' ? '📄 Dialog Browser Standar' : '📄 Standard Browser Dialog', desc: locale === 'id' ? 'Dialog cetak bawaan browser' : 'Native browser print dialog' },
+                  { id: 'CASHIER_ACTIVE', label: locale === 'id' ? 'Ikuti Printer Kasir Aktif' : 'Follow Active Cashier Printer', desc: locale === 'id' ? 'Gunakan printer receipt kasir yang sedang terhubung di POS (Paling Praktis)' : 'Use the active POS receipt printer (Recommended)' },
+                  { id: 'NETWORK_WIFI', label: locale === 'id' ? 'WiFi / LAN ESC/POS' : 'WiFi / LAN ESC/POS', desc: locale === 'id' ? 'Printer jaringan via alamat IP' : 'Network printer via IP address' },
+                  { id: 'WEB_BLUETOOTH', label: locale === 'id' ? 'Bluetooth Thermal' : 'Bluetooth Thermal', desc: locale === 'id' ? 'Direct Bluetooth SPP/LE' : 'Direct Bluetooth SPP/LE' },
+                  { id: 'WEB_USB', label: locale === 'id' ? 'WebUSB Thermal' : 'WebUSB Thermal', desc: locale === 'id' ? 'Direct USB Thermal' : 'Direct USB Thermal' },
+                  { id: 'WEB_SERIAL', label: locale === 'id' ? 'Serial COM Port' : 'Serial COM Port', desc: locale === 'id' ? 'Virtual COM / RS232' : 'Virtual COM / RS232' },
+                  { id: 'SYSTEM_DIALOG', label: locale === 'id' ? 'Dialog Browser Standar' : 'Standard Browser Dialog', desc: locale === 'id' ? 'Dialog cetak bawaan browser' : 'Native browser print dialog' },
                 ].map((iface) => {
                   const isSelected = tableRunnerInterface === iface.id;
                   return (
@@ -1279,7 +1264,7 @@ export default function KitchenStationsPage() {
                       type="text"
                       className="form-input"
                       style={{ height: '34px', fontSize: '12.5px', fontFamily: 'monospace' }}
-                      placeholder="Contoh: 192.168.1.200"
+                      placeholder={locale === 'id' ? "Contoh: 192.168.1.200" : "Example: 192.168.1.200"}
                       value={tableRunnerIp}
                       onChange={(e) => setTableRunnerIp(e.target.value)}
                     />
@@ -1306,7 +1291,7 @@ export default function KitchenStationsPage() {
                     disabled={!isUsbSupported || connectingHardware === 'runner_usb'}
                     onClick={handleConnectRunnerUsb}
                   >
-                    ⚡ {connectingHardware === 'runner_usb'
+                    {connectingHardware === 'runner_usb'
                       ? (locale === 'id' ? 'Menghubungkan...' : 'Connecting...')
                       : (locale === 'id' ? 'Pilih Printer USB' : 'Select USB Printer')}
                   </button>
@@ -1327,7 +1312,7 @@ export default function KitchenStationsPage() {
                     disabled={!isBtSupported || connectingHardware === 'runner_bt'}
                     onClick={() => handleConnectRunnerBt(false)}
                   >
-                    📶 {connectingHardware === 'runner_bt'
+                    {connectingHardware === 'runner_bt'
                       ? (locale === 'id' ? 'Menghubungkan...' : 'Connecting...')
                       : (locale === 'id' ? 'Pasangkan Bluetooth' : 'Pair Bluetooth')}
                   </button>
@@ -1348,7 +1333,7 @@ export default function KitchenStationsPage() {
                     disabled={!isSerialSupported || connectingHardware === 'runner_serial'}
                     onClick={handleConnectRunnerSerial}
                   >
-                    🔌 {connectingHardware === 'runner_serial'
+                    {connectingHardware === 'runner_serial'
                       ? (locale === 'id' ? 'Menghubungkan...' : 'Connecting...')
                       : (locale === 'id' ? 'Pilih Port COM Serial' : 'Select Serial COM Port')}
                   </button>
@@ -1428,7 +1413,7 @@ export default function KitchenStationsPage() {
                     disabled={testingConnectionTableSlip}
                     onClick={handleTestConnectionTableRunnerSlip}
                   >
-                    🔌 {testingConnectionTableSlip
+                    {testingConnectionTableSlip
                       ? (locale === 'id' ? 'Menguji...' : 'Testing...')
                       : (locale === 'id' ? 'Uji Koneksi' : 'Test Connection')}
                   </button>
@@ -1439,7 +1424,7 @@ export default function KitchenStationsPage() {
                     disabled={testingTableSlip}
                     onClick={handleTestPrintTableRunnerSlip}
                   >
-                    ⚡ {testingTableSlip
+                    {testingTableSlip
                       ? (locale === 'id' ? 'Mencetak...' : 'Printing...')
                       : (locale === 'id' ? 'Uji Cetak' : 'Test Print')}
                   </button>
@@ -1459,14 +1444,14 @@ export default function KitchenStationsPage() {
             padding: '9px 16px',
             borderRadius: '8px',
             border: 'none',
-            fontWeight: 800,
+            fontWeight: 700,
             fontSize: '13px',
             cursor: 'pointer',
             background: activeTab === 'STATIONS' ? 'var(--brand-ocean)' : 'var(--bg-surface)',
             color: activeTab === 'STATIONS' ? '#fff' : 'var(--text-main)',
           }}
         >
-          🍳 {locale === 'id' ? `Daftar Stasiun Dapur (${stations.length})` : `Kitchen Stations (${stations.length})`}
+          {locale === 'id' ? `Daftar Stasiun Dapur (${stations.length})` : `Kitchen Stations (${stations.length})`}
         </button>
         <button
           type="button"
@@ -1475,14 +1460,14 @@ export default function KitchenStationsPage() {
             padding: '9px 16px',
             borderRadius: '8px',
             border: 'none',
-            fontWeight: 800,
+            fontWeight: 700,
             fontSize: '13px',
             cursor: 'pointer',
             background: activeTab === 'PREVIEW' ? 'var(--brand-ocean)' : 'var(--bg-surface)',
             color: activeTab === 'PREVIEW' ? '#fff' : 'var(--text-main)',
           }}
         >
-          🧭 {locale === 'id' ? 'Simulator & Preview Routing Menu' : 'Menu Routing Simulator & Preview'}
+          {locale === 'id' ? 'Simulator & Preview Routing Menu' : 'Menu Routing Simulator & Preview'}
         </button>
       </div>
 
@@ -1495,7 +1480,7 @@ export default function KitchenStationsPage() {
         ) : stations.length === 0 ? (
           <div className="card" style={{ padding: '48px 24px', textAlign: 'center' }}>
             <div style={{ fontSize: '42px', marginBottom: '12px' }}>👨‍🍳</div>
-            <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 800, color: 'var(--text-main)' }}>
+            <h3 style={{ margin: '0 0 8px', fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>
               {locale === 'id' ? 'Belum Ada Stasiun Dapur / Bar di Cabang Ini' : 'No Kitchen / Bar Stations in This Branch'}
             </h3>
             <p style={{ margin: '0 auto 20px', maxWidth: '540px', fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -1506,7 +1491,7 @@ export default function KitchenStationsPage() {
             {canManage && (
               <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn-primary" onClick={handleSeedStarterStations}>
-                  ⚡ {locale === 'id' ? 'Buat 3 Stasiun Standar (Hot Kitchen, Bar, Checker)' : 'Create 3 Starter Stations (Hot Kitchen, Bar, Checker)'}
+                  {locale === 'id' ? 'Buat 3 Stasiun Standar (Hot Kitchen, Bar, Checker)' : 'Create 3 Starter Stations (Hot Kitchen, Bar, Checker)'}
                 </button>
                 <button type="button" className="btn btn-secondary" onClick={openCreateModal}>
                   + {locale === 'id' ? 'Buat Stasiun Manual' : 'Create Station Manually'}
@@ -1546,7 +1531,7 @@ export default function KitchenStationsPage() {
                           <span
                             style={{
                               fontSize: '11px',
-                              fontWeight: 800,
+                              fontWeight: 700,
                               padding: '3px 8px',
                               borderRadius: '6px',
                               background: typeMeta.badgeBg,
@@ -1559,18 +1544,18 @@ export default function KitchenStationsPage() {
                             <span
                               style={{
                                 fontSize: '10.5px',
-                                fontWeight: 800,
+                                fontWeight: 700,
                                 padding: '3px 8px',
                                 borderRadius: '6px',
                                 background: 'rgba(139, 92, 246, 0.15)',
                                 color: '#7c3aed',
                               }}
                             >
-                              🔍 {st.includedCategoryIds?.length || st.includedProductIds?.length ? 'CHECKER (SELEKTIF)' : 'CHECKER (GLOBAL)'}
+                              {st.includedCategoryIds?.length || st.includedProductIds?.length ? 'CHECKER (SELEKTIF)' : 'CHECKER (GLOBAL)'}
                             </span>
                           )}
                         </div>
-                        <h3 style={{ margin: '8px 0 2px', fontSize: '17px', fontWeight: 800 }}>
+                        <h3 style={{ margin: '8px 0 2px', fontSize: '17px', fontWeight: 700 }}>
                           [{st.code}] {st.name}
                         </h3>
                       </div>
@@ -1578,14 +1563,14 @@ export default function KitchenStationsPage() {
                         <span
                           style={{
                             fontSize: '10px',
-                            fontWeight: 800,
+                            fontWeight: 700,
                             padding: '2px 8px',
                             borderRadius: '999px',
-                            background: 'rgba(239, 68, 68, 0.12)',
-                            color: '#dc2626',
+                            background: 'var(--color-danger-bg)',
+                            color: 'var(--color-danger-text)',
                           }}
                         >
-                          NONAKTIF
+                          {locale === 'id' ? "NONAKTIF" : "INACTIVE"}
                         </span>
                       )}
                     </div>
@@ -1604,7 +1589,7 @@ export default function KitchenStationsPage() {
                       }}
                     >
                       <div>
-                        📦 <strong>{locale === 'id' ? 'Gudang Potong Stok:' : 'Deduction Warehouse:'}</strong>{' '}
+                        <strong>{locale === 'id' ? 'Gudang Potong Stok:' : 'Deduction Warehouse:'}</strong>{' '}
                         {st.effectiveWarehouse ? (
                           <span>
                             {st.effectiveWarehouse.code} - {st.effectiveWarehouse.name}{' '}
@@ -1619,32 +1604,32 @@ export default function KitchenStationsPage() {
                         )}
                       </div>
                       <div>
-                        ⏱️ <strong>{locale === 'id' ? 'Waktu Potong Bahan:' : 'Deduction Timing:'}</strong>{' '}
+                        <strong>{locale === 'id' ? 'Waktu Potong Bahan:' : 'Deduction Timing:'}</strong>{' '}
                         <span style={{ fontWeight: 700, color: triggerMeta.color }}>
                           {triggerMeta.shortLabel}
                         </span>
                       </div>
                       <div>
-                        🖨️ <strong>{locale === 'id' ? 'Koneksi Printer:' : 'Printer Connection:'}</strong>{' '}
+                        <strong>{locale === 'id' ? 'Koneksi Printer:' : 'Printer Connection:'}</strong>{' '}
                         {st.printerInterface === 'WEB_USB' ? (
-                          <span style={{ fontWeight: 600, color: '#2563eb' }}>
-                            ⚡ WebUSB: {st.printerDeviceName || 'USB Thermal'}
+                          <span style={{ fontWeight: 600, color: 'var(--brand-ocean)' }}>
+                            WebUSB: {st.printerDeviceName || 'USB Thermal'}
                           </span>
                         ) : st.printerInterface === 'WEB_BLUETOOTH' ? (
                           <span style={{ fontWeight: 600, color: '#7c3aed' }}>
-                            📶 Bluetooth: {st.printerDeviceName || 'Bluetooth Thermal'}
+                            Bluetooth: {st.printerDeviceName || 'Bluetooth Thermal'}
                           </span>
                         ) : st.printerInterface === 'WEB_SERIAL' ? (
                           <span style={{ fontWeight: 600, color: '#0d9488' }}>
-                            🔌 Serial COM: {st.printerDeviceName || 'COM Port'}
+                            Serial COM: {st.printerDeviceName || 'COM Port'}
                           </span>
                         ) : st.printerInterface === 'SYSTEM_DIALOG' ? (
                           <span style={{ color: 'var(--text-muted)' }}>
-                            {locale === 'id' ? '📄 Dialog Cetak Browser Standar' : '📄 Native Browser Print Dialog'}
+                            {locale === 'id' ? 'Dialog Cetak Browser Standar' : 'Native Browser Print Dialog'}
                           </span>
                         ) : st.printerIp ? (
                           <span>
-                            🌐 <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{st.printerIp}:{st.printerPort || 9100}</span>{' '}
+                            <span style={{ fontFamily: 'monospace', fontWeight: 600 }}>{st.printerIp}:{st.printerPort || 9100}</span>{' '}
                             <span style={{ color: 'var(--text-muted)', fontSize: '11px' }}>
                               ({st.printerPaperWidth || 80}mm{st.printerAutoCut !== false ? ', AutoCut' : ''})
                             </span>
@@ -1673,13 +1658,13 @@ export default function KitchenStationsPage() {
                           style={{
                             padding: '8px 10px',
                             borderRadius: '8px',
-                            background: 'rgba(16, 185, 129, 0.1)',
-                            color: '#059669',
+                            background: 'var(--color-success-bg)',
+                            color: 'var(--color-success-text)',
                             fontSize: '12px',
                             fontWeight: 700,
                           }}
                         >
-                          {locale === 'id' ? '🌐 Semua Kategori & Menu Masuk ke Stasiun Ini (Catch-All)' : '🌐 All Categories & Menu Items Routed to This Station (Catch-All)'}
+                          {locale === 'id' ? 'Semua Kategori & Menu Masuk ke Stasiun Ini (Catch-All)' : 'All Categories & Menu Items Routed to This Station (Catch-All)'}
                           {st.excludedCategoryIds.length > 0 || st.excludedProductIds.length > 0
                             ? (locale === 'id'
                               ? ` — kecuali ${st.excludedCategoryIds.length} kategori & ${st.excludedProductIds.length} produk dikecualikan`
@@ -1690,7 +1675,7 @@ export default function KitchenStationsPage() {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
                           {st.includedCategoryIds.length > 0 && (
                             <div>
-                              <span style={{ fontWeight: 700, color: '#059669' }}>{locale === 'id' ? '✅ Kategori Masuk: ' : '✅ Included Categories: '}</span>
+                              <span style={{ fontWeight: 700, color: 'var(--color-success-text)' }}>{locale === 'id' ? 'Kategori Masuk: ' : 'Included Categories: '}</span>
                               {st.includedCategoryIds
                                 .map((id) => categoryNameMap.get(id) || id)
                                 .join(', ')}
@@ -1698,7 +1683,7 @@ export default function KitchenStationsPage() {
                           )}
                           {st.includedProductIds.length > 0 && (
                             <div>
-                              <span style={{ fontWeight: 700, color: '#2563eb' }}>{locale === 'id' ? '🎯 Produk Spesifik: ' : '🎯 Specific Products: '}</span>
+                              <span style={{ fontWeight: 700, color: 'var(--brand-ocean)' }}>{locale === 'id' ? 'Produk Spesifik: ' : 'Specific Products: '}</span>
                               {st.includedProductIds
                                 .map((id) => productNameMap.get(id) || id)
                                 .join(', ')}
@@ -1706,7 +1691,7 @@ export default function KitchenStationsPage() {
                           )}
                           {st.excludedCategoryIds.length > 0 && (
                             <div>
-                              <span style={{ fontWeight: 700, color: '#d97706' }}>{locale === 'id' ? '🚫 Kecuali Kategori: ' : '🚫 Excluded Categories: '}</span>
+                              <span style={{ fontWeight: 700, color: 'var(--color-warning-text)' }}>{locale === 'id' ? 'Kecuali Kategori: ' : 'Excluded Categories: '}</span>
                               {st.excludedCategoryIds
                                 .map((id) => categoryNameMap.get(id) || id)
                                 .join(', ')}
@@ -1714,7 +1699,7 @@ export default function KitchenStationsPage() {
                           )}
                           {st.excludedProductIds.length > 0 && (
                             <div>
-                              <span style={{ fontWeight: 700, color: '#dc2626' }}>{locale === 'id' ? '⛔ Kecuali Produk: ' : '⛔ Excluded Products: '}</span>
+                              <span style={{ fontWeight: 700, color: 'var(--color-danger-text)' }}>{locale === 'id' ? 'Kecuali Produk: ' : 'Excluded Products: '}</span>
                               {st.excludedProductIds
                                 .map((id) => productNameMap.get(id) || id)
                                 .join(', ')}
@@ -1738,22 +1723,22 @@ export default function KitchenStationsPage() {
                         items={[
                           {
                             label: testingConnectionStationId === st.id
-                              ? (locale === 'id' ? '⏳ Menguji Koneksi...' : '⏳ Testing Connection...')
-                              : (locale === 'id' ? '🔌 Uji Koneksi Printer (Test Connection)' : '🔌 Test Connection'),
+                              ? (locale === 'id' ? 'Menguji Koneksi...' : 'Testing Connection...')
+                              : (locale === 'id' ? 'Uji Koneksi Printer (Test Connection)' : 'Test Connection'),
                             onClick: () => handleTestConnectionStation(st),
                           },
                           {
                             label: testingPrintStationId === st.id
-                              ? (locale === 'id' ? '⏳ Menguji Cetak...' : '⏳ Testing Print...')
-                              : (locale === 'id' ? '⚡ Uji Cetak Printer (Test Print)' : '⚡ Test Print (ESC/POS)'),
+                              ? (locale === 'id' ? 'Menguji Cetak...' : 'Testing Print...')
+                              : (locale === 'id' ? 'Uji Cetak Printer (Test Print)' : 'Test Print (ESC/POS)'),
                             onClick: () => handleTestPrintStation(st),
                           },
                           {
-                            label: locale === 'id' ? '✏️ Edit Konfigurasi & Routing' : '✏️ Edit Configuration & Routing',
+                            label: locale === 'id' ? 'Edit Konfigurasi & Routing' : 'Edit Configuration & Routing',
                             onClick: () => openEditModal(st),
                           },
                           {
-                            label: locale === 'id' ? '🗑️ Hapus Stasiun' : '🗑️ Delete Station',
+                            label: locale === 'id' ? 'Hapus Stasiun' : 'Delete Station',
                             danger: true,
                             onClick: () => setDeleteTarget(st),
                           },
@@ -1805,13 +1790,13 @@ export default function KitchenStationsPage() {
                 </option>
                 <option value="ROUTED">
                   {locale === 'id'
-                    ? `✅ Sudah Ter-routing (${previewItems.filter((i) => i.matchedStations.length > 0).length})`
-                    : `✅ Routed (${previewItems.filter((i) => i.matchedStations.length > 0).length})`}
+                    ? `Sudah Ter-routing (${previewItems.filter((i) => i.matchedStations.length > 0).length})`
+                    : `Routed (${previewItems.filter((i) => i.matchedStations.length > 0).length})`}
                 </option>
                 <option value="UNROUTED">
                   {locale === 'id'
-                    ? `⚠️ Belum Masuk Stasiun Mana Pun (${previewItems.filter((i) => i.matchedStations.length === 0).length})`
-                    : `⚠️ Unrouted (${previewItems.filter((i) => i.matchedStations.length === 0).length})`}
+                    ? `Belum Masuk Stasiun Mana Pun (${previewItems.filter((i) => i.matchedStations.length === 0).length})`
+                    : `Unrouted (${previewItems.filter((i) => i.matchedStations.length === 0).length})`}
                 </option>
               </select>
             </div>
@@ -1821,7 +1806,7 @@ export default function KitchenStationsPage() {
               className="btn btn-secondary"
               onClick={() => fetchRoutingPreview(selectedOutletId)}
             >
-              🔄 {locale === 'id' ? 'Segarkan Simulasi' : 'Refresh Simulation'}
+              {locale === 'id' ? 'Segarkan Simulasi' : 'Refresh Simulation'}
             </button>
           </div>
 
@@ -1866,7 +1851,7 @@ export default function KitchenStationsPage() {
                                     marginLeft: '4px',
                                   }}
                                 >
-                                  ➕ Add-on
+                                  Add-on
                                 </span>
                               )}
                             </div>
@@ -1880,11 +1865,11 @@ export default function KitchenStationsPage() {
                                   fontWeight: 700,
                                   padding: '4px 8px',
                                   borderRadius: '6px',
-                                  background: 'rgba(245, 158, 11, 0.15)',
-                                  color: '#d97706',
+                                  background: 'var(--color-warning-bg)',
+                                  color: 'var(--color-warning-text)',
                                 }}
                               >
-                                ⚠️ Tidak Masuk ke Stasiun Dapur Mana Pun
+                                {locale === 'id' ? "Tidak Masuk ke Stasiun Dapur Mana Pun" : "Not Routed to Any Kitchen Station"}
                               </span>
                             ) : (
                               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
@@ -1894,12 +1879,12 @@ export default function KitchenStationsPage() {
                                     style={{
                                       padding: '4px 10px',
                                       borderRadius: '8px',
-                                      background: 'rgba(16, 185, 129, 0.12)',
+                                      background: 'var(--color-success-bg)',
                                       border: '1px solid rgba(16, 185, 129, 0.3)',
                                       fontSize: '11px',
                                     }}
                                   >
-                                    <strong style={{ color: '#059669' }}>
+                                    <strong style={{ color: 'var(--color-success-text)' }}>
                                       [{ms.code}] {ms.name}
                                     </strong>{' '}
                                     <span style={{ color: 'var(--text-muted)' }}>
@@ -1957,10 +1942,10 @@ export default function KitchenStationsPage() {
               alignItems: 'center',
             }}
           >
-            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--text-main)' }}>
+            <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>
               {editingStation
-                ? (locale === 'id' ? `✏️ Edit Stasiun Dapur [${editingStation.code}]` : `✏️ Edit Kitchen Station [${editingStation.code}]`)
-                : (locale === 'id' ? '🍳 Tambah Stasiun Dapur / Bar Baru' : '🍳 Add New Kitchen / Bar Station')}
+                ? (locale === 'id' ? `Edit Stasiun Dapur [${editingStation.code}]` : `Edit Kitchen Station [${editingStation.code}]`)
+                : (locale === 'id' ? 'Tambah Stasiun Dapur / Bar Baru' : 'Add New Kitchen / Bar Station')}
             </h3>
             <button
               type="button"
@@ -2036,14 +2021,14 @@ export default function KitchenStationsPage() {
                       });
                     }}
                   >
-                    <option value="KITCHEN">{locale === 'id' ? '🖥️ KITCHEN (Layar KDS Dapur)' : '🖥️ KITCHEN (KDS Display Screen)'}</option>
-                    <option value="PRINT">{locale === 'id' ? '🖨️ PRINT (Printer Thermal Dapur Saja)' : '🖨️ PRINT (Kitchen Thermal Printer Only)'}</option>
-                    <option value="KITCHEN_PRINT">{locale === 'id' ? '🖥️🖨️ KITCHEN + PRINT (Layar KDS + Auto Print)' : '🖥️🖨️ KITCHEN + PRINT (KDS + Auto Print)'}</option>
+                    <option value="KITCHEN">{locale === 'id' ? 'KITCHEN (Layar KDS Dapur)' : 'KITCHEN (KDS Display Screen)'}</option>
+                    <option value="PRINT">{locale === 'id' ? 'PRINT (Printer Thermal Dapur Saja)' : 'PRINT (Kitchen Thermal Printer Only)'}</option>
+                    <option value="KITCHEN_PRINT">{locale === 'id' ? 'KITCHEN + PRINT (Layar KDS + Auto Print)' : 'KITCHEN + PRINT (KDS + Auto Print)'}</option>
                   </select>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                    {form.stationType === 'KITCHEN' && (locale === 'id' ? '🖥️ KDS koki memasak. Waktu potong stok bahan terkunci saat klik Masak.' : '🖥️ Cook KDS. Stock deduction is locked to Cook start.')}
-                    {form.stationType === 'PRINT' && (locale === 'id' ? '🖨️ Printer fisik tanpa layar KDS. Pemotongan stok saat kirim order / bayar.' : '🖨️ Thermal printer without KDS. Stock deduction on order sent / paid.')}
-                    {form.stationType === 'KITCHEN_PRINT' && (locale === 'id' ? '🖥️🖨️ Layar KDS + print slip. Item langsung status DONE (Siap Saji) untuk checklist checker.' : '🖥️🖨️ KDS + print slip. Items immediately marked DONE for expeditors.')}
+                    {form.stationType === 'KITCHEN' && (locale === 'id' ? 'KDS koki memasak. Waktu potong stok bahan terkunci saat klik Masak.' : 'Cook KDS. Stock deduction is locked to Cook start.')}
+                    {form.stationType === 'PRINT' && (locale === 'id' ? 'Printer fisik tanpa layar KDS. Pemotongan stok saat kirim order / bayar.' : 'Thermal printer without KDS. Stock deduction on order sent / paid.')}
+                    {form.stationType === 'KITCHEN_PRINT' && (locale === 'id' ? 'Layar KDS + print slip. Item langsung status DONE (Siap Saji) untuk checklist checker.' : 'KDS + print slip. Items immediately marked DONE for expeditors.')}
                   </div>
                 </div>
 
@@ -2052,10 +2037,10 @@ export default function KitchenStationsPage() {
                   {form.stationType === 'KITCHEN' ? (
                     <div>
                       <select className="form-input" value="ON_START_COOKING" disabled style={{ opacity: 0.85, background: 'var(--bg-subtle)' }}>
-                        <option value="ON_START_COOKING">{locale === 'id' ? '🔥 Saat Mulai Memasak di KDS (ON_START_COOKING)' : '🔥 On Start Cooking in KDS (ON_START_COOKING)'}</option>
+                        <option value="ON_START_COOKING">{locale === 'id' ? 'Saat Mulai Memasak di KDS (ON_START_COOKING)' : 'On Start Cooking in KDS (ON_START_COOKING)'}</option>
                       </select>
-                      <div style={{ fontSize: '11px', color: '#ea580c', fontWeight: 600, marginTop: '4px' }}>
-                        {locale === 'id' ? '🔒 Terkunci: Stasiun KITCHEN selalu memotong stok bahan saat koki klik "Mulai Masak".' : '🔒 Locked: KITCHEN station always deducts ingredients when cook clicks "Start Cooking".'}
+                      <div style={{ fontSize: '11px', color: 'var(--color-warning-text)', fontWeight: 600, marginTop: '4px' }}>
+                        {locale === 'id' ? 'Terkunci: Stasiun KITCHEN selalu memotong stok bahan saat koki klik "Mulai Masak".' : 'Locked: KITCHEN station always deducts ingredients when cook clicks "Start Cooking".'}
                       </div>
                     </div>
                   ) : (
@@ -2067,8 +2052,8 @@ export default function KitchenStationsPage() {
                           setForm({ ...form, deductTrigger: e.target.value as StockDeductTrigger })
                         }
                       >
-                        <option value="ON_SEND_ORDER">{locale === 'id' ? '📤 Saat Pesanan Dikirim ke Dapur (ON_SEND_ORDER)' : '📤 On Order Sent to Kitchen (ON_SEND_ORDER)'}</option>
-                        <option value="ON_PAYMENT">{locale === 'id' ? '💳 Saat Pembayaran Lunas di Kasir (ON_PAYMENT)' : '💳 On Full Payment at Cashier (ON_PAYMENT)'}</option>
+                        <option value="ON_SEND_ORDER">{locale === 'id' ? 'Saat Pesanan Dikirim ke Dapur (ON_SEND_ORDER)' : 'On Order Sent to Kitchen (ON_SEND_ORDER)'}</option>
+                        <option value="ON_PAYMENT">{locale === 'id' ? 'Saat Pembayaran Lunas di Kasir (ON_PAYMENT)' : 'On Full Payment at Cashier (ON_PAYMENT)'}</option>
                       </select>
                       <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
                         {locale === 'id' ? 'Pilih pemotongan saat order dikirim atau saat pembayaran lunas di kasir.' : 'Select deduction upon sending order or upon settlement.'}
@@ -2087,11 +2072,11 @@ export default function KitchenStationsPage() {
                   onChange={(e) => setForm({ ...form, warehouseId: e.target.value })}
                 >
                   <option value="">
-                    {locale === 'id' ? '🔄 Otomatis Ikut Gudang Utama (Default) Outlet Aktif' : '🔄 Automatically Use Main (Default) Outlet Warehouse'}
+                    {locale === 'id' ? 'Otomatis Ikut Gudang Utama (Default) Outlet Aktif' : 'Automatically Use Main (Default) Outlet Warehouse'}
                   </option>
                   {outletWarehouses.map((w) => (
                     <option key={w.id} value={w.id}>
-                      📦 {w.code} - {w.name} {w.isDefault ? '(Default)' : ''}
+                      {w.code} - {w.name} {w.isDefault ? '(Default)' : ''}
                     </option>
                   ))}
                 </select>
@@ -2119,8 +2104,8 @@ export default function KitchenStationsPage() {
                   style={{ marginTop: '3px', cursor: 'pointer', width: '18px', height: '18px' }}
                 />
                 <div style={{ flex: 1 }}>
-                  <label htmlFor="checkerStationCheckbox" style={{ fontWeight: 800, fontSize: '13px', color: 'var(--text-main)', cursor: 'pointer', display: 'block' }}>
-                    🔍 {locale === 'id' ? 'Mode Stasiun Checker (Food Checker / Expeditor)' : 'Checker Station Mode (Food Checker / Expeditor)'}
+                  <label htmlFor="checkerStationCheckbox" style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text-main)', cursor: 'pointer', display: 'block' }}>
+                    {locale === 'id' ? 'Mode Stasiun Checker (Food Checker / Expeditor)' : 'Checker Station Mode (Food Checker / Expeditor)'}
                   </label>
                   <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
                     {locale === 'id'
@@ -2144,8 +2129,7 @@ export default function KitchenStationsPage() {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '8px' }}>
                   <div>
-                    <div style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span>🖨️</span>
+                    <div style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span>{locale === 'id' ? 'Pengaturan Thermal Printer Stasiun (ESC/POS)' : 'Station Thermal Printer Configuration (ESC/POS)'}</span>
                     </div>
                     <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -2167,8 +2151,8 @@ export default function KitchenStationsPage() {
                       style={{ fontWeight: 700 }}
                     >
                       {testingConnectionStationId === (editingStation?.id || 'form')
-                        ? (locale === 'id' ? '⏳ Menguji...' : '⏳ Testing...')
-                        : (locale === 'id' ? '🔌 Uji Koneksi' : '🔌 Test Connection')}
+                        ? (locale === 'id' ? 'Menguji...' : 'Testing...')
+                        : (locale === 'id' ? 'Uji Koneksi' : 'Test Connection')}
                     </button>
                     <button
                       type="button"
@@ -2181,8 +2165,8 @@ export default function KitchenStationsPage() {
                       style={{ fontWeight: 700 }}
                     >
                       {testingPrintStationId === (editingStation?.id || 'form')
-                        ? (locale === 'id' ? '⏳ Mengirim...' : '⏳ Sending...')
-                        : (locale === 'id' ? '⚡ Uji Cetak' : '⚡ Test Print')}
+                        ? (locale === 'id' ? 'Mengirim...' : 'Sending...')
+                        : (locale === 'id' ? 'Uji Cetak' : 'Test Print')}
                     </button>
                   </div>
                 </div>
@@ -2199,7 +2183,6 @@ export default function KitchenStationsPage() {
                       className={`btn ${form.printerInterface === 'NETWORK_WIFI' ? 'btn-primary' : 'btn-secondary'}`}
                       style={{ padding: '10px 8px', fontSize: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
                     >
-                      <span style={{ fontSize: '18px' }}>🌐</span>
                       <span style={{ fontWeight: 700 }}>WiFi / LAN IP</span>
                       <span style={{ fontSize: '10px', opacity: 0.85 }}>Socket TCP Raw</span>
                     </button>
@@ -2214,7 +2197,6 @@ export default function KitchenStationsPage() {
                       className={`btn ${form.printerInterface === 'WEB_BLUETOOTH' ? 'btn-primary' : 'btn-secondary'}`}
                       style={{ padding: '10px 8px', fontSize: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
                     >
-                      <span style={{ fontSize: '18px' }}>📶</span>
                       <span style={{ fontWeight: 700 }}>Bluetooth (BLE)</span>
                       <span style={{ fontSize: '10px', opacity: 0.85 }}>{isBtSupported ? 'Panda/Iware/PT210' : (locale === 'id' ? 'Tidak Didukung' : 'Unsupported')}</span>
                     </button>
@@ -2229,7 +2211,6 @@ export default function KitchenStationsPage() {
                       className={`btn ${form.printerInterface === 'WEB_USB' ? 'btn-primary' : 'btn-secondary'}`}
                       style={{ padding: '10px 8px', fontSize: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
                     >
-                      <span style={{ fontSize: '18px' }}>⚡</span>
                       <span style={{ fontWeight: 700 }}>{locale === 'id' ? 'WebUSB (Kabel)' : 'WebUSB (Cable)'}</span>
                       <span style={{ fontSize: '10px', opacity: 0.85 }}>{isUsbSupported ? 'Chrome / Edge' : (locale === 'id' ? 'Tidak Didukung' : 'Unsupported')}</span>
                     </button>
@@ -2244,7 +2225,6 @@ export default function KitchenStationsPage() {
                       className={`btn ${form.printerInterface === 'WEB_SERIAL' ? 'btn-primary' : 'btn-secondary'}`}
                       style={{ padding: '10px 8px', fontSize: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
                     >
-                      <span style={{ fontSize: '18px' }}>🔌</span>
                       <span style={{ fontWeight: 700 }}>Serial COM</span>
                       <span style={{ fontSize: '10px', opacity: 0.85 }}>{isSerialSupported ? 'RS232 / COM' : (locale === 'id' ? 'Tidak Didukung' : 'Unsupported')}</span>
                     </button>
@@ -2255,7 +2235,6 @@ export default function KitchenStationsPage() {
                       className={`btn ${form.printerInterface === 'SYSTEM_DIALOG' ? 'btn-primary' : 'btn-secondary'}`}
                       style={{ padding: '10px 8px', fontSize: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}
                     >
-                      <span style={{ fontSize: '18px' }}>📄</span>
                       <span style={{ fontWeight: 700 }}>{locale === 'id' ? 'Dialog Standar' : 'Browser Dialog'}</span>
                       <span style={{ fontSize: '10px', opacity: 0.85 }}>window.print</span>
                     </button>
@@ -2268,15 +2247,15 @@ export default function KitchenStationsPage() {
                     style={{
                       padding: '12px',
                       borderRadius: '8px',
-                      background: 'rgba(59, 130, 246, 0.06)',
+                      background: 'var(--color-info-bg)',
                       border: '1px solid rgba(59, 130, 246, 0.2)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '8px',
                     }}
                   >
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#2563eb' }}>
-                      {locale === 'id' ? '🌐 Konfigurasi IP Printer Thermal LAN / WiFi' : '🌐 LAN / WiFi Thermal Printer IP Configuration'}
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                      {locale === 'id' ? 'Konfigurasi IP Printer Thermal LAN / WiFi' : 'LAN / WiFi Thermal Printer IP Configuration'}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '8px' }}>
                       <div>
@@ -2284,7 +2263,7 @@ export default function KitchenStationsPage() {
                         <input
                           type="text"
                           className="form-input"
-                          placeholder="Contoh: 192.168.1.200"
+                          placeholder={locale === 'id' ? "Contoh: 192.168.1.200" : "Example: 192.168.1.200"}
                           value={form.printerIp}
                           onChange={(e) => setForm({ ...form, printerIp: e.target.value })}
                         />
@@ -2318,7 +2297,7 @@ export default function KitchenStationsPage() {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 700, color: '#7c3aed' }}>
-                        {locale === 'id' ? '📶 Koneksi Bluetooth BLE (Direct ESC/POS)' : '📶 Bluetooth BLE Connection (Direct ESC/POS)'}
+                        {locale === 'id' ? 'Koneksi Bluetooth BLE (Direct ESC/POS)' : 'Bluetooth BLE Connection (Direct ESC/POS)'}
                       </div>
                       <div style={{ display: 'flex', gap: '6px' }}>
                         <button
@@ -2327,7 +2306,7 @@ export default function KitchenStationsPage() {
                           onClick={() => handleConnectBluetooth(false)}
                           disabled={connectingHardware === 'bt'}
                         >
-                          {connectingHardware === 'bt' ? (locale === 'id' ? '⏳ Mencari...' : '⏳ Scanning...') : (locale === 'id' ? '🔍 Scan Bluetooth' : '🔍 Scan Bluetooth')}
+                          {connectingHardware === 'bt' ? (locale === 'id' ? 'Mencari...' : 'Scanning...') : (locale === 'id' ? 'Scan Bluetooth' : 'Scan Bluetooth')}
                         </button>
                         <button
                           type="button"
@@ -2336,7 +2315,7 @@ export default function KitchenStationsPage() {
                           disabled={connectingHardware === 'bt_all'}
                           title={locale === 'id' ? 'Tampilkan semua perangkat bluetooth jika printer belum terdaftar di filter baku' : 'Show all bluetooth devices without standard filter'}
                         >
-                          {connectingHardware === 'bt_all' ? '⏳...' : (locale === 'id' ? '🌐 Semua Device' : '🌐 All Devices')}
+                          {connectingHardware === 'bt_all' ? '⏳...' : (locale === 'id' ? 'Semua Device' : 'All Devices')}
                         </button>
                       </div>
                     </div>
@@ -2362,7 +2341,7 @@ export default function KitchenStationsPage() {
                     style={{
                       padding: '12px',
                       borderRadius: '8px',
-                      background: 'rgba(59, 130, 246, 0.06)',
+                      background: 'var(--color-info-bg)',
                       border: '1px solid rgba(59, 130, 246, 0.2)',
                       display: 'flex',
                       flexDirection: 'column',
@@ -2370,8 +2349,8 @@ export default function KitchenStationsPage() {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
-                      <div style={{ fontSize: '12px', fontWeight: 700, color: '#2563eb' }}>
-                        {locale === 'id' ? '⚡ Koneksi WebUSB Langsung (Kabel USB)' : '⚡ Direct WebUSB Connection (USB Cable)'}
+                      <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                        {locale === 'id' ? 'Koneksi WebUSB Langsung (Kabel USB)' : 'Direct WebUSB Connection (USB Cable)'}
                       </div>
                       <button
                         type="button"
@@ -2379,7 +2358,7 @@ export default function KitchenStationsPage() {
                         onClick={handleConnectUsb}
                         disabled={connectingHardware === 'usb'}
                       >
-                        {connectingHardware === 'usb' ? (locale === 'id' ? '⏳ Membuka...' : '⏳ Opening...') : (locale === 'id' ? '🔌 Pilih Printer USB' : '🔌 Select USB Printer')}
+                        {connectingHardware === 'usb' ? (locale === 'id' ? 'Membuka...' : 'Opening...') : (locale === 'id' ? 'Pilih Printer USB' : 'Select USB Printer')}
                       </button>
                     </div>
 
@@ -2413,7 +2392,7 @@ export default function KitchenStationsPage() {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
                       <div style={{ fontSize: '12px', fontWeight: 700, color: '#0d9488' }}>
-                        {locale === 'id' ? '🔌 Koneksi Serial COM (RS232 / Virtual COM)' : '🔌 Serial COM Connection (RS232 / Virtual COM)'}
+                        {locale === 'id' ? 'Koneksi Serial COM (RS232 / Virtual COM)' : 'Serial COM Connection (RS232 / Virtual COM)'}
                       </div>
                       <button
                         type="button"
@@ -2421,7 +2400,7 @@ export default function KitchenStationsPage() {
                         onClick={handleConnectSerial}
                         disabled={connectingHardware === 'serial'}
                       >
-                        {connectingHardware === 'serial' ? (locale === 'id' ? '⏳ Membuka...' : '⏳ Opening...') : (locale === 'id' ? '🔌 Hubungkan Port COM' : '🔌 Connect COM Port')}
+                        {connectingHardware === 'serial' ? (locale === 'id' ? 'Membuka...' : 'Opening...') : (locale === 'id' ? 'Hubungkan Port COM' : 'Connect COM Port')}
                       </button>
                     </div>
 
@@ -2452,7 +2431,7 @@ export default function KitchenStationsPage() {
                       color: 'var(--text-muted)',
                     }}
                   >
-                    📄 <strong>{locale === 'id' ? 'Mode Standar Browser:' : 'Standard Browser Mode:'}</strong>{' '}
+                    <strong>{locale === 'id' ? 'Mode Standar Browser:' : 'Standard Browser Mode:'}</strong>{' '}
                     {locale === 'id'
                       ? 'Tiket akan dicetak melalui pop-up dialog cetak bawaan browser (window.print).'
                       : 'Tickets will print via native browser print popup dialog (window.print).'}
@@ -2496,7 +2475,7 @@ export default function KitchenStationsPage() {
                       checked={form.printerAutoCut}
                       onChange={(e) => setForm({ ...form, printerAutoCut: e.target.checked })}
                     />
-                    <span>{locale === 'id' ? '✂️ Auto-Cut Kertas' : '✂️ Auto-Cut Paper'}</span>
+                    <span>{locale === 'id' ? 'Auto-Cut Kertas' : 'Auto-Cut Paper'}</span>
                   </label>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
                     <input
@@ -2504,7 +2483,7 @@ export default function KitchenStationsPage() {
                       checked={form.printerBeep}
                       onChange={(e) => setForm({ ...form, printerBeep: e.target.checked })}
                     />
-                    <span>{locale === 'id' ? '🔔 Buzzer Beep saat Cetak' : '🔔 Buzzer Beep on Print'}</span>
+                    <span>{locale === 'id' ? 'Buzzer Beep saat Cetak' : 'Buzzer Beep on Print'}</span>
                   </label>
                   <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
                     <input
@@ -2512,7 +2491,7 @@ export default function KitchenStationsPage() {
                       checked={form.printKitchenNotes}
                       onChange={(e) => setForm({ ...form, printKitchenNotes: e.target.checked })}
                     />
-                    <span>{locale === 'id' ? '📝 Cetak Catatan Menu (Notes)' : '📝 Print Kitchen Item Notes'}</span>
+                    <span>{locale === 'id' ? 'Cetak Catatan Menu (Notes)' : 'Print Kitchen Item Notes'}</span>
                   </label>
                 </div>
               </div>
@@ -2530,14 +2509,14 @@ export default function KitchenStationsPage() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: '13px', fontWeight: 800 }}>
-                    🧭 {locale === 'id' ? 'Aturan Routing Menu ke Stasiun Ini' : 'Menu Routing Rules for This Station'}
+                  <div style={{ fontSize: '13px', fontWeight: 700 }}>
+                    {locale === 'id' ? 'Aturan Routing Menu ke Stasiun Ini' : 'Menu Routing Rules for This Station'}
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
                     {form.isChecker
                       ? (locale === 'id'
-                        ? '🔍 Stasiun Checker: Tentukan kategori & produk yang diawasi oleh stasiun checker ini (misal: Checker Makanan atau Checker Minuman). Jika tidak ada yang dipilih, stasiun ini otomatis mengawasi seluruh menu (Global Checker).'
-                        : '🔍 Checker Station: Select categories & products monitored by this checker. If left empty, it will monitor all menu items globally.')
+                        ? 'Stasiun Checker: Tentukan kategori & produk yang diawasi oleh stasiun checker ini (misal: Checker Makanan atau Checker Minuman). Jika tidak ada yang dipilih, stasiun ini otomatis mengawasi seluruh menu (Global Checker).'
+                        : 'Checker Station: Select categories & products monitored by this checker. If left empty, it will monitor all menu items globally.')
                       : (locale === 'id'
                         ? 'Tentukan kategori & menu yang masuk atau dikecualikan dari stasiun ini.'
                         : 'Select categories & menu items routed to or excluded from this station.')}
@@ -2556,11 +2535,11 @@ export default function KitchenStationsPage() {
                       fontWeight: 600,
                     }}
                   >
-                    💡 <strong>{locale === 'id' ? 'Status Checker:' : 'Checker Status:'}</strong>{' '}
+                    <strong>{locale === 'id' ? 'Status Checker:' : 'Checker Status:'}</strong>{' '}
                     {form.includedCategoryIds.length === 0 && form.includedProductIds.length === 0
                       ? (locale === 'id'
-                        ? 'Belum ada filter kategori/menu dipilih ➔ Stasiun checker ini mengawasi SEMUA menu pesanan (Global Checker).'
-                        : 'No category/menu filter selected ➔ This checker station monitors ALL ordered items (Global Checker).')
+                        ? 'Belum ada filter kategori/menu dipilih Stasiun checker ini mengawasi SEMUA menu pesanan (Global Checker).'
+                        : 'No category/menu filter selected This checker station monitors ALL ordered items (Global Checker).')
                       : (locale === 'id'
                         ? `Checker ini difilter khusus untuk ${form.includedCategoryIds.length} kategori dan ${form.includedProductIds.length} produk pilihan (Selektif).`
                         : `This checker is selectively filtered for ${form.includedCategoryIds.length} categories and ${form.includedProductIds.length} chosen items.`)}
@@ -2570,8 +2549,8 @@ export default function KitchenStationsPage() {
                 {/* Included & Excluded Categories */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                   <div>
-                    <label className="form-label" style={{ color: '#059669' }}>
-                      ✅ {locale === 'id' ? `Kategori Menu yang Masuk (${form.includedCategoryIds.length})` : `Included Categories (${form.includedCategoryIds.length})`}
+                    <label className="form-label" style={{ color: 'var(--color-success-text)' }}>
+                      {locale === 'id' ? `Kategori Menu yang Masuk (${form.includedCategoryIds.length})` : `Included Categories (${form.includedCategoryIds.length})`}
                     </label>
                     <div
                       style={{
@@ -2611,9 +2590,9 @@ export default function KitchenStationsPage() {
                                 ? '1px solid #10b981'
                                 : '1px solid var(--border-subtle)',
                               background: selected
-                                ? 'rgba(16, 185, 129, 0.16)'
+                                ? 'var(--color-success-bg)'
                                 : 'transparent',
-                              color: selected ? '#059669' : 'var(--text-main)',
+                              color: selected ? 'var(--color-success-text)' : 'var(--text-main)',
                             }}
                           >
                             {selected ? '✓ ' : '+ '}
@@ -2625,8 +2604,8 @@ export default function KitchenStationsPage() {
                   </div>
 
                   <div>
-                    <label className="form-label" style={{ color: '#d97706' }}>
-                      🚫 {locale === 'id' ? `Pengecualian Kategori (${form.excludedCategoryIds.length})` : `Excluded Categories (${form.excludedCategoryIds.length})`}
+                    <label className="form-label" style={{ color: 'var(--color-warning-text)' }}>
+                      {locale === 'id' ? `Pengecualian Kategori (${form.excludedCategoryIds.length})` : `Excluded Categories (${form.excludedCategoryIds.length})`}
                     </label>
                     <div
                       style={{
@@ -2666,9 +2645,9 @@ export default function KitchenStationsPage() {
                                 ? '1px solid #f59e0b'
                                 : '1px solid var(--border-subtle)',
                               background: selected
-                                ? 'rgba(245, 158, 11, 0.16)'
+                                ? 'var(--color-warning-bg)'
                                 : 'transparent',
-                              color: selected ? '#d97706' : 'var(--text-main)',
+                              color: selected ? 'var(--color-warning-text)' : 'var(--text-main)',
                             }}
                           >
                             {selected ? '✕ ' : '+ '}
@@ -2685,7 +2664,7 @@ export default function KitchenStationsPage() {
                   <input
                     type="text"
                     className="form-input"
-                    placeholder={locale === 'id' ? '🔍 Cari produk spesifik untuk diikutkan atau dikecualikan (contoh: Air Mineral Botol)...' : '🔍 Search specific product to include or exclude (e.g. Bottled Water)...'}
+                    placeholder={locale === 'id' ? 'Cari produk spesifik untuk diikutkan atau dikecualikan (contoh: Air Mineral Botol)...' : 'Search specific product to include or exclude (e.g. Bottled Water)...'}
                     value={productSearchInModal}
                     onChange={(e) => setProductSearchInModal(e.target.value)}
                   />
@@ -2693,8 +2672,8 @@ export default function KitchenStationsPage() {
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
                   <div>
-                    <label className="form-label" style={{ color: '#2563eb' }}>
-                      🎯 {locale === 'id' ? `Produk Spesifik Masuk (${form.includedProductIds.length})` : `Specific Included Products (${form.includedProductIds.length})`}
+                    <label className="form-label" style={{ color: 'var(--brand-ocean)' }}>
+                      {locale === 'id' ? `Produk Spesifik Masuk (${form.includedProductIds.length})` : `Specific Included Products (${form.includedProductIds.length})`}
                     </label>
                     <div
                       style={{
@@ -2734,9 +2713,9 @@ export default function KitchenStationsPage() {
                                 ? '1px solid #3b82f6'
                                 : '1px solid var(--border-subtle)',
                               background: selected
-                                ? 'rgba(59, 130, 246, 0.16)'
+                                ? 'var(--color-info-bg)'
                                 : 'transparent',
-                              color: selected ? '#2563eb' : 'var(--text-main)',
+                              color: selected ? 'var(--brand-ocean)' : 'var(--text-main)',
                             }}
                           >
                             {selected ? '✓ ' : '+ '}
@@ -2748,8 +2727,8 @@ export default function KitchenStationsPage() {
                   </div>
 
                   <div>
-                    <label className="form-label" style={{ color: '#dc2626' }}>
-                      ⛔ {locale === 'id' ? `Pengecualian Produk Spesifik (${form.excludedProductIds.length})` : `Excluded Specific Products (${form.excludedProductIds.length})`}
+                    <label className="form-label" style={{ color: 'var(--color-danger-text)' }}>
+                      {locale === 'id' ? `Pengecualian Produk Spesifik (${form.excludedProductIds.length})` : `Excluded Specific Products (${form.excludedProductIds.length})`}
                     </label>
                     <div
                       style={{
@@ -2789,12 +2768,12 @@ export default function KitchenStationsPage() {
                                 ? '1px solid #ef4444'
                                 : '1px solid var(--border-subtle)',
                               background: selected
-                                ? 'rgba(239, 68, 68, 0.16)'
+                                ? 'var(--color-danger-bg)'
                                 : 'transparent',
-                              color: selected ? '#dc2626' : 'var(--text-main)',
+                              color: selected ? 'var(--color-danger-text)' : 'var(--text-main)',
                             }}
                           >
-                            {selected ? '⛔ ' : '+ '}
+                            {selected ? '' : '+ '}
                             {prod.name}
                           </button>
                         );
@@ -2890,13 +2869,12 @@ export default function KitchenStationsPage() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '18px' }}>🍳</span>
                 <div>
-                  <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 800 }}>
+                  <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700 }}>
                     {locale === 'id' ? 'Uji Cetak Tiket Dapur (Data Sample)' : 'Kitchen Test Ticket (Sample Data)'}
                   </h4>
                   <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
-                    {sampleStationTicketModal.station.name || 'Stasiun Dapur'}
+                    {sampleStationTicketModal.station.name || (locale === 'id' ? 'Stasiun Dapur' : 'Kitchen Station')}
                   </p>
                 </div>
               </div>
@@ -2928,10 +2906,10 @@ export default function KitchenStationsPage() {
               >
                 {/* Station Badge Header */}
                 <div style={{ textAlign: 'center', marginBottom: '8px' }}>
-                  <div style={{ fontWeight: 900, fontSize: '15px', letterSpacing: '0.5px' }}>
+                  <div style={{ fontWeight: 700, fontSize: '15px', letterSpacing: '0.5px' }}>
                     [ STASIUN: {(sampleStationTicketModal.station.name || 'SAMPLE').toUpperCase()} ]
                   </div>
-                  <div style={{ fontSize: '9px', color: '#475569', marginTop: '2px' }}>
+                  <div style={{ fontSize: '9px', color: 'var(--text-muted)', marginTop: '2px' }}>
                     *** UJI COBA TIKET DAPUR ***
                   </div>
                 </div>
@@ -2942,19 +2920,19 @@ export default function KitchenStationsPage() {
                 <div style={{ fontSize: '10px', marginBottom: '6px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Order:</span>
-                    <span style={{ fontWeight: 800 }}>ORDER #SAMPLE - ROUND #1</span>
+                    <span style={{ fontWeight: 700 }}>ORDER #SAMPLE - ROUND #1</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Tipe Layanan:</span>
-                    <span style={{ fontWeight: 800 }}>[ DINE IN ]</span>
+                    <span style={{ fontWeight: 700 }}>[ DINE IN ]</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Channel:</span>
-                    <span style={{ fontWeight: 800 }}>POS KASIR</span>
+                    <span style={{ fontWeight: 700 }}>POS KASIR</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Meja / Area:</span>
-                    <span style={{ fontWeight: 800 }}>MEJA SAMPLE #XX</span>
+                    <span style={{ fontWeight: 700 }}>MEJA SAMPLE #XX</span>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                     <span>Waktu Order:</span>
@@ -2971,19 +2949,19 @@ export default function KitchenStationsPage() {
                 {/* Sample Items (No real product names, sample items only) */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', margin: '8px 0' }}>
                   <div>
-                    <div style={{ fontSize: '13px', fontWeight: 900 }}>
+                    <div style={{ fontSize: '13px', fontWeight: 700 }}>
                       1x Product Sample A (Goreng)
                     </div>
-                    <div style={{ fontSize: '9.5px', color: '#334155', paddingLeft: '8px' }}>
+                    <div style={{ fontSize: '9.5px', color: 'var(--text-main)', paddingLeft: '8px' }}>
                       * Catatan: Sample Pedas Level XX
                     </div>
                   </div>
 
                   <div>
-                    <div style={{ fontSize: '13px', fontWeight: 900 }}>
+                    <div style={{ fontSize: '13px', fontWeight: 700 }}>
                       2x Kit Sample B (Rebus)
                     </div>
-                    <div style={{ fontSize: '9.5px', color: '#334155', paddingLeft: '8px' }}>
+                    <div style={{ fontSize: '9.5px', color: 'var(--text-main)', paddingLeft: '8px' }}>
                       * Catatan: Sample Tanpa Bawang
                     </div>
                   </div>
@@ -2993,8 +2971,8 @@ export default function KitchenStationsPage() {
 
                 {/* Footer */}
                 <div style={{ textAlign: 'center', marginTop: '6px', fontSize: '9px' }}>
-                  <div style={{ fontWeight: 800 }}>*** TIKET DAPUR SAMPLE BERHASIL ***</div>
-                  <div style={{ color: '#64748b' }}>KDS & Printer Stasiun Terintegrasi Normal</div>
+                  <div style={{ fontWeight: 700 }}>*** TIKET DAPUR SAMPLE BERHASIL ***</div>
+                  <div style={{ color: 'var(--text-muted)' }}>KDS & Printer Stasiun Terintegrasi Normal</div>
                 </div>
               </div>
             </div>
@@ -3024,7 +3002,7 @@ export default function KitchenStationsPage() {
                 className="btn btn-primary btn-sm"
                 style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}
               >
-                🖨️ {locale === 'id' ? 'Cetak Fisik Sekarang' : 'Print Physical Now'}
+                {locale === 'id' ? 'Cetak Fisik Sekarang' : 'Print Physical Now'}
               </button>
             </div>
           </div>

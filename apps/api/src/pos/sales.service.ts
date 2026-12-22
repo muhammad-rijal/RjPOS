@@ -14,6 +14,8 @@ import { PosCartService } from './pos-cart.service';
 import { ReceiptService } from './receipt.service';
 import { CompanyService } from '../company/company.service';
 import { InventoryService } from '../inventory/inventory.service';
+import { CustomerCreditService } from '../finance/customer-credit.service';
+import { resolveBackofficeSalesContext } from './backoffice-context.util';
 import {
   CheckoutPosCartDto,
   CreateBackOfficeInvoiceDto,
@@ -40,6 +42,7 @@ export class SalesService {
     @Inject(CompanyService) private readonly companyService: CompanyService,
     @Inject(InventoryService) private readonly inventoryService: InventoryService,
     @Inject(PosCartService) private readonly posCartService: PosCartService,
+    @Inject(CustomerCreditService) private readonly customerCredit: CustomerCreditService,
   ) {}
 
 
@@ -383,6 +386,7 @@ export class SalesService {
               variantId: line.variantId ?? null,
               lotId: line.lotId ?? null,
               uomId: lineUomId,
+              uomRatio: await this.inventoryService.lineUomRatio(tx, line.product, lineUomId),
               quantity: line.quantity,
               unitPrice: line.unitPrice,
               unitCost: line.product.basePurchasePrice,
@@ -456,6 +460,7 @@ export class SalesService {
               variantId: line.variantId ?? null,
               lotId: line.lotId ?? null,
               uomId: lineUomId,
+              uomRatio: await this.inventoryService.lineUomRatio(tx, line.product, lineUomId),
               quantity: line.quantity,
               unitPrice: line.unitPrice,
               unitCost: line.product.basePurchasePrice,
@@ -556,6 +561,7 @@ export class SalesService {
             variantId: line.variantId ?? null,
             lotId: line.lotId ?? null,
             uomId: lineUomId,
+            uomRatio: await this.inventoryService.lineUomRatio(tx, line.product, lineUomId),
             quantity: line.quantity,
             unitPrice: line.unitPrice,
             taxRate: line.taxRate,
@@ -627,82 +633,24 @@ export class SalesService {
           });
           if (alreadyDeducted) continue;
 
+          // Jalur tunggal: konversi UoM master + alokasi lot FEFO/FIFO + kebijakan stok minus (InventoryService.consumeStock)
           const yieldQty = Math.max(0.0001, Number(kitBom.yieldQuantity || 1));
-          let parentRatio = 1;
-          if (ol.uomId && ol.product?.baseUomId && ol.uomId !== ol.product.baseUomId) {
-            const pConv = await tx.productUomConversion.findFirst({
-              where: { productId: ol.productId, fromUomId: ol.uomId },
-            });
-            if (pConv && Number(pConv.conversionRatio) > 0) {
-              parentRatio = Number(pConv.conversionRatio);
-            }
-          }
+          const parentRatio = await this.inventoryService.resolveUomRatio(tx, ol.product, ol.uomId);
           const parentQtyInBase = Number(ol.quantity || 1) * parentRatio;
 
           for (const bomItem of kitBom.items) {
-            let bomItemRatio = 1;
-            if (bomItem.uomId && (bomItem as any).product?.baseUomId && bomItem.uomId !== (bomItem as any).product.baseUomId) {
-              const conv = await tx.productUomConversion.findFirst({
-                where: { productId: bomItem.productId, fromUomId: bomItem.uomId },
-              });
-              if (conv && Number(conv.conversionRatio) > 0) {
-                bomItemRatio = Number(conv.conversionRatio);
-              }
-            }
-            const rawQtyNeeded = ((Number(bomItem.quantity || 0) * bomItemRatio) / yieldQty) * parentQtyInBase;
-            if (rawQtyNeeded <= 0) continue;
-            const rawBalance = await tx.stockBalance.findFirst({
-              where: {
-                organizationId,
-                warehouseId: cart.warehouseId,
-                productId: bomItem.productId,
-              },
-              orderBy: { qtyOnHand: 'desc' },
-            });
-
-            const rawCost = Number(rawBalance?.avgCost ?? bomItem.product?.basePurchasePrice ?? 0);
-
-            if (rawBalance) {
-              const newOnHand = rawBalance.qtyOnHand - rawQtyNeeded;
-              await tx.stockBalance.update({
-                where: { id: rawBalance.id },
-                data: {
-                  qtyOnHand: newOnHand,
-                  qtyAvailable: newOnHand - rawBalance.qtyReserved,
-                },
-              });
-            } else {
-              await tx.stockBalance.create({
-                data: {
-                  organizationId,
-                  warehouseId: cart.warehouseId,
-                  productId: bomItem.productId,
-                  variantId: bomItem.variantId ?? null,
-                  lotId: null,
-                  qtyOnHand: -rawQtyNeeded,
-                  qtyReserved: 0,
-                  qtyAvailable: -rawQtyNeeded,
-                  avgCost: rawCost,
-                },
-              });
-            }
-
-            await tx.stockMovement.create({
-              data: {
-                organizationId,
-                warehouseId: cart.warehouseId,
-                productId: bomItem.productId,
-                variantId: bomItem.variantId ?? null,
-                lotId: rawBalance?.lotId ?? null,
-                movementType: 'KITCHEN_CONSUME' as any,
-                quantity: -Math.abs(rawQtyNeeded),
-                unitCost: rawCost,
-                totalCost: rawQtyNeeded * rawCost,
-                referenceType: 'KITCHEN_CONSUME',
-                referenceId: ol.id,
-                notes: `Potong Resep BoM KiT (ON_PAYMENT) ${ol.product.name} x${ol.quantity} [${salesOrder.orderNumber}]`,
-                actorUserId: cashierUserId,
-              },
+            const qtyInBomUom = (Number(bomItem.quantity || 0) / yieldQty) * parentQtyInBase;
+            if (qtyInBomUom <= 0) continue;
+            await this.inventoryService.consumeStock(tx, organizationId, cashierUserId, {
+              warehouseId: cart.warehouseId,
+              productId: bomItem.productId,
+              variantId: bomItem.variantId ?? null,
+              uomId: bomItem.uomId ?? null,
+              quantity: qtyInBomUom,
+              movementType: 'KITCHEN_CONSUME',
+              referenceType: 'KITCHEN_CONSUME',
+              referenceId: ol.id,
+              notes: `Potong Resep BoM KiT (ON_PAYMENT) ${ol.product.name} x${ol.quantity} [${salesOrder.orderNumber}]`,
             });
           }
         }
@@ -746,19 +694,9 @@ export class SalesService {
 
         if (line.product.type === 'STORABLE' && !hasActiveKitBom) {
           // Resolve conversion to Base UOM (Stock ledger & balances are ALWAYS recorded in Base UOM)
-          let lineQtyInBase = line.quantity;
-          if (line.uomId && line.uomId !== line.product.baseUomId) {
-            const conversion = await tx.productUomConversion.findFirst({
-              where: {
-                productId: line.productId,
-                fromUomId: line.uomId,
-              },
-            });
-            if (conversion) {
-              const ratio = Number(conversion.conversionRatio) || 1;
-              lineQtyInBase = line.quantity * ratio;
-            }
-          }
+          // ANM-05: rasio sama dengan snapshot di SalesOrderLine (master; tolak bila konversi hilang)
+          let lineQtyInBase =
+            line.quantity * (await this.inventoryService.resolveUomRatio(tx, line.product, line.uomId || line.product.baseUomId));
 
           // In restaurant outlet, check if this storable product was already deducted earlier
           // (e.g. via ON_SEND_ORDER or ON_START_COOKING)
@@ -1224,16 +1162,25 @@ export class SalesService {
   // VOID SALE (M3-010)
   // -------------------------------------------------------------------------
 
-  async voidSale(organizationId: string, cashierUserId: string, dto: VoidSaleDto, activeOutletId?: string) {
+  async voidSale(organizationId: string, cashierUserId: string, dto: VoidSaleDto, activeOutletId?: string, actorPermissions?: string[]) {
     let supervisorAuth: { authorized: boolean; supervisor?: { id: string; displayName: string } } = { authorized: true };
-    const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
-    if (policy.voidRefund?.required || dto.supervisorPin) {
-      const allowedRoles = policy.voidRefund?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER', 'OWNER'];
+    // ANM-30/31: kebijakan POS & pemberi persetujuan mengikuti outlet pesanan
+    const voidScope = await this.db.salesOrder.findFirst({ where: { id: dto.salesOrderId, organizationId }, select: { outletId: true } });
+    const policy = await this.companyService.getPosAuthorizationPolicy(organizationId, voidScope?.outletId);
+    // Izin RBAC `pos.void` = boleh void mandiri bila kebijakan tidak mewajibkan PIN; tanpa izin itu
+    // (mis. kasir) void tetap bisa, tetapi selalu wajib PIN pemberi persetujuan.
+    const lacksVoidPermission = Array.isArray(actorPermissions) && !actorPermissions.includes('pos.void');
+    if (policy.voidRefund?.required || lacksVoidPermission || dto.supervisorPin) {
+      if (lacksVoidPermission && !policy.voidRefund?.required && !dto.supervisorPin) {
+        throw new ForbiddenException('Void Transaksi Gagal: Anda tidak memiliki izin void (pos.void). Minta PIN supervisor/pemberi persetujuan untuk melanjutkan.');
+      }
+      const allowedRoles = policy.voidRefund?.allowedRoleCodes || ['OWNER', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
       supervisorAuth = await this.companyService.verifyRolePin(
         organizationId,
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { outletId: voidScope?.outletId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(
@@ -1258,7 +1205,12 @@ export class SalesService {
               },
             },
           },
-          invoices: true,
+          invoices: {
+            include: {
+              payments: { select: { id: true, paymentNumber: true, status: true, salesOrderId: true, amount: true } },
+              arAllocations: { select: { id: true, amount: true, creditNoteId: true, salesPayment: { select: { salesOrderId: true } } } },
+            },
+          },
           payments: true,
           returns: { include: { lines: true } },
           salesChannel: true,
@@ -1278,6 +1230,35 @@ export class SalesService {
 
       if (order.status === 'VOIDED') {
         throw new BadRequestException('Pesanan Penjualan ini sudah berstatus VOIDED (Dibatalkan).');
+      }
+
+      // ANM-39: faktur order yang masih punya pembayaran piutang (dicatat pada faktur, bukan pada order) atau
+      // alokasi nota kredit tidak boleh ikut di-void diam-diam; dulu faktur jadi VOIDED sementara pembayarannya
+      // tetap COMPLETED. Pembayaran yang terikat ke order (POS / pembayaran awal penjualan langsung) tetap di-void
+      // otomatis seperti sebelumnya. Selaras dengan aturan void faktur (Batal Bayar dulu).
+      const blockingInvoices = (order.invoices || [])
+        .filter((inv) => inv.status !== 'VOIDED')
+        .map((inv) => {
+          const arPayments = (inv.payments || []).filter((p) => p.status === 'COMPLETED' && p.salesOrderId !== order.id);
+          const allocations = (inv.arAllocations || []).filter(
+            (a) => a.creditNoteId || a.salesPayment?.salesOrderId !== order.id,
+          );
+          return { inv, arPayments, allocations };
+        })
+        .filter((x) => x.arPayments.length > 0 || x.allocations.length > 0);
+      if (blockingInvoices.length > 0) {
+        const detail = blockingInvoices
+          .map(({ inv, arPayments, allocations }) => {
+            const parts: string[] = [];
+            if (arPayments.length > 0) parts.push(`pembayaran ${arPayments.map((p) => p.paymentNumber).join(', ')}`);
+            const cnCount = allocations.filter((a) => a.creditNoteId).length;
+            if (cnCount > 0) parts.push(`${cnCount} alokasi nota kredit`);
+            return `${inv.invoiceNumber} (${parts.join('; ') || 'alokasi pembayaran'})`;
+          })
+          .join(', ');
+        throw new BadRequestException(
+          `Pesanan ${order.orderNumber} tidak dapat di-void karena fakturnya masih memiliki pembayaran/alokasi aktif: ${detail}. Lakukan Batal Bayar (Void Payment) / lepas alokasi nota kredit terlebih dahulu.`,
+        );
       }
 
       if (order.status === 'REFUNDED' || (order.returns && order.returns.length > 0)) {
@@ -1425,7 +1406,11 @@ export class SalesService {
         },
       });
 
-      const isRestaurantOrder = order.outlet?.outletType === 'RESTAURANT';
+      // ANM-37: aturan restoran (tanpa restock, catat food waste) hanya untuk order POS restoran.
+      // Order backoffice (SO TOP / penjualan langsung) berupa barang jadi yang tidak masuk dapur, jadi stoknya
+      // dikembalikan seperti retail.
+      const isBackofficeOrder = order.orderType === 'TOP_CREDIT' || order.orderType === 'DIRECT_SALE';
+      const isRestaurantOrder = order.outlet?.outletType === 'RESTAURANT' && !isBackofficeOrder;
 
       if (isRestaurantOrder) {
         // Mark any kitchen ticket items & salesOrderLines as VOIDED
@@ -1459,12 +1444,7 @@ export class SalesService {
           let unitCost = Number(line.unitCost || line.product?.basePurchasePrice || 0);
           const rawBom = (line.product as any)?.bomParent;
           if (rawBom && rawBom.bomType === 'KIT' && rawBom.items?.length) {
-            const yieldQty = Math.max(0.0001, Number(rawBom.yieldQuantity || 1));
-            const bomCost = rawBom.items.reduce(
-              (sum: number, bi: any) =>
-                sum + (Number(bi.quantity || 0) / yieldQty) * Number(bi.product?.basePurchasePrice || 0),
-              0,
-            );
+            const bomCost = await this.inventoryService.kitBomUnitCost(tx, rawBom);
             if (bomCost > 0) unitCost = bomCost;
           }
 
@@ -1476,6 +1456,7 @@ export class SalesService {
               salesOrderId: order.orderNumber,
               productId: line.productId,
               variantId: line.variantId ?? null,
+              lotId: await this.inventoryService.resolveConsumedLotId(tx, organizationId, line.id, line.productId, line.lotId),
               quantity: line.quantity,
               unitCost,
               totalCost: line.quantity * unitCost,
@@ -1485,63 +1466,34 @@ export class SalesService {
           });
         }
       } else {
-        // 3. Reverse stock movements (POS_VOID) — RETAIL MODE ONLY
-        for (const line of order.lines) {
-          if (line.product.type === 'STORABLE') {
-            let voidQtyInBase = line.quantity;
-            if (line.uomId && line.product.baseUomId && line.uomId !== line.product.baseUomId) {
-              const conversion = await tx.productUomConversion.findFirst({
-                where: {
-                  productId: line.productId,
-                  fromUomId: line.uomId,
-                },
-              });
-              if (conversion) {
-                const ratio = Number(conversion.conversionRatio) || 1;
-                voidQtyInBase = line.quantity * ratio;
-              }
-            }
-
-            await tx.stockMovement.create({
-              data: {
-                organizationId,
-                warehouseId: order.warehouseId,
-                productId: line.productId,
-                variantId: line.variantId ?? null,
-                lotId: line.lotId ?? null,
-                movementType: 'IN',
-                quantity: voidQtyInBase,
-                unitCost: line.unitCost,
-                totalCost: voidQtyInBase * line.unitCost,
-                referenceType: 'POS_VOID',
-                referenceId: order.orderNumber,
-                notes: `Void order ${order.orderNumber}: ${dto.reason}`,
-                actorUserId: cashierUserId,
-              },
-            });
-
-            const balance = await tx.stockBalance.findFirst({
-              where: {
-                organizationId,
-                warehouseId: order.warehouseId,
-                productId: line.productId,
-                variantId: line.variantId ?? null,
-                lotId: line.lotId ?? null,
-              },
-            });
-
-            if (balance) {
-              const newQtyOnHand = balance.qtyOnHand + voidQtyInBase;
-              const newQtyAvailable = newQtyOnHand - balance.qtyReserved;
-              await tx.stockBalance.update({
-                where: { id: balance.id },
-                data: {
-                  qtyOnHand: newQtyOnHand,
-                  qtyAvailable: newQtyAvailable,
-                },
-              });
-            }
-          }
+        // 3. ANM-38: balik mutasi keluar yang benar-benar dicatat untuk order ini (per lot, termasuk alokasi FEFO
+        // yang terpecah & komponen KIT), menggantikan restock per baris yang hanya memakai line.lotId.
+        await this.inventoryService.reverseDocumentOutflows(tx, organizationId, cashierUserId, {
+          warehouseId: order.warehouseId,
+          referenceId: order.orderNumber,
+          sourceReferenceTypes: ['POS_SALE', 'SALES_ORDER'],
+          reversalReferenceType: 'POS_VOID',
+          notes: `Void order ${order.orderNumber}: ${dto.reason}`,
+        });
+        // Data seed lama mencatat referensi mutasi dengan ID order (bukan nomor order).
+        await this.inventoryService.reverseDocumentOutflows(tx, organizationId, cashierUserId, {
+          warehouseId: order.warehouseId,
+          referenceId: order.id,
+          sourceReferenceTypes: ['POS_SALE', 'SALES_ORDER'],
+          reversalReferenceType: 'POS_VOID',
+          notes: `Void order ${order.orderNumber}: ${dto.reason}`,
+        });
+        // Penjualan langsung: stok dimiliki faktur. Faktur yang ikut di-void bersama order dikembalikan stoknya di sini
+        // (dulu faktur hanya ditandai VOIDED tanpa restock).
+        for (const inv of order.invoices || []) {
+          if (inv.status === 'VOIDED' || !inv.warehouseId) continue;
+          await this.inventoryService.reverseDocumentOutflows(tx, organizationId, cashierUserId, {
+            warehouseId: inv.warehouseId,
+            referenceId: inv.invoiceNumber,
+            sourceReferenceTypes: ['SALES_INVOICE'],
+            reversalReferenceType: 'VOID_SALES_INVOICE',
+            notes: `Batal Faktur ${inv.invoiceNumber} via void order ${order.orderNumber} (Restock)`,
+          });
         }
       }
 
@@ -1571,19 +1523,32 @@ export class SalesService {
   // PROCESS RETURN / REFUND (M3-010)
   // -------------------------------------------------------------------------
 
-  async processReturn(organizationId: string, cashierUserId: string, dto: ReturnSaleDto, activeOutletId?: string) {
+  async processReturn(organizationId: string, cashierUserId: string, dto: ReturnSaleDto, activeOutletId?: string, actorPermissions?: string[]) {
     let supervisorAuth: { authorized: boolean; supervisor?: { id: string; displayName: string } } = { authorized: true };
-    const policy = this.companyService.getPosAuthorizationPolicy(organizationId);
-    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
-    const returnRequired = policy.voidRefund?.required || approvalPolicy.salesReturn?.required;
+    // ANM-30/31: kebijakan & pemberi persetujuan mengikuti outlet pesanan yang diretur
+    const returnScope = await this.db.salesOrder.findFirst({ where: { id: dto.salesOrderId, organizationId }, select: { outletId: true, orderType: true } });
+    const approvalPolicy = await this.companyService.getApprovalSettingsPolicy(organizationId, returnScope?.outletId);
+    // ANM-41: retur atas transaksi kasir POS mengikuti kartu "Void Transaksi & Retur Kasir" (posAuth.voidRefund);
+    // retur atas pesanan backoffice (SO TOP / penjualan langsung) mengikuti kartu "Retur Penjualan" (salesReturn).
+    const isBackofficeOrder = returnScope?.orderType === 'TOP_CREDIT' || returnScope?.orderType === 'DIRECT_SALE';
+    const returnRule = isBackofficeOrder
+      ? approvalPolicy.salesReturn
+      : (await this.companyService.getPosAuthorizationPolicy(organizationId, returnScope?.outletId))?.voidRefund;
+    const returnRequired = !!returnRule?.required;
+    // Izin RBAC `pos.return` = boleh retur mandiri bila kebijakan tidak mewajibkan PIN; tanpa izin itu tetap wajib PIN.
+    const lacksReturnPermission = Array.isArray(actorPermissions) && !actorPermissions.includes('pos.return');
 
-    if (returnRequired || dto.supervisorPin) {
-      const allowedRoles = approvalPolicy.salesReturn?.allowedRoleCodes || policy.voidRefund?.allowedRoleCodes || ['ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER', 'OWNER'];
+    if (returnRequired || lacksReturnPermission || dto.supervisorPin) {
+      if (lacksReturnPermission && !returnRequired && !dto.supervisorPin) {
+        throw new ForbiddenException('Retur Penjualan Gagal: Anda tidak memiliki izin retur (pos.return). Minta PIN supervisor/pemberi persetujuan untuk melanjutkan.');
+      }
+      const allowedRoles: string[] = returnRule?.allowedRoleCodes?.length ? returnRule.allowedRoleCodes : ['OWNER', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
       supervisorAuth = await this.companyService.verifyRolePin(
         organizationId,
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { outletId: returnScope?.outletId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(
@@ -1681,12 +1646,32 @@ export class SalesService {
         const lineRefund = Number((unitEffectivePrice * retItem.quantity).toFixed(2));
         totalRefundAmount += lineRefund;
 
+        // ANM-38: baris tanpa lot (alokasi FEFO otomatis) → lot diambil dari mutasi keluar asli order/faktur,
+        // supaya retur kembali ke lot yang dipotong (bukan "tanpa lot").
+        let returnLotId: string | null = orderLine.lotId ?? null;
+        if (!returnLotId && (orderLine.product as any)?.isLotTracked) {
+          const consumedMv = await tx.stockMovement.findFirst({
+            where: {
+              organizationId,
+              warehouseId: order.warehouseId,
+              productId: orderLine.productId,
+              variantId: orderLine.variantId ?? null,
+              referenceId: { in: [order.orderNumber, order.id, ...(order.invoices || []).map((i) => i.invoiceNumber)] },
+              quantity: { lt: 0 },
+              lotId: { not: null },
+            },
+            orderBy: { createdAt: 'desc' },
+            select: { lotId: true },
+          });
+          returnLotId = consumedMv?.lotId ?? null;
+        }
+
         await tx.salesReturnLine.create({
           data: {
             salesReturnId: salesReturn.id,
             productId: orderLine.productId,
             variantId: orderLine.variantId || null,
-            lotId: orderLine.lotId,
+            lotId: returnLotId,
             uomId: orderLine.uomId,
             quantity: retItem.quantity,
             unitPrice: orderLine.unitPrice,
@@ -1694,7 +1679,9 @@ export class SalesService {
           },
         });
 
-        const isRestaurantOrder = order.outlet?.outletType === 'RESTAURANT';
+        // ANM-37: aturan restoran (tanpa restock) hanya untuk order POS restoran, bukan SO TOP / penjualan langsung.
+        const isRestaurantOrder =
+          order.outlet?.outletType === 'RESTAURANT' && order.orderType !== 'TOP_CREDIT' && order.orderType !== 'DIRECT_SALE';
 
         if (isRestaurantOrder) {
           // M12-019: RESTAURANT NO AUTO-RESTOCK RULE ON RETURN
@@ -1702,12 +1689,7 @@ export class SalesService {
           let unitCost = Number(orderLine.unitCost || orderLine.product?.basePurchasePrice || 0);
           const rawBom = (orderLine.product as any)?.bomParent;
           if (rawBom && rawBom.bomType === 'KIT' && rawBom.items?.length) {
-            const yieldQty = Math.max(0.0001, Number(rawBom.yieldQuantity || 1));
-            const bomCost = rawBom.items.reduce(
-              (sum: number, bi: any) =>
-                sum + (Number(bi.quantity || 0) / yieldQty) * Number(bi.product?.basePurchasePrice || 0),
-              0,
-            );
+            const bomCost = await this.inventoryService.kitBomUnitCost(tx, rawBom);
             if (bomCost > 0) unitCost = bomCost;
           }
 
@@ -1719,6 +1701,7 @@ export class SalesService {
               salesOrderId: order.orderNumber,
               productId: orderLine.productId,
               variantId: orderLine.variantId ?? null,
+              lotId: await this.inventoryService.resolveConsumedLotId(tx, organizationId, orderLine.id, orderLine.productId, orderLine.lotId),
               quantity: retItem.quantity,
               unitCost,
               totalCost: retItem.quantity * unitCost,
@@ -1728,59 +1711,30 @@ export class SalesService {
           });
         } else if (orderLine.product.type === 'STORABLE') {
           // Restock inventory via append-only StockMovement in Base UOM (RETAIL MODE ONLY)
-          let returnQtyInBase = retItem.quantity;
-          if (orderLine.uomId && orderLine.uomId !== orderLine.product.baseUomId) {
-            const conversion = await tx.productUomConversion.findFirst({
-              where: {
-                productId: orderLine.productId,
-                fromUomId: orderLine.uomId,
-              },
-            });
-            if (conversion) {
-              const ratio = Number(conversion.conversionRatio) || 1;
-              returnQtyInBase = retItem.quantity * ratio;
-            }
-          }
+          // ANM-05: pakai snapshot rasio baris (data lama: master)
+          const returnQtyInBase =
+            retItem.quantity *
+            (await this.inventoryService.lineUomRatio(tx, orderLine.product, orderLine.uomId, (orderLine as any).uomRatio));
 
-          await tx.stockMovement.create({
-            data: {
-              organizationId,
+          // ANM-38: lewat recordMovement → saldo lot dibuat bila belum ada & HPP rata-rata diperbarui
+          // (dulu saldo hanya diperbarui bila baris saldo sudah ada, sehingga stok bisa "hilang" dari saldo).
+          await this.inventoryService.recordMovement(
+            organizationId,
+            cashierUserId,
+            {
               warehouseId: order.warehouseId,
               productId: orderLine.productId,
-              variantId: orderLine.variantId ?? null,
-              lotId: orderLine.lotId ?? null,
+              variantId: orderLine.variantId ?? undefined,
+              lotId: returnLotId ?? undefined,
               movementType: 'IN',
               quantity: returnQtyInBase,
-              unitCost: orderLine.unitCost,
-              totalCost: returnQtyInBase * orderLine.unitCost,
+              unitCost: Number(orderLine.unitCost || 0),
               referenceType: 'POS_RETURN',
               referenceId: returnNumber,
               notes: `Customer return ${returnNumber}: ${dto.reason}`,
-              actorUserId: cashierUserId,
-            },
-          });
-
-          const balance = await tx.stockBalance.findFirst({
-            where: {
-              organizationId,
-              warehouseId: order.warehouseId,
-              productId: orderLine.productId,
-              variantId: orderLine.variantId ?? null,
-              lotId: orderLine.lotId ?? null,
-            },
-          });
-
-          if (balance) {
-            const newQtyOnHand = balance.qtyOnHand + returnQtyInBase;
-            const newQtyAvailable = newQtyOnHand - balance.qtyReserved;
-            await tx.stockBalance.update({
-              where: { id: balance.id },
-              data: {
-                qtyOnHand: newQtyOnHand,
-                qtyAvailable: newQtyAvailable,
-              },
-            });
-          }
+            } as any,
+            tx,
+          );
         }
       }
 
@@ -2387,6 +2341,26 @@ export class SalesService {
   }
 
   async createBackOfficeInvoice(organizationId: string, actorUserId: string, dto: CreateBackOfficeInvoiceDto) {
+    // ANM-42: faktur yang menyisakan tagihan = penjualan kredit (piutang) → wajib pelanggan berizin TOP,
+    // dalam limit kredit, dan mengikuti kebijakan approval `topTransaction` (sama seperti SO TOP / ANM-34).
+    const invoiceTotal = dto.lines.reduce((sum, line) => {
+      const lineSubtotal = line.quantity * line.unitPrice - (line.discountAmount || 0);
+      const lineTax = line.taxRate ? (lineSubtotal * line.taxRate) / 100 : 0;
+      return sum + lineSubtotal + lineTax;
+    }, 0);
+    const creditAmount = Math.max(0, invoiceTotal - (dto.paidAmount || 0));
+    if (creditAmount > 0.01) {
+      if (!dto.customerId) {
+        throw new BadRequestException('Faktur yang belum lunas (piutang) wajib memilih pelanggan berizin kredit (TOP).');
+      }
+      await this.customerCredit.assertCreditPurchaseAllowed(organizationId, actorUserId, dto.customerId, creditAmount, {
+        outletId: dto.outletId,
+        supervisorPin: dto.supervisorPin,
+        supervisorUserId: dto.supervisorUserId,
+        documentRef: 'DIRECT_INVOICE_CREDIT',
+      });
+    }
+
     return this.db.$transaction(async (tx) => {
       if (dto.customerId) {
         const customer = await tx.customer.findFirst({
@@ -2407,36 +2381,15 @@ export class SalesService {
         }
       }
 
-      // 0. Validate and resolve warehouse
-      let resolvedWarehouseId = dto.warehouseId;
-      let warehouse = resolvedWarehouseId
-        ? await tx.warehouse.findFirst({
-            where: { id: resolvedWarehouseId, organizationId },
-          })
-        : null;
-
-      if (!warehouse && resolvedWarehouseId) {
-        // Check if warehouse exists by ID
-        warehouse = await tx.warehouse.findFirst({
-          where: { id: resolvedWarehouseId },
-        });
-      }
-
-      if (!warehouse) {
-        // Fallback to outlet warehouse or default organization warehouse
-        warehouse =
-          (await tx.warehouse.findFirst({
-            where: { organizationId, outletId: dto.outletId },
-          })) ||
-          (await tx.warehouse.findFirst({
-            where: { organizationId },
-          })) ||
-          (await tx.warehouse.findFirst());
-      }
-
-      if (warehouse) {
-        resolvedWarehouseId = warehouse.id;
-      }
+      // ANM-36: gudang wajib milik organisasi & outlet transaksi (tanpa cadangan gudang outlet/organisasi lain).
+      const boCtx = await resolveBackofficeSalesContext(tx, {
+        organizationId,
+        actorUserId,
+        outletId: dto.outletId,
+        warehouseId: dto.warehouseId,
+      });
+      const resolvedWarehouseId = boCtx.warehouseId;
+      const warehouse = { name: boCtx.warehouseName };
 
       // 1. Calculate line totals
       let subtotal = 0;
@@ -2444,10 +2397,17 @@ export class SalesService {
       let totalDiscount = 0;
 
       for (const line of dto.lines) {
-        const prod = await tx.product.findUnique({
-          where: { id: line.productId },
+        const prod = await tx.product.findFirst({
+          where: { id: line.productId, organizationId },
           include: { variants: { where: { isActive: true } } },
         });
+        // ANM-36: produk wajib milik organisasi (dulu dicari hanya berdasarkan ID).
+        if (!prod) {
+          throw new BadRequestException('Produk pada baris pesanan tidak ditemukan di organisasi ini.');
+        }
+        if (prod.canBeSold === false) {
+          throw new BadRequestException(`Produk "${prod.name}" tidak diatur sebagai produk yang dapat dijual.`);
+        }
         if (prod?.hasVariants && prod.variants.length > 0 && !line.variantId) {
           throw new BadRequestException(
             `Produk "${prod.name}" memiliki varian. Pemilihan varian wajib dilakukan.`,
@@ -2497,44 +2457,9 @@ export class SalesService {
       const orderCount = await tx.salesOrder.count({ where: { organizationId } });
       const orderNumber = `SO-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
 
-      // Resolve Register and PosSession for Direct Order tracking
-      let register = await tx.register.findFirst({
-        where: { outletId: dto.outletId },
-      });
-      if (!register) {
-        register = await tx.register.findFirst();
-      }
-      if (!register) {
-        register = await tx.register.create({
-          data: {
-            outletId: dto.outletId,
-            code: 'REG-DEFAULT',
-            name: 'Default Register',
-          },
-        });
-      }
-
-      let session = await tx.posSession.findFirst({
-        where: { organizationId, outletId: dto.outletId, status: 'OPEN' },
-      });
-      if (!session) {
-        session = (await tx.posSession.findFirst({ where: { organizationId } })) || (await tx.posSession.findFirst());
-      }
-      if (!session) {
-        session = await tx.posSession.create({
-          data: {
-            organizationId,
-            outletId: dto.outletId,
-            warehouseId: resolvedWarehouseId,
-            registerId: register.id,
-            cashierUserId: actorUserId,
-            sessionNumber: `SES-DIRECT-${dateStr}-0001`,
-            status: 'OPEN',
-            openingCashFloat: 0,
-            openedAt: new Date(),
-          },
-        });
-      }
+      // ANM-36: register & sesi hanya dari outlet/gudang transaksi; selalu sesi penampung backoffice, bukan shift kasir.
+      const register = { id: boCtx.registerId };
+      const session = { id: boCtx.posSessionId };
 
       // 3a. Create Sales Order Header so Direct Orders are recorded in Sales Orders history
       const defaultUom = await tx.uom.findFirst({ where: { organizationId } });
@@ -2627,6 +2552,9 @@ export class SalesService {
           throw new BadRequestException(`Satuan (UoM) untuk produk ${product?.name || line.productId} tidak ditemukan.`);
         }
 
+        // ANM-05: rasio dari master (tolak bila konversi tidak ada) + snapshot di baris faktur
+        const lineRatio = product ? await this.inventoryService.resolveUomRatio(tx, product, lineUomId) : 1;
+
         await tx.salesInvoiceLine.create({
           data: {
             salesInvoiceId: salesInvoice.id,
@@ -2634,6 +2562,7 @@ export class SalesService {
             variantId: line.variantId || null,
             lotId: line.lotId || null,
             uomId: lineUomId,
+            uomRatio: lineRatio,
             quantity: line.quantity,
             unitPrice: line.unitPrice,
             taxRate: line.taxRate || 0,
@@ -2644,19 +2573,7 @@ export class SalesService {
 
         // Stock deduction in Base UOM
         if (product && product.type === 'STORABLE' && resolvedWarehouseId) {
-          let invoiceQtyInBase = line.quantity;
-          if (lineUomId && product.baseUomId && lineUomId !== product.baseUomId) {
-            const conversion = await tx.productUomConversion.findFirst({
-              where: {
-                productId: line.productId,
-                fromUomId: lineUomId,
-              },
-            });
-            if (conversion) {
-              const ratio = Number(conversion.conversionRatio) || 1;
-              invoiceQtyInBase = line.quantity * ratio;
-            }
-          }
+          const invoiceQtyInBase = line.quantity * lineRatio;
 
           // Effective blockNegativeStock setting: Outlet policy override > Product policy > Organization policy
           const outlet = dto.outletId
@@ -3017,63 +2934,67 @@ export class SalesService {
   // =========================================================================
 
   async createSalesOrder(organizationId: string, actorUserId: string, dto: CreateSalesOrderDto) {
+    // ANM-34: SO TOP selalu tempo (orderType TOP_CREDIT, UNPAID) → wajib pelanggan berizin TOP,
+    // dalam limit kredit, dan mengikuti kebijakan approval `topTransaction` outlet.
+    if (!dto.customerId) {
+      throw new BadRequestException('Sales Order TOP wajib memilih pelanggan berizin kredit (TOP).');
+    }
+    const customer = await this.db.customer.findFirst({
+      where: { id: dto.customerId, organizationId },
+      select: { name: true, status: true, isArchived: true },
+    });
+    if (!customer) {
+      throw new NotFoundException('Pelanggan tidak ditemukan');
+    }
+    if (customer.status === 'BLOCKED') {
+      throw new BadRequestException(
+        `Pelanggan '${customer.name}' sedang DIBLOKIR (BLOCKED). Transaksi Sales Order tidak diizinkan.`,
+      );
+    }
+    if (customer.isArchived) {
+      throw new BadRequestException(
+        `Pelanggan '${customer.name}' telah DIARSIPKAN. Transaksi Sales Order tidak diizinkan.`,
+      );
+    }
+    // Total dihitung dengan rumus yang sama seperti saat membuat order di bawah.
+    const creditAmount = dto.lines.reduce((sum, line) => {
+      const lineSubtotal = line.quantity * line.unitPrice - (line.discountAmount || 0);
+      const lineTax = line.taxRate ? (lineSubtotal * line.taxRate) / 100 : 0;
+      return sum + lineSubtotal + lineTax;
+    }, 0);
+    await this.customerCredit.assertCreditPurchaseAllowed(organizationId, actorUserId, dto.customerId, creditAmount, {
+      outletId: dto.outletId,
+      supervisorPin: dto.supervisorPin,
+      supervisorUserId: dto.supervisorUserId,
+      documentRef: 'SALES_ORDER_TOP',
+    });
+
     return this.db.$transaction(async (tx) => {
-      if (dto.customerId) {
-        const customer = await tx.customer.findFirst({
-          where: { id: dto.customerId, organizationId },
-        });
-        if (!customer) {
-          throw new NotFoundException('Pelanggan tidak ditemukan');
-        }
-        if (customer.status === 'BLOCKED') {
-          throw new BadRequestException(
-            `Pelanggan '${customer.name}' sedang DIBLOKIR (BLOCKED). Transaksi Sales Order tidak diizinkan.`,
-          );
-        }
-        if (customer.isArchived) {
-          throw new BadRequestException(
-            `Pelanggan '${customer.name}' telah DIARSIPKAN. Transaksi Sales Order tidak diizinkan.`,
-          );
-        }
-      }
-
-      let resolvedWarehouseId = dto.warehouseId;
-      let warehouse = resolvedWarehouseId
-        ? await tx.warehouse.findFirst({
-            where: { id: resolvedWarehouseId, organizationId },
-          })
-        : null;
-
-      if (!warehouse && resolvedWarehouseId) {
-        warehouse = await tx.warehouse.findFirst({
-          where: { id: resolvedWarehouseId },
-        });
-      }
-
-      if (!warehouse) {
-        warehouse =
-          (await tx.warehouse.findFirst({
-            where: { organizationId, outletId: dto.outletId },
-          })) ||
-          (await tx.warehouse.findFirst({
-            where: { organizationId },
-          })) ||
-          (await tx.warehouse.findFirst());
-      }
-
-      if (warehouse) {
-        resolvedWarehouseId = warehouse.id;
-      }
+      // ANM-36: gudang wajib milik organisasi & outlet transaksi (tanpa cadangan gudang outlet/organisasi lain).
+      const boCtx = await resolveBackofficeSalesContext(tx, {
+        organizationId,
+        actorUserId,
+        outletId: dto.outletId,
+        warehouseId: dto.warehouseId,
+      });
+      const resolvedWarehouseId = boCtx.warehouseId;
 
       let subtotal = 0;
       let totalTax = 0;
       let totalDiscount = 0;
 
       for (const line of dto.lines) {
-        const prod = await tx.product.findUnique({
-          where: { id: line.productId },
+        const prod = await tx.product.findFirst({
+          where: { id: line.productId, organizationId },
           include: { variants: { where: { isActive: true } } },
         });
+        // ANM-36: produk wajib milik organisasi (dulu dicari hanya berdasarkan ID).
+        if (!prod) {
+          throw new BadRequestException('Produk pada baris pesanan tidak ditemukan di organisasi ini.');
+        }
+        if (prod.canBeSold === false) {
+          throw new BadRequestException(`Produk "${prod.name}" tidak diatur sebagai produk yang dapat dijual.`);
+        }
         if (prod?.hasVariants && prod.variants.length > 0 && !line.variantId) {
           throw new BadRequestException(
             `Produk "${prod.name}" memiliki varian. Pemilihan varian wajib dilakukan.`,
@@ -3094,44 +3015,9 @@ export class SalesService {
       const orderCount = await tx.salesOrder.count({ where: { organizationId } });
       const orderNumber = `SO-${dateStr}-${(orderCount + 1).toString().padStart(4, '0')}`;
 
-      // Resolve Register and PosSession for Direct Order tracking
-      let register = await tx.register.findFirst({
-        where: { outletId: dto.outletId },
-      });
-      if (!register) {
-        register = await tx.register.findFirst();
-      }
-      if (!register) {
-        register = await tx.register.create({
-          data: {
-            outletId: dto.outletId,
-            code: 'REG-DEFAULT',
-            name: 'Default Register',
-          },
-        });
-      }
-
-      let session = await tx.posSession.findFirst({
-        where: { organizationId, outletId: dto.outletId, status: 'OPEN' },
-      });
-      if (!session) {
-        session = (await tx.posSession.findFirst({ where: { organizationId } })) || (await tx.posSession.findFirst());
-      }
-      if (!session) {
-        session = await tx.posSession.create({
-          data: {
-            organizationId,
-            outletId: dto.outletId,
-            warehouseId: resolvedWarehouseId,
-            registerId: register.id,
-            cashierUserId: actorUserId,
-            sessionNumber: `SES-ORDER-${dateStr}-0001`,
-            status: 'OPEN',
-            openingCashFloat: 0,
-            openedAt: new Date(),
-          },
-        });
-      }
+      // ANM-36: register & sesi hanya dari outlet/gudang transaksi; selalu sesi penampung backoffice, bukan shift kasir.
+      const register = { id: boCtx.registerId };
+      const session = { id: boCtx.posSessionId };
 
       const productIds = dto.lines.map((l) => l.productId);
       const prods = await tx.product.findMany({
@@ -3148,7 +3034,7 @@ export class SalesService {
           registerId: register.id,
           posSessionId: session.id,
           cashierUserId: actorUserId,
-          customerId: dto.customerId || null,
+          customerId: dto.customerId,
           salesChannelId: dto.salesChannelId || null,
           orderNumber,
           orderDate: new Date(),
@@ -3189,6 +3075,37 @@ export class SalesService {
           lines: { include: { product: true, uom: true } },
         },
       });
+
+      // ANM-06: SO TOP langsung terkonfirmasi (status COMPLETED) -> stok dipotong saat itu juga,
+      // memakai lot pilihan (atau FEFO/FIFO), konversi UoM master, dan kebijakan stok minus.
+      // Void/retur SO mengembalikan stok ke line.lotId, sehingga lot & unitCost baris diperbarui di sini.
+      if (!resolvedWarehouseId) {
+        throw new BadRequestException('Gudang untuk Sales Order tidak ditemukan; stok tidak dapat dipotong.');
+      }
+      for (const line of salesOrder.lines) {
+        const res = await this.inventoryService.consumeStock(tx, organizationId, actorUserId, {
+          warehouseId: resolvedWarehouseId,
+          productId: line.productId,
+          variantId: line.variantId ?? null,
+          uomId: line.uomId || null,
+          quantity: Number(line.quantity),
+          lotId: line.lotId ?? null,
+          movementType: 'OUT',
+          referenceType: 'SALES_ORDER',
+          referenceId: orderNumber,
+          notes: `Sales Order TOP ${orderNumber}`,
+        });
+        if (res.movements === 0) continue;
+        const firstLotId = res.allocations.find((a) => a.lotId)?.lotId ?? null;
+        await tx.salesOrderLine.update({
+          where: { id: line.id },
+          data: {
+            unitCost: res.qtyInBase > 0 ? res.totalCost / res.qtyInBase : 0,
+            uomRatio: Number(line.quantity) > 0 ? res.qtyInBase / Number(line.quantity) : null,
+            ...(!line.lotId && firstLotId ? { lotId: firstLotId } : {}),
+          },
+        });
+      }
 
       await this.audit.record({
         organizationId,
@@ -3273,7 +3190,9 @@ export class SalesService {
       const targetOutletId = dto.outletId || firstOrder.outletId;
       const targetWarehouseId = dto.warehouseId || firstOrder.warehouseId;
 
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      // ANM-45: tanggal nomor faktur mengikuti zona waktu outlet (sebelumnya UTC).
+      const invOutlet = await tx.outlet.findFirst({ where: { id: dto.outletId, organizationId }, select: { timezone: true } });
+      const { dateStr } = getStartAndEndOfDayInTimezone(new Date(), invOutlet?.timezone || DEFAULT_OUTLET_TIMEZONE);
 
       // Determine due date from customer TOP or dto
       let dueDate: Date | null = null;
@@ -3438,12 +3357,12 @@ export class SalesService {
     paymentId: string,
     dto: VoidPaymentDto,
   ) {
-    // 1. Verify supervisor PIN against dynamic approval policy
-    await this.companyService.ensureApprovalSettingsHydrated(organizationId);
-    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // 1. Verify supervisor PIN against dynamic approval policy (ANM-30/31: per outlet pembayaran)
+    const paymentScope = await this.db.salesPayment.findFirst({ where: { id: paymentId, organizationId }, select: { outletId: true } });
+    const approvalPolicy = await this.companyService.getApprovalSettingsPolicy(organizationId, paymentScope?.outletId);
     const allowedRoles: string[] = (approvalPolicy.topInvoiceVoid?.allowedRoleCodes && approvalPolicy.topInvoiceVoid.allowedRoleCodes.length > 0)
       ? approvalPolicy.topInvoiceVoid.allowedRoleCodes.map((r: string) => r.toUpperCase())
-      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE', 'SUPERVISOR', 'STORE_MANAGER'];
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'];
 
     let authorizedByName = actorUserId;
     if (approvalPolicy.topInvoiceVoid?.required !== false || dto.supervisorPin) {
@@ -3452,6 +3371,7 @@ export class SalesService {
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { outletId: paymentScope?.outletId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(
@@ -3581,12 +3501,12 @@ export class SalesService {
     invoiceId: string,
     dto: VoidInvoiceDto,
   ) {
-    // 1. Verify supervisor PIN against dynamic approval policy
-    await this.companyService.ensureApprovalSettingsHydrated(organizationId);
-    const approvalPolicy = this.companyService.getApprovalSettingsPolicy(organizationId);
+    // 1. Verify supervisor PIN against dynamic approval policy (ANM-30/31: per outlet faktur)
+    const invoiceScope = await this.db.salesInvoice.findFirst({ where: { id: invoiceId, organizationId }, select: { outletId: true } });
+    const approvalPolicy = await this.companyService.getApprovalSettingsPolicy(organizationId, invoiceScope?.outletId);
     const allowedRoles: string[] = (approvalPolicy.topInvoiceVoid?.allowedRoleCodes && approvalPolicy.topInvoiceVoid.allowedRoleCodes.length > 0)
       ? approvalPolicy.topInvoiceVoid.allowedRoleCodes.map((r: string) => r.toUpperCase())
-      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE', 'SUPERVISOR', 'STORE_MANAGER'];
+      : ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'];
 
     let authorizedByName = actorUserId;
     if (approvalPolicy.topInvoiceVoid?.required !== false || dto.supervisorPin) {
@@ -3595,6 +3515,7 @@ export class SalesService {
         dto.supervisorPin,
         allowedRoles,
         dto.supervisorUserId,
+        { outletId: invoiceScope?.outletId },
       );
       if (!supervisorAuth.authorized) {
         throw new ForbiddenException(
@@ -3612,6 +3533,7 @@ export class SalesService {
           arAllocations: true,
           customerDebts: true,
           lines: true,
+          salesOrder: { select: { orderType: true } },
         },
       });
 
@@ -3656,65 +3578,19 @@ export class SalesService {
         });
       }
 
-      // 4. Reverse inventory stock movements for invoice lines (with UoM conversion to Base UoM)
-      for (const line of invoice.lines) {
-        const product = await tx.product.findUnique({ where: { id: line.productId } });
-        if (product && product.type === 'STORABLE' && invoice.warehouseId) {
-          let qtyInBase = line.quantity;
-          if (line.uomId && product.baseUomId && line.uomId !== product.baseUomId) {
-            const conversion = await tx.productUomConversion.findFirst({
-              where: {
-                productId: line.productId,
-                fromUomId: line.uomId,
-              },
-            });
-            if (conversion && Number(conversion.conversionRatio) > 0) {
-              qtyInBase = line.quantity * Number(conversion.conversionRatio);
-            }
-          }
-
-          const balance = await tx.stockBalance.findFirst({
-            where: {
-              organizationId,
-              warehouseId: invoice.warehouseId,
-              productId: line.productId,
-              variantId: line.variantId || null,
-              lotId: line.lotId || null,
-            },
-          });
-
-          const effUnitCost = Number(balance?.avgCost ?? product.basePurchasePrice ?? 0);
-
-          await tx.stockMovement.create({
-            data: {
-              organizationId,
-              warehouseId: invoice.warehouseId,
-              productId: line.productId,
-              variantId: line.variantId || null,
-              lotId: line.lotId || null,
-              movementType: 'IN',
-              quantity: Math.abs(qtyInBase),
-              unitCost: effUnitCost,
-              totalCost: Math.abs(qtyInBase) * effUnitCost,
-              referenceType: 'VOID_SALES_INVOICE',
-              referenceId: invoice.invoiceNumber,
-              notes: `Batal Faktur ${invoice.invoiceNumber} (Restock)`,
-              actorUserId,
-            },
-          });
-
-          if (balance) {
-            const newQty = balance.qtyOnHand + qtyInBase;
-            await tx.stockBalance.update({
-              where: { id: balance.id },
-              data: {
-                qtyOnHand: newQty,
-                qtyAvailable: newQty - balance.qtyReserved,
-              },
-            });
-          }
-        }
-      }
+      // 4. ANM-38: kembalikan stok dengan membalik mutasi keluar yang benar-benar dicatat faktur ini
+      // (per lot hasil alokasi FEFO, saldo dibuat bila belum ada). Faktur dari SO TOP / order POS tidak memotong
+      // stok sendiri (stok milik order), sehingga tidak ada yang dibalik; pengembalian stok lewat void/retur order.
+      const restock = invoice.warehouseId
+        ? await this.inventoryService.reverseDocumentOutflows(tx, organizationId, actorUserId, {
+            warehouseId: invoice.warehouseId,
+            referenceId: invoice.invoiceNumber,
+            sourceReferenceTypes: ['SALES_INVOICE'],
+            reversalReferenceType: 'VOID_SALES_INVOICE',
+            notes: `Batal Faktur ${invoice.invoiceNumber} (Restock)`,
+          })
+        : { movements: 0, qty: 0 };
+      const invoiceOwnsStock = restock.movements > 0;
 
       await this.audit.record({
         organizationId,
@@ -3732,7 +3608,9 @@ export class SalesService {
 
       return {
         success: true,
-        message: `Faktur ${invoice.invoiceNumber} berhasil dibatalkan (VOID). Stok barang telah dikembalikan ke gudang.`,
+        message: invoiceOwnsStock
+          ? `Faktur ${invoice.invoiceNumber} berhasil dibatalkan (VOID). Stok barang telah dikembalikan ke gudang.`
+          : `Faktur ${invoice.invoiceNumber} berhasil dibatalkan (VOID). Stok tetap tercatat pada pesanan asal; batalkan pesanan untuk mengembalikan stok.`,
       };
     });
   }
@@ -3802,42 +3680,21 @@ export class SalesService {
         });
       }
 
-      // Resolve Register and PosSession for AR Payment recording
-      let session = await tx.posSession.findFirst({
-        where: { organizationId, outletId: invoice.outletId, status: 'OPEN' },
+      // ANM-36: sesi pembayaran piutang hanya dari outlet faktur; selalu sesi penampung backoffice (bukan shift kasir),
+      // tidak lagi memakai sesi/register outlet atau organisasi lain.
+      const boCtx = await resolveBackofficeSalesContext(tx, {
+        organizationId,
+        actorUserId,
+        outletId: invoice.outletId,
+        warehouseId: invoice.warehouseId,
+        strictWarehouse: false,
       });
-      if (!session) {
-        session = (await tx.posSession.findFirst({ where: { organizationId } })) || (await tx.posSession.findFirst());
-      }
-      if (!session) {
-        let register = await tx.register.findFirst({ where: { outletId: invoice.outletId } });
-        if (!register) register = await tx.register.findFirst();
-        if (!register) {
-          register = await tx.register.create({
-            data: {
-              outletId: invoice.outletId,
-              code: 'REG-DEFAULT',
-              name: 'Default Register',
-            },
-          });
-        }
-        session = await tx.posSession.create({
-          data: {
-            organizationId,
-            outletId: invoice.outletId,
-            warehouseId: invoice.warehouseId,
-            registerId: register.id,
-            cashierUserId: actorUserId,
-            sessionNumber: `SES-AR-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-0001`,
-            status: 'OPEN',
-            openingCashFloat: 0,
-            openedAt: new Date(),
-          },
-        });
-      }
+      const session = { id: boCtx.posSessionId };
 
       // Generate paymentNumber
-      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      // ANM-45: tanggal nomor pembayaran mengikuti zona waktu outlet (sebelumnya UTC).
+      const payOutlet = invoice.outletId ? await tx.outlet.findFirst({ where: { id: invoice.outletId, organizationId }, select: { timezone: true } }) : null;
+      const { dateStr } = getStartAndEndOfDayInTimezone(new Date(), payOutlet?.timezone || DEFAULT_OUTLET_TIMEZONE);
       const payCount = await tx.salesPayment.count({ where: { organizationId } });
       const paymentNumber = dto.referenceNumber || `PAY-AR-${dateStr}-${(payCount + 1).toString().padStart(4, '0')}`;
 

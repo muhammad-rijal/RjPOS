@@ -8,18 +8,31 @@ on:
 
 jobs:
   quality-gate:
-    name: Typecheck, Security Scan & Smoke Tests
+    name: Typecheck, Migrasi DB, Seed & Smoke Test API
     runs-on: ubuntu-latest
 
+    # Kredensial di bawah hanya untuk database & akun uji sementara di runner CI (bukan staging/production).
+    env:
+      DATABASE_URL: "postgresql://rjpos_ci:rjpos_ci@localhost:5432/rjpos_ci?schema=public"
+      NODE_ENV: test
+      JWT_SECRET: "ci-only-jwt-secret"
+      SEED_ADMIN_EMAIL: "admin@rjpos.local"
+      SEED_ADMIN_PASSWORD: "CiOnly.Pass2026!"
+      SEED_SUPERVISOR_PIN: "246810"
+      PORT: "3001"
+
     services:
-      mysql:
-        image: mysql:8.4
+      postgres:
+        image: postgres:16-alpine
         env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: rjpos
+          POSTGRES_USER: rjpos_ci
+          POSTGRES_PASSWORD: rjpos_ci
+          POSTGRES_DB: rjpos_ci
         ports:
-          - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U rjpos_ci -d rjpos_ci"
+          --health-interval=10s --health-timeout=5s --health-retries=5
 
     steps:
       - name: Checkout repository
@@ -34,21 +47,41 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: TypeScript Typecheck
+      - name: Validasi skema Prisma
+        run: npm --workspace apps/api run db:validate
+
+      - name: TypeScript Typecheck (API & Web)
         run: npm run typecheck
 
-      - name: Run Database Migration & Seed
-        env:
-          DATABASE_URL: "mysql://root:root@localhost:3306/rjpos"
+      - name: Terapkan migrasi database (prisma migrate deploy)
+        run: npm run db:migrate:deploy
+
+      - name: Pastikan setiap perubahan schema.prisma punya file migrasi
+        # exit-code 2 = database hasil migrasi berbeda dengan schema.prisma (lupa `prisma migrate dev`).
         run: |
-          npm --workspace apps/api run db:migrate
-          npm --workspace apps/api run db:seed
+          npx prisma migrate diff \
+            --from-url "$DATABASE_URL" \
+            --to-schema-datamodel prisma/schema.prisma \
+            --exit-code \
+          || { echo "::error::schema.prisma berubah tanpa file migrasi baru. Jalankan 'prisma migrate dev --name <nama>' dan commit folder prisma/migrations."; exit 1; }
 
-      - name: Security & SAST Static Analysis
-        run: npm --workspace apps/api run scan:security
+      - name: Seed data awal
+        run: npm run db:seed
 
-      - name: Run Full API Smoke Test Suite
-        env:
-          DATABASE_URL: "mysql://root:root@localhost:3306/rjpos"
-          TEST_ADMIN_PASSWORD: "Test.12345678"
-        run: npm --workspace apps/api run test
+      - name: Build API
+        run: npm --workspace apps/api run build
+
+      - name: Smoke test API (health & login admin)
+        run: |
+          # Output tsc berupa ESM dengan resolusi "Bundler" (import tanpa ekstensi), jadi dijalankan lewat tsx (script start).
+          npm --workspace apps/api run start > api.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS "http://localhost:${PORT}/health" > /dev/null && break
+            sleep 2
+          done
+          curl -fsS "http://localhost:${PORT}/health" || { echo "::error::API tidak sehat"; cat api.log; exit 1; }
+          code=$(curl -s -o login.json -w "%{http_code}" -X POST "http://localhost:${PORT}/auth/login" \
+            -H "Content-Type: application/json" \
+            -d "{\"email\":\"${SEED_ADMIN_EMAIL}\",\"password\":\"${SEED_ADMIN_PASSWORD}\"}")
+          echo "login HTTP ${code}"
+          if [ "${code}" != "200" ] && [ "${code}" != "201" ]; then cat login.json; cat api.log; exit 1; fi

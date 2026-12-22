@@ -9,6 +9,7 @@ import { LoyaltyModule } from '../loyalty/loyalty.module';
 import { CompanyModule } from '../company/company.module';
 import { RestaurantModule } from '../restaurant/restaurant.module';
 import { BomModule } from '../bom/bom.module';
+import { FinanceModule } from '../finance/finance.module';
 import { PosController } from './pos.controller';
 import { PosSessionService } from './pos-session.service';
 import { PosCartService } from './pos-cart.service';
@@ -27,6 +28,7 @@ import { ReceiptService } from './receipt.service';
     CompanyModule,
     RestaurantModule,
     BomModule,
+    FinanceModule,
   ],
   controllers: [PosController],
   providers: [PosSessionService, PosCartService, SalesService, ReceiptService],

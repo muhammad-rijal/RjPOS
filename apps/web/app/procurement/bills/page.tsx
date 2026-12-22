@@ -10,6 +10,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { useToast } from '@/lib/toast-context';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 interface TaxOption {
   id: string;
@@ -39,6 +40,8 @@ interface PurchaseOrderOption {
 interface BillablePoLine {
   poLineId: string;
   productId: string;
+  variantId?: string | null;
+  variantName?: string | null;
   productName: string;
   sku: string;
   code?: string;
@@ -117,12 +120,12 @@ interface PurchaseInvoiceItem {
   createdAt: string;
 }
 
-const STATUS_MAP: Record<string, { label: string; badge: string }> = {
-  UNPAID: { label: 'Belum Lunas', badge: 'badge-danger' },
-  PARTIALLY_PAID: { label: 'Dibayar Sebagian', badge: 'badge-warning' },
-  PAID: { label: 'Lunas', badge: 'badge-success' },
-  CANCELLED: { label: 'Dibatalkan (VOID)', badge: 'badge-neutral' },
-  VOIDED: { label: 'Dibatalkan (VOID)', badge: 'badge-neutral' },
+const STATUS_MAP: Record<string, { label: string; en: string; badge: string }> = {
+  UNPAID: { label: 'Belum Lunas', en: 'Unpaid', badge: 'badge-danger' },
+  PARTIALLY_PAID: { label: 'Dibayar Sebagian', en: 'Partially Paid', badge: 'badge-warning' },
+  PAID: { label: 'Lunas', en: 'Paid', badge: 'badge-success' },
+  CANCELLED: { label: 'Dibatalkan (VOID)', en: 'Voided', badge: 'badge-neutral' },
+  VOIDED: { label: 'Dibatalkan (VOID)', en: 'Voided', badge: 'badge-neutral' },
 };
 
 function VendorBillsContent() {
@@ -152,7 +155,9 @@ function VendorBillsContent() {
 
   const [taxes, setTaxes] = useState<TaxOption[]>([]);
   const [billLines, setBillLines] = useState<{
+    poLineId: string;
     productId: string;
+    variantId?: string | null;
     uomId?: string;
     qty: number;
     unitPrice: number;
@@ -232,19 +237,17 @@ function VendorBillsContent() {
   const handleVoidBillSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!billToVoid) return;
-    if (!voidBillPin.trim() || !voidBillReason.trim()) {
-      showToast('PIN Supervisor dan Alasan Batal Tagihan wajib diisi', 'error');
+    // ANM-48: PIN hanya diminta bila kebijakan poBillVoid mewajibkan (diputuskan server).
+    if (!voidBillReason.trim()) {
+      showToast((locale === 'id' ? 'Alasan Batal Tagihan wajib diisi' : 'Bill Cancellation Reason is required'), 'error');
       return;
     }
-    if (supervisors.length > 0 && !voidBillSupervisorUserId) {
-      showToast('Pilih User Supervisor yang memberikan otorisasi', 'error');
-      return;
-    }
+    // ANM-51: memilih supervisor opsional; server mencocokkan PIN ke approver sah (supervisorUserId hanya mempersempit).
 
     setSubmittingVoidBill(true);
     try {
       await api.post(`/procurement/purchase-invoices/${billToVoid.id}/void`, {
-        supervisorPin: voidBillPin,
+        supervisorPin: voidBillPin.trim() || undefined,
         supervisorUserId: voidBillSupervisorUserId || undefined,
         reason: voidBillReason,
       });
@@ -254,7 +257,7 @@ function VendorBillsContent() {
       setBillToVoid(null);
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal membatalkan tagihan vendor', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal membatalkan tagihan vendor' : 'Failed to cancel vendor bill'), 'error');
     } finally {
       setSubmittingVoidBill(false);
     }
@@ -272,19 +275,17 @@ function VendorBillsContent() {
   const handleVoidPaymentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!allocationToVoid) return;
-    if (!voidPaymentPin.trim() || !voidPaymentReason.trim()) {
-      showToast('PIN Supervisor dan Alasan Batal Bayar wajib diisi', 'error');
+    // ANM-48: PIN hanya diminta bila kebijakan poBillVoid mewajibkan (diputuskan server).
+    if (!voidPaymentReason.trim()) {
+      showToast((locale === 'id' ? 'Alasan Batal Bayar wajib diisi' : 'Payment Cancellation Reason is required'), 'error');
       return;
     }
-    if (supervisors.length > 0 && !voidPaymentSupervisorUserId) {
-      showToast('Pilih User Supervisor yang memberikan otorisasi', 'error');
-      return;
-    }
+    // ANM-51: memilih supervisor opsional; server mencocokkan PIN ke approver sah (supervisorUserId hanya mempersempit).
 
     setSubmittingVoidPayment(true);
     try {
       await api.post(`/procurement/purchase-invoices/payments/${allocationToVoid.id}/void`, {
-        supervisorPin: voidPaymentPin,
+        supervisorPin: voidPaymentPin.trim() || undefined,
         supervisorUserId: voidPaymentSupervisorUserId || undefined,
         reason: voidPaymentReason,
       });
@@ -298,7 +299,7 @@ function VendorBillsContent() {
         setDetailInvoice(fresh);
       }
     } catch (err: any) {
-      showToast(err.message || 'Gagal membatalkan pembayaran vendor', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal membatalkan pembayaran vendor' : 'Failed to cancel vendor payment'), 'error');
     } finally {
       setSubmittingVoidPayment(false);
     }
@@ -378,7 +379,9 @@ function VendorBillsContent() {
           if (matchingTax) lineTaxIds = [matchingTax.id];
         }
         return {
+          poLineId: l.poLineId,
           productId: l.productId,
+          variantId: l.variantId ?? null,
           uomId: l.uomId,
           qty: l.billableQty,
           unitPrice: l.unitPrice,
@@ -398,7 +401,7 @@ function VendorBillsContent() {
       }, 0);
       setBillTaxAmount(computedTax);
     } catch (err: any) {
-      showToast(err.message || 'Gagal memuat status faktur PO', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memuat status faktur PO' : 'Failed to load PO invoice status'), 'error');
       setBillablePoInfo(null);
     } finally {
       setLoadingPoInfo(false);
@@ -411,9 +414,9 @@ function VendorBillsContent() {
     }
   }, [selectedPoId]);
 
-  const updateBillQty = (productId: string, qty: number) => {
+  const updateBillQty = (poLineId: string, qty: number) => {
     setBillLines((prev) => {
-      const next = prev.map((l) => (l.productId === productId ? { ...l, qty: Math.max(0, qty) } : l));
+      const next = prev.map((l) => (l.poLineId === poLineId ? { ...l, qty: Math.max(0, qty) } : l));
       const computedTax = next.reduce((sum, l) => {
         const lineTaxRate = (l.taxIds || []).reduce((rateAcc, taxId) => {
           const found = purchaseTaxes.find((t) => t.id === taxId);
@@ -426,9 +429,9 @@ function VendorBillsContent() {
     });
   };
 
-  const updateBillLineTaxes = (productId: string, taxIds: string[]) => {
+  const updateBillLineTaxes = (poLineId: string, taxIds: string[]) => {
     setBillLines((prev) => {
-      const next = prev.map((l) => (l.productId === productId ? { ...l, taxIds } : l));
+      const next = prev.map((l) => (l.poLineId === poLineId ? { ...l, taxIds } : l));
       const computedTax = next.reduce((sum, l) => {
         const lineTaxRate = (l.taxIds || []).reduce((rateAcc, taxId) => {
           const found = purchaseTaxes.find((t) => t.id === taxId);
@@ -471,13 +474,13 @@ function VendorBillsContent() {
 
     const activeLines = billLines.filter((l) => l.qty > 0);
     if (activeLines.length === 0) {
-      showToast('Isi kuantitas faktur minimal untuk satu barang yang dapat difakturkan.', 'error');
+      showToast((locale === 'id' ? 'Isi kuantitas faktur minimal untuk satu barang yang dapat difakturkan.' : 'Enter an invoice quantity for at least one invoiceable item.'), 'error');
       return;
     }
 
     // Validate each line against invoice policy
     for (const item of activeLines) {
-      const poLineInfo = billablePoInfo.lines.find((l) => l.productId === item.productId);
+      const poLineInfo = billablePoInfo.lines.find((l) => l.poLineId === item.poLineId);
       if (!poLineInfo) continue;
 
       if (item.qty > poLineInfo.billableQty) {
@@ -497,14 +500,15 @@ function VendorBillsContent() {
         dueDate: billDueDate ? new Date(billDueDate).toISOString() : undefined,
         taxAmount: Number(billTaxAmount || 0),
         notes: billNotes || undefined,
-        lines: activeLines,
+        // Varian dikirim per baris agar batas faktur dihitung per produk + varian
+        lines: activeLines.map(({ poLineId: _poLineId, ...rest }) => ({ ...rest, variantId: rest.variantId || undefined })),
       });
 
-      showToast('Faktur Pembelian (Vendor Bill) berhasil dibuat & tercatat pada Hutang Dagang (AP).', 'success');
+      showToast((locale === 'id' ? 'Faktur Pembelian (Vendor Bill) berhasil dibuat & tercatat pada Hutang Dagang (AP).' : 'Vendor Bill created & recorded in Accounts Payable (AP).'), 'success');
       setCreateModalOpen(false);
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal membuat faktur pembelian', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal membuat faktur pembelian' : 'Failed to create vendor bill'), 'error');
     } finally {
       setCreateSubmitting(false);
     }
@@ -528,7 +532,7 @@ function VendorBillsContent() {
 
     const amount = Number(payForm.amount);
     if (!amount || amount <= 0) {
-      showToast('Nominal pembayaran tidak valid', 'error');
+      showToast((locale === 'id' ? 'Nominal pembayaran tidak valid' : 'Invalid payment amount'), 'error');
       return;
     }
     if (amount > selectedInvoice.outstandingAmount + 0.001) {
@@ -536,7 +540,7 @@ function VendorBillsContent() {
       return;
     }
     if (!payForm.paymentMethodId) {
-      showToast('Pilih metode pembayaran', 'error');
+      showToast((locale === 'id' ? 'Pilih metode pembayaran' : 'Select a payment method'), 'error');
       return;
     }
 
@@ -550,12 +554,12 @@ function VendorBillsContent() {
         notes: payForm.notes || undefined,
       });
 
-      showToast('Pembayaran tagihan berhasil dicatat ke buku Hutang Dagang (AP).', 'success');
+      showToast((locale === 'id' ? 'Pembayaran tagihan berhasil dicatat ke buku Hutang Dagang (AP).' : 'Bill payment recorded in Accounts Payable (AP).'), 'success');
       setPayModalOpen(false);
       setSelectedInvoice(null);
       await loadData();
     } catch (err: any) {
-      showToast(err.message || 'Gagal mencatat pembayaran', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal mencatat pembayaran' : 'Failed to record payment'), 'error');
     } finally {
       setPaySubmitting(false);
     }
@@ -597,16 +601,16 @@ function VendorBillsContent() {
         label: `Lewat ${Math.abs(diffDays)} Hari`,
         isOverdue: true,
         color: 'var(--color-danger, #ef4444)',
-        bg: 'rgba(239, 68, 68, 0.1)',
+        bg: 'var(--color-danger-bg)',
         border: 'rgba(239, 68, 68, 0.3)',
         icon: '🚨',
       };
     }
     if (diffDays === 0) {
       return {
-        label: 'Jatuh Tempo Hari Ini',
+        label: (locale === 'id' ? 'Jatuh Tempo Hari Ini' : 'Due Today'),
         isDueToday: true,
-        color: '#f97316',
+        color: 'var(--color-warning)',
         bg: 'rgba(249, 115, 22, 0.12)',
         border: 'rgba(249, 115, 22, 0.35)',
         icon: '⚠️',
@@ -616,7 +620,7 @@ function VendorBillsContent() {
       return {
         label: `Sisa ${diffDays} Hari`,
         isUrgent: true,
-        color: '#ca8a04',
+        color: 'var(--color-warning-text)',
         bg: 'rgba(234, 179, 8, 0.12)',
         border: 'rgba(234, 179, 8, 0.35)',
         icon: '⏳',
@@ -667,7 +671,7 @@ function VendorBillsContent() {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
+          <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
             {locale === 'id' ? 'Faktur Pembelian & Hutang Dagang (AP)' : 'Vendor Bills & Accounts Payable'}
           </h1>
           <p style={{ margin: '4px 0 0', color: 'var(--text-muted)', fontSize: '13px' }}>
@@ -692,7 +696,7 @@ function VendorBillsContent() {
       {overdueBills.length > 0 && (
         <div
           style={{
-            background: 'rgba(239, 68, 68, 0.08)',
+            background: 'var(--color-danger-bg)',
             border: '1px solid rgba(239, 68, 68, 0.25)',
             borderRadius: '8px',
             padding: '12px 16px',
@@ -704,9 +708,8 @@ function VendorBillsContent() {
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--danger, #ef4444)' }}>
-            <span style={{ fontSize: '20px' }}>🚨</span>
             <div style={{ fontSize: '13px' }}>
-              <strong>Perhatian Hutang Jatuh Tempo:</strong> Terdapat{' '}
+              <strong>{locale === 'id' ? "Perhatian Hutang Jatuh Tempo:" : "Payables Due Warning:"}</strong> Terdapat{' '}
               <strong>{overdueBills.length} Tagihan Vendor (Bill)</strong> yang telah melewati tanggal jatuh tempo dengan sisa tagihan{' '}
               <strong>{fmtCurrency(overdueTotalAmount)}</strong>.
             </div>
@@ -717,35 +720,30 @@ function VendorBillsContent() {
             style={{ borderColor: 'var(--danger, #ef4444)', color: 'var(--danger, #ef4444)', fontWeight: 600 }}
             onClick={() => setStatusFilter(statusFilter === 'OVERDUE' ? 'ALL' : 'OVERDUE')}
           >
-            {statusFilter === 'OVERDUE' ? '✕ Tampilkan Semua' : '🔍 Lihat Tagihan Lewat Tempo'}
+            {statusFilter === 'OVERDUE' ? (locale === 'id' ? '✕ Tampilkan Semua' : '✕ Show All') : (locale === 'id' ? 'Lihat Tagihan Lewat Tempo' : 'View Overdue Bills')}
           </button>
         </div>
       )}
 
       {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'TOTAL TAGIHAN FAKTUR' : 'TOTAL INVOICED'}
-          </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: 'var(--text-primary)' }}>{fmtCurrency(totalInvoiced)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>{invoices.length} dokumen invoice</div>
-        </div>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'SISA HUTANG DAGANG (AP)' : 'OUTSTANDING BALANCE'}
-          </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: 'var(--danger)' }}>{fmtCurrency(totalOutstanding)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Hutang aktif ke supplier</div>
-        </div>
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-            {locale === 'id' ? 'TOTAL TELAH DIBAYAR' : 'TOTAL PAID'}
-          </div>
-          <div style={{ fontWeight: 800, fontSize: '20px', color: 'var(--success)' }}>{fmtCurrency(totalPaid)}</div>
-          <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Alokasi pembayaran AP</div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard
+          label={locale === 'id' ? 'Total Tagihan Faktur' : 'Total Invoiced'}
+          value={fmtCurrency(totalInvoiced)}
+          hint={locale === 'id' ? `${invoices.length} dokumen faktur` : `${invoices.length} invoice documents`}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Sisa Hutang Dagang (AP)' : 'Outstanding Payables (AP)'}
+          value={fmtCurrency(totalOutstanding)}
+          tone={overdueBills.length > 0 ? 'danger' : totalOutstanding > 0 ? 'warning' : 'neutral'}
+          hint={locale === 'id' ? 'Hutang aktif ke supplier' : 'Active payables to suppliers'}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Total Telah Dibayar' : 'Total Paid'}
+          value={fmtCurrency(totalPaid)}
+          hint={locale === 'id' ? 'Alokasi pembayaran AP' : 'AP payment allocations'}
+        />
+      </StatGrid>
 
       {/* Filters */}
       <div className="card" style={{ padding: '16px' }}>
@@ -767,7 +765,7 @@ function VendorBillsContent() {
                 className={`btn btn-sm ${statusFilter === st ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setStatusFilter(st)}
               >
-                {st === 'ALL' ? (locale === 'id' ? 'Semua' : 'All') : STATUS_MAP[st]?.label || st}
+                {st === 'ALL' ? (locale === 'id' ? 'Semua' : 'All') : (locale === 'id' ? STATUS_MAP[st]?.label : STATUS_MAP[st]?.en) || st}
               </button>
             ))}
             {overdueBills.length > 0 && (
@@ -777,7 +775,7 @@ function VendorBillsContent() {
                 style={statusFilter !== 'OVERDUE' ? { borderColor: 'rgba(239, 68, 68, 0.4)', color: 'var(--danger, #ef4444)' } : {}}
                 onClick={() => setStatusFilter('OVERDUE')}
               >
-                🚨 {locale === 'id' ? `Lewat Tempo (${overdueBills.length})` : `Overdue (${overdueBills.length})`}
+                {locale === 'id' ? `Lewat Tempo (${overdueBills.length})` : `Overdue (${overdueBills.length})`}
               </button>
             )}
           </div>
@@ -823,7 +821,7 @@ function VendorBillsContent() {
                 </tr>
               ) : (
                 paginatedInvoices.map((inv) => {
-                  const st = STATUS_MAP[inv.status] || { label: inv.status, badge: 'badge-neutral' };
+                  const st = STATUS_MAP[inv.status] || { label: inv.status, en: inv.status, badge: 'badge-neutral' };
                   const canPay = inv.status !== 'PAID' && inv.status !== 'CANCELLED' && inv.status !== 'VOIDED' && inv.outstandingAmount > 0;
                   const isSettled = inv.status === 'PAID' || inv.status === 'CANCELLED' || inv.status === 'VOIDED' || (inv.outstandingAmount || 0) <= 0.001;
                   const dueStatus = getDueDateStatus(inv.dueDate, isSettled);
@@ -856,13 +854,12 @@ function VendorBillsContent() {
                               marginTop: '3px',
                             }}
                           >
-                            <span>{dueStatus.icon}</span>
                             <span>{dueStatus.label}</span>
                           </div>
                         )}
                       </td>
                       <td>
-                        <span className={`badge ${st.badge}`}>{st.label}</span>
+                        <span className={`badge ${st.badge}`}>{locale === 'id' ? st.label : st.en}</span>
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 600 }}>
                         {fmtCurrency(inv.totalAmount)}
@@ -932,7 +929,7 @@ function VendorBillsContent() {
           pageSize={pageSize}
           onPageChange={setCurrentPage}
           onPageSizeChange={setPageSize}
-          itemLabel="faktur tagihan"
+          itemLabel={locale === 'id' ? 'faktur tagihan' : 'bills'}
         />
       </div>
 
@@ -941,7 +938,7 @@ function VendorBillsContent() {
         <ModalPortal isOpen={createModalOpen} onClose={() => setCreateModalOpen(false)}>
           <div className="modal-card modal-card-lg">
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
                 {locale === 'id' ? 'Buat Faktur Pembelian (Vendor Bill)' : 'Create Vendor Bill'}
               </h3>
               <button
@@ -963,8 +960,8 @@ function VendorBillsContent() {
                       {locale === 'id' ? '1. Pilih Purchase Order (PO) *' : '1. Select Purchase Order (PO) *'}
                     </label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px 10px', background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', fontSize: '12px' }}>
-                      <span>🏬 Outlet Aktif: <strong>{activeOutlet?.name || '-'}</strong></span>
-                      <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>🔒 Otomatis</span>
+                      <span>{locale === 'id' ? "Outlet Aktif:" : "Active Outlet:"} <strong>{activeOutlet?.name || '-'}</strong></span>
+                      <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>{locale === 'id' ? "Otomatis" : "Automatic"}</span>
                     </div>
                   </div>
                   <SearchableSelect
@@ -1004,7 +1001,7 @@ function VendorBillsContent() {
                         <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{billablePoInfo.po.supplier.name}</div>
                       </div>
                       <div className="card" style={{ padding: '12px', background: 'var(--bg-card)' }}>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>TANGGAL PO</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "TANGGAL PO" : "PO DATE"}</div>
                         <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{fmtDate(billablePoInfo.po.orderDate)}</div>
                       </div>
                       <div className="card" style={{ padding: '12px', background: 'var(--bg-card)' }}>
@@ -1015,7 +1012,7 @@ function VendorBillsContent() {
 
                     {billablePoInfo.isAllFullyBilled && (
                       <div className="alert alert-warning" style={{ fontSize: '13px' }}>
-                        ⚠️ {locale === 'id' ? 'Purchase Order ini sudah difakturkan penuh (100%). Tidak ada item tersisa yang dapat difakturkan.' : 'This PO is already fully billed.'}
+                        {locale === 'id' ? 'Purchase Order ini sudah difakturkan penuh (100%). Tidak ada item tersisa yang dapat difakturkan.' : 'This PO is already fully billed.'}
                       </div>
                     )}
 
@@ -1048,7 +1045,7 @@ function VendorBillsContent() {
                           </thead>
                           <tbody>
                             {billablePoInfo.lines.map((line) => {
-                              const currentLine = billLines.find((l) => l.productId === line.productId);
+                              const currentLine = billLines.find((l) => l.poLineId === line.poLineId);
                               const qtyToBill = currentLine?.qty || 0;
                               const lineSubtotal = qtyToBill * line.unitPrice;
                               const isOverLimit = qtyToBill > line.billableQty;
@@ -1059,9 +1056,14 @@ function VendorBillsContent() {
                               }, 0);
 
                               return (
-                                <tr key={line.poLineId} style={{ background: qtyToBill > 0 ? 'rgba(37, 141, 203, 0.04)' : undefined }}>
+                                <tr key={line.poLineId} style={{ background: qtyToBill > 0 ? 'var(--color-info-bg)' : undefined }}>
                                   <td>
                                     <div style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{line.productName}</div>
+                                    {line.variantName && (
+                                      <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                                        {locale === 'id' ? 'Varian' : 'Variant'}: {line.variantName}
+                                      </div>
+                                    )}
                                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SKU: {line.sku}</div>
                                   </td>
                                   <td>
@@ -1088,7 +1090,7 @@ function VendorBillsContent() {
                                       value={qtyToBill || ''}
                                       placeholder="0"
                                       disabled={line.billableQty <= 0}
-                                      onChange={(e) => updateBillQty(line.productId, parseFloat(e.target.value) || 0)}
+                                      onChange={(e) => updateBillQty(line.poLineId, parseFloat(e.target.value) || 0)}
                                       className={`form-control ${isOverLimit ? 'is-invalid' : ''}`}
                                       style={{
                                         textAlign: 'center',
@@ -1100,7 +1102,7 @@ function VendorBillsContent() {
                                     {line.billableQty <= 0 && (
                                       <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px' }}>
                                         {line.invoicePolicy === 'RECEIVED_QTY' && line.qtyReceived === 0
-                                          ? 'Belum ada GRN'
+                                          ? (locale === 'id' ? 'Belum ada GRN' : 'No GRN yet')
                                           : 'Lengkap'}
                                       </div>
                                     )}
@@ -1114,7 +1116,7 @@ function VendorBillsContent() {
                                         label: `${tax.name} (${tax.rate}%)`,
                                       }))}
                                       values={currentLine?.taxIds || []}
-                                      onChange={(selectedIds) => updateBillLineTaxes(line.productId, selectedIds)}
+                                      onChange={(selectedIds) => updateBillLineTaxes(line.poLineId, selectedIds)}
                                     />
                                     {lineTaxRate > 0 && (
                                       <div style={{ fontSize: '10px', color: 'var(--brand-ocean)', fontWeight: 600, marginTop: '2px' }}>
@@ -1159,7 +1161,7 @@ function VendorBillsContent() {
                           onChange={(e) => setBillTaxAmount(parseFloat(e.target.value) || 0)}
                         />
                         <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px', display: 'block' }}>
-                          Dihitung otomatis dari pilihan multi-pajak per item baris, atau dapat disesuaikan manual.
+                          {locale === 'id' ? "Dihitung otomatis dari pilihan multi-pajak per item baris, atau dapat disesuaikan manual." : "Calculated automatically from multi-tax selections per line item, or can be adjusted manually."}
                         </span>
                       </div>
 
@@ -1182,12 +1184,12 @@ function VendorBillsContent() {
                         <div style={{ fontWeight: 700 }}>{fmtCurrency(subtotalCalculated)}</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>PAJAK</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "PAJAK" : "TAX"}</div>
                         <div style={{ fontWeight: 700 }}>{fmtCurrency(billTaxAmount)}</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>TOTAL TAGIHAN FAKTUR</div>
-                        <div style={{ fontSize: '20px', fontWeight: 800, color: 'var(--danger)' }}>{fmtCurrency(totalCalculated)}</div>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "TOTAL TAGIHAN FAKTUR" : "TOTAL INVOICE AMOUNT"}</div>
+                        <div style={{ fontSize: '20px', fontWeight: 700, color: 'var(--danger)' }}>{fmtCurrency(totalCalculated)}</div>
                       </div>
                     </div>
                   </>
@@ -1221,7 +1223,7 @@ function VendorBillsContent() {
         <ModalPortal isOpen={payModalOpen} onClose={() => setPayModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '520px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
                 {locale === 'id' ? 'Alokasi Pembayaran Hutang (AP Payment)' : 'Allocate AP Payment'}
               </h3>
               <button
@@ -1246,7 +1248,7 @@ function VendorBillsContent() {
                     <strong>{selectedInvoice.supplier?.name}</strong>
                   </div>
                   <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Sisa Hutang:</span>
+                    <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Sisa Hutang:" : "Outstanding Payable:"}</span>
                     <strong style={{ color: 'var(--danger)', fontSize: '15px' }}>{fmtCurrency(selectedInvoice.outstandingAmount)}</strong>
                   </div>
                 </div>
@@ -1360,7 +1362,7 @@ function VendorBillsContent() {
         <ModalPortal isOpen={detailModalOpen} onClose={() => setDetailModalOpen(false)}>
           <div className="modal-card modal-card-lg">
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800 }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
                 {locale === 'id' ? `Faktur: ${detailInvoice.invoiceNumber}` : `Invoice: ${detailInvoice.invoiceNumber}`}
               </h3>
               <button
@@ -1379,18 +1381,18 @@ function VendorBillsContent() {
                   <div style={{ fontWeight: 700 }}>{detailInvoice.supplier?.name}</div>
                 </div>
                 <div className="card" style={{ padding: '12px', background: 'var(--bg-card-hover)' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>TANGGAL FAKTUR</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "TANGGAL FAKTUR" : "INVOICE DATE"}</div>
                   <div style={{ fontWeight: 700 }}>{fmtDate(detailInvoice.invoiceDate)}</div>
                 </div>
                 <div className="card" style={{ padding: '12px', background: 'var(--bg-card-hover)' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>JATUH TEMPO</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "JATUH TEMPO" : "DUE DATE"}</div>
                   <div style={{ fontWeight: 700 }}>{fmtDate(detailInvoice.dueDate)}</div>
                 </div>
                 <div className="card" style={{ padding: '12px', background: 'var(--bg-card-hover)' }}>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>STATUS</div>
                   <div>
                     <span className={`badge ${STATUS_MAP[detailInvoice.status]?.badge || 'badge-neutral'}`}>
-                      {STATUS_MAP[detailInvoice.status]?.label || detailInvoice.status}
+                      {(locale === 'id' ? STATUS_MAP[detailInvoice.status]?.label : STATUS_MAP[detailInvoice.status]?.en) || detailInvoice.status}
                     </span>
                   </div>
                 </div>
@@ -1483,12 +1485,12 @@ function VendorBillsContent() {
               {/* Total Summary */}
               <div className="card" style={{ padding: '16px', background: 'var(--bg-card-hover)', display: 'flex', justifyContent: 'flex-end', gap: '32px' }}>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>TOTAL TAGIHAN</div>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "TOTAL TAGIHAN" : "TOTAL BILLED"}</div>
                   <div style={{ fontWeight: 700 }}>{fmtCurrency(detailInvoice.totalAmount)}</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>SISA HUTANG (AP)</div>
-                  <div style={{ fontSize: '18px', fontWeight: 800, color: detailInvoice.outstandingAmount > 0 ? 'var(--danger)' : 'var(--success)' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? "SISA HUTANG (AP)" : "OUTSTANDING PAYABLE (AP)"}</div>
+                  <div style={{ fontSize: '18px', fontWeight: 700, color: detailInvoice.outstandingAmount > 0 ? 'var(--danger)' : 'var(--success)' }}>
                     {fmtCurrency(detailInvoice.outstandingAmount)}
                   </div>
                 </div>
@@ -1503,7 +1505,7 @@ function VendorBillsContent() {
                     className="btn btn-danger btn-sm"
                     onClick={() => handleOpenVoidBill(detailInvoice)}
                   >
-                    {locale === 'id' ? '❌ Batal Tagihan (Void)' : '❌ Void Bill'}
+                    {locale === 'id' ? 'Batal Tagihan (Void)' : 'Void Bill'}
                   </button>
                 )}
               </div>
@@ -1524,7 +1526,7 @@ function VendorBillsContent() {
         <ModalPortal isOpen={voidBillModalOpen} onClose={() => setVoidBillModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '480px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--danger)' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--danger)' }}>
                 {locale === 'id' ? 'Otorisasi Pembatalan Tagihan (Void Bill)' : 'Void Vendor Bill Authorization'}
               </h3>
               <button
@@ -1548,18 +1550,17 @@ function VendorBillsContent() {
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--danger)', marginTop: '6px' }}>
                     {locale === 'id'
-                      ? '⚠️ Pembatalan tagihan akan menghapus status hutang supplier dan mengembalikan status PO/penerimaan.'
-                      : '⚠️ Voiding this bill will cancel supplier debt.'}
+                      ? 'Pembatalan tagihan akan menghapus status hutang supplier dan mengembalikan status PO/penerimaan.'
+                      : 'Voiding this bill will cancel supplier debt.'}
                   </div>
                 </div>
 
                 <div>
-                  <label className="form-label">{locale === 'id' ? 'Supervisor / Otorisator *' : 'Supervisor / Authorizer *'}</label>
+                  <label className="form-label">{locale === 'id' ? 'Supervisor / Otorisator' : 'Supervisor / Authorizer'}</label>
                   <select
                     className="form-control"
                     value={voidBillSupervisorUserId}
                     onChange={(e) => setVoidBillSupervisorUserId(e.target.value)}
-                    required
                   >
                     <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
                     {supervisors.map((s) => (
@@ -1571,15 +1572,14 @@ function VendorBillsContent() {
                 </div>
 
                 <div>
-                  <label className="form-label">{locale === 'id' ? 'PIN Supervisor *' : 'Supervisor PIN *'}</label>
+                  <label className="form-label">{locale === 'id' ? 'PIN Supervisor (jika diwajibkan kebijakan)' : 'Supervisor PIN (if required by policy)'}</label>
                   <input
                     type="password"
                     maxLength={6}
-                    placeholder="Masukkan 6 digit PIN"
+                    placeholder={locale === 'id' ? "Masukkan 6 digit PIN" : 'Enter 6-digit PIN'}
                     className="form-control"
                     value={voidBillPin}
                     onChange={(e) => setVoidBillPin(e.target.value)}
-                    required
                     autoFocus
                   />
                 </div>
@@ -1609,7 +1609,7 @@ function VendorBillsContent() {
                 <button
                   type="submit"
                   className="btn btn-danger"
-                  disabled={submittingVoidBill || !voidBillPin.trim() || !voidBillReason.trim()}
+                  disabled={submittingVoidBill || !voidBillReason.trim()}
                 >
                   {submittingVoidBill ? (locale === 'id' ? 'Membatalkan...' : 'Voiding...') : (locale === 'id' ? 'Konfirmasi Void Tagihan' : 'Confirm Void')}
                 </button>
@@ -1624,7 +1624,7 @@ function VendorBillsContent() {
         <ModalPortal isOpen={voidPaymentModalOpen} onClose={() => setVoidPaymentModalOpen(false)}>
           <div className="modal-card" style={{ maxWidth: '480px' }}>
             <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 800, color: 'var(--danger)' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--danger)' }}>
                 {locale === 'id' ? 'Otorisasi Batal Bayar (Void AP Payment)' : 'Void AP Payment Authorization'}
               </h3>
               <button
@@ -1648,18 +1648,17 @@ function VendorBillsContent() {
                   </div>
                   <div style={{ fontSize: '12px', color: 'var(--danger)', marginTop: '6px' }}>
                     {locale === 'id'
-                      ? '⚠️ Pembatalan pembayaran akan mengembalikan sisa hutang ke tagihan vendor dan kartu hutang supplier.'
-                      : '⚠️ Voiding this payment will restore the outstanding debt balance.'}
+                      ? 'Pembatalan pembayaran akan mengembalikan sisa hutang ke tagihan vendor dan kartu hutang supplier.'
+                      : 'Voiding this payment will restore the outstanding debt balance.'}
                   </div>
                 </div>
 
                 <div>
-                  <label className="form-label">{locale === 'id' ? 'Supervisor / Otorisator *' : 'Supervisor / Authorizer *'}</label>
+                  <label className="form-label">{locale === 'id' ? 'Supervisor / Otorisator' : 'Supervisor / Authorizer'}</label>
                   <select
                     className="form-control"
                     value={voidPaymentSupervisorUserId}
                     onChange={(e) => setVoidPaymentSupervisorUserId(e.target.value)}
-                    required
                   >
                     <option value="">-- {locale === 'id' ? 'Pilih Supervisor yang Otorisasi' : 'Select Authorizing Supervisor'} --</option>
                     {supervisors.map((s) => (
@@ -1671,15 +1670,14 @@ function VendorBillsContent() {
                 </div>
 
                 <div>
-                  <label className="form-label">{locale === 'id' ? 'PIN Supervisor *' : 'Supervisor PIN *'}</label>
+                  <label className="form-label">{locale === 'id' ? 'PIN Supervisor (jika diwajibkan kebijakan)' : 'Supervisor PIN (if required by policy)'}</label>
                   <input
                     type="password"
                     maxLength={6}
-                    placeholder="Masukkan 6 digit PIN"
+                    placeholder={locale === 'id' ? "Masukkan 6 digit PIN" : 'Enter 6-digit PIN'}
                     className="form-control"
                     value={voidPaymentPin}
                     onChange={(e) => setVoidPaymentPin(e.target.value)}
-                    required
                     autoFocus
                   />
                 </div>
@@ -1709,7 +1707,7 @@ function VendorBillsContent() {
                 <button
                   type="submit"
                   className="btn btn-danger"
-                  disabled={submittingVoidPayment || !voidPaymentPin.trim() || !voidPaymentReason.trim()}
+                  disabled={submittingVoidPayment || !voidPaymentReason.trim()}
                 >
                   {submittingVoidPayment ? (locale === 'id' ? 'Membatalkan...' : 'Voiding...') : (locale === 'id' ? 'Konfirmasi Batal Bayar' : 'Confirm Void Payment')}
                 </button>
@@ -1724,7 +1722,7 @@ function VendorBillsContent() {
 
 export default function VendorBillsPage() {
   return (
-    <Suspense fallback={<div style={{ padding: '20px' }}>Memuat halaman tagihan...</div>}>
+    <Suspense fallback={<div style={{ padding: '20px' }}><span className="spinner spinner-sm" /></div>}>
       <VendorBillsContent />
     </Suspense>
   );

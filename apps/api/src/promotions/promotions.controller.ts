@@ -143,6 +143,14 @@ export class PromotionsController {
     return this.promotionsService.update(req.user.organizationId, id, dto);
   }
 
+  @Post(':id/activate')
+  @RequirePermissions('promotion.manage')
+  @ApiOperation({ summary: 'Reactivate an inactive / draft / expired promotion or voucher' })
+  @HttpCode(HttpStatus.OK)
+  activate(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
+    return this.promotionsService.activate(req.user.organizationId, id);
+  }
+
   @Delete(':id')
   @RequirePermissions('promotion.manage')
   @ApiOperation({ summary: 'Deactivate promotion' })

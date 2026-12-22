@@ -10,6 +10,7 @@ import { ActionMenu } from '@/components/common/ActionMenu';
 import { Pagination } from '@/components/common/Pagination';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useI18n } from '@/lib/i18n';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 interface TransferSummary {
   id: string;
@@ -163,7 +164,7 @@ export default function DeliveryBatchesPage() {
         setFormSourceWhId(defaultWh?.id || '');
       }
     } catch (err: any) {
-      showToast(err.message || 'Gagal memuat daftar gudang', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memuat daftar gudang' : 'Failed to load warehouses'), 'error');
     }
   }, [activeOutlet?.id, activeWarehouse?.id, showToast]);
 
@@ -183,7 +184,7 @@ export default function DeliveryBatchesPage() {
       setBatches(res.items || []);
       setTotal(res.total || 0);
     } catch (err: any) {
-      showToast(err.message || 'Gagal memuat batch pengiriman', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memuat batch pengiriman' : 'Failed to load delivery batches'), 'error');
     } finally {
       setLoading(false);
     }
@@ -217,14 +218,14 @@ export default function DeliveryBatchesPage() {
       const unassigned = (res.items || []).filter((t: any) => !t.deliveryBatchId);
       setAvailableTransfers(unassigned);
     } catch (err: any) {
-      showToast(err.message || 'Gagal memuat dokumen transfer siap kirim', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memuat dokumen transfer siap kirim' : 'Failed to load ready-to-ship transfer documents'), 'error');
     }
   };
 
   // Open Create Modal
   const handleOpenCreate = () => {
     if (activeOutlet && activeOutlet.id === 'ALL') {
-      showToast('Silakan pilih cabang outlet aktif spesifik pada Header sebelum membuat Batch Pengiriman.', 'error');
+      showToast((locale === 'id' ? 'Silakan pilih cabang outlet aktif spesifik pada Header sebelum membuat Batch Pengiriman.' : 'Please select a specific active outlet in the Header before creating a Delivery Batch.'), 'error');
       return;
     }
     const initialOutletId = activeOutlet?.id || outlets[0]?.id || '';
@@ -257,15 +258,15 @@ export default function DeliveryBatchesPage() {
   // Submit Create Batch
   const handleSubmitBatch = async () => {
     if (!formSourceOutletId || !formSourceWhId) {
-      showToast('Pilih outlet dan gudang sumber (DC).', 'warning');
+      showToast((locale === 'id' ? 'Pilih outlet dan gudang sumber (DC).' : 'Select the source outlet and warehouse (DC).'), 'warning');
       return;
     }
     if (!formVehicleNumber.trim()) {
-      showToast('Wajib memasukkan nomor polisi / plat kendaraan armada.', 'warning');
+      showToast((locale === 'id' ? 'Wajib memasukkan nomor polisi / plat kendaraan armada.' : 'Vehicle plate number is required.'), 'warning');
       return;
     }
     if (!formDriverName.trim()) {
-      showToast('Wajib memasukkan nama pengemudi / sopir.', 'warning');
+      showToast((locale === 'id' ? 'Wajib memasukkan nama pengemudi / sopir.' : 'Driver name is required.'), 'warning');
       return;
     }
 
@@ -287,7 +288,7 @@ export default function DeliveryBatchesPage() {
       setIsCreateOpen(false);
       fetchBatches();
     } catch (err: any) {
-      showToast(err.message || 'Gagal membuat batch pengiriman', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal membuat batch pengiriman' : 'Failed to create delivery batch'), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -300,7 +301,7 @@ export default function DeliveryBatchesPage() {
       setDetailItem(full);
       setIsDetailOpen(true);
     } catch (err: any) {
-      showToast(err.message || 'Gagal memuat detail batch pengiriman', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memuat detail batch pengiriman' : 'Failed to load delivery batch details'), 'error');
     }
   };
 
@@ -321,14 +322,14 @@ export default function DeliveryBatchesPage() {
         transferIds: selectedTransferIdsToAdd,
       });
 
-      showToast(`${selectedTransferIdsToAdd.length} dokumen transfer berhasil dimasukkan ke batch.`, 'success');
+      showToast((locale === 'id' ? `${selectedTransferIdsToAdd.length} dokumen transfer berhasil dimasukkan ke batch.` : `${selectedTransferIdsToAdd.length} transfer documents added to the batch.`), 'success');
       setIsAddTransferModalOpen(false);
 
       const refreshed = await api.get<DeliveryBatch>(`/inventory/delivery-batches/${detailItem.id}`);
       setDetailItem(refreshed);
       fetchBatches();
     } catch (err: any) {
-      showToast(err.message || 'Gagal menambahkan transfer ke batch', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal menambahkan transfer ke batch' : 'Failed to add transfer to batch'), 'error');
     } finally {
       setSubmitting(false);
     }
@@ -339,13 +340,13 @@ export default function DeliveryBatchesPage() {
     if (!detailItem) return;
     try {
       await api.delete(`/inventory/delivery-batches/${detailItem.id}/transfers/${transferId}`);
-      showToast('Dokumen transfer berhasil dikeluarkan dari batch.', 'info');
+      showToast((locale === 'id' ? 'Dokumen transfer berhasil dikeluarkan dari batch.' : 'Transfer document removed from batch.'), 'info');
 
       const refreshed = await api.get<DeliveryBatch>(`/inventory/delivery-batches/${detailItem.id}`);
       setDetailItem(refreshed);
       fetchBatches();
     } catch (err: any) {
-      showToast(err.message || 'Gagal mengeluarkan dokumen dari batch', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal mengeluarkan dokumen dari batch' : 'Failed to remove document from batch'), 'error');
     }
   };
 
@@ -359,22 +360,22 @@ export default function DeliveryBatchesPage() {
 
     setConfirmModal({
       isOpen: true,
-      title: 'Konfirmasi Keberangkatan Armada Batch',
+      title: (locale === 'id' ? 'Konfirmasi Keberangkatan Armada Batch' : "Confirm Fleet Batch Departure"),
       message: `Konfirmasi pengiriman armada ${detailItem.vehicleNumber} (${detailItem.driverName})?\n\nSemua ${detailItem.transfers.length} dokumen transfer OUT akan otomatis di-dispatch dan stok DC akan terpotong secara serentak.`,
       variant: 'primary',
-      confirmLabel: '🚀 Ya, Kirim Sekarang',
+      confirmLabel: (locale === 'id' ? 'Ya, Kirim Sekarang' : 'Yes, Dispatch Now'),
       onConfirm: async () => {
         setSubmitting(true);
         try {
           await api.post(`/inventory/delivery-batches/${detailItem.id}/dispatch`);
-          showToast(`Batch ${detailItem.batchNumber} berhasil dikirim! Seluruh transfer sekarang IN_TRANSIT.`, 'success');
+          showToast((locale === 'id' ? `Batch ${detailItem.batchNumber} berhasil dikirim! Seluruh transfer sekarang IN_TRANSIT.` : `Batch ${detailItem.batchNumber} dispatched! All transfers are now IN_TRANSIT.`), 'success');
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
 
           const refreshed = await api.get<DeliveryBatch>(`/inventory/delivery-batches/${detailItem.id}`);
           setDetailItem(refreshed);
           fetchBatches();
         } catch (err: any) {
-          showToast(err.message || 'Gagal mengirim armada batch', 'error');
+          showToast(err.message || (locale === 'id' ? 'Gagal mengirim armada batch' : 'Failed to dispatch batch fleet'), 'error');
         } finally {
           setSubmitting(false);
         }
@@ -387,10 +388,10 @@ export default function DeliveryBatchesPage() {
     if (!detailItem) return;
     setConfirmModal({
       isOpen: true,
-      title: 'Selesaikan Perjalanan Pengiriman',
+      title: (locale === 'id' ? 'Selesaikan Perjalanan Pengiriman' : "Complete Delivery Trip"),
       message: `Selesaikan perjalanan pengiriman untuk batch ${detailItem.batchNumber}? Status batch akan berubah menjadi COMPLETED.`,
       variant: 'success',
-      confirmLabel: '✓ Ya, Selesaikan Batch',
+      confirmLabel: (locale === 'id' ? '✓ Ya, Selesaikan Batch' : '✓ Yes, Complete Batch'),
       onConfirm: async () => {
         setSubmitting(true);
         try {
@@ -402,7 +403,7 @@ export default function DeliveryBatchesPage() {
           setDetailItem(refreshed);
           fetchBatches();
         } catch (err: any) {
-          showToast(err.message || 'Gagal menyelesaikan batch', 'error');
+          showToast(err.message || (locale === 'id' ? 'Gagal menyelesaikan batch' : 'Failed to complete batch'), 'error');
         } finally {
           setSubmitting(false);
         }
@@ -418,19 +419,19 @@ export default function DeliveryBatchesPage() {
     }
     setConfirmModal({
       isOpen: true,
-      title: 'Konfirmasi Keberangkatan Armada Batch',
+      title: (locale === 'id' ? 'Konfirmasi Keberangkatan Armada Batch' : "Confirm Fleet Batch Departure"),
       message: `Konfirmasi kirim (dispatch) armada ${batch.vehicleNumber} (${batch.driverName})?\n\nSemua ${batch.transfers.length} dokumen transfer OUT akan otomatis di-dispatch dan memotong stok gudang DC.`,
       variant: 'primary',
-      confirmLabel: '🚀 Ya, Kirim Sekarang',
+      confirmLabel: (locale === 'id' ? 'Ya, Kirim Sekarang' : 'Yes, Dispatch Now'),
       onConfirm: async () => {
         setSubmitting(true);
         try {
           await api.post(`/inventory/delivery-batches/${batch.id}/dispatch`);
-          showToast(`Batch ${batch.batchNumber} berhasil diberangkatkan! Seluruh transfer kini IN_TRANSIT.`, 'success');
+          showToast((locale === 'id' ? `Batch ${batch.batchNumber} berhasil diberangkatkan! Seluruh transfer kini IN_TRANSIT.` : `Batch ${batch.batchNumber} departed! All transfers are now IN_TRANSIT.`), 'success');
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
           fetchBatches();
         } catch (err: any) {
-          showToast(err.message || 'Gagal mengirim armada batch', 'error');
+          showToast(err.message || (locale === 'id' ? 'Gagal mengirim armada batch' : 'Failed to dispatch batch fleet'), 'error');
         } finally {
           setSubmitting(false);
         }
@@ -441,10 +442,10 @@ export default function DeliveryBatchesPage() {
   const handleRowComplete = (batch: DeliveryBatch) => {
     setConfirmModal({
       isOpen: true,
-      title: 'Selesaikan Perjalanan Pengiriman',
+      title: (locale === 'id' ? 'Selesaikan Perjalanan Pengiriman' : "Complete Delivery Trip"),
       message: `Selesaikan perjalanan pengiriman armada batch ${batch.batchNumber}?`,
       variant: 'success',
-      confirmLabel: '✓ Ya, Selesaikan Batch',
+      confirmLabel: (locale === 'id' ? '✓ Ya, Selesaikan Batch' : '✓ Yes, Complete Batch'),
       onConfirm: async () => {
         setSubmitting(true);
         try {
@@ -453,7 +454,7 @@ export default function DeliveryBatchesPage() {
           setConfirmModal((prev) => ({ ...prev, isOpen: false }));
           fetchBatches();
         } catch (err: any) {
-          showToast(err.message || 'Gagal menyelesaikan batch', 'error');
+          showToast(err.message || (locale === 'id' ? 'Gagal menyelesaikan batch' : 'Failed to complete batch'), 'error');
         } finally {
           setSubmitting(false);
         }
@@ -469,7 +470,7 @@ export default function DeliveryBatchesPage() {
       await loadAvailableTransfers(full.sourceWarehouseId);
       setIsAddTransferModalOpen(true);
     } catch (err: any) {
-      showToast(err.message || 'Gagal memuat batch', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memuat batch' : 'Failed to load batch'), 'error');
     }
   };
 
@@ -482,7 +483,7 @@ export default function DeliveryBatchesPage() {
         window.print();
       }, 300);
     } catch (err: any) {
-      showToast(err.message || 'Gagal memuat batch', 'error');
+      showToast(err.message || (locale === 'id' ? 'Gagal memuat batch' : 'Failed to load batch'), 'error');
     }
   };
 
@@ -490,15 +491,15 @@ export default function DeliveryBatchesPage() {
   const renderStatusBadge = (status: string) => {
     switch (status) {
       case 'DRAFT':
-        return <span className="badge badge-secondary">Draft / Muat</span>;
+        return <span className="badge badge-secondary">{locale === 'id' ? "Draft / Muat" : "Draft / Loading"}</span>;
       case 'READY_TO_DISPATCH':
         return <span className="badge badge-warning">Siap Berangkat</span>;
       case 'IN_TRANSIT':
-        return <span className="badge badge-primary font-medium animate-pulse">🚚 Dalam Perjalanan</span>;
+        return <span className="badge badge-primary font-medium animate-pulse">Dalam Perjalanan</span>;
       case 'COMPLETED':
-        return <span className="badge badge-success font-medium">✓ Selesai Terkirim</span>;
+        return <span className="badge badge-success font-medium">{locale === 'id' ? "✓ Selesai Terkirim" : "✓ Delivered"}</span>;
       case 'CANCELLED':
-        return <span className="badge badge-danger">Dibatalkan</span>;
+        return <span className="badge badge-danger">{locale === 'id' ? "Dibatalkan" : "Cancelled"}</span>;
       default:
         return <span className="badge badge-outline">{status}</span>;
     }
@@ -517,27 +518,27 @@ export default function DeliveryBatchesPage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', fontSize: '13px', color: 'var(--text-muted)' }}>
             <span>Inventori & Pergudangan</span>
             <span>/</span>
-            <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>Batch Pengiriman Armada</span>
+            <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{locale === 'id' ? "Batch Pengiriman Armada" : "Fleet Delivery Batches"}</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-              Manajemen Batch Pengiriman Armada & Sopir
+            <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+              {locale === 'id' ? "Manajemen Batch Pengiriman Armada & Sopir" : "Fleet & Driver Delivery Batch Management"}
             </h1>
             <span className="badge badge-primary" style={{ fontSize: '11px' }}>
               Logistik DC
             </span>
           </div>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-            Pengelompokan rute pengiriman dokumen Transfer OUT ke berbagai outlet cabang dalam satu unit armada kendaraan dan sopir.
+            {locale === 'id' ? "Pengelompokan rute pengiriman dokumen Transfer OUT ke berbagai outlet cabang dalam satu unit armada kendaraan dan sopir." : "Group Transfer OUT delivery routes to multiple outlets into a single vehicle and driver."}
           </p>
         </div>
 
         <div className="page-header-actions">
           <Link href="/inventory/transfers" className="btn btn-secondary">
-            ⇄ Dokumen Transfer
+            {locale === 'id' ? "⇄ Dokumen Transfer" : "⇄ Transfer Documents"}
           </Link>
           <Link href="/inventory/requisitions" className="btn btn-secondary">
-            📋 Permintaan Toko
+            {locale === 'id' ? "Permintaan Toko" : "Store Requests"}
           </Link>
           <button
             type="button"
@@ -548,73 +549,36 @@ export default function DeliveryBatchesPage() {
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            <span>+ Buat Batch Pengiriman Baru</span>
+            <span>{locale === 'id' ? "+ Buat Batch Pengiriman Baru" : "+ New Delivery Batch"}</span>
           </button>
         </div>
       </div>
 
       {/* KPI Metrics */}
-      <div className="kpi-grid">
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 700, letterSpacing: '0.05em' }}>
-              Total Batch Armada
-            </span>
-            <span style={{ fontSize: '16px' }}>📋</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '6px' }}>
-            {total}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            {batches.length} batch terdaftar pada filter ini
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--warning-text, #f59e0b)', fontWeight: 700, letterSpacing: '0.05em' }}>
-              📦 Siap Berangkat / Muat
-            </span>
-            <span style={{ fontSize: '16px' }}>⏳</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--warning-text, #f59e0b)', marginTop: '6px' }}>
-            {totalReady}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Draft & persiapan manifes muatan
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--brand-ocean)', fontWeight: 700, letterSpacing: '0.05em' }}>
-              🚚 Sedang di Jalan (In Transit)
-            </span>
-            <span style={{ fontSize: '16px' }}>🚚</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '6px' }}>
-            {totalInTransit}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Armada sedang kirim ke outlet cabang
-          </div>
-        </div>
-
-        <div className="card" style={{ padding: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '11px', textTransform: 'uppercase', color: 'var(--success-text, #10b981)', fontWeight: 700, letterSpacing: '0.05em' }}>
-              ✓ Selesai Terkirim
-            </span>
-            <span style={{ fontSize: '16px' }}>✓</span>
-          </div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--success-text, #10b981)', marginTop: '6px' }}>
-            {totalCompleted}
-          </div>
-          <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Seluruh surat jalan tuntas diterima
-          </div>
-        </div>
-      </div>
+      <StatGrid>
+        <StatCard
+          label={locale === 'id' ? 'Total Batch Armada' : 'Total Fleet Batches'}
+          value={total}
+          hint={locale === 'id' ? `${batches.length} batch pada filter ini` : `${batches.length} batches in this filter`}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Siap Berangkat / Muat' : 'Ready to Load / Depart'}
+          value={totalReady}
+          hint={locale === 'id' ? 'Draft & persiapan manifes muatan' : 'Draft & manifest preparation'}
+          tone="warning"
+        />
+        <StatCard
+          label={locale === 'id' ? 'Dalam Perjalanan' : 'In Transit'}
+          value={totalInTransit}
+          hint={locale === 'id' ? 'Armada sedang kirim ke outlet' : 'Fleet delivering to outlets'}
+        />
+        <StatCard
+          label={locale === 'id' ? 'Selesai Terkirim' : 'Delivered'}
+          value={totalCompleted}
+          hint={locale === 'id' ? 'Surat jalan tuntas diterima' : 'Delivery notes fully received'}
+          tone="success"
+        />
+      </StatGrid>
 
       {/* Filter Card */}
       <div className="card" style={{ padding: '16px' }}>
@@ -627,7 +591,7 @@ export default function DeliveryBatchesPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder={locale === 'id' ? '🔍 Cari nomor batch (BATCH), nomor plat polisi, nama pengemudi / sopir...' : '🔍 Search batch number (BATCH), license plate, driver name...'}
+              placeholder={locale === 'id' ? 'Cari nomor batch (BATCH), nomor plat polisi, nama pengemudi / sopir...' : 'Search batch number (BATCH), license plate, driver name...'}
               className="form-input"
             />
           </div>
@@ -642,11 +606,11 @@ export default function DeliveryBatchesPage() {
               className="form-select"
             >
               <option value="ALL">{locale === 'id' ? 'Semua Status Pengiriman' : 'All Shipping Status'}</option>
-              <option value="DRAFT">Draft / Persiapan Muat</option>
+              <option value="DRAFT">{locale === 'id' ? "Draft / Persiapan Muat" : "Draft / Loading Prep"}</option>
               <option value="READY_TO_DISPATCH">Siap Berangkat</option>
-              <option value="IN_TRANSIT">🚚 Dalam Perjalanan</option>
-              <option value="COMPLETED">✓ Selesai Terkirim</option>
-              <option value="CANCELLED">Dibatalkan</option>
+              <option value="IN_TRANSIT">Dalam Perjalanan</option>
+              <option value="COMPLETED">{locale === 'id' ? "✓ Selesai Terkirim" : "✓ Delivered"}</option>
+              <option value="CANCELLED">{locale === 'id' ? "Dibatalkan" : "Cancelled"}</option>
             </select>
           </div>
 
@@ -655,7 +619,7 @@ export default function DeliveryBatchesPage() {
             onClick={() => fetchBatches()}
             className="btn btn-secondary btn-sm"
           >
-            🔄 Muat Ulang
+            {locale === 'id' ? "Muat Ulang" : "Reload"}
           </button>
         </div>
       </div>
@@ -681,7 +645,7 @@ export default function DeliveryBatchesPage() {
                 <td colSpan={8} style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>
                   <div style={{ fontSize: '28px', marginBottom: '8px', animation: 'spin 1.5s infinite linear' }}>🔄</div>
                   <p style={{ fontWeight: 600, color: 'var(--text-main)', fontSize: '13px', margin: 0 }}>
-                    Memuat daftar batch armada pengiriman...
+                    {locale === 'id' ? "Memuat daftar batch armada pengiriman..." : "Loading fleet delivery batches..."}
                   </p>
                 </td>
               </tr>
@@ -690,10 +654,10 @@ export default function DeliveryBatchesPage() {
                 <td colSpan={8} style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--text-muted)' }}>
                   <div style={{ fontSize: '36px', marginBottom: '8px' }}>🚚</div>
                   <p style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '14px', marginBottom: '4px' }}>
-                    Belum ada batch pengiriman armada
+                    {locale === 'id' ? "Belum ada batch pengiriman armada" : "No fleet delivery batches yet"}
                   </p>
                   <p style={{ fontSize: '12px', margin: 0, color: 'var(--text-muted)' }}>
-                    Klik "+ Buat Batch Pengiriman Baru" di atas untuk mengelompokkan dokumen jalan transfer ke satu armada kendaraan.
+                    {locale === 'id' ? "Klik \"+ Buat Batch Pengiriman Baru\" di atas untuk mengelompokkan dokumen jalan transfer ke satu armada kendaraan." : "Click \"+ New Delivery Batch\" above to group transfer delivery notes into one vehicle."}
                   </p>
                 </td>
               </tr>
@@ -759,7 +723,7 @@ export default function DeliveryBatchesPage() {
                         </div>
                       ) : (
                         <span style={{ color: 'var(--text-muted)', fontSize: '11px', fontStyle: 'italic' }}>
-                          Belum Dijadwalkan
+                          {locale === 'id' ? "Belum Dijadwalkan" : "Not Scheduled"}
                         </span>
                       )}
                     </td>
@@ -774,12 +738,12 @@ export default function DeliveryBatchesPage() {
                             onClick: () => handleOpenDetail(batch),
                           },
                           ...(['DRAFT', 'READY_TO_DISPATCH'].includes(batch.status) ? [{
-                            label: 'Tambah Dokumen Transfer OUT',
+                            label: (locale === 'id' ? 'Tambah Dokumen Transfer OUT' : 'Add Transfer OUT Document'),
                             icon: <span>➕</span>,
                             onClick: () => handleRowAddTransfers(batch),
                           }] : []),
                           ...(['DRAFT', 'READY_TO_DISPATCH'].includes(batch.status) ? [{
-                            label: 'Kirim Armada (Dispatch OUT)',
+                            label: (locale === 'id' ? 'Kirim Armada (Dispatch OUT)' : 'Dispatch Fleet (Dispatch OUT)'),
                             icon: <span>🚀</span>,
                             variant: 'primary' as const,
                             onClick: () => handleRowDispatch(batch),
@@ -855,11 +819,11 @@ export default function DeliveryBatchesPage() {
             }}
           >
             <div>
-              <h2 style={{ fontSize: '16px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-                Buat Batch Pengiriman Armada & Sopir
+              <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+                {locale === 'id' ? "Buat Batch Pengiriman Armada & Sopir" : "Create Fleet & Driver Delivery Batch"}
               </h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
-                Alokasi armada kendaraan dan sopir untuk mengantarkan transfer barang ke outlet-outlet cabang.
+                {locale === 'id' ? "Alokasi armada kendaraan dan sopir untuk mengantarkan transfer barang ke outlet-outlet cabang." : "Assign a vehicle and driver to deliver transferred goods to outlets."}
               </p>
             </div>
             <button
@@ -887,13 +851,13 @@ export default function DeliveryBatchesPage() {
                 gap: '12px',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
-                <span>🏢 Lokasi Asal Pengiriman (Outlet & Gudang DC)</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
+                <span>{locale === 'id' ? "Lokasi Asal Pengiriman (Outlet & Gudang DC)" : "Delivery Origin (Outlet & DC Warehouse)"}</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
-                    Outlet Sumber (Mengikuti Header Aktif) *
+                    {locale === 'id' ? "Outlet Sumber (Mengikuti Header Aktif) *" : "Source Outlet (Follows Active Header) *"}
                   </label>
                   <div
                     style={{
@@ -908,17 +872,17 @@ export default function DeliveryBatchesPage() {
                     }}
                   >
                     <span style={{ fontWeight: 700, fontSize: '13px' }}>
-                      🏬 {outlets.find((o) => o.id === formSourceOutletId)?.name || activeOutlet?.name || 'Outlet'}
+                      {outlets.find((o) => o.id === formSourceOutletId)?.name || activeOutlet?.name || 'Outlet'}
                     </span>
                     <span className="badge badge-primary" style={{ fontSize: '10px', padding: '2px 6px' }}>
-                      🔒 Otomatis
+                      {locale === 'id' ? "Otomatis" : "Automatic"}
                     </span>
                   </div>
                 </div>
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
-                    Gudang Sumber (DC / Cabang Aktif) *
+                    {locale === 'id' ? "Gudang Sumber (DC / Cabang Aktif) *" : "Source Warehouse (DC / Active Outlet) *"}
                   </label>
                   <select
                     value={formSourceWhId}
@@ -937,7 +901,7 @@ export default function DeliveryBatchesPage() {
                     disabled={!formSourceOutletId}
                   >
                     {warehouses.filter((w) => (w.outletId || w.outlet?.id) === formSourceOutletId).length === 0 ? (
-                      <option value="">-- Tidak ada gudang di outlet ini --</option>
+                      <option value="">{locale === 'id' ? "-- Tidak ada gudang di outlet ini --" : "-- No warehouse in this outlet --"}</option>
                     ) : (
                       warehouses
                         .filter((w) => (w.outletId || w.outlet?.id) === formSourceOutletId)
@@ -964,13 +928,13 @@ export default function DeliveryBatchesPage() {
                 gap: '14px',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 800, color: 'var(--text-main)' }}>
-                <span>🚚 Identitas Armada & Pengemudi</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 700, color: 'var(--text-main)' }}>
+                <span>{locale === 'id' ? "Identitas Armada & Pengemudi" : "Vehicle & Driver Identity"}</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '14px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
-                    Tipe Armada Kendaraan *
+                    {locale === 'id' ? "Tipe Armada Kendaraan *" : "Vehicle Type *"}
                   </label>
                   <select
                     value={formVehicleType}
@@ -989,13 +953,13 @@ export default function DeliveryBatchesPage() {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
-                    Nomor Polisi / Plat Kendaraan *
+                    {locale === 'id' ? "Nomor Polisi / Plat Kendaraan *" : "License Plate Number *"}
                   </label>
                   <input
                     type="text"
                     value={formVehicleNumber}
                     onChange={(e) => setFormVehicleNumber(e.target.value.toUpperCase())}
-                    placeholder="Contoh: B 9481 PXZ"
+                    placeholder={locale === 'id' ? "Contoh: B 9481 PXZ" : "Example: B 9481 PXZ"}
                     className="form-input"
                     style={{ width: '100%', fontSize: '13px', fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.05em' }}
                   />
@@ -1003,13 +967,13 @@ export default function DeliveryBatchesPage() {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
-                    Nama Sopir / Pengemudi *
+                    {locale === 'id' ? "Nama Sopir / Pengemudi *" : "Driver Name *"}
                   </label>
                   <input
                     type="text"
                     value={formDriverName}
                     onChange={(e) => setFormDriverName(e.target.value)}
-                    placeholder="Nama lengkap sopir..."
+                    placeholder={locale === 'id' ? "Nama lengkap sopir..." : "Driver's full name..."}
                     className="form-input"
                     style={{ width: '100%', fontSize: '13px', fontWeight: 600 }}
                   />
@@ -1017,7 +981,7 @@ export default function DeliveryBatchesPage() {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
-                    No. Telepon / WhatsApp Sopir
+                    {locale === 'id' ? "No. Telepon / WhatsApp Sopir" : "Driver Phone / WhatsApp"}
                   </label>
                   <input
                     type="text"
@@ -1031,13 +995,13 @@ export default function DeliveryBatchesPage() {
 
                 <div>
                   <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
-                    Nama Kernet / Helper (Opsional)
+                    {locale === 'id' ? "Nama Kernet / Helper (Opsional)" : "Helper Name (Optional)"}
                   </label>
                   <input
                     type="text"
                     value={formHelperName}
                     onChange={(e) => setFormHelperName(e.target.value)}
-                    placeholder="Nama asisten / kernet..."
+                    placeholder={locale === 'id' ? "Nama asisten / kernet..." : "Assistant / helper name..."}
                     className="form-input"
                     style={{ width: '100%', fontSize: '13px' }}
                   />
@@ -1059,13 +1023,13 @@ export default function DeliveryBatchesPage() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '6px' }}>
-                  Catatan Rute / Instruksi Pengiriman
+                  {locale === 'id' ? "Catatan Rute / Instruksi Pengiriman" : "Route Notes / Delivery Instructions"}
                 </label>
                 <input
                   type="text"
                   value={formNotes}
                   onChange={(e) => setFormNotes(e.target.value)}
-                  placeholder="Contoh: Rute Jakarta Selatan - BSD..."
+                  placeholder={locale === 'id' ? "Contoh: Rute Jakarta Selatan - BSD..." : "Example: South Jakarta - BSD route..."}
                   className="form-input"
                   style={{ width: '100%', fontSize: '13px' }}
                 />
@@ -1085,8 +1049,8 @@ export default function DeliveryBatchesPage() {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <label style={{ fontSize: '13px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-                  <span>📦 Muatan Dokumen Transfer OUT Siap Kirim</span>
+                <label style={{ fontSize: '13px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+                  <span>{locale === 'id' ? "Muatan Dokumen Transfer OUT Siap Kirim" : "Ready-to-Ship Transfer OUT Documents"}</span>
                   <span className="badge badge-primary" style={{ fontSize: '11px' }}>{formInitialTransferIds.length} Dipilih</span>
                 </label>
               </div>
@@ -1103,7 +1067,7 @@ export default function DeliveryBatchesPage() {
                     color: 'var(--text-muted)',
                   }}
                 >
-                  Tidak ada dokumen Transfer OUT berstatus SIAP KIRIM (<i>READY_TO_DISPATCH</i>) pada gudang ini.
+                  {(locale === 'id' ? "Tidak ada dokumen Transfer OUT berstatus SIAP KIRIM" : "No Transfer OUT documents with READY TO SHIP status")} (<i>READY_TO_DISPATCH</i>) {(locale === 'id' ? "pada gudang ini." : "in this warehouse.")}
                 </div>
               ) : (
                 <div
@@ -1146,7 +1110,7 @@ export default function DeliveryBatchesPage() {
                           />
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                              <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                                 {t.transferNumber}
                               </span>
                               {t.requisition?.requisitionNumber && (
@@ -1188,7 +1152,7 @@ export default function DeliveryBatchesPage() {
               onClick={() => setIsCreateOpen(false)}
               className="btn btn-secondary"
             >
-              Batal
+              {locale === 'id' ? "Batal" : "Cancel"}
             </button>
             <button
               type="button"
@@ -1197,7 +1161,7 @@ export default function DeliveryBatchesPage() {
               className="btn btn-primary"
               style={{ fontWeight: 700 }}
             >
-              {submitting ? 'Memproses...' : '✓ Simpan Batch Pengiriman'}
+              {submitting ? (locale === 'id' ? "Memproses..." : "Processing...") : (locale === 'id' ? "✓ Simpan Batch Pengiriman" : "✓ Save Delivery Batch")}
             </button>
           </div>
         </div>
@@ -1241,7 +1205,7 @@ export default function DeliveryBatchesPage() {
             >
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                     {detailItem.batchNumber}
                   </span>
                   {renderStatusBadge(detailItem.status)}
@@ -1276,15 +1240,15 @@ export default function DeliveryBatchesPage() {
                 }}
               >
                 <div>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>Unit Kendaraan</div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, fontSize: '14px', color: 'var(--text-main)', marginTop: '2px' }}>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>{locale === 'id' ? "Unit Kendaraan" : "Vehicle Unit"}</div>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '14px', color: 'var(--text-main)', marginTop: '2px' }}>
                     {detailItem.vehicleNumber}
                   </div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{detailItem.vehicleType}</div>
                 </div>
 
                 <div>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>Sopir / Driver</div>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>{locale === 'id' ? "Sopir / Driver" : "Driver"}</div>
                   <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)', marginTop: '2px' }}>{detailItem.driverName}</div>
                   <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>{detailItem.driverPhone || 'No telp -'}</div>
                 </div>
@@ -1292,7 +1256,7 @@ export default function DeliveryBatchesPage() {
                 <div>
                   <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>Waktu Keberangkatan</div>
                   <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-main)', marginTop: '2px' }}>
-                    {detailItem.departureTime ? new Date(detailItem.departureTime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : 'Belum Berangkat'}
+                    {detailItem.departureTime ? new Date(detailItem.departureTime).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) : (locale === 'id' ? 'Belum Berangkat' : 'Not Departed')}
                   </div>
                   {detailItem.dispatchedBy && (
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Oleh: {detailItem.dispatchedBy.displayName}</div>
@@ -1300,8 +1264,8 @@ export default function DeliveryBatchesPage() {
                 </div>
 
                 <div>
-                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>Muatan Surat Jalan</div>
-                  <div style={{ fontWeight: 800, fontSize: '14px', color: 'var(--brand-ocean)', marginTop: '2px' }}>
+                  <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', fontWeight: 600 }}>{locale === 'id' ? "Muatan Surat Jalan" : "Delivery Note Load"}</div>
+                  <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--brand-ocean)', marginTop: '2px' }}>
                     {detailItem.transfers?.length || 0} Dokumen OUT
                   </div>
                 </div>
@@ -1310,8 +1274,8 @@ export default function DeliveryBatchesPage() {
               {/* Manifest Transfer OUT Documents List */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <h3 style={{ fontSize: '14px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span>📋 Manifes Surat Jalan Transfer OUT dalam Batch Ini</span>
+                  <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>{locale === 'id' ? "Manifes Surat Jalan Transfer OUT dalam Batch Ini" : "Transfer OUT Delivery Note Manifest in This Batch"}</span>
                   </h3>
                   {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && (
                     <button
@@ -1319,7 +1283,7 @@ export default function DeliveryBatchesPage() {
                       onClick={handleOpenAddTransfers}
                       className="btn btn-secondary btn-sm"
                     >
-                      + Tambah Dokumen Transfer OUT
+                      {locale === 'id' ? "+ Tambah Dokumen Transfer OUT" : "+ Add Transfer OUT Document"}
                     </button>
                   )}
                 </div>
@@ -1335,7 +1299,7 @@ export default function DeliveryBatchesPage() {
                       borderRadius: 'var(--radius-md)',
                     }}
                   >
-                    Batch ini belum memiliki dokumen Transfer OUT. Klik "+ Tambah Dokumen Transfer OUT" di atas untuk memasukkan muatan.
+                    {locale === 'id' ? "Batch ini belum memiliki dokumen Transfer OUT. Klik \"+ Tambah Dokumen Transfer OUT\" di atas untuk memasukkan muatan." : "This batch has no Transfer OUT documents yet. Click \"+ Add Transfer OUT Document\" above to add a load."}
                   </div>
                 ) : (
                   <div className="table-container" style={{ margin: 0 }}>
@@ -1358,7 +1322,7 @@ export default function DeliveryBatchesPage() {
                           const toOutlet = t.toWarehouse?.outlet?.name || warehouses.find((w) => w.id === t.toWarehouse?.id)?.outlet?.name || '-';
                           return (
                             <tr key={t.id}>
-                              <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                              <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                                 {t.transferNumber}
                               </td>
                               <td style={{ fontWeight: 700, color: 'var(--text-main)' }}>
@@ -1370,7 +1334,7 @@ export default function DeliveryBatchesPage() {
                               <td style={{ color: 'var(--text-muted)' }}>
                                 {t.requisition?.requisitionNumber || 'Transfer Manual'}
                               </td>
-                              <td style={{ textAlign: 'center', fontWeight: 800 }}>
+                              <td style={{ textAlign: 'center', fontWeight: 700 }}>
                                 {t.lines?.length || 0} SKU
                               </td>
                               <td>
@@ -1393,7 +1357,7 @@ export default function DeliveryBatchesPage() {
                                     onClick={() => handleRemoveTransfer(t.id)}
                                     className="btn btn-ghost btn-sm"
                                     style={{ color: 'var(--color-danger-text)', padding: '4px 8px', height: '28px', minHeight: 'unset', fontSize: '11px' }}
-                                    title="Keluarkan dari batch"
+                                    title={locale === 'id' ? "Keluarkan dari batch" : "Remove from batch"}
                                   >
                                     ✕ Lepas
                                   </button>
@@ -1414,24 +1378,24 @@ export default function DeliveryBatchesPage() {
               {/* Kop Surat Logistik */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '2.5px solid #000', paddingBottom: '10px', marginBottom: '14px' }}>
                 <div>
-                  <h2 style={{ fontSize: '18px', fontWeight: 900, margin: '0 0 2px', textTransform: 'uppercase' }}>
+                  <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 2px', textTransform: 'uppercase' }}>
                     {detailItem.sourceWarehouse?.outlet?.name || 'PUSAT DISTRIBUSI LOGISTIK'}
                   </h2>
-                  <p style={{ margin: 0, fontSize: '9pt', color: '#475569' }}>
+                  <p style={{ margin: 0, fontSize: '9pt', color: 'var(--text-muted)' }}>
                     Gudang Pengirim: <b>{detailItem.sourceWarehouse?.name}</b>
                   </p>
-                  <p style={{ margin: 0, fontSize: '8.5pt', color: '#64748b' }}>
+                  <p style={{ margin: 0, fontSize: '8.5pt', color: 'var(--text-muted)' }}>
                     Waktu Cetak: {new Date().toLocaleString('id-ID')}
                   </p>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '17px', fontWeight: 900, letterSpacing: '0.5px' }}>
-                    SURAT JALAN & MANIFES PENGIRIMAN
+                  <div style={{ fontSize: '17px', fontWeight: 700, letterSpacing: '0.5px' }}>
+                    {locale === 'id' ? "SURAT JALAN & MANIFES PENGIRIMAN" : "DELIVERY NOTE & SHIPPING MANIFEST"}
                   </div>
                   <div style={{ fontSize: '11pt', fontWeight: 700, fontFamily: 'monospace', marginTop: '2px' }}>
                     BATCH #{detailItem.batchNumber}
                   </div>
-                  <div style={{ fontSize: '8.5pt', color: '#64748b', marginTop: '2px' }}>
+                  <div style={{ fontSize: '8.5pt', color: 'var(--text-muted)', marginTop: '2px' }}>
                     Status: <b style={{ textTransform: 'uppercase' }}>{detailItem.status}</b>
                   </div>
                 </div>
@@ -1440,17 +1404,17 @@ export default function DeliveryBatchesPage() {
               {/* Info Armada & Pengemudi */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', padding: '10px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '8.5pt', marginBottom: '14px' }}>
                 <div>
-                  <span style={{ color: '#64748b' }}>Kendaraan / Plat No:</span>
-                  <div style={{ fontWeight: 800, fontSize: '10pt', fontFamily: 'monospace' }}>{detailItem.vehicleNumber} ({detailItem.vehicleType})</div>
+                  <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Kendaraan / Plat No:" : "Vehicle / Plate No:"}</span>
+                  <div style={{ fontWeight: 700, fontSize: '10pt', fontFamily: 'monospace' }}>{detailItem.vehicleNumber} ({detailItem.vehicleType})</div>
                 </div>
                 <div>
-                  <span style={{ color: '#64748b' }}>Sopir / Kurir:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>{locale === 'id' ? "Sopir / Kurir:" : "Driver / Courier:"}</span>
                   <div style={{ fontWeight: 700 }}>{detailItem.driverName} ({detailItem.driverPhone || 'No telp -'})</div>
                 </div>
                 <div>
-                  <span style={{ color: '#64748b' }}>Waktu Berangkat:</span>
+                  <span style={{ color: 'var(--text-muted)' }}>Waktu Berangkat:</span>
                   <div style={{ fontWeight: 600 }}>
-                    {detailItem.departureTime ? new Date(detailItem.departureTime).toLocaleString('id-ID') : 'Menunggu Keberangkatan'}
+                    {detailItem.departureTime ? new Date(detailItem.departureTime).toLocaleString('id-ID') : (locale === 'id' ? 'Menunggu Keberangkatan' : 'Awaiting Departure')}
                   </div>
                 </div>
               </div>
@@ -1462,7 +1426,7 @@ export default function DeliveryBatchesPage() {
                 </div>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '8.5pt' }}>
                   <thead>
-                    <tr style={{ background: '#f1f5f9', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
+                    <tr style={{ background: 'var(--bg-card-subtle)', borderTop: '1px solid #000', borderBottom: '1px solid #000' }}>
                       <th style={{ padding: '6px', textAlign: 'center', width: '30px' }}>No</th>
                       <th style={{ padding: '6px', textAlign: 'left', width: '130px' }}>{locale === 'id' ? 'No. Transfer' : 'Transfer #'}</th>
                       <th style={{ padding: '6px', textAlign: 'left' }}>{locale === 'id' ? 'Outlet / Gudang Tujuan' : 'Destination Outlet/Warehouse'}</th>
@@ -1489,11 +1453,11 @@ export default function DeliveryBatchesPage() {
               {/* Rincian Muatan Fisik Barang */}
               <div style={{ marginBottom: '16px' }}>
                 <div style={{ fontWeight: 700, fontSize: '9.5pt', marginBottom: '6px' }}>
-                  Rincian Fisik Barang dalam Armada:
+                  {locale === 'id' ? "Rincian Fisik Barang dalam Armada:" : "Physical Goods Details in Vehicle:"}
                 </div>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '8pt' }}>
                   <thead>
-                    <tr style={{ background: '#f8fafc', borderTop: '1px solid #cbd5e1', borderBottom: '1px solid #cbd5e1' }}>
+                    <tr style={{ background: 'var(--bg-card-subtle)', borderTop: '1px solid #cbd5e1', borderBottom: '1px solid #cbd5e1' }}>
                       <th style={{ padding: '5px', textAlign: 'center', width: '25px' }}>#</th>
                       <th style={{ padding: '5px', textAlign: 'left' }}>{locale === 'id' ? 'Nama Produk' : 'Product Name'}</th>
                       <th style={{ padding: '5px', textAlign: 'left', width: '100px' }}>SKU</th>
@@ -1530,19 +1494,19 @@ export default function DeliveryBatchesPage() {
               {/* 3 Kolom Tanda Tangan Resmi */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', textAlign: 'center', marginTop: '28px', fontSize: '8.5pt' }}>
                 <div>
-                  <div>Petugas Gudang Asal (DC),</div>
+                  <div>{locale === 'id' ? "Petugas Gudang Asal (DC)," : "Origin Warehouse Staff (DC),"}</div>
                   <div style={{ height: '50px' }} />
-                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Bagian Gudang DC )</div>
+                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>{locale === 'id' ? "( Bagian Gudang DC )" : "( DC Warehouse )"}</div>
                 </div>
                 <div>
-                  <div>Pengemudi / Sopir Ekspedisi,</div>
+                  <div>{locale === 'id' ? "Pengemudi / Sopir Ekspedisi," : "Driver / Expedition,"}</div>
                   <div style={{ height: '50px' }} />
                   <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( {detailItem.driverName} )</div>
                 </div>
                 <div>
-                  <div>Petugas Penerima Outlet/Toko,</div>
+                  <div>{locale === 'id' ? "Petugas Penerima Outlet/Toko," : "Outlet/Store Receiver,"}</div>
                   <div style={{ height: '50px' }} />
-                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>( Kepala Toko / Penerima )</div>
+                  <div style={{ borderTop: '1px solid #000', margin: '0 10px', fontWeight: 700 }}>{locale === 'id' ? "( Kepala Toko / Penerima )" : "( Store Head / Receiver )"}</div>
                 </div>
               </div>
             </div>
@@ -1566,7 +1530,7 @@ export default function DeliveryBatchesPage() {
                 onClick={() => setIsDetailOpen(false)}
                 className="btn btn-secondary"
               >
-                Tutup
+                {locale === 'id' ? "Tutup" : "Close"}
               </button>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -1575,7 +1539,7 @@ export default function DeliveryBatchesPage() {
                   onClick={() => window.print()}
                   className="btn btn-secondary"
                 >
-                  🖨️ Cetak Manifes Jalan (A4)
+                  {locale === 'id' ? "Cetak Manifes Jalan (A4)" : "Print Delivery Manifest (A4)"}
                 </button>
 
                 {['DRAFT', 'READY_TO_DISPATCH'].includes(detailItem.status) && (
@@ -1586,7 +1550,7 @@ export default function DeliveryBatchesPage() {
                     className="btn btn-primary"
                     style={{ fontWeight: 700 }}
                   >
-                    🚀 Kirim Armada (Dispatch Sekaligus)
+                    {locale === 'id' ? "Kirim Armada (Dispatch Sekaligus)" : "Dispatch Fleet (All at Once)"}
                   </button>
                 )}
 
@@ -1642,11 +1606,11 @@ export default function DeliveryBatchesPage() {
             }}
           >
             <div>
-              <h3 style={{ fontSize: '15px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-                Tambah Dokumen Transfer ke Batch
+              <h3 style={{ fontSize: '15px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+                {locale === 'id' ? "Tambah Dokumen Transfer ke Batch" : "Add Transfer Document to Batch"}
               </h3>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0 0' }}>
-                Centang dokumen Transfer OUT yang ingin dimasukkan ke dalam rute armada ini
+                {locale === 'id' ? "Centang dokumen Transfer OUT yang ingin dimasukkan ke dalam rute armada ini" : "Check the Transfer OUT documents to include in this fleet route"}
               </p>
             </div>
             <button
@@ -1672,7 +1636,7 @@ export default function DeliveryBatchesPage() {
                   color: 'var(--text-muted)',
                 }}
               >
-                Tidak ada dokumen Transfer OUT siap kirim yang tersedia pada DC ini.
+                {locale === 'id' ? "Tidak ada dokumen Transfer OUT siap kirim yang tersedia pada DC ini." : "No ready-to-ship Transfer OUT documents available at this DC."}
               </div>
             ) : (
               <div
@@ -1713,7 +1677,7 @@ export default function DeliveryBatchesPage() {
                           }}
                         />
                         <div>
-                          <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                          <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                             {t.transferNumber}
                           </div>
                           <div style={{ color: 'var(--text-muted)', fontSize: '11.5px', marginTop: '2px' }}>
@@ -1747,7 +1711,7 @@ export default function DeliveryBatchesPage() {
               onClick={() => setIsAddTransferModalOpen(false)}
               className="btn btn-secondary"
             >
-              Batal
+              {locale === 'id' ? "Batal" : "Cancel"}
             </button>
             <button
               type="button"

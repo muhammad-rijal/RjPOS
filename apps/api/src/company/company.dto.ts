@@ -1,13 +1,19 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsEnum,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
+  MaxLength,
   Min,
+  ValidateNested,
 } from 'class-validator';
 
 export enum OutletStatusEnum {
@@ -782,4 +788,195 @@ export class TestSmtpDto {
   @IsString()
   @IsNotEmpty()
   testRecipientEmail!: string;
+}
+
+// ---------------------------------------------------------------------------
+// ANM-31: Kebijakan otorisasi & tier approval (sebelumnya @Body() any tanpa validasi)
+// ---------------------------------------------------------------------------
+
+export const APPROVAL_MODES = ['ROLE', 'PIN_ROLE', 'PIN', 'NONE'] as const;
+
+export class ApprovalRuleDto {
+  @ApiPropertyOptional({ type: Boolean, description: 'Aturan otorisasi aktif' })
+  @IsOptional()
+  @IsBoolean()
+  required?: boolean;
+
+  @ApiPropertyOptional({ type: String, enum: APPROVAL_MODES, description: 'ROLE = cek peran pengguna; PIN_ROLE = PIN pemberi persetujuan ber-peran' })
+  @IsOptional()
+  @IsIn([...APPROVAL_MODES])
+  mode?: (typeof APPROVAL_MODES)[number];
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Wajib PIN (khusus aturan yang mendukung)' })
+  @IsOptional()
+  @IsBoolean()
+  requirePin?: boolean;
+
+  @ApiPropertyOptional({ type: [String], description: 'Kode peran yang berhak menyetujui (harus kode peran yang ada di organisasi)' })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsString({ each: true })
+  @MaxLength(50, { each: true })
+  allowedRoleCodes?: string[];
+
+  @ApiPropertyOptional({ type: Number, description: 'Ambang nominal (khusus approval PO)' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  thresholdAmount?: number;
+}
+
+export class PosAuthPolicyDto {
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  voidRefund?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  openSession?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  closeSession?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  discrepancyOnly?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto, description: 'Otorisasi kas masuk/keluar pada sesi POS' })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  cashAdjust?: ApprovalRuleDto;
+}
+
+export class StockRequisitionPolicyDto {
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  requesterApproval?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  senderApproval?: ApprovalRuleDto;
+}
+
+export class InterBranchReturnPolicyDto {
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  storeValidation?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  dcValidation?: ApprovalRuleDto;
+}
+
+export class DeliveryFailurePolicyDto {
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  reportFailure?: ApprovalRuleDto;
+}
+
+export class UpdateApprovalSettingsDto {
+  @ApiPropertyOptional({ type: String, description: '"ALL" = default organisasi, selain itu ID outlet' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  outletId?: string;
+
+  @ApiPropertyOptional({ type: Boolean, description: 'Khusus outlet: true = pakai kebijakan sendiri, false = ikut global' })
+  @IsOptional()
+  @IsBoolean()
+  useCustom?: boolean;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  poApproval?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  poBillVoid?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  purchaseReturn?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  stockAdjustment?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  topTransaction?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  topInvoiceVoid?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  salesReturn?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: ApprovalRuleDto, description: 'Persetujuan nota kredit pelanggan' })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => ApprovalRuleDto)
+  creditNote?: ApprovalRuleDto;
+
+  @ApiPropertyOptional({ type: PosAuthPolicyDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => PosAuthPolicyDto)
+  posAuth?: PosAuthPolicyDto;
+
+  @ApiPropertyOptional({ type: StockRequisitionPolicyDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => StockRequisitionPolicyDto)
+  stockRequisition?: StockRequisitionPolicyDto;
+
+  @ApiPropertyOptional({ type: InterBranchReturnPolicyDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => InterBranchReturnPolicyDto)
+  interBranchReturn?: InterBranchReturnPolicyDto;
+
+  @ApiPropertyOptional({ type: DeliveryFailurePolicyDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => DeliveryFailurePolicyDto)
+  deliveryFailure?: DeliveryFailurePolicyDto;
 }

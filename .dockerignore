@@ -17,8 +17,7 @@ build
 
 # Environment & Local Configurations
 .env
-.env.local
-.env.*.local
+.env.*
 *.pem
 *.key
 
@@ -37,3 +36,5 @@ yarn-error.log*
 .gemini
 scratch
 docs_private
+docs
+backups

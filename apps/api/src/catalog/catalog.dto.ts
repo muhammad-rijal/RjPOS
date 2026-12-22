@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { QueryBoolean } from '../common/validation/query-transforms';
 import {
   IsArray,
   IsBoolean,
@@ -10,6 +11,7 @@ import {
   IsString,
   Min,
   ValidateNested,
+  IsIn,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 
@@ -982,6 +984,7 @@ export class ProductQueryDto {
   @ApiPropertyOptional({ type: Boolean, default: false, description: 'Include archived products in listing' })
   @IsBoolean()
   @IsOptional()
+  @QueryBoolean()
   includeArchived?: boolean;
 
   @ApiPropertyOptional({ type: String, description: 'Filter stock balances by Warehouse ID' })
@@ -1014,12 +1017,14 @@ export class ProductQueryDto {
   @IsInt()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   page?: number;
 
   @ApiPropertyOptional({ type: Number, example: 50, default: 50 })
   @IsInt()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   limit?: number;
 
   @ApiPropertyOptional({ type: Boolean, description: 'Include inactive variants in product variants list' })
@@ -1093,6 +1098,31 @@ export class CreateUomConversionDto {
   conversionRatio!: number;
 }
 
+/** Faktor konversi standar di master Satuan (acuan isi otomatis & peringatan di form produk). */
+export class CreateUomStandardConversionDto {
+  @ApiProperty({ type: String, description: 'Source UOM ID (e.g. KG)' })
+  @IsString()
+  @IsNotEmpty()
+  fromUomId!: string;
+
+  @ApiProperty({ type: String, description: 'Target UOM ID (e.g. GRAM)' })
+  @IsString()
+  @IsNotEmpty()
+  toUomId!: string;
+
+  @ApiProperty({ type: Number, example: 1000, description: 'Standard factor (1 KG = 1000 GRAM)' })
+  @IsNumber()
+  @Min(0.000001)
+  factor!: number;
+}
+
+export class UpdateUomStandardConversionDto {
+  @ApiProperty({ type: Number, example: 1000, description: 'Standard factor' })
+  @IsNumber()
+  @Min(0.000001)
+  factor!: number;
+}
+
 export class CalculateLineItemDto {
   @ApiProperty({ type: String, description: 'Product ID' })
   @IsString()
@@ -1126,7 +1156,7 @@ export class ApplyRoundingDto {
   amount!: number;
 
   @ApiPropertyOptional({ enum: ['NEAREST', 'UP', 'DOWN'], default: 'NEAREST' })
-  @IsEnum(['NEAREST', 'UP', 'DOWN'])
+  @IsIn(['NEAREST', 'UP', 'DOWN'])
   @IsOptional()
   mode?: 'NEAREST' | 'UP' | 'DOWN';
 }

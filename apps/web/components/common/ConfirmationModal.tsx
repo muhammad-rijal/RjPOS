@@ -46,8 +46,8 @@ export function ConfirmationModal({
     switch (variant) {
       case 'danger':
         return {
-          iconBg: 'rgba(239, 68, 68, 0.12)',
-          iconColor: '#EF4444',
+          iconBg: 'var(--color-danger-bg)',
+          iconColor: 'var(--color-danger)',
           defaultIcon: (
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <polyline points="3 6 5 6 21 6" />
@@ -61,7 +61,7 @@ export function ConfirmationModal({
       case 'warning':
         return {
           iconBg: 'rgba(234, 179, 8, 0.12)',
-          iconColor: '#EAB308',
+          iconColor: 'var(--color-warning)',
           defaultIcon: (
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
@@ -85,7 +85,7 @@ export function ConfirmationModal({
         };
       default:
         return {
-          iconBg: 'rgba(37, 141, 203, 0.12)',
+          iconBg: 'var(--color-info-bg)',
           iconColor: 'var(--brand-ocean)',
           defaultIcon: (
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -139,7 +139,7 @@ export function ConfirmationModal({
             <h3
               style={{
                 fontSize: '17px',
-                fontWeight: 800,
+                fontWeight: 700,
                 color: 'var(--text-main)',
                 margin: '0 0 8px',
                 lineHeight: 1.3,

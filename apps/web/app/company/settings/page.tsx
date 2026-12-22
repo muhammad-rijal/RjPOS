@@ -23,13 +23,6 @@ interface PaymentMethodItem {
   code: string;
   name: string;
   type: string;
-  accountId?: string | null;
-  account?: {
-    id: string;
-    accountNumber: string;
-    name: string;
-    type?: string;
-  } | null;
   isActive: boolean;
 }
 
@@ -75,14 +68,15 @@ export interface DocumentSequenceItem {
 }
 
 const DEFAULT_ROLES = [
-  { code: 'OWNER', name: 'Owner / Direktur' },
-  { code: 'SUPER_ADMIN', name: 'Super Admin' },
   { code: 'ADMIN', name: 'Administrator' },
-  { code: 'MANAGER', name: 'Manager Operasional' },
-  { code: 'STORE_MANAGER', name: 'Store Manager' },
-  { code: 'SUPERVISOR', name: 'Supervisor Toko / Gudang' },
+  { code: 'ADMIN_HEAD', name: 'Admin Head (Kantor Pusat)' },
+  { code: 'ADMIN_OUTLET', name: 'Admin Outlet (Kepala Cabang)' },
+  { code: 'SUPERVISOR', name: 'Supervisor Outlet' },
+  { code: 'FINANCE', name: 'Finance' },
+  { code: 'ACCOUNTING', name: 'Accounting' },
+  { code: 'PROCUREMENT', name: 'Purchasing & Pengadaan' },
+  { code: 'WAREHOUSE', name: 'Staff Gudang' },
   { code: 'CASHIER', name: 'Kasir' },
-  { code: 'WAREHOUSE_STAFF', name: 'Staff Gudang' },
 ];
 
 const DEFAULT_APPROVAL_SETTINGS = {
@@ -90,51 +84,59 @@ const DEFAULT_APPROVAL_SETTINGS = {
   poApproval: {
     required: true,
     mode: 'ROLE',
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'PURCHASING'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'PROCUREMENT'],
     thresholdAmount: 5000000,
   },
   poBillVoid: {
     required: true,
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'],
   },
   purchaseReturn: {
     required: true,
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'WAREHOUSE_STAFF', 'PURCHASING'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'SUPERVISOR', 'WAREHOUSE', 'PROCUREMENT'],
   },
   stockAdjustment: {
     required: true,
     mode: 'PIN_ROLE',
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
   },
   topTransaction: {
     required: true,
     mode: 'PIN_ROLE',
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'FINANCE'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'FINANCE'],
   },
   topInvoiceVoid: {
     required: true,
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'FINANCE'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'FINANCE', 'ACCOUNTING'],
   },
   salesReturn: {
     required: true,
-    allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER', 'WAREHOUSE_STAFF'],
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR', 'WAREHOUSE'],
+  },
+  creditNote: {
+    required: true,
+    allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
   },
   posAuth: {
     voidRefund: {
       required: true,
-      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
     openSession: {
       required: false,
-      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
     closeSession: {
       required: false,
-      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
     discrepancyOnly: {
       required: true,
-      allowedRoleCodes: ['OWNER', 'ADMIN', 'SUPER_ADMIN', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
+    },
+    cashAdjust: {
+      required: false,
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
   },
   stockRequisition: {
@@ -142,28 +144,28 @@ const DEFAULT_APPROVAL_SETTINGS = {
       required: true,
       mode: 'PIN_ROLE',
       requirePin: true,
-      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
     senderApproval: {
       required: true,
       mode: 'ROLE',
-      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'WAREHOUSE', 'SUPERVISOR'],
     },
   },
   interBranchReturn: {
     storeValidation: {
       required: true,
-      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'STORE_MANAGER', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'],
     },
     dcValidation: {
       required: true,
-      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'WAREHOUSE', 'SUPERVISOR'],
     },
   },
   deliveryFailure: {
     reportFailure: {
       required: true,
-      allowedRoleCodes: ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPERVISOR'],
+      allowedRoleCodes: ['ADMIN', 'ADMIN_HEAD', 'WAREHOUSE', 'SUPERVISOR'],
     },
   },
 };
@@ -204,6 +206,10 @@ function sanitizeApprovalSettings(raw: any, fallback = DEFAULT_APPROVAL_SETTINGS
       required: raw.salesReturn?.required ?? fallback.salesReturn.required,
       allowedRoleCodes: Array.isArray(raw.salesReturn?.allowedRoleCodes) ? raw.salesReturn.allowedRoleCodes : fallback.salesReturn.allowedRoleCodes,
     },
+    creditNote: {
+      required: raw.creditNote?.required ?? fallback.creditNote?.required ?? true,
+      allowedRoleCodes: Array.isArray(raw.creditNote?.allowedRoleCodes) ? raw.creditNote.allowedRoleCodes : (fallback.creditNote?.allowedRoleCodes ?? ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR']),
+    },
     posAuth: {
       voidRefund: {
         required: raw.posAuth?.voidRefund?.required ?? raw.posAuth?.requirePinForVoidRefund ?? fallback.posAuth.voidRefund.required,
@@ -220,6 +226,10 @@ function sanitizeApprovalSettings(raw: any, fallback = DEFAULT_APPROVAL_SETTINGS
       discrepancyOnly: {
         required: raw.posAuth?.discrepancyOnly?.required ?? raw.posAuth?.requirePinForCashDiscrepancy ?? fallback.posAuth.discrepancyOnly.required,
         allowedRoleCodes: Array.isArray(raw.posAuth?.discrepancyOnly?.allowedRoleCodes) ? raw.posAuth.discrepancyOnly.allowedRoleCodes : fallback.posAuth.discrepancyOnly.allowedRoleCodes,
+      },
+      cashAdjust: {
+        required: raw.posAuth?.cashAdjust?.required ?? fallback.posAuth.cashAdjust?.required ?? false,
+        allowedRoleCodes: Array.isArray(raw.posAuth?.cashAdjust?.allowedRoleCodes) ? raw.posAuth.cashAdjust.allowedRoleCodes : (fallback.posAuth.cashAdjust?.allowedRoleCodes ?? ['ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR']),
       },
     },
     stockRequisition: {
@@ -326,7 +336,6 @@ export default function SettingsPage() {
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethodItem[]>([]);
   const [paymentTerms, setPaymentTerms] = useState<PaymentTermItem[]>([]);
   const [orderTypes, setOrderTypes] = useState<OrderTypeItem[]>([]);
-  const [coaAccounts, setCoaAccounts] = useState<Array<{ id: string; accountNumber: string; name: string; type: string; category?: string; isActive: boolean }>>([]);
   const [sequences, setSequences] = useState<DocumentSequenceItem[]>([]);
 
   // Pagination states for settings tables
@@ -388,11 +397,10 @@ export default function SettingsPage() {
   });
 
   const [pmModalOpen, setPmModalOpen] = useState(false);
-  const [pmForm, setPmForm] = useState<{ code: string; name: string; type: string; accountId: string; isActive: boolean }>({
+  const [pmForm, setPmForm] = useState<{ code: string; name: string; type: string; isActive: boolean }>({
     code: '',
     name: '',
     type: 'CASH',
-    accountId: '',
     isActive: true,
   });
 
@@ -441,16 +449,16 @@ export default function SettingsPage() {
   const loadAllSettings = async () => {
     setLoading(true);
     try {
-      const [taxRes, pmRes, termRes, otRes, rolesRes, appRes, smtpRes, outRes, coaRes, seqRes, profileRes] = await Promise.all([
+      const [taxRes, pmRes, termRes, otRes, rolesRes, appRes, smtpRes, outRes, seqRes, profileRes] = await Promise.all([
         api.get<TaxItem[]>('/company/taxes'),
         api.get<PaymentMethodItem[]>('/company/payment-methods'),
         api.get<PaymentTermItem[]>('/company/payment-terms'),
         api.get<OrderTypeItem[]>('/company/order-types'),
-        api.get<any[]>('/company/roles').catch(() => []),
+        // ANM-27: endpoint daftar peran ada di /access/roles (bukan /company/roles)
+        api.get<any[]>('/access/roles').catch(() => []),
         api.get<any>('/company/approval-settings?outletId=ALL').catch(() => null),
         api.get<any>('/company/smtp-config').catch(() => null),
         api.get<any[]>('/company/outlets').catch(() => []),
-        api.get<any[]>('/finance/accounts').catch(() => []),
         api.get<DocumentSequenceItem[]>('/company/numbering-sequences').catch(() => []),
         api.get<any>('/company/profile').catch(() => null),
       ]);
@@ -459,7 +467,6 @@ export default function SettingsPage() {
       setPaymentTerms(termRes || []);
       setOrderTypes(otRes || []);
       setOutlets(outRes || []);
-      setCoaAccounts(Array.isArray(coaRes) ? coaRes : (coaRes as any)?.data || []);
       setSequences(seqRes || []);
 
       if (profileRes) {
@@ -494,18 +501,25 @@ export default function SettingsPage() {
 
       if (rolesRes && rolesRes.length > 0) {
         const fetched = rolesRes.map((r: any) => ({ code: r.code, name: r.name || r.code }));
-        const codeSet = new Set(fetched.map((r: any) => r.code));
-        const merged = [...fetched, ...DEFAULT_ROLES.filter((r) => !codeSet.has(r.code))];
-        setAvailableRoles(merged);
+        // ANM-32: hanya peran yang benar-benar ada (tanpa kode bawaan fiktif)
+        setAvailableRoles(fetched);
       }
 
       if (appRes) {
+        applyAvailableRoles(appRes);
         setApprovalSettings((prev) => sanitizeApprovalSettings(appRes, prev));
       }
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal memuat data pengaturan');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal memuat data pengaturan' : 'Failed to load settings'));
     } finally {
       setLoading(false);
+    }
+  };
+
+  // ANM-32: approval-settings mengembalikan daftar peran organisasi; dipakai untuk pemilih approver
+  const applyAvailableRoles = (res: any) => {
+    if (Array.isArray(res?.availableRoles) && res.availableRoles.length > 0) {
+      setAvailableRoles(res.availableRoles.map((r: any) => ({ code: r.code, name: r.name || r.code })));
     }
   };
 
@@ -514,6 +528,7 @@ export default function SettingsPage() {
     try {
       const res: any = await api.get(`/company/approval-settings?outletId=${outletId}`);
       if (res) {
+        applyAvailableRoles(res);
         setApprovalSettings((prev) => sanitizeApprovalSettings(res, prev));
       }
     } catch {
@@ -569,7 +584,7 @@ export default function SettingsPage() {
       await api.put('/company/smtp-config', smtpForm);
       showNotification('success', 'Konfigurasi SMTP & Kebijakan 2FA berhasil disimpan!');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan konfigurasi SMTP');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan konfigurasi SMTP' : 'Failed to save SMTP configuration'));
     } finally {
       setIsSavingSmtp(false);
     }
@@ -577,7 +592,7 @@ export default function SettingsPage() {
 
   const handleTestSmtp = async () => {
     if (!testRecipientEmail || !testRecipientEmail.includes('@')) {
-      showNotification('error', 'Masukkan alamat email penerima uji coba yang valid');
+      showNotification('error', (locale === 'id' ? 'Masukkan alamat email penerima uji coba yang valid' : 'Enter a valid test recipient email address'));
       return;
     }
 
@@ -586,7 +601,7 @@ export default function SettingsPage() {
       const res = await api.post<any>('/company/smtp-config/test', { testRecipientEmail });
       showNotification('success', res?.message || 'Email uji coba berhasil dikirim!');
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal mengirim email uji coba. Periksa host, port, dan kredensial.');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal mengirim email uji coba. Periksa host, port, dan kredensial.' : 'Failed to send test email. Check host, port, and credentials.'));
     } finally {
       setIsTestingSmtp(false);
     }
@@ -660,26 +675,26 @@ export default function SettingsPage() {
     switch (cycle) {
       case 'MONTHLY':
         return {
-          label: locale === 'id' ? '🗓️ Bulanan (Tiap Tgl 1)' : '🗓️ Monthly (Every 1st)',
+          label: locale === 'id' ? 'Bulanan (Tiap Tgl 1)' : 'Monthly (Every 1st)',
           desc: locale === 'id' ? 'Nomor kembali ke 1 setiap awal bulan baru' : 'Resets to 1 every new month',
           badgeClass: 'badge-primary',
         };
       case 'YEARLY':
         return {
-          label: locale === 'id' ? '📅 Tahunan (Tiap 1 Jan)' : '📅 Yearly (Every Jan 1st)',
+          label: locale === 'id' ? 'Tahunan (Tiap 1 Jan)' : 'Yearly (Every Jan 1st)',
           desc: locale === 'id' ? 'Nomor kembali ke 1 setiap awal tahun baru' : 'Resets to 1 every new year',
           badgeClass: 'badge-success',
         };
       case 'DAILY':
         return {
-          label: locale === 'id' ? '⏰ Harian (Tiap Hari)' : '⏰ Daily (Every Day)',
+          label: locale === 'id' ? 'Harian (Tiap Hari)' : 'Daily (Every Day)',
           desc: locale === 'id' ? 'Nomor kembali ke 1 setiap pergantian hari' : 'Resets to 1 every midnight',
           badgeClass: 'badge-warning',
         };
       case 'NEVER':
       default:
         return {
-          label: locale === 'id' ? '♾️ Tidak Pernah Reset' : '♾️ Never Reset',
+          label: locale === 'id' ? 'Tidak Pernah Reset' : 'Never Reset',
           desc: locale === 'id' ? 'Nomor terus berlanjut tanpa batas waktu' : 'Continuous sequential numbers',
           badgeClass: 'badge-neutral',
         };
@@ -798,7 +813,7 @@ export default function SettingsPage() {
       setEditingTaxId(null);
       loadAllSettings();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan pajak');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan pajak' : 'Failed to save tax'));
     }
   };
 
@@ -832,7 +847,6 @@ export default function SettingsPage() {
       code: pm.code,
       name: pm.name,
       type: pm.type || 'CASH',
-      accountId: pm.accountId || '',
       isActive: pm.isActive !== undefined ? pm.isActive : true,
     });
     setPmModalOpen(true);
@@ -845,7 +859,6 @@ export default function SettingsPage() {
         await api.put(`/company/payment-methods/${editingPmId}`, {
           name: pmForm.name,
           type: pmForm.type,
-          accountId: pmForm.accountId || null,
           isActive: pmForm.isActive,
         });
         showNotification('success', 'Metode pembayaran berhasil diperbarui');
@@ -854,7 +867,6 @@ export default function SettingsPage() {
           code: pmForm.code,
           name: pmForm.name,
           type: pmForm.type,
-          accountId: pmForm.accountId || null,
           isActive: pmForm.isActive,
         });
         showNotification('success', 'Metode pembayaran berhasil ditambahkan');
@@ -863,7 +875,7 @@ export default function SettingsPage() {
       setEditingPmId(null);
       loadAllSettings();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan metode pembayaran');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan metode pembayaran' : 'Failed to save payment method'));
     }
   };
 
@@ -926,7 +938,7 @@ export default function SettingsPage() {
       setEditingTermId(null);
       loadAllSettings();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan syarat pembayaran');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan syarat pembayaran' : 'Failed to save payment term'));
     }
   };
 
@@ -993,7 +1005,7 @@ export default function SettingsPage() {
       setEditingChannelId(null);
       loadAllSettings();
     } catch (err: any) {
-      showNotification('error', err.message || 'Gagal menyimpan channel penjualan');
+      showNotification('error', err.message || (locale === 'id' ? 'Gagal menyimpan channel penjualan' : 'Failed to save sales channel'));
     }
   };
 
@@ -1037,56 +1049,56 @@ export default function SettingsPage() {
           onClick={() => setActiveTab('profile')}
           className={`btn ${activeTab === 'profile' ? 'btn-primary' : 'btn-ghost'}`}
         >
-          🏢 {locale === 'id' ? 'Profil & Kebijakan Global' : 'Profile & Global Policies'}
+          {locale === 'id' ? 'Profil & Kebijakan Global' : 'Profile & Global Policies'}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('taxes')}
           className={`btn ${activeTab === 'taxes' ? 'btn-primary' : 'btn-ghost'}`}
         >
-          🏷️ {t('settings.tabTaxes')}
+          {t('settings.tabTaxes')}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('payments')}
           className={`btn ${activeTab === 'payments' ? 'btn-primary' : 'btn-ghost'}`}
         >
-          💳 {t('settings.tabPaymentMethods')}
+          {t('settings.tabPaymentMethods')}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('terms')}
           className={`btn ${activeTab === 'terms' ? 'btn-primary' : 'btn-ghost'}`}
         >
-          ⏳ {t('settings.tabPaymentTerms')}
+          {t('settings.tabPaymentTerms')}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('channels')}
           className={`btn ${activeTab === 'channels' ? 'btn-primary' : 'btn-ghost'}`}
         >
-          📈 {t('settings.tabSalesChannels')}
+          {t('settings.tabSalesChannels')}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('approvals')}
           className={`btn ${activeTab === 'approvals' ? 'btn-primary' : 'btn-ghost'}`}
         >
-          {locale === 'id' ? '🛡️ Otorisasi & Tier Approval' : '🛡️ Approvals & Authorization'}
+          {locale === 'id' ? 'Otorisasi & Tier Approval' : 'Approvals & Authorization'}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('security')}
           className={`btn ${activeTab === 'security' ? 'btn-primary' : 'btn-ghost'}`}
         >
-          {locale === 'id' ? '🔒 Keamanan & Email SMTP' : '🔒 Security & SMTP Email'}
+          {locale === 'id' ? 'Keamanan & Email SMTP' : 'Security & SMTP Email'}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('sequences')}
           className={`btn ${activeTab === 'sequences' ? 'btn-primary' : 'btn-ghost'}`}
         >
-          🔢 {locale === 'id' ? 'Penomoran Dokumen' : 'Document Sequences'}
+          {locale === 'id' ? 'Penomoran Dokumen' : 'Document Sequences'}
         </button>
       </div>
 
@@ -1111,7 +1123,6 @@ export default function SettingsPage() {
               alignItems: 'flex-start',
             }}
           >
-            <span style={{ fontSize: '28px', lineHeight: 1 }}>🌐</span>
             <div>
               <h3 style={{ fontSize: '16px', fontWeight: 700, margin: '0 0 6px 0', color: 'var(--text-main)' }}>
                 {locale === 'id'
@@ -1130,15 +1141,13 @@ export default function SettingsPage() {
                   {locale === 'id' ? 'Hirarki Evaluasi Stok Minus:' : 'Evaluation Order:'}
                 </span>
                 <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '4px 8px' }}>
-                  1️⃣ Outlet Policy (Override)
+                  {locale === 'id' ? '1️⃣ Kebijakan Outlet (Override)' : '1️⃣ Outlet Policy (Override)'}
                 </span>
-                <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>➔</span>
                 <span className="badge badge-neutral" style={{ fontSize: '11px', padding: '4px 8px' }}>
-                  2️⃣ Product Policy (Override)
+                  {locale === 'id' ? '2️⃣ Kebijakan Produk (Override)' : '2️⃣ Product Policy (Override)'}
                 </span>
-                <span style={{ color: 'var(--text-muted)', fontSize: '12px' }}>➔</span>
                 <span className="badge badge-primary" style={{ fontSize: '11px', padding: '4px 8px', fontWeight: 700 }}>
-                  3️⃣ Global Company Policy (Setting Ini)
+                  {locale === 'id' ? "3️⃣ Global Company Policy (Setting Ini)" : "3️⃣ Global Company Policy (This Setting)"}
                 </span>
               </div>
             </div>
@@ -1151,7 +1160,7 @@ export default function SettingsPage() {
                 <div className="card-header" style={{ paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
                   <div>
                     <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
-                      🏢 {locale === 'id' ? 'Identitas & Profil Organisasi' : 'Organization Profile'}
+                      {locale === 'id' ? 'Identitas & Profil Organisasi' : 'Organization Profile'}
                     </h3>
                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
                       {locale === 'id' ? 'Informasi legalitas dan identitas utama perusahaan' : 'Main company identity and locale'}
@@ -1199,7 +1208,7 @@ export default function SettingsPage() {
                         value={companyProfile.timezone}
                         onChange={(e) => setCompanyProfile((p) => ({ ...p, timezone: e.target.value }))}
                       >
-                        <option value="Asia/Makassar">⭐ Asia/Makassar (WITA - UTC+8) [Default]</option>
+                        <option value="Asia/Makassar">Asia/Makassar (WITA - UTC+8) [Default]</option>
                         <option value="Asia/Jakarta">Asia/Jakarta (WIB - UTC+7)</option>
                         <option value="Asia/Jayapura">Asia/Jayapura (WIT - UTC+9)</option>
                         <option value="UTC">UTC (Universal Time)</option>
@@ -1229,7 +1238,7 @@ export default function SettingsPage() {
                       rows={3}
                       value={companyProfile.address}
                       onChange={(e) => setCompanyProfile((p) => ({ ...p, address: e.target.value }))}
-                      placeholder="Alamat kantor pusat..."
+                      placeholder={locale === 'id' ? "Alamat kantor pusat..." : "Head office address..."}
                     />
                   </div>
                 </div>
@@ -1240,7 +1249,7 @@ export default function SettingsPage() {
                 <div className="card-header" style={{ paddingBottom: '12px', borderBottom: '1px solid var(--border-subtle)' }}>
                   <div>
                     <h3 style={{ fontSize: '16px', fontWeight: 700, margin: 0 }}>
-                      ⚙️ {locale === 'id' ? 'Kebijakan Operasional & Inventaris' : 'Inventory & Sales Policies'}
+                      {locale === 'id' ? 'Kebijakan Operasional & Inventaris' : 'Inventory & Sales Policies'}
                     </h3>
                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
                       {locale === 'id'
@@ -1260,8 +1269,8 @@ export default function SettingsPage() {
                         ? '1.5px solid rgba(16, 185, 129, 0.4)'
                         : '1.5px solid rgba(245, 158, 11, 0.4)',
                       background: companyProfile.blockNegativeStock
-                        ? 'rgba(16, 185, 129, 0.05)'
-                        : 'rgba(245, 158, 11, 0.05)',
+                        ? 'var(--color-success-bg)'
+                        : 'var(--color-warning-bg)',
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
@@ -1294,7 +1303,7 @@ export default function SettingsPage() {
                           cursor: 'pointer',
                           padding: '10px 12px',
                           borderRadius: '6px',
-                          background: companyProfile.blockNegativeStock ? 'rgba(16, 185, 129, 0.12)' : 'var(--bg-canvas)',
+                          background: companyProfile.blockNegativeStock ? 'var(--color-success-bg)' : 'var(--bg-canvas)',
                           border: companyProfile.blockNegativeStock ? '1px solid var(--color-success)' : '1px solid var(--border-subtle)',
                         }}
                       >
@@ -1307,7 +1316,7 @@ export default function SettingsPage() {
                         />
                         <div>
                           <strong style={{ fontSize: '13px', display: 'block', color: 'var(--text-main)' }}>
-                            {locale === 'id' ? '🛡️ Blokir Transaksi jika Stok 0 / Tidak Mencukupi (Default Aman & Rekomendasi)' : '🛡️ Block Transactions on Insufficient Stock (Recommended)'}
+                            {locale === 'id' ? 'Blokir Transaksi jika Stok 0 / Tidak Mencukupi (Default Aman & Rekomendasi)' : 'Block Transactions on Insufficient Stock (Recommended)'}
                           </strong>
                           <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                             {locale === 'id'
@@ -1325,7 +1334,7 @@ export default function SettingsPage() {
                           cursor: 'pointer',
                           padding: '10px 12px',
                           borderRadius: '6px',
-                          background: !companyProfile.blockNegativeStock ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-canvas)',
+                          background: !companyProfile.blockNegativeStock ? 'var(--color-warning-bg)' : 'var(--bg-canvas)',
                           border: !companyProfile.blockNegativeStock ? '1px solid var(--color-warning)' : '1px solid var(--border-subtle)',
                         }}
                       >
@@ -1338,7 +1347,7 @@ export default function SettingsPage() {
                         />
                         <div>
                           <strong style={{ fontSize: '13px', display: 'block', color: 'var(--text-main)' }}>
-                            {locale === 'id' ? '⚠️ Izinkan Transaksi Saat Stok Kosong / Minus' : '⚠️ Allow Transactions on Insufficient Stock'}
+                            {locale === 'id' ? 'Izinkan Transaksi Saat Stok Kosong / Minus' : 'Allow Transactions on Insufficient Stock'}
                           </strong>
                           <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                             {locale === 'id'
@@ -1353,16 +1362,16 @@ export default function SettingsPage() {
                   {/* Stock Allocation Policy */}
                   <div className="form-group" style={{ margin: 0 }}>
                     <label className="form-label" style={{ fontWeight: 600 }}>
-                      📦 {locale === 'id' ? 'Metode Alokasi Lot Stok Default' : 'Default Lot Allocation Policy'}
+                      {locale === 'id' ? 'Metode Alokasi Lot Stok Default' : 'Default Lot Allocation Policy'}
                     </label>
                     <select
                       className="form-select"
                       value={companyProfile.allocationPolicy}
                       onChange={(e) => setCompanyProfile((p) => ({ ...p, allocationPolicy: e.target.value as any }))}
                     >
-                      <option value="FIFO">FIFO (First In First Out - Masuk Pertama Keluar Pertama)</option>
-                      <option value="FEFO">FEFO (First Expired First Out - Kedaluwarsa Terdekat Keluar Pertama)</option>
-                      <option value="LIFO">LIFO (Last In First Out - Masuk Terakhir Keluar Pertama)</option>
+                      <option value="FIFO">{locale === 'id' ? "FIFO (First In First Out - Masuk Pertama Keluar Pertama)" : "FIFO (First In First Out)"}</option>
+                      <option value="FEFO">{locale === 'id' ? "FEFO (First Expired First Out - Kedaluwarsa Terdekat Keluar Pertama)" : "FEFO (First Expired First Out)"}</option>
+                      <option value="LIFO">{locale === 'id' ? "LIFO (Last In First Out - Masuk Terakhir Keluar Pertama)" : "LIFO (Last In First Out)"}</option>
                     </select>
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
                       {locale === 'id'
@@ -1381,7 +1390,6 @@ export default function SettingsPage() {
                 disabled={isSavingCompanyProfile}
                 style={{ minWidth: '180px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
               >
-                <span>💾</span>
                 <span>{isSavingCompanyProfile ? (locale === 'id' ? 'Menyimpan...' : 'Saving...') : (locale === 'id' ? 'Simpan Profil & Kebijakan' : 'Save Profile & Policies')}</span>
               </button>
             </div>
@@ -1410,7 +1418,7 @@ export default function SettingsPage() {
               }}
               className="btn btn-primary btn-sm"
             >
-              + Tambah Pajak
+              {locale === 'id' ? "+ Tambah Pajak" : "+ Add Tax"}
             </button>
           </div>
 
@@ -1435,29 +1443,29 @@ export default function SettingsPage() {
                     <td>
                       {tx.scope === 'SALES' && (
                         <span className="badge" style={{ backgroundColor: '#E0F2FE', color: '#0369A1', fontWeight: 700 }}>
-                          🛒 Penjualan (Sales)
+                          {locale === 'id' ? "Penjualan (Sales)" : "Sales"}
                         </span>
                       )}
                       {tx.scope === 'PURCHASE' && (
-                        <span className="badge" style={{ backgroundColor: '#FEF3C7', color: '#92400E', fontWeight: 700 }}>
-                          📦 Pembelian (Purchase)
+                        <span className="badge" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', fontWeight: 700 }}>
+                          {locale === 'id' ? "Pembelian (Purchase)" : "Purchase"}
                         </span>
                       )}
                       {(!tx.scope || tx.scope === 'BOTH') && (
                         <span className="badge" style={{ backgroundColor: '#DCFCE7', color: '#166534', fontWeight: 700 }}>
-                          🔄 Keduanya (Sales & Purchase)
+                          Keduanya (Sales & Purchase)
                         </span>
                       )}
                     </td>
                     <td><span className="badge badge-primary">{tx.rate}%</span></td>
                     <td>
                       <span className="badge badge-neutral">
-                        {tx.type === 'INCLUSIVE' ? 'Inclusive (Termasuk Harga)' : 'Exclusive (Di Luar Harga)'}
+                        {tx.type === 'INCLUSIVE' ? (locale === 'id' ? 'Inclusive (Termasuk Harga)' : 'Inclusive (Included in Price)') : (locale === 'id' ? 'Exclusive (Di Luar Harga)' : 'Exclusive (Added to Price)')}
                       </span>
                     </td>
                     <td>
                       {tx.isDefault ? (
-                        <span className="badge badge-success">{locale === 'id' ? '⭐ Default Sistem' : '⭐ System Default'}</span>
+                        <span className="badge badge-success">{locale === 'id' ? 'Default Sistem' : 'System Default'}</span>
                       ) : (
                         <span style={{ fontSize: '12px', color: 'var(--text-subtle)' }}>-</span>
                       )}
@@ -1471,7 +1479,7 @@ export default function SettingsPage() {
                           onClick={() => handleEditTax(tx)}
                           title={locale === 'id' ? 'Edit Pajak' : 'Edit Tax'}
                         >
-                          ✏️ Edit
+                          Edit
                         </button>
                         <button
                           type="button"
@@ -1480,7 +1488,7 @@ export default function SettingsPage() {
                           onClick={() => handleDeleteTax(tx)}
                           title={locale === 'id' ? 'Hapus Pajak' : 'Delete Tax'}
                         >
-                          🗑️ Hapus
+                          {locale === 'id' ? "Hapus" : "Delete"}
                         </button>
                       </div>
                     </td>
@@ -1507,21 +1515,21 @@ export default function SettingsPage() {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 style={{ fontSize: '18px' }}>Metode Pembayaran Kasir (Tender Types)</h2>
+              <h2 style={{ fontSize: '18px' }}>{locale === 'id' ? "Metode Pembayaran Kasir (Tender Types)" : "Cashier Payment Methods (Tender Types)"}</h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Aktifkan tender pembayaran multi-metode (Cash, EDC Card, QRIS Dinamis/Statis, Transfer Bank).
+                {locale === 'id' ? "Aktifkan tender pembayaran multi-metode (Cash, EDC Card, QRIS Dinamis/Statis, Transfer Bank)." : "Enable multi-method payment tenders (Cash, EDC Card, Dynamic/Static QRIS, Bank Transfer)."}
               </p>
             </div>
             <button
               type="button"
               onClick={() => {
                 setEditingPmId(null);
-                setPmForm({ code: `PM-${Date.now().toString().slice(-4)}`, name: '', type: 'CASH', accountId: '', isActive: true });
+                setPmForm({ code: `PM-${Date.now().toString().slice(-4)}`, name: '', type: 'CASH', isActive: true });
                 setPmModalOpen(true);
               }}
               className="btn btn-primary btn-sm"
             >
-              + Tambah Metode
+              {locale === 'id' ? "+ Tambah Metode" : "+ Add Method"}
             </button>
           </div>
 
@@ -1532,7 +1540,6 @@ export default function SettingsPage() {
                   <th>{locale === 'id' ? 'Kode' : 'Code'}</th>
                   <th>{locale === 'id' ? 'Nama Metode Pembayaran' : 'Payment Method Name'}</th>
                   <th>{locale === 'id' ? 'Kategori Tender' : 'Tender Category'}</th>
-                  <th>{locale === 'id' ? 'Akun Buku Besar (CoA)' : 'GL Account (CoA)'}</th>
                   <th>{locale === 'id' ? 'Status' : 'Status'}</th>
                   <th style={{ width: '140px', textAlign: 'center' }}>{locale === 'id' ? 'Aksi' : 'Actions'}</th>
                 </tr>
@@ -1543,17 +1550,6 @@ export default function SettingsPage() {
                     <td><strong>{pm.code}</strong></td>
                     <td>{pm.name}</td>
                     <td><span className="badge badge-neutral">{pm.type}</span></td>
-                    <td>
-                      {pm.account ? (
-                        <span className="badge badge-primary" style={{ fontFamily: 'monospace', fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                          <span>🏦</span> [{pm.account.accountNumber}] {pm.account.name}
-                        </span>
-                      ) : (
-                        <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                          🌐 {locale === 'id' ? 'Default Sistem' : 'System Default'}
-                        </span>
-                      )}
-                    </td>
                     <td>
                       {pm.isActive ? (
                         <span className="badge badge-success">{t('common.active')}</span>
@@ -1570,7 +1566,7 @@ export default function SettingsPage() {
                           onClick={() => handleEditPaymentMethod(pm)}
                           title={locale === 'id' ? 'Edit Metode' : 'Edit Method'}
                         >
-                          ✏️ Edit
+                          Edit
                         </button>
                         <button
                           type="button"
@@ -1579,7 +1575,7 @@ export default function SettingsPage() {
                           onClick={() => handleDeletePaymentMethod(pm)}
                           title={locale === 'id' ? 'Hapus Metode' : 'Delete Method'}
                         >
-                          🗑️ Hapus
+                          {locale === 'id' ? "Hapus" : "Delete"}
                         </button>
                       </div>
                     </td>
@@ -1606,9 +1602,9 @@ export default function SettingsPage() {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 style={{ fontSize: '18px' }}>Syarat Pembayaran & Jatuh Tempo (Payment Terms)</h2>
+              <h2 style={{ fontSize: '18px' }}>{locale === 'id' ? "Syarat Pembayaran & Jatuh Tempo (Payment Terms)" : "Payment Terms & Due Dates"}</h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Konfigurasi durasi termin kredit (Cash, NET 7 Hari, NET 30 Hari) untuk pelanggan kredit dan supplier.
+                {locale === 'id' ? "Konfigurasi durasi termin kredit (Cash, NET 7 Hari, NET 30 Hari) untuk pelanggan kredit dan supplier." : "Configure credit term durations (Cash, NET 7 Days, NET 30 Days) for credit customers and suppliers."}
               </p>
             </div>
             <button
@@ -1620,7 +1616,7 @@ export default function SettingsPage() {
               }}
               className="btn btn-primary btn-sm"
             >
-              + Tambah Syarat Bayar
+              {locale === 'id' ? "+ Tambah Syarat Bayar" : "+ Add Payment Term"}
             </button>
           </div>
 
@@ -1645,7 +1641,7 @@ export default function SettingsPage() {
                       <td><span className="badge badge-primary">{daysVal} {locale === 'id' ? 'Hari' : 'Days'}</span></td>
                       <td>
                         {pt.isDefault ? (
-                          <span className="badge badge-success">⭐ Default</span>
+                          <span className="badge badge-success">Default</span>
                         ) : (
                           <span style={{ fontSize: '12px', color: 'var(--text-subtle)' }}>-</span>
                         )}
@@ -1657,9 +1653,9 @@ export default function SettingsPage() {
                             className="btn btn-ghost btn-sm"
                             style={{ padding: '4px 8px', fontSize: '12px' }}
                             onClick={() => handleEditPaymentTerm(pt)}
-                            title="Edit Syarat Bayar"
+                            title={locale === 'id' ? "Edit Syarat Bayar" : "Edit Payment Term"}
                           >
-                            ✏️ Edit
+                            Edit
                           </button>
                           <button
                             type="button"
@@ -1668,7 +1664,7 @@ export default function SettingsPage() {
                             onClick={() => handleDeletePaymentTerm(pt)}
                             title={locale === 'id' ? 'Hapus Syarat Bayar' : 'Delete Payment Term'}
                           >
-                            🗑️ Hapus
+                            {locale === 'id' ? "Hapus" : "Delete"}
                           </button>
                         </div>
                       </td>
@@ -1696,9 +1692,9 @@ export default function SettingsPage() {
         <div className="card">
           <div className="card-header">
             <div>
-              <h2 style={{ fontSize: '18px' }}>Channel Penjualan & Markup Harga</h2>
+              <h2 style={{ fontSize: '18px' }}>{locale === 'id' ? "Channel Penjualan & Markup Harga" : "Sales Channels & Price Markup"}</h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                Konfigurasi markup harga otomatis berdasarkan channel penjualan (Dine In, Take Away, ShopeeFood, GrabFood).
+                {locale === 'id' ? "Konfigurasi markup harga otomatis berdasarkan channel penjualan (Dine In, Take Away, ShopeeFood, GrabFood)." : "Configure automatic price markup per sales channel (Dine In, Take Away, ShopeeFood, GrabFood)."}
               </p>
             </div>
             <button
@@ -1710,7 +1706,7 @@ export default function SettingsPage() {
               }}
               className="btn btn-primary btn-sm"
             >
-              + Tambah Channel
+              {locale === 'id' ? "+ Tambah Channel" : "+ Add Channel"}
             </button>
           </div>
 
@@ -1736,12 +1732,12 @@ export default function SettingsPage() {
                       <td>{ot.name}</td>
                       <td>
                         {ot.basePriceMode === 'BASE_PLUS_TAKEAWAY_FEE' ? (
-                          <span className="badge" style={{ backgroundColor: 'rgba(217, 119, 6, 0.14)', color: '#B45309', fontWeight: 700 }}>
-                            🥡 {locale === 'id' ? 'Harga Dasar + Kemasan Takeaway' : 'Base + Takeaway Fee'}
+                          <span className="badge" style={{ backgroundColor: 'var(--color-warning-bg)', color: 'var(--color-warning-text)', fontWeight: 700 }}>
+                            {locale === 'id' ? 'Harga Dasar + Kemasan Takeaway' : 'Base + Takeaway Fee'}
                           </span>
                         ) : (
                           <span className="badge badge-neutral">
-                            🏷️ {locale === 'id' ? 'Harga Dasar Saja' : 'Base Price Only'}
+                            {locale === 'id' ? 'Harga Dasar Saja' : 'Base Price Only'}
                           </span>
                         )}
                       </td>
@@ -1772,7 +1768,7 @@ export default function SettingsPage() {
                             onClick={() => handleEditChannel(ot)}
                             title="Edit Channel"
                           >
-                            ✏️ Edit
+                            Edit
                           </button>
                           <button
                             type="button"
@@ -1781,7 +1777,7 @@ export default function SettingsPage() {
                             onClick={() => handleDeleteChannel(ot)}
                             title={locale === 'id' ? 'Hapus Channel' : 'Delete Channel'}
                           >
-                            🗑️ Hapus
+                            {locale === 'id' ? "Hapus" : "Delete"}
                           </button>
                         </div>
                       </td>
@@ -1812,7 +1808,7 @@ export default function SettingsPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
               <div>
                 <h2 style={{ fontSize: '18px', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span>🛡️</span> {locale === 'id' ? 'Konfigurasi Otorisasi & Tier Approval Per Outlet' : 'Authorization & Multi-Tier Approvals by Outlet'}
+                  {locale === 'id' ? 'Konfigurasi Otorisasi & Tier Approval Per Outlet' : 'Authorization & Multi-Tier Approvals by Outlet'}
                 </h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
                   {locale === 'id'
@@ -1824,7 +1820,7 @@ export default function SettingsPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                    🏢 {locale === 'id' ? 'Target Outlet:' : 'Target Outlet:'}
+                    {locale === 'id' ? 'Target Outlet:' : 'Target Outlet:'}
                   </label>
                   <select
                     className="form-select"
@@ -1832,10 +1828,10 @@ export default function SettingsPage() {
                     value={selectedOutletId}
                     onChange={(e) => loadApprovalSettingsForOutlet(e.target.value)}
                   >
-                    <option value="ALL">🌐 {locale === 'id' ? 'Semua Outlet (Default Organisasi)' : 'All Outlets (Organization Default)'}</option>
+                    <option value="ALL">{locale === 'id' ? 'Semua Outlet (Default Organisasi)' : 'All Outlets (Organization Default)'}</option>
                     {outlets.map((o) => (
                       <option key={o.id} value={o.id}>
-                        📍 {o.name} ({o.code})
+                        {o.name} ({o.code})
                       </option>
                     ))}
                   </select>
@@ -1849,7 +1845,7 @@ export default function SettingsPage() {
                 >
                   {isSavingApprovals
                     ? (locale === 'id' ? 'Menyimpan...' : 'Saving...')
-                    : (locale === 'id' ? '💾 Simpan Pengaturan Otorisasi' : '💾 Save Authorization Settings')}
+                    : (locale === 'id' ? 'Simpan Pengaturan Otorisasi' : 'Save Authorization Settings')}
                 </button>
               </div>
             </div>
@@ -2006,7 +2002,7 @@ export default function SettingsPage() {
                           className={`btn ${!cur.useCustom ? 'btn-primary' : 'btn-outline'}`}
                           style={{ fontSize: '12px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}
                         >
-                          <span>🌐</span> {locale === 'id' ? 'Ikuti Default Perusahaan' : 'Follow Company Default'}
+                          {locale === 'id' ? 'Ikuti Default Perusahaan' : 'Follow Company Default'}
                         </button>
 
                         <button
@@ -2020,7 +2016,7 @@ export default function SettingsPage() {
                           className={`btn ${cur.useCustom ? 'btn-primary' : 'btn-outline'}`}
                           style={{ fontSize: '12px', padding: '8px 16px', display: 'flex', alignItems: 'center', gap: '6px' }}
                         >
-                          <span>⚡</span> {locale === 'id' ? 'Gunakan Settingan Outlet Khusus' : 'Use Custom Outlet Settings'}
+                          {locale === 'id' ? 'Gunakan Settingan Outlet Khusus' : 'Use Custom Outlet Settings'}
                         </button>
                       </div>
                     </div>
@@ -2041,7 +2037,6 @@ export default function SettingsPage() {
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span>🔒</span>
                           <span>
                             {locale === 'id'
                               ? 'Nilai di bawah ini adalah preview dari pengaturan default perusahaan. Form terkunci untuk menghindari perubahan tidak sengaja.'
@@ -2079,8 +2074,8 @@ export default function SettingsPage() {
                   {/* SEKSI 1: PEMBELIAN & HUTANG DAGANG (PROCUREMENT & AP)    */}
                   {/* ======================================================== */}
                   <div style={{ gridColumn: '1 / -1', marginTop: '8px', marginBottom: '-6px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span>📦</span> {locale === 'id' ? 'Pembelian & Hutang Dagang (Procurement & AP)' : 'Procurement & Accounts Payable (AP)'}
+                    <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {locale === 'id' ? 'Pembelian & Hutang Dagang (Procurement & AP)' : 'Procurement & Accounts Payable (AP)'}
                     </h3>
                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
                       {locale === 'id'
@@ -2165,8 +2160,8 @@ export default function SettingsPage() {
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
                       {locale === 'id'
-                        ? '💡 Staf purchasing dapat membuat draft PO, namun hanya role di atas yang dapat menekan tombol Approve.'
-                        : '💡 Purchasing staff can create draft POs, but only designated roles above can click Approve.'}
+                        ? 'Staf purchasing dapat membuat draft PO, namun hanya role di atas yang dapat menekan tombol Approve.'
+                        : 'Purchasing staff can create draft POs, but only designated roles above can click Approve.'}
                     </div>
                   </div>
 
@@ -2228,8 +2223,8 @@ export default function SettingsPage() {
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
                       {locale === 'id'
-                        ? '🛡️ Mengamankan buku besar hutang dagang dari pembatalan tagihan sepihak tanpa persetujuan tim akuntansi.'
-                        : '🛡️ Safeguards accounts payable ledger against unilateral bill cancellations without accounting approval.'}
+                        ? 'Mengamankan buku besar hutang dagang dari pembatalan tagihan sepihak tanpa persetujuan tim akuntansi.'
+                        : 'Safeguards accounts payable ledger against unilateral bill cancellations without accounting approval.'}
                     </div>
                   </div>
 
@@ -2293,8 +2288,8 @@ export default function SettingsPage() {
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
                       {locale === 'id'
-                        ? '🚚 Memastikan barang yang keluar untuk retur fisik telah diverifikasi oleh kepala gudang/operasional.'
-                        : '🚚 Ensures goods dispatched for return have been verified by warehouse/operations supervisors.'}
+                        ? 'Memastikan barang yang keluar untuk retur fisik telah diverifikasi oleh kepala gudang/operasional.'
+                        : 'Ensures goods dispatched for return have been verified by warehouse/operations supervisors.'}
                     </div>
                   </div>
 
@@ -2302,8 +2297,8 @@ export default function SettingsPage() {
                   {/* SEKSI 2: PENJUALAN & PIUTANG PELANGGAN (SALES & AR)      */}
                   {/* ======================================================== */}
                   <div style={{ gridColumn: '1 / -1', marginTop: '16px', marginBottom: '-6px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span>💳</span> {locale === 'id' ? 'Penjualan & Piutang Pelanggan (Sales & AR)' : 'Sales & Accounts Receivable (AR)'}
+                    <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {locale === 'id' ? 'Penjualan & Piutang Pelanggan (Sales & AR)' : 'Sales & Accounts Receivable (AR)'}
                     </h3>
                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
                       {locale === 'id'
@@ -2370,8 +2365,8 @@ export default function SettingsPage() {
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
                       {locale === 'id'
-                        ? '🛡️ Mengontrol risiko piutang dagang tak tertagih dengan validasi otorisasi dari pejabat berwenang.'
-                        : '🛡️ Mitigates uncollectible debt exposure through authorized supervisor oversight.'}
+                        ? 'Mengontrol risiko piutang dagang tak tertagih dengan validasi otorisasi dari pejabat berwenang.'
+                        : 'Mitigates uncollectible debt exposure through authorized supervisor oversight.'}
                     </div>
                   </div>
 
@@ -2433,8 +2428,8 @@ export default function SettingsPage() {
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
                       {locale === 'id'
-                        ? '🔒 Menjamin integritas piutang dan pencatatan audit trail pembatalan dokumen invoice resmi.'
-                        : '🔒 Guarantees receivable ledger integrity and audit trail for official invoice cancellations.'}
+                        ? 'Menjamin integritas piutang dan pencatatan audit trail pembatalan dokumen invoice resmi.'
+                        : 'Guarantees receivable ledger integrity and audit trail for official invoice cancellations.'}
                     </div>
                   </div>
 
@@ -2453,8 +2448,8 @@ export default function SettingsPage() {
                           </div>
                           <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
                             {locale === 'id'
-                              ? 'Otorisasi penerimaan kembali fisik barang dari pelanggan & pengembalian stok ke rak gudang.'
-                              : 'Authorization for accepting customer item returns and restocking items to warehouse.'}
+                              ? 'Otorisasi retur pesanan backoffice (SO TOP / penjualan langsung): penerimaan kembali barang dari pelanggan & pengembalian stok ke gudang. Retur transaksi kasir POS diatur di kartu Void Transaksi & Retur Kasir.'
+                              : 'Authorization for returns of back-office orders (credit SO / direct sale): accepting items back and restocking. Returns of POS cashier transactions follow the Transaction Void & Cashier Return card.'}
                           </p>
                         </div>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
@@ -2498,8 +2493,61 @@ export default function SettingsPage() {
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
                       {locale === 'id'
-                        ? '📦 Memastikan kondisi fisik barang yang diretur telah dicek oleh tim operasional gudang sebelum stok dipulihkan.'
-                        : '📦 Ensures returned item physical condition is verified by warehouse team before restock.'}
+                        ? 'Memastikan kondisi fisik barang yang diretur telah dicek oleh tim operasional gudang sebelum stok dipulihkan.'
+                        : 'Ensures returned item physical condition is verified by warehouse team before restock.'}
+                    </div>
+                  </div>
+
+                  {/* 2.4: Nota Kredit Pelanggan */}
+                  <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', opacity: isLocked ? 0.75 : 1 }}>
+                    <div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '8px' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <span className="badge badge-warning" style={{ fontSize: '10px' }}>
+                              {locale === 'id' ? 'KEUANGAN / PIUTANG' : 'FINANCE / RECEIVABLES'}
+                            </span>
+                            <h4 style={{ fontSize: '15px', fontWeight: 700, margin: 0 }}>
+                              {locale === 'id' ? 'Nota Kredit Pelanggan' : 'Customer Credit Note'}
+                            </h4>
+                          </div>
+                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
+                            {locale === 'id'
+                              ? 'Persetujuan nota kredit (potongan/koreksi piutang pelanggan). Bila aktif, hanya role berikut yang dapat menyetujui langsung; pengguna lain wajib PIN dari role tersebut. Bila nonaktif, pemegang izin keuangan dapat menyetujui tanpa PIN.'
+                              : 'Approval of credit notes (customer receivable reductions/corrections). When active, only the roles below can approve directly; other users need a PIN from one of these roles. When inactive, finance permission holders can approve without a PIN.'}
+                          </p>
+                        </div>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: isLocked ? 'not-allowed' : 'pointer', flexShrink: 0 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.creditNote.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return { ...s, creditNote: { ...s.creditNote, required: e.target.checked } };
+                              })
+                            }
+                            style={{ width: '16px', height: '16px' }}
+                          />
+                          <span style={{ fontSize: '12px', fontWeight: 600 }}>
+                            {cur.creditNote.required ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
+                          </span>
+                        </label>
+                      </div>
+
+                      <div style={{ marginTop: '12px' }}>
+                        {renderRoleSelector(
+                          cur.creditNote.allowedRoleCodes,
+                          (roles) =>
+                            setApprovalSettings((prev) => {
+                              const s = sanitizeApprovalSettings(prev);
+                              return { ...s, creditNote: { ...s.creditNote, allowedRoleCodes: roles } };
+                            }),
+                          locale === 'id' ? 'Role yang Berhak Menyetujui Nota Kredit:' : 'Roles Authorized to Approve Credit Notes:',
+                          isLocked
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -2507,8 +2555,8 @@ export default function SettingsPage() {
                   {/* SEKSI 3: INVENTORY & MANAJEMEN STOK GUDANG               */}
                   {/* ======================================================== */}
                   <div style={{ gridColumn: '1 / -1', marginTop: '16px', marginBottom: '-6px' }}>
-                    <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span>📊</span> {locale === 'id' ? 'Manajemen Stok & Fisik Barang (Inventory Operations)' : 'Inventory & Physical Stock Operations'}
+                    <h3 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {locale === 'id' ? 'Manajemen Stok & Fisik Barang (Inventory Operations)' : 'Inventory & Physical Stock Operations'}
                     </h3>
                   </div>
 
@@ -2572,8 +2620,8 @@ export default function SettingsPage() {
 
                     <div style={{ marginTop: '16px', padding: '8px 12px', background: 'var(--bg-subtle)', borderRadius: '6px', fontSize: '11.5px', color: 'var(--text-muted)' }}>
                       {locale === 'id'
-                        ? '🔒 Mencegah kecurangan atau manipulasi quantity stok fisik tanpa otorisasi penanggung jawab gudang/toko.'
-                        : '🔒 Prevents inventory manipulation or shrinkage cover-ups without store/warehouse manager approval.'}
+                        ? 'Mencegah kecurangan atau manipulasi quantity stok fisik tanpa otorisasi penanggung jawab gudang/toko.'
+                        : 'Prevents inventory manipulation or shrinkage cover-ups without store/warehouse manager approval.'}
                     </div>
                   </div>
 
@@ -2622,8 +2670,8 @@ export default function SettingsPage() {
                         </label>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
                           {locale === 'id'
-                            ? 'Memerlukan PIN / Otorisasi Supervisor jika kasir membatalkan transaksi atau meretur barang.'
-                            : 'Requires Supervisor PIN authorization when a cashier voids a cart or refunds items.'}
+                            ? 'Memerlukan PIN / Otorisasi Supervisor untuk void transaksi kasir dan retur atas transaksi kasir POS. Pengguna tanpa izin peran Void (pos.void) / Retur (pos.return) selalu wajib PIN meskipun kebijakan ini nonaktif.'
+                            : 'Requires Supervisor PIN authorization to void cashier transactions and to return items from POS cashier transactions. Users without the Void (pos.void) / Return (pos.return) role permission always need a PIN, even when this policy is inactive.'}
                         </p>
                         {cur.posAuth.voidRefund.required && (
                           <div style={{ marginLeft: '22px' }}>
@@ -2793,6 +2841,55 @@ export default function SettingsPage() {
                           </div>
                         )}
                       </div>
+
+                      {/* Policy Card 5: Cash In / Cash Out */}
+                      <div style={{ padding: '14px', background: 'var(--bg-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: isLocked ? 'not-allowed' : 'pointer', fontSize: '13px', fontWeight: 700 }}>
+                          <input
+                            type="checkbox"
+                            disabled={isLocked}
+                            checked={cur.posAuth.cashAdjust.required}
+                            onChange={(e) =>
+                              setApprovalSettings((prev) => {
+                                const s = sanitizeApprovalSettings(prev);
+                                return {
+                                  ...s,
+                                  posAuth: {
+                                    ...s.posAuth,
+                                    cashAdjust: { ...s.posAuth.cashAdjust, required: e.target.checked },
+                                  },
+                                };
+                              })
+                            }
+                          />
+                          <span>5. {locale === 'id' ? 'Kas Masuk / Kas Keluar Sesi' : 'Session Cash In / Cash Out'}</span>
+                        </label>
+                        <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', marginLeft: '22px' }}>
+                          {locale === 'id'
+                            ? 'Wajib otorisasi saat mencatat kas masuk/keluar laci (petty cash, tambah modal kembalian). Pelaku dengan role berikut boleh langsung; lainnya wajib PIN.'
+                            : 'Requires authorization when recording drawer cash in/out (petty cash, change float). Users with the roles below may proceed directly; others need a PIN.'}
+                        </p>
+                        {cur.posAuth.cashAdjust.required && (
+                          <div style={{ marginLeft: '22px' }}>
+                            {renderRoleSelector(
+                              cur.posAuth.cashAdjust.allowedRoleCodes,
+                              (roles) =>
+                                setApprovalSettings((prev) => {
+                                  const s = sanitizeApprovalSettings(prev);
+                                  return {
+                                    ...s,
+                                    posAuth: {
+                                      ...s.posAuth,
+                                      cashAdjust: { ...s.posAuth.cashAdjust, allowedRoleCodes: roles },
+                                    },
+                                  };
+                                }),
+                              locale === 'id' ? 'Role yang berhak otorisasi Kas Masuk/Keluar:' : 'Roles authorized for Cash In/Out:',
+                              isLocked
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
 
@@ -2876,7 +2973,7 @@ export default function SettingsPage() {
                                 }
                               />
                               <span style={{ fontSize: '11.5px', fontWeight: 600 }}>
-                                🔑 {locale === 'id' ? 'Wajib Masukkan PIN Supervisor Toko' : 'Mandatory Store Supervisor PIN'}
+                                {locale === 'id' ? 'Wajib Masukkan PIN Supervisor Toko' : 'Mandatory Store Supervisor PIN'}
                               </span>
                             </label>
 
@@ -3060,7 +3157,7 @@ export default function SettingsPage() {
           <div className="card">
             <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
-                <h2 style={{ fontSize: '18px', margin: 0 }}>🔒 {locale === 'id' ? 'Kebijakan Autentikasi 2-Faktor (2FA / OTP Email)' : 'Two-Factor Authentication Policy (2FA / Email OTP)'}</h2>
+                <h2 style={{ fontSize: '18px', margin: 0 }}>{locale === 'id' ? 'Kebijakan Autentikasi 2-Faktor (2FA / OTP Email)' : 'Two-Factor Authentication Policy (2FA / Email OTP)'}</h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
                   {locale === 'id'
                     ? 'Amankan akses akun login dengan verifikasi kode OTP 6-digit yang dikirimkan langsung ke email resmi pengguna.'
@@ -3068,7 +3165,7 @@ export default function SettingsPage() {
                 </p>
               </div>
               <span className={`badge ${smtpForm.twoFactorMode === 'DISABLED' ? 'badge-neutral' : 'badge-success'}`}>
-                Status: {smtpForm.twoFactorMode === 'DISABLED' ? '2FA Nonaktif' : '2FA Aktif'}
+                Status: {smtpForm.twoFactorMode === 'DISABLED' ? (locale === 'id' ? '2FA Nonaktif' : '2FA Disabled') : (locale === 'id' ? '2FA Aktif' : '2FA Enabled')}
               </span>
             </div>
 
@@ -3082,22 +3179,22 @@ export default function SettingsPage() {
                   value={smtpForm.twoFactorMode}
                   onChange={(e) => setSmtpForm((p) => ({ ...p, twoFactorMode: e.target.value }))}
                 >
-                  <option value="DISABLED">{locale === 'id' ? '🔴 DISABLED (Nonaktif - Login langsung dengan Password)' : '🔴 DISABLED (Disabled - Standard Password Login)'}</option>
-                  <option value="OPTIONAL">{locale === 'id' ? '🟡 OPTIONAL (Opsional - Berdasarkan toggle per-user di Data Pengguna)' : '🟡 OPTIONAL (Optional - Configurable per user)'}</option>
-                  <option value="ENFORCED_ADMIN">{locale === 'id' ? '🛡️ ENFORCED_ADMIN (Wajib untuk Super Admin, Admin, Owner & Manager)' : '🛡️ ENFORCED_ADMIN (Required for Admin, Owner & Manager roles)'}</option>
-                  <option value="ENFORCED_ALL">{locale === 'id' ? '🔒 ENFORCED_ALL (Wajib untuk Seluruh Pengguna Organisasi)' : '🔒 ENFORCED_ALL (Enforced for All Organization Users)'}</option>
+                  <option value="DISABLED">{locale === 'id' ? 'DISABLED (Nonaktif - Login langsung dengan Password)' : 'DISABLED (Disabled - Standard Password Login)'}</option>
+                  <option value="OPTIONAL">{locale === 'id' ? 'OPTIONAL (Opsional - Berdasarkan toggle per-user di Data Pengguna)' : 'OPTIONAL (Optional - Configurable per user)'}</option>
+                  <option value="ENFORCED_ADMIN">{locale === 'id' ? 'ENFORCED_ADMIN (Wajib untuk Super Admin, Admin, Owner & Manager)' : 'ENFORCED_ADMIN (Required for Admin, Owner & Manager roles)'}</option>
+                  <option value="ENFORCED_ALL">{locale === 'id' ? 'ENFORCED_ALL (Wajib untuk Seluruh Pengguna Organisasi)' : 'ENFORCED_ALL (Enforced for All Organization Users)'}</option>
                 </select>
                 <p style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '6px', lineHeight: 1.4 }}>
-                  {smtpForm.twoFactorMode === 'DISABLED' && 'Pengguna masuk hanya dengan email dan password tanpa perlu verifikasi email.'}
-                  {smtpForm.twoFactorMode === 'OPTIONAL' && 'Admin dapat mengaktifkan 2FA per individu di menu Pengguna & Hak Akses.'}
+                  {smtpForm.twoFactorMode === 'DISABLED' && (locale === 'id' ? 'Pengguna masuk hanya dengan email dan password tanpa perlu verifikasi email.' : 'Users sign in with email and password only, without email verification.')}
+                  {smtpForm.twoFactorMode === 'OPTIONAL' && (locale === 'id' ? 'Admin dapat mengaktifkan 2FA per individu di menu Pengguna & Hak Akses.' : 'Admins can enable 2FA per user in Users & Access.')}
                   {smtpForm.twoFactorMode === 'ENFORCED_ADMIN' && 'Akun administratif wajib verifikasi OTP, sedangkan kasir/staff operasional login cepat.'}
-                  {smtpForm.twoFactorMode === 'ENFORCED_ALL' && 'Semua staf dan kasir wajib memasukkan kode OTP email pada setiap login baru.'}
+                  {smtpForm.twoFactorMode === 'ENFORCED_ALL' && (locale === 'id' ? 'Semua staf dan kasir wajib memasukkan kode OTP email pada setiap login baru.' : 'All staff and cashiers must enter an email OTP code on every new login.')}
                 </p>
               </div>
 
               <div className="form-group">
                 <label className="form-label" style={{ fontWeight: 700 }}>
-                  Masa Berlaku Kode OTP (Menit)
+                  {locale === 'id' ? "Masa Berlaku Kode OTP (Menit)" : "OTP Code Validity (Minutes)"}
                 </label>
                 <input
                   type="number"
@@ -3108,7 +3205,7 @@ export default function SettingsPage() {
                   onChange={(e) => setSmtpForm((p) => ({ ...p, otpExpiryMinutes: parseInt(e.target.value) || 10 }))}
                 />
                 <p style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Waktu kedaluwarsa kode 6-digit sebelum pengguna harus meminta kirim ulang (disarankan 5–15 menit).
+                  {locale === 'id' ? "Waktu kedaluwarsa kode 6-digit sebelum pengguna harus meminta kirim ulang (disarankan 5–15 menit)." : "Expiry time of the 6-digit code before the user must request a resend (5–15 minutes recommended)."}
                 </p>
               </div>
 
@@ -3135,14 +3232,13 @@ export default function SettingsPage() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px' }}>
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '16px' }}>💳</span>
                     <strong style={{ fontSize: '14px' }}>{locale === 'id' ? 'Otorisasi OTP Transaksi TOP (Piutang / Tempo)' : 'TOP / Credit Transaction OTP Authorization'}</strong>
                     <span className={`badge ${smtpForm.topOtpEnabled ? 'badge-success' : 'badge-neutral'}`} style={{ fontSize: '11px' }}>
                       {smtpForm.topOtpEnabled ? 'OTP Diaktifkan' : 'OTP Dinonaktifkan (Default)'}
                     </span>
                   </div>
                   <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', marginBottom: 0 }}>
-                    Jika diaktifkan, pembuatan faktur penjualan TOP / piutang wajib memverifikasi kode OTP yang dikirim ke email pelanggan. Jika dinonaktifkan (default), faktur TOP dapat langsung diproses tanpa meminta OTP.
+                    {locale === 'id' ? "Jika diaktifkan, pembuatan faktur penjualan TOP / piutang wajib memverifikasi kode OTP yang dikirim ke email pelanggan. Jika dinonaktifkan (default), faktur TOP dapat langsung diproses tanpa meminta OTP." : "When enabled, creating TOP / receivable sales invoices requires verifying an OTP sent to the customer's email. When disabled (default), TOP invoices are processed directly without OTP."}
                   </p>
                 </div>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', flexShrink: 0 }}>
@@ -3153,7 +3249,7 @@ export default function SettingsPage() {
                     style={{ width: '18px', height: '18px', cursor: 'pointer' }}
                   />
                   <span style={{ fontSize: '13px', fontWeight: 600 }}>
-                    {smtpForm.topOtpEnabled ? 'Aktif' : 'Nonaktif'}
+                    {smtpForm.topOtpEnabled ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
                   </span>
                 </label>
               </div>
@@ -3164,9 +3260,9 @@ export default function SettingsPage() {
           <div className="card">
             <div className="card-header">
               <div>
-                <h2 style={{ fontSize: '18px', margin: 0 }}>📧 {locale === 'id' ? 'Konfigurasi Server Email SMTP' : 'Email SMTP Server Configuration'}</h2>
+                <h2 style={{ fontSize: '18px', margin: 0 }}>{locale === 'id' ? 'Konfigurasi Server Email SMTP' : 'Email SMTP Server Configuration'}</h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Pengaturan koneksi SMTP server untuk pengiriman email OTP 2FA, otorisasi transaksi, dan notifikasi sistem.
+                  {locale === 'id' ? "Pengaturan koneksi SMTP server untuk pengiriman email OTP 2FA, otorisasi transaksi, dan notifikasi sistem." : "SMTP server connection settings for 2FA OTP emails, transaction authorization, and system notifications."}
                 </p>
               </div>
             </div>
@@ -3200,7 +3296,7 @@ export default function SettingsPage() {
                   <input
                     type="text"
                     className="form-input"
-                    placeholder="nama@domain.com"
+                    placeholder={locale === 'id' ? "nama@domain.com" : "name@domain.com"}
                     value={smtpForm.username}
                     onChange={(e) => setSmtpForm((p) => ({ ...p, username: e.target.value }))}
                   />
@@ -3229,7 +3325,7 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Nama Pengirim (Sender Display Name)</label>
+                  <label className="form-label">{locale === 'id' ? "Nama Pengirim (Sender Display Name)" : "Sender Display Name"}</label>
                   <input
                     type="text"
                     className="form-input"
@@ -3257,7 +3353,7 @@ export default function SettingsPage() {
                   className="btn btn-primary"
                   disabled={isSavingSmtp}
                 >
-                  {isSavingSmtp ? 'Menyimpan...' : '💾 Simpan Konfigurasi Keamanan & SMTP'}
+                  {isSavingSmtp ? 'Menyimpan...' : (locale === 'id' ? 'Simpan Konfigurasi Keamanan & SMTP' : 'Save Security & SMTP Configuration')}
                 </button>
               </div>
             </form>
@@ -3267,9 +3363,9 @@ export default function SettingsPage() {
           <div className="card" style={{ background: 'var(--bg-subtle)' }}>
             <div className="card-header">
               <div>
-                <h3 style={{ fontSize: '16px', margin: 0 }}>🧪 Uji Coba Pengiriman Email (Live SMTP Test)</h3>
+                <h3 style={{ fontSize: '16px', margin: 0 }}>{locale === 'id' ? "Uji Coba Pengiriman Email (Live SMTP Test)" : "Email Delivery Test (Live SMTP Test)"}</h3>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
-                  Kirimkan pesan uji coba untuk memverifikasi apakah server SMTP Anda dapat mengirimkan email dengan sukses.
+                  {locale === 'id' ? "Kirimkan pesan uji coba untuk memverifikasi apakah server SMTP Anda dapat mengirimkan email dengan sukses." : "Send a test message to verify that your SMTP server can deliver email successfully."}
                 </p>
               </div>
             </div>
@@ -3278,7 +3374,7 @@ export default function SettingsPage() {
               <input
                 type="email"
                 className="form-input"
-                placeholder="Masukkan email penerima uji coba (cth: admin@perusahaan.com)"
+                placeholder={locale === 'id' ? "Masukkan email penerima uji coba (cth: admin@perusahaan.com)" : "Enter test recipient email (e.g. admin@company.com)"}
                 style={{ maxWidth: '380px', flex: 1 }}
                 value={testRecipientEmail}
                 onChange={(e) => setTestRecipientEmail(e.target.value)}
@@ -3289,7 +3385,7 @@ export default function SettingsPage() {
                 disabled={isTestingSmtp}
                 className="btn btn-secondary"
               >
-                {isTestingSmtp ? 'Mengirim Email...' : '🚀 Kirim Email Uji Coba'}
+                {isTestingSmtp ? 'Mengirim Email...' : (locale === 'id' ? 'Kirim Email Uji Coba' : 'Send Test Email')}
               </button>
             </div>
           </div>
@@ -3303,7 +3399,7 @@ export default function SettingsPage() {
             <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <h2 style={{ fontSize: '18px', margin: 0 }}>
-                  🔢 {locale === 'id' ? 'Format Penomoran Dokumen Transaksi' : 'Transaction Document Numbering Sequences'}
+                  {locale === 'id' ? 'Format Penomoran Dokumen Transaksi' : 'Transaction Document Numbering Sequences'}
                 </h2>
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
                   {locale === 'id'
@@ -3317,14 +3413,14 @@ export default function SettingsPage() {
                 onClick={handleInitDefaultSequences}
                 disabled={isInitializingSequences}
               >
-                {isInitializingSequences ? t('common.loading') : (locale === 'id' ? '🔄 Sinkronkan Format Default' : '🔄 Sync Default Sequences')}
+                {isInitializingSequences ? t('common.loading') : (locale === 'id' ? 'Sinkronkan Format Default' : 'Sync Default Sequences')}
               </button>
             </div>
 
             {/* Variable Tokens Helper Banner */}
             <div style={{ padding: '12px 16px', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', margin: '14px 0', fontSize: '12px' }}>
               <span style={{ fontWeight: 700, color: 'var(--brand-ocean)', display: 'block', marginBottom: '6px' }}>
-                💡 {locale === 'id' ? 'Variabel Dinamis yang Dapat Digunakan dalam Prefix:' : 'Dynamic Tokens Available in Prefix:'}
+                {locale === 'id' ? 'Variabel Dinamis yang Dapat Digunakan dalam Prefix:' : 'Dynamic Tokens Available in Prefix:'}
               </span>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
                 <code style={{ background: 'var(--bg-card)', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--border-subtle)', fontWeight: 600 }}>{`{YYYY}`} = {locale === 'id' ? 'Tahun 4-digit (2026)' : '4-digit year (2026)'}</code>
@@ -3353,7 +3449,7 @@ export default function SettingsPage() {
                       setSequencesPage(1);
                     }}
                   >
-                    <option value="ALL">{locale === 'id' ? '🏢 Semua Outlet' : '🏢 All Outlets'}</option>
+                    <option value="ALL">{locale === 'id' ? 'Semua Outlet' : 'All Outlets'}</option>
                     {outlets.map((ot) => (
                       <option key={ot.id} value={ot.id}>
                         {ot.name} ({ot.code})
@@ -3376,15 +3472,15 @@ export default function SettingsPage() {
                       setSequencesPage(1);
                     }}
                   >
-                    <option value="ALL">{locale === 'id' ? '📄 Semua Tipe Dokumen' : '📄 All Document Types'}</option>
-                    <option value="SALES_INVOICE">🧾 Faktur Penjualan (INV)</option>
-                    <option value="PURCHASE_ORDER">📦 Pesanan Pembelian (PO)</option>
-                    <option value="STOCK_TRANSFER">🔄 Transfer Stok (TRF)</option>
-                    <option value="STOCK_ADJUSTMENT">⚖️ Penyesuaian Stok (ADJ)</option>
-                    <option value="STOCK_OPNAME">📋 Stock Opname (OPN)</option>
-                    <option value="STOCK_RECEIPT">📥 Penerimaan Barang (GRN)</option>
-                    <option value="CREDIT_NOTE">💳 Nota Kredit (CRN)</option>
-                    <option value="SALES_RETURN">↩️ Retur Penjualan (RET)</option>
+                    <option value="ALL">{locale === 'id' ? 'Semua Tipe Dokumen' : 'All Document Types'}</option>
+                    <option value="SALES_INVOICE">{locale === 'id' ? "Faktur Penjualan (INV)" : "Sales Invoice (INV)"}</option>
+                    <option value="PURCHASE_ORDER">{locale === 'id' ? "Pesanan Pembelian (PO)" : "Purchase Order (PO)"}</option>
+                    <option value="STOCK_TRANSFER">{locale === 'id' ? "Transfer Stok (TRF)" : "Stock Transfer (TRF)"}</option>
+                    <option value="STOCK_ADJUSTMENT">{locale === 'id' ? "Penyesuaian Stok (ADJ)" : "Stock Adjustment (ADJ)"}</option>
+                    <option value="STOCK_OPNAME">{locale === 'id' ? "Stock Opname (OPN)" : "Stock Opname (OPN)"}</option>
+                    <option value="STOCK_RECEIPT">{locale === 'id' ? "Penerimaan Barang (GRN)" : "Goods Receipt (GRN)"}</option>
+                    <option value="CREDIT_NOTE">{locale === 'id' ? "Nota Kredit (CRN)" : "Credit Note (CRN)"}</option>
+                    <option value="SALES_RETURN">{locale === 'id' ? "Retur Penjualan (RET)" : "Sales Return (RET)"}</option>
                   </select>
                 </div>
               </div>
@@ -3451,7 +3547,7 @@ export default function SettingsPage() {
                               onClick={handleInitDefaultSequences}
                               disabled={isInitializingSequences}
                             >
-                              {isInitializingSequences ? t('common.loading') : (locale === 'id' ? '✨ Buat Format Penomoran Default Otomatis' : '✨ Generate Default Sequences')}
+                              {isInitializingSequences ? t('common.loading') : (locale === 'id' ? 'Buat Format Penomoran Default Otomatis' : 'Generate Default Sequences')}
                             </button>
                           </td>
                         </tr>
@@ -3471,11 +3567,10 @@ export default function SettingsPage() {
                             <td>
                               <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
                                 <span style={{ fontWeight: 700, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                  <span>{dtInfo.icon}</span>
                                   <span>{dtInfo.label}</span>
                                 </span>
                                 <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                                  🏢 {seq.outlet ? `${seq.outlet.name} (${seq.outlet.code})` : (locale === 'id' ? 'Global Organisasi' : 'Global Organization')}
+                                  {seq.outlet ? `${seq.outlet.name} (${seq.outlet.code})` : (locale === 'id' ? 'Global Organisasi' : 'Global Organization')}
                                 </span>
                               </div>
                             </td>
@@ -3506,8 +3601,8 @@ export default function SettingsPage() {
                               #{seq.currentSeq}
                             </td>
                             <td>
-                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 10px', background: 'rgba(56, 189, 248, 0.08)', borderRadius: '6px', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
-                                <span style={{ fontSize: '12px', fontFamily: 'monospace', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 10px', background: 'var(--color-info-bg)', borderRadius: '6px', border: '1px solid rgba(56, 189, 248, 0.25)' }}>
+                                <span style={{ fontSize: '12px', fontFamily: 'monospace', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                                   {previewNum}
                                 </span>
                               </div>
@@ -3519,7 +3614,7 @@ export default function SettingsPage() {
                                 style={{ padding: '5px 10px', fontSize: '11.5px', fontWeight: 700 }}
                                 onClick={() => handleEditSequence(seq)}
                               >
-                                ✏️ {locale === 'id' ? 'Atur Format' : 'Configure'}
+                                {locale === 'id' ? 'Atur Format' : 'Configure'}
                               </button>
                             </td>
                           </tr>
@@ -3602,9 +3697,9 @@ export default function SettingsPage() {
                 value={taxForm.scope}
                 onChange={(e) => setTaxForm((p) => ({ ...p, scope: e.target.value as any }))}
               >
-                <option value="BOTH">{locale === 'id' ? '🔄 Keduanya (Pajak Penjualan & Pembelian - e.g. PPN 11%)' : '🔄 Both (Sales & Purchase Tax - e.g. VAT 11%)'}</option>
-                <option value="SALES">{locale === 'id' ? '🛒 Pajak Penjualan Saja (Sales Tax - e.g. PB1 Resto 10%)' : '🛒 Sales Tax Only (e.g. Restaurant PB1 10%)'}</option>
-                <option value="PURCHASE">{locale === 'id' ? '📦 Pajak Pembelian Saja (Purchase Tax - e.g. PPh 22 1.5%)' : '📦 Purchase Tax Only (e.g. Income Tax Art 22 1.5%)'}</option>
+                <option value="BOTH">{locale === 'id' ? 'Keduanya (Pajak Penjualan & Pembelian - e.g. PPN 11%)' : 'Both (Sales & Purchase Tax - e.g. VAT 11%)'}</option>
+                <option value="SALES">{locale === 'id' ? 'Pajak Penjualan Saja (Sales Tax - e.g. PB1 Resto 10%)' : 'Sales Tax Only (e.g. Restaurant PB1 10%)'}</option>
+                <option value="PURCHASE">{locale === 'id' ? 'Pajak Pembelian Saja (Purchase Tax - e.g. PPh 22 1.5%)' : 'Purchase Tax Only (e.g. Income Tax Art 22 1.5%)'}</option>
               </select>
             </div>
             <div className="grid-2">
@@ -3695,30 +3790,6 @@ export default function SettingsPage() {
               </select>
             </div>
             <div className="form-group">
-              <label className="form-label">{locale === 'id' ? 'Akun Buku Besar (CoA) Terhubung' : 'Linked GL Account (CoA)'}</label>
-              <select
-                className="form-select"
-                value={pmForm.accountId}
-                onChange={(e) => setPmForm((p) => ({ ...p, accountId: e.target.value }))}
-              >
-                <option value="">
-                  {locale === 'id' ? '🌐 Gunakan Default Sistem (Kas/Bank)' : '🌐 Use System Default (Cash/Bank)'}
-                </option>
-                {coaAccounts
-                  .filter((a) => a.isActive)
-                  .map((a) => (
-                    <option key={a.id} value={a.id}>
-                      [{a.accountNumber}] {a.name} ({a.category || a.type})
-                    </option>
-                  ))}
-              </select>
-              <small style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginTop: '4px' }}>
-                {locale === 'id'
-                  ? 'Setiap penerimaan pembayaran metode ini akan langsung dicatat ke akun CoA spesifik ini.'
-                  : 'Receipts using this payment method will be posted directly to this specific CoA account.'}
-              </small>
-            </div>
-            <div className="form-group">
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
                 <input
                   type="checkbox"
@@ -3760,7 +3831,7 @@ export default function SettingsPage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder="NET 14 Hari"
+                placeholder={locale === 'id' ? "NET 14 Hari" : "NET 14 Days"}
                 value={termForm.name}
                 onChange={(e) => setTermForm((p) => ({ ...p, name: e.target.value }))}
                 required
@@ -3828,10 +3899,10 @@ export default function SettingsPage() {
                 }
               >
                 <option value="BASE_ONLY">
-                  🏷️ {locale === 'id' ? 'Harga Dasar Saja (BASE_ONLY)' : 'Base Price Only (BASE_ONLY)'}
+                  {locale === 'id' ? 'Harga Dasar Saja (BASE_ONLY)' : 'Base Price Only (BASE_ONLY)'}
                 </option>
                 <option value="BASE_PLUS_TAKEAWAY_FEE">
-                  🥡 {locale === 'id' ? 'Harga Dasar + Biaya Kemasan Takeaway (BASE_PLUS_TAKEAWAY_FEE)' : 'Base Price + Takeaway Packaging Fee'}
+                  {locale === 'id' ? 'Harga Dasar + Biaya Kemasan Takeaway (BASE_PLUS_TAKEAWAY_FEE)' : 'Base Price + Takeaway Packaging Fee'}
                 </option>
               </select>
               <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -3877,7 +3948,7 @@ export default function SettingsPage() {
           <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <h2 style={{ fontSize: '18px', margin: 0 }}>
-                ⚙️ {locale === 'id' ? 'Konfigurasi Format Penomoran' : 'Configure Document Numbering'}
+                {locale === 'id' ? 'Konfigurasi Format Penomoran' : 'Configure Document Numbering'}
               </h2>
               {editingSequence && (
                 <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -3892,10 +3963,10 @@ export default function SettingsPage() {
             <form onSubmit={handleSaveSequence}>
               {/* Live Preview Box at Top of Form */}
               <div style={{ padding: '14px', borderRadius: '8px', background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)', marginBottom: '16px' }}>
-                <span style={{ fontSize: '11px', textTransform: 'uppercase', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.5px' }}>
-                  👀 {locale === 'id' ? 'Pratinjau Nomor Terbit Berikutnya (Live Preview):' : 'Next Generated Number Preview:'}
+                <span style={{ fontSize: '11px', textTransform: 'uppercase', fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.5px' }}>
+                  {locale === 'id' ? 'Pratinjau Nomor Terbit Berikutnya (Live Preview):' : 'Next Generated Number Preview:'}
                 </span>
-                <div style={{ fontSize: '16px', fontWeight: 900, fontFamily: 'monospace', color: 'var(--brand-ocean)', marginTop: '6px', letterSpacing: '0.5px' }}>
+                <div style={{ fontSize: '16px', fontWeight: 700, fontFamily: 'monospace', color: 'var(--brand-ocean)', marginTop: '6px', letterSpacing: '0.5px' }}>
                   {calculatePreviewNumber(
                     sequenceForm.prefix,
                     sequenceForm.suffix,
@@ -3949,10 +4020,10 @@ export default function SettingsPage() {
                   value={sequenceForm.resetCycle}
                   onChange={(e) => setSequenceForm((p) => ({ ...p, resetCycle: e.target.value as any }))}
                 >
-                  <option value="MONTHLY">{locale === 'id' ? '🗓️ MONTHLY - Reset ke 1 setiap awal bulan baru (Format: /YYYY/MM/)' : '🗓️ MONTHLY - Resets to 1 each month'}</option>
-                  <option value="YEARLY">{locale === 'id' ? '📅 YEARLY - Reset ke 1 setiap awal tahun baru (Format: /YYYY/)' : '📅 YEARLY - Resets to 1 each year'}</option>
-                  <option value="DAILY">{locale === 'id' ? '⏰ DAILY - Reset ke 1 setiap hari baru' : '⏰ DAILY - Resets to 1 each day'}</option>
-                  <option value="NEVER">{locale === 'id' ? '♾️ NEVER - Terus bertambah tanpa reset' : '♾️ NEVER - Continuous'}</option>
+                  <option value="MONTHLY">{locale === 'id' ? 'MONTHLY - Reset ke 1 setiap awal bulan baru (Format: /YYYY/MM/)' : 'MONTHLY - Resets to 1 each month'}</option>
+                  <option value="YEARLY">{locale === 'id' ? 'YEARLY - Reset ke 1 setiap awal tahun baru (Format: /YYYY/)' : 'YEARLY - Resets to 1 each year'}</option>
+                  <option value="DAILY">{locale === 'id' ? 'DAILY - Reset ke 1 setiap hari baru' : 'DAILY - Resets to 1 each day'}</option>
+                  <option value="NEVER">{locale === 'id' ? 'NEVER - Terus bertambah tanpa reset' : 'NEVER - Continuous'}</option>
                 </select>
               </div>
 
@@ -3998,7 +4069,7 @@ export default function SettingsPage() {
                 <input
                   type="text"
                   className="form-input"
-                  placeholder="Contoh: -ID / -STORE"
+                  placeholder={locale === 'id' ? "Contoh: -ID / -STORE" : "Example: -ID / -STORE"}
                   value={sequenceForm.suffix}
                   onChange={(e) => setSequenceForm((p) => ({ ...p, suffix: e.target.value }))}
                 />

@@ -102,7 +102,7 @@ cp .env.docker.example .env
 docker compose up -d --build
 
 # 3. Terapkan skema tabel database
-docker compose exec rjpos-api npx prisma db push --schema=/app/prisma/schema.prisma
+docker compose exec rjpos-api npx prisma migrate deploy --schema=/app/prisma/schema.prisma
 ```
 
 Untuk rincian lengkap arsitektur multi-container, backup otomatis, dan prosedur restore bencana, baca **[DOCKER_GUIDE.md](DOCKER_GUIDE.md)**.

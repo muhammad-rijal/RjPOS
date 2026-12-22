@@ -58,6 +58,9 @@ type SalesInvoiceStatus = typeof SalesInvoiceStatus[keyof typeof SalesInvoiceSta
 
 @Injectable()
 export class BillingService {
+  /** Peran cadangan pemberi persetujuan nota kredit bila kebijakan `creditNote` tidak menentukan peran. */
+  static readonly CREDIT_NOTE_APPROVER_ROLES = ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'SUPERVISOR'];
+
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(AuditService) private readonly audit: AuditService,
@@ -67,6 +70,16 @@ export class BillingService {
   // =========================================================================
   // CREDIT NOTES (M4-006)
   // =========================================================================
+
+  /** Kebijakan persetujuan nota kredit per outlet (kartu "Nota Kredit" di Pengaturan Approval). */
+  private async creditNoteRule(organizationId: string, outletId?: string | null): Promise<{ required: boolean; roles: string[] }> {
+    const policy = await this.companyService.getApprovalSettingsPolicy(organizationId, outletId);
+    const rule = policy?.creditNote;
+    return {
+      required: rule?.required ?? true,
+      roles: Array.isArray(rule?.allowedRoleCodes) && rule.allowedRoleCodes.length > 0 ? rule.allowedRoleCodes : BillingService.CREDIT_NOTE_APPROVER_ROLES,
+    };
+  }
 
   /**
    * Create a Credit Note for a customer (e.g. price adjustment, discount, goods credit)
@@ -80,11 +93,13 @@ export class BillingService {
     let approvedBySupervisorId: string | null = null;
 
     if (dto.supervisorPin || dto.supervisorUserId) {
+      const cnRule = await this.creditNoteRule(organizationId, dto.outletId);
       const pinAuth = await this.companyService.verifyRolePin(
         organizationId,
         dto.supervisorPin,
-        ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+        cnRule.roles,
         dto.supervisorUserId,
+        { outletId: dto.outletId },
       );
       if (pinAuth.authorized && pinAuth.supervisor) {
         status = CreditNoteStatus.APPROVED;
@@ -270,24 +285,42 @@ export class BillingService {
     id: string,
     supervisorPin?: string,
     supervisorUserId?: string,
+    allowedOutletIds?: string[],
   ) {
     const cn = await this.prisma.creditNote.findFirst({
       where: { id, organizationId },
     });
     if (!cn) throw new NotFoundException(`Credit Note ${id} not found`);
+    // ANM-44: user wajib berhak atas outlet nota kredit.
+    if (allowedOutletIds && !allowedOutletIds.includes(cn.outletId)) {
+      throw new ForbiddenException('Nota kredit ini milik outlet yang tidak termasuk akses Anda.');
+    }
     if (cn.status !== CreditNoteStatus.DRAFT) {
       throw new BadRequestException(`Credit Note is already in status ${cn.status}`);
     }
 
-    if (supervisorPin || supervisorUserId) {
+    // ANM-44: tanpa PIN hanya approver sah (peran approver + berwenang di outlet nota kredit) yang boleh menyetujui;
+    // selain itu wajib PIN approver. Sebelumnya setiap pemegang finance.manage bisa menyetujui langsung.
+    // Peran & kewajiban mengikuti kartu kebijakan "Nota Kredit" outlet nota kredit.
+    const cnRule = await this.creditNoteRule(organizationId, cn.outletId);
+    const actorIsApprover =
+      !supervisorPin &&
+      (!cnRule.required ||
+        (await this.companyService.actorHasApproverRole(organizationId, actorUserId, cnRule.roles, {
+          outletId: cn.outletId,
+        })));
+    if (!actorIsApprover) {
       const pinAuth = await this.companyService.verifyRolePin(
         organizationId,
         supervisorPin,
-        ['OWNER', 'SUPER_ADMIN', 'ADMIN', 'ADMIN_HEAD', 'ADMIN_OUTLET', 'MANAGER', 'SUPERVISOR', 'STORE_MANAGER'],
+        cnRule.roles,
         supervisorUserId,
+        { outletId: cn.outletId },
       );
       if (!pinAuth.authorized || !pinAuth.supervisor) {
-        throw new ForbiddenException('PIN / Otorisasi Supervisor tidak valid');
+        throw new ForbiddenException(
+          `Persetujuan nota kredit wajib PIN approver dengan peran [${cnRule.roles.join(', ')}] yang berwenang di outlet nota kredit.`,
+        );
       }
       actorUserId = pinAuth.supervisor.id;
     }

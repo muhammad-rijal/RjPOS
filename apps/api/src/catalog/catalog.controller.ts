@@ -28,6 +28,8 @@ import {
   CreateProductAttributeValueDto,
   CreateProductDto,
   CreateUomConversionDto,
+  CreateUomStandardConversionDto,
+  UpdateUomStandardConversionDto,
   CreateUomDto,
   ImportProductsDto,
   ProductQueryDto,
@@ -179,6 +181,59 @@ export class CatalogController {
   @ApiOperation({ summary: 'Delete UOM' })
   deleteUom(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
     return this.catalogService.deleteUom(request.user.sub, id);
+  }
+
+  // ----------------------------------------------------
+  // UOM STANDARD CONVERSIONS (faktor acuan untuk form konversi produk)
+  // ----------------------------------------------------
+
+  @Get('uom-standard-conversions')
+  @RequirePermissions('product.view')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'List standard UOM conversion factors (e.g. 1 KG = 1000 GRAM)' })
+  listUomStandardConversions(@Req() request: AuthenticatedRequest) {
+    return this.catalogService.listUomStandardConversions(request.user.sub);
+  }
+
+  @Post('uom-standard-conversions/seed-defaults')
+  @RequirePermissions('uom.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Add common standard factors for existing UOM codes (KG-GRAM, LITER-ML, LUSIN-PCS, ...)' })
+  seedDefaultUomStandardConversions(@Req() request: AuthenticatedRequest) {
+    return this.catalogService.seedDefaultUomStandardConversions(request.user.sub);
+  }
+
+  @Post('uom-standard-conversions')
+  @RequirePermissions('uom.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Create a standard UOM conversion factor' })
+  @ApiBody({ type: CreateUomStandardConversionDto })
+  createUomStandardConversion(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: CreateUomStandardConversionDto,
+  ) {
+    return this.catalogService.createUomStandardConversion(request.user.sub, dto);
+  }
+
+  @Put('uom-standard-conversions/:id')
+  @RequirePermissions('uom.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Update a standard UOM conversion factor' })
+  @ApiBody({ type: UpdateUomStandardConversionDto })
+  updateUomStandardConversion(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() dto: UpdateUomStandardConversionDto,
+  ) {
+    return this.catalogService.updateUomStandardConversion(request.user.sub, id, dto);
+  }
+
+  @Delete('uom-standard-conversions/:id')
+  @RequirePermissions('uom.manage')
+  @UseGuards(PermissionsGuard)
+  @ApiOperation({ summary: 'Delete a standard UOM conversion factor' })
+  deleteUomStandardConversion(@Req() request: AuthenticatedRequest, @Param('id') id: string) {
+    return this.catalogService.deleteUomStandardConversion(request.user.sub, id);
   }
 
   // ----------------------------------------------------

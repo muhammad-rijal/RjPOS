@@ -10,6 +10,7 @@ import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
+import { StatCard } from '@/components/common/StatCard';
 
 type TableReservationStatus = 'PENDING' | 'CONFIRMED' | 'SEATED' | 'CANCELLED' | 'NO_SHOW';
 
@@ -71,34 +72,34 @@ interface ReservationItem {
 
 const STATUS_META: Record<
   TableReservationStatus,
-  { label: string; bg: string; text: string; icon: string }
+  { label: string; en: string; bg: string; text: string; icon: string }
 > = {
   PENDING: {
-    label: 'Menunggu Konfirmasi',
-    bg: 'rgba(245, 158, 11, 0.15)',
-    text: '#d97706',
+    label: 'Menunggu Konfirmasi', en: 'Awaiting Confirmation',
+    bg: 'var(--color-warning-bg)',
+    text: 'var(--color-warning-text)',
     icon: '⏳',
   },
   CONFIRMED: {
-    label: 'Dikonfirmasi',
-    bg: 'rgba(59, 130, 246, 0.15)',
-    text: '#2563eb',
+    label: 'Dikonfirmasi', en: 'Confirmed',
+    bg: 'var(--color-info-bg)',
+    text: 'var(--brand-ocean)',
     icon: '📅',
   },
   SEATED: {
-    label: 'Hadir / Duduk',
-    bg: 'rgba(16, 185, 129, 0.15)',
-    text: '#059669',
+    label: 'Hadir / Duduk', en: 'Seated',
+    bg: 'var(--color-success-bg)',
+    text: 'var(--color-success-text)',
     icon: '🍽️',
   },
   CANCELLED: {
-    label: 'Dibatalkan',
-    bg: 'rgba(239, 68, 68, 0.14)',
-    text: '#dc2626',
+    label: 'Dibatalkan', en: 'Cancelled',
+    bg: 'var(--color-danger-bg)',
+    text: 'var(--color-danger-text)',
     icon: '✕',
   },
   NO_SHOW: {
-    label: 'Tidak Hadir (No Show)',
+    label: 'Tidak Hadir (No Show)', en: 'No Show',
     bg: 'rgba(107, 114, 128, 0.18)',
     text: '#4b5563',
     icon: '⚠️',
@@ -107,7 +108,7 @@ const STATUS_META: Record<
 
 export default function RestaurantReservationsPage() {
   const router = useRouter();
-  const { activeOutlet, hasPermission } = useAuth();
+  const { activeOutlet, selectedOutletIds, hasPermission } = useAuth();
   const { showToast } = useToast();
   const { locale } = useI18n();
   const canManage = hasPermission('restaurant.reservations.manage');
@@ -216,8 +217,9 @@ export default function RestaurantReservationsPage() {
     if (!outletId) return;
     setLoading(true);
     try {
+      // ANM-24: daftar reservasi mengikuti outlet tercentang di Header (header X-Selected-Outlet-Ids).
+      // Daftar meja (untuk form & check-in) tetap dari outlet aktif karena transaksi per outlet.
       const qParams = new URLSearchParams();
-      qParams.append('outletId', outletId);
       if (dateFilter) qParams.append('date', dateFilter);
       if (statusFilter !== 'ALL') qParams.append('status', statusFilter);
       if (searchQuery.trim()) qParams.append('search', searchQuery.trim());
@@ -230,7 +232,7 @@ export default function RestaurantReservationsPage() {
       setReservations(Array.isArray(rsvData) ? rsvData : []);
       setAvailableTables(Array.isArray(tableData) ? tableData : []);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal memuat daftar reservasi', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal memuat daftar reservasi' : 'Failed to load reservations'), 'error');
     } finally {
       setLoading(false);
     }
@@ -240,7 +242,7 @@ export default function RestaurantReservationsPage() {
     if (selectedOutletId) {
       fetchReservations(selectedOutletId);
     }
-  }, [selectedOutletId, dateFilter, statusFilter, searchQuery]);
+  }, [selectedOutletId, selectedOutletIds.join(','), dateFilter, statusFilter, searchQuery]);
 
   // Filtered reservations by Member / Non-Member
   const filteredReservations = useMemo(() => {
@@ -324,7 +326,7 @@ export default function RestaurantReservationsPage() {
   const handleSaveForm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.customerName || !form.customerPhone || !form.reservationTime) {
-      showToast('Lengkapi nama tamu, nomor telepon, dan jam reservasi', 'warning');
+      showToast((locale === 'id' ? 'Lengkapi nama tamu, nomor telepon, dan jam reservasi' : 'Complete the guest name, phone number, and reservation time'), 'warning');
       return;
     }
 
@@ -357,7 +359,7 @@ export default function RestaurantReservationsPage() {
       setFormModalOpen(false);
       await fetchReservations(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal menyimpan data reservasi', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal menyimpan data reservasi' : 'Failed to save reservation'), 'error');
     } finally {
       setSavingForm(false);
     }
@@ -366,11 +368,11 @@ export default function RestaurantReservationsPage() {
   const handleUpdateStatus = async (id: string, status: TableReservationStatus) => {
     try {
       await api.put(`/restaurant/reservations/${id}/status`, { status });
-      showToast(`Status reservasi diubah menjadi ${STATUS_META[status].label}`, 'success');
+      showToast(locale === 'id' ? `Status reservasi diubah menjadi ${STATUS_META[status].label}` : `Reservation status changed to ${STATUS_META[status].en}`, 'success');
       setConfirmStatus({ open: false, id: '', status: 'CANCELLED', title: '', message: '' });
       await fetchReservations(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal mengubah status reservasi', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal mengubah status reservasi' : 'Failed to change reservation status'), 'error');
     }
   };
 
@@ -394,7 +396,7 @@ export default function RestaurantReservationsPage() {
       setCheckInModal({ open: false, item: null, selectedTableId: '' });
       await fetchReservations(selectedOutletId);
     } catch (err: any) {
-      showToast(err?.message || 'Gagal check-in tamu', 'error');
+      showToast(err?.message || (locale === 'id' ? 'Gagal check-in tamu' : 'Failed to check in guest'), 'error');
     } finally {
       setCheckingIn(false);
     }
@@ -407,7 +409,7 @@ export default function RestaurantReservationsPage() {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <h1 className="page-title" style={{ color: 'var(--text-main)' }}>
-              📅 {locale === 'id' ? 'Buku Reservasi Meja (Table Reservations)' : 'Table Reservations Book'}
+              {locale === 'id' ? 'Buku Reservasi Meja (Table Reservations)' : 'Table Reservations Book'}
             </h1>
             <span
               style={{
@@ -415,11 +417,11 @@ export default function RestaurantReservationsPage() {
                 fontWeight: 700,
                 padding: '3px 8px',
                 borderRadius: '999px',
-                background: 'rgba(59, 130, 246, 0.15)',
-                color: '#2563eb',
+                background: 'var(--color-info-bg)',
+                color: 'var(--brand-ocean)',
               }}
             >
-              🍽️ F&B Restaurant Mode
+              F&B Restaurant Mode
             </span>
           </div>
           <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
@@ -430,28 +432,14 @@ export default function RestaurantReservationsPage() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-          {/* Outlet Selector */}
-          <select
-            className="form-input"
-            style={{ minWidth: '220px', fontWeight: 600 }}
-            value={selectedOutletId}
-            onChange={(e) => setSelectedOutletId(e.target.value)}
-          >
-            {outlets.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.outletType === 'RESTAURANT' ? '🍽️ ' : '🏪 '}
-                {o.code} - {o.name}
-              </option>
-            ))}
-          </select>
 
           <button
             type="button"
             className="btn btn-secondary"
             onClick={() => router.push('/restaurant/tables')}
-            title="Lihat Tata Letak Meja"
+            title={locale === 'id' ? "Lihat Tata Letak Meja" : "View Table Layout"}
           >
-            🗺️ {locale === 'id' ? 'Denah Meja' : 'Floor Plan'}
+            {locale === 'id' ? 'Denah Meja' : 'Floor Plan'}
           </button>
 
           {canManage && (
@@ -474,50 +462,32 @@ export default function RestaurantReservationsPage() {
           gap: '12px',
         }}
       >
-        <div className="card" style={{ padding: '14px 16px' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-            {locale === 'id' ? 'TOTAL RESERVASI' : 'TOTAL RESERVATIONS'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, marginTop: '4px', color: 'var(--text-main)' }}>
-            {kpi.total}
-          </div>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'TOTAL RESERVASI' : 'TOTAL RESERVATIONS'}
+          value={kpi.total}
+        />
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #2563eb' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#2563eb' }}>
-            📅 {locale === 'id' ? 'DIKONFIRMASI (CONFIRMED)' : 'CONFIRMED'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, marginTop: '4px', color: '#2563eb' }}>
-            {kpi.confirmed}
-          </div>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'DIKONFIRMASI (CONFIRMED)' : 'CONFIRMED'}
+          value={kpi.confirmed}
+        />
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #10b981' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#059669' }}>
-            🍽️ {locale === 'id' ? 'HADIR / SEATED' : 'SEATED'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, marginTop: '4px', color: '#059669' }}>
-            {kpi.seated}
-          </div>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'HADIR / SEATED' : 'SEATED'}
+          value={kpi.seated}
+          tone="success"
+        />
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #f59e0b' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#d97706' }}>
-            ⏳ {locale === 'id' ? 'MENUNGGU (PENDING)' : 'PENDING'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, marginTop: '4px', color: '#d97706' }}>
-            {kpi.pending}
-          </div>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'MENUNGGU (PENDING)' : 'PENDING'}
+          value={kpi.pending}
+          tone="warning"
+        />
 
-        <div className="card" style={{ padding: '14px 16px', borderLeft: '4px solid #6b7280' }}>
-          <div style={{ fontSize: '11px', fontWeight: 700, color: '#4b5563' }}>
-            ✕ {locale === 'id' ? 'BATAL / NO-SHOW' : 'CANCELLED / NO-SHOW'}
-          </div>
-          <div style={{ fontSize: '22px', fontWeight: 800, marginTop: '4px', color: '#4b5563' }}>
-            {kpi.cancelledOrNoShow}
-          </div>
-        </div>
+        <StatCard
+          label={<>{locale === 'id' ? 'BATAL / NO-SHOW' : 'CANCELLED / NO-SHOW'}</>}
+          value={kpi.cancelledOrNoShow}
+        />
       </div>
 
       {/* Filter Toolbar */}
@@ -540,7 +510,7 @@ export default function RestaurantReservationsPage() {
               style={{ fontWeight: 600 }}
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              title="Filter Tanggal Reservasi"
+              title={locale === 'id' ? "Filter Tanggal Reservasi" : "Filter Reservation Date"}
             />
           </div>
 
@@ -561,11 +531,11 @@ export default function RestaurantReservationsPage() {
             onChange={(e) => setStatusFilter(e.target.value)}
           >
             <option value="ALL">{locale === 'id' ? 'Semua Status' : 'All Status'}</option>
-            <option value="CONFIRMED">{locale === 'id' ? '📅 Dikonfirmasi' : '📅 Confirmed'}</option>
-            <option value="SEATED">{locale === 'id' ? '🍽️ Hadir / Duduk' : '🍽️ Seated'}</option>
-            <option value="PENDING">{locale === 'id' ? '⏳ Menunggu' : '⏳ Pending'}</option>
-            <option value="CANCELLED">{locale === 'id' ? '✕ Dibatalkan' : '✕ Cancelled'}</option>
-            <option value="NO_SHOW">{locale === 'id' ? '⚠️ No Show' : '⚠️ No Show'}</option>
+            <option value="CONFIRMED">{locale === 'id' ? 'Dikonfirmasi' : 'Confirmed'}</option>
+            <option value="SEATED">{locale === 'id' ? 'Hadir / Duduk' : 'Seated'}</option>
+            <option value="PENDING">{locale === 'id' ? 'Menunggu' : 'Pending'}</option>
+            <option value="CANCELLED">{locale === 'id' ? 'Dibatalkan' : 'Cancelled'}</option>
+            <option value="NO_SHOW">{locale === 'id' ? 'No Show' : 'No Show'}</option>
           </select>
 
           <select
@@ -574,9 +544,9 @@ export default function RestaurantReservationsPage() {
             value={memberFilter}
             onChange={(e) => setMemberFilter(e.target.value as any)}
           >
-            <option value="ALL">{locale === 'id' ? '👥 Semua Tamu (Member/Non)' : '👥 All (Member/Non)'}</option>
-            <option value="MEMBER">{locale === 'id' ? '⭐ Hanya Member Terdaftar' : '⭐ Members Only'}</option>
-            <option value="NON_MEMBER">{locale === 'id' ? '👤 Hanya Non-Member (Umum)' : '👤 Non-Members Only'}</option>
+            <option value="ALL">{locale === 'id' ? 'Semua Tamu (Member/Non)' : 'All (Member/Non)'}</option>
+            <option value="MEMBER">{locale === 'id' ? 'Hanya Member Terdaftar' : 'Members Only'}</option>
+            <option value="NON_MEMBER">{locale === 'id' ? 'Hanya Non-Member (Umum)' : 'Non-Members Only'}</option>
           </select>
         </div>
 
@@ -629,7 +599,12 @@ export default function RestaurantReservationsPage() {
                   return (
                     <tr key={rsv.id}>
                       <td>
-                        <div style={{ fontWeight: 800 }}>{rsv.reservationNo}</div>
+                        <div style={{ fontWeight: 700 }}>{rsv.reservationNo}</div>
+                        {selectedOutletIds.length > 1 && (
+                          <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                            {outlets.find((o) => o.id === rsv.outletId)?.name || rsv.outletId}
+                          </div>
+                        )}
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                           {locale === 'id' ? 'Dibuat: ' : 'Created: '}
                           {new Date(rsv.createdAt).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')}
@@ -644,7 +619,7 @@ export default function RestaurantReservationsPage() {
                             year: 'numeric',
                           })}
                         </div>
-                        <div style={{ fontSize: '12px', fontWeight: 800, marginTop: '2px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 700, marginTop: '2px' }}>
                           ⏰{' '}
                           {rsvDate.toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-US', {
                             hour: '2-digit',
@@ -660,17 +635,17 @@ export default function RestaurantReservationsPage() {
                           <div>
                             <span
                               style={{
-                                fontWeight: 800,
+                                fontWeight: 700,
                                 padding: '2px 6px',
                                 borderRadius: '4px',
-                                background: 'rgba(37, 141, 203, 0.12)',
+                                background: 'var(--color-info-bg)',
                                 color: 'var(--brand-ocean)',
                               }}
                             >
-                              🪑 {rsv.table.code}
+                              {rsv.table.code}
                             </span>
                             <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px' }}>
-                              📍 {rsv.table.section?.name || 'Area'} • {locale === 'id' ? 'Kapasitas' : 'Capacity'}: {rsv.table.capacity} Pax
+                              {rsv.table.section?.name || 'Area'} • {locale === 'id' ? 'Kapasitas' : 'Capacity'}: {rsv.table.capacity} Pax
                             </div>
                           </div>
                         ) : (
@@ -681,21 +656,21 @@ export default function RestaurantReservationsPage() {
                       </td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                          <span style={{ fontWeight: 800 }}>{rsv.customerName}</span>
+                          <span style={{ fontWeight: 700 }}>{rsv.customerName}</span>
                           {rsv.customerId || rsv.customer ? (
                             <span
                               style={{
                                 fontSize: '10px',
-                                fontWeight: 800,
+                                fontWeight: 700,
                                 padding: '1px 6px',
                                 borderRadius: '4px',
-                                background: 'rgba(245, 158, 11, 0.15)',
-                                color: '#d97706',
+                                background: 'var(--color-warning-bg)',
+                                color: 'var(--color-warning-text)',
                                 border: '1px solid rgba(245, 158, 11, 0.35)',
                               }}
                               title={rsv.customer?.name ? `Member: ${rsv.customer.name}` : 'Member Terdaftar'}
                             >
-                              ⭐ Member
+                              Member
                             </span>
                           ) : (
                             <span
@@ -714,23 +689,23 @@ export default function RestaurantReservationsPage() {
                           )}
                         </div>
                         <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                          📞 {rsv.customerPhone} {rsv.customerEmail && `• ✉️ ${rsv.customerEmail}`}
+                          {rsv.customerPhone} {rsv.customerEmail && `• ${rsv.customerEmail}`}
                         </div>
                         {rsv.specialRequests && (
                           <div
                             style={{
                               fontSize: '11px',
-                              color: '#d97706',
+                              color: 'var(--color-warning-text)',
                               marginTop: '2px',
                               fontStyle: 'italic',
                             }}
                           >
-                            💬 &quot;{rsv.specialRequests}&quot;
+                            &quot;{rsv.specialRequests}&quot;
                           </div>
                         )}
                       </td>
-                      <td style={{ textAlign: 'center', fontWeight: 800 }}>
-                        👥 {rsv.guestCount}
+                      <td style={{ textAlign: 'center', fontWeight: 700 }}>
+                        {rsv.guestCount}
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         {rsv.depositAmount > 0 ? (
@@ -744,8 +719,8 @@ export default function RestaurantReservationsPage() {
                                 fontWeight: 700,
                                 padding: '1px 6px',
                                 borderRadius: '4px',
-                                background: rsv.depositPaid ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.14)',
-                                color: rsv.depositPaid ? '#059669' : '#dc2626',
+                                background: rsv.depositPaid ? 'var(--color-success-bg)' : 'var(--color-danger-bg)',
+                                color: rsv.depositPaid ? 'var(--color-success-text)' : 'var(--color-danger-text)',
                               }}
                             >
                               {rsv.depositPaid
@@ -771,7 +746,7 @@ export default function RestaurantReservationsPage() {
                             gap: '4px',
                           }}
                         >
-                          {meta.icon} {meta.label}
+                          {locale === 'id' ? meta.label : meta.en}
                         </span>
                       </td>
                       <td style={{ textAlign: 'center' }}>
@@ -780,7 +755,7 @@ export default function RestaurantReservationsPage() {
                             ...(rsv.status === 'CONFIRMED' || rsv.status === 'PENDING'
                               ? [
                                   {
-                                    label: '🍽️ Check-in / Dudukkan Tamu',
+                                    label: 'Check-in / Dudukkan Tamu',
                                     onClick: () => openCheckInModal(rsv),
                                   },
                                 ]
@@ -788,7 +763,7 @@ export default function RestaurantReservationsPage() {
                             ...(rsv.status === 'PENDING'
                               ? [
                                   {
-                                    label: '✅ Konfirmasi Reservasi',
+                                    label: (locale === 'id' ? 'Konfirmasi Reservasi' : 'Confirm Reservation'),
                                     onClick: () => handleUpdateStatus(rsv.id, 'CONFIRMED'),
                                   },
                                 ]
@@ -796,29 +771,29 @@ export default function RestaurantReservationsPage() {
                             ...(canManage && rsv.status !== 'SEATED' && rsv.status !== 'CANCELLED'
                               ? [
                                   {
-                                    label: '✏️ Edit Reservasi',
+                                    label: 'Edit Reservasi',
                                     onClick: () => openEditModal(rsv),
                                   },
                                   {
-                                    label: '⚠️ Tandai No-Show',
+                                    label: 'Tandai No-Show',
                                     onClick: () =>
                                       setConfirmStatus({
                                         open: true,
                                         id: rsv.id,
                                         status: 'NO_SHOW',
-                                        title: 'Tandai Tamu Tidak Hadir (No Show)?',
+                                        title: (locale === 'id' ? 'Tandai Tamu Tidak Hadir (No Show)?' : "Mark Guest as No Show?"),
                                         message: `Reservasi #${rsv.reservationNo} a/n ${rsv.customerName} akan ditandai Tidak Hadir. Meja yang dipesan akan otomatis dibebaskan kembali menjadi Tersedia (AVAILABLE).`,
                                       }),
                                   },
                                   {
-                                    label: '✕ Batalkan Reservasi',
+                                    label: locale === 'id' ? 'Batalkan Reservasi' : 'Cancel Reservation',
                                     danger: true,
                                     onClick: () =>
                                       setConfirmStatus({
                                         open: true,
                                         id: rsv.id,
                                         status: 'CANCELLED',
-                                        title: 'Batalkan Reservasi?',
+                                        title: (locale === 'id' ? 'Batalkan Reservasi?' : "Cancel Reservation?"),
                                         message: `Reservasi #${rsv.reservationNo} a/n ${rsv.customerName} akan dibatalkan. Meja yang dipesan akan otomatis dibebaskan kembali menjadi Tersedia (AVAILABLE).`,
                                       }),
                                   },
@@ -854,10 +829,10 @@ export default function RestaurantReservationsPage() {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="modal-header">
-            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800 }}>
+            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700 }}>
               {editingId
-                ? (locale === 'id' ? '✏️ Edit Data Reservasi' : '✏️ Edit Reservation Data')
-                : (locale === 'id' ? '📅 Buat Reservasi Meja Baru' : '📅 Create New Table Reservation')}
+                ? (locale === 'id' ? 'Edit Data Reservasi' : 'Edit Reservation Data')
+                : (locale === 'id' ? 'Buat Reservasi Meja Baru' : 'Create New Table Reservation')}
             </h3>
             <button
               type="button"
@@ -892,7 +867,7 @@ export default function RestaurantReservationsPage() {
                       padding: '10px 14px',
                       borderRadius: '8px',
                       border: form.customerType === 'NON_MEMBER' ? '2px solid var(--brand-ocean)' : '1px solid var(--border-subtle)',
-                      background: form.customerType === 'NON_MEMBER' ? 'rgba(37, 141, 203, 0.12)' : 'var(--bg-canvas)',
+                      background: form.customerType === 'NON_MEMBER' ? 'var(--color-info-bg)' : 'var(--bg-canvas)',
                       color: form.customerType === 'NON_MEMBER' ? 'var(--brand-ocean)' : 'var(--text-main)',
                       fontWeight: form.customerType === 'NON_MEMBER' ? 800 : 600,
                       cursor: 'pointer',
@@ -900,7 +875,6 @@ export default function RestaurantReservationsPage() {
                       fontSize: '13px',
                     }}
                   >
-                    <span>👤</span>
                     <span>{locale === 'id' ? 'Tamu Umum (Non-Member)' : 'Walk-in / Non-Member'}</span>
                   </button>
 
@@ -920,15 +894,14 @@ export default function RestaurantReservationsPage() {
                       padding: '10px 14px',
                       borderRadius: '8px',
                       border: form.customerType === 'MEMBER' ? '2px solid #f59e0b' : '1px solid var(--border-subtle)',
-                      background: form.customerType === 'MEMBER' ? 'rgba(245, 158, 11, 0.12)' : 'var(--bg-canvas)',
-                      color: form.customerType === 'MEMBER' ? '#d97706' : 'var(--text-main)',
+                      background: form.customerType === 'MEMBER' ? 'var(--color-warning-bg)' : 'var(--bg-canvas)',
+                      color: form.customerType === 'MEMBER' ? 'var(--color-warning-text)' : 'var(--text-main)',
                       fontWeight: form.customerType === 'MEMBER' ? 800 : 600,
                       cursor: 'pointer',
                       transition: 'all 0.15s ease',
                       fontSize: '13px',
                     }}
                   >
-                    <span>⭐</span>
                     <span>{locale === 'id' ? 'Pelanggan Terdaftar (Member)' : 'Registered Member'}</span>
                   </button>
                 </div>
@@ -948,8 +921,8 @@ export default function RestaurantReservationsPage() {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <label style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: '#d97706' }}>
-                      ⭐ {locale === 'id' ? 'Pilih Akun Member dari Database Master' : 'Select Registered Member'}
+                    <label style={{ margin: 0, fontSize: '12px', fontWeight: 700, color: 'var(--color-warning-text)' }}>
+                      {locale === 'id' ? 'Pilih Akun Member dari Database Master' : 'Select Registered Member'}
                     </label>
                     {form.customerId && (
                       <button
@@ -1014,7 +987,7 @@ export default function RestaurantReservationsPage() {
                           display: 'flex',
                           alignItems: 'center',
                           gap: '10px',
-                          background: 'rgba(245, 158, 11, 0.08)',
+                          background: 'var(--color-warning-bg)',
                           padding: '8px 12px',
                           borderRadius: '6px',
                           border: '1px dashed #f59e0b',
@@ -1022,16 +995,16 @@ export default function RestaurantReservationsPage() {
                       >
                         <div style={{ fontSize: '20px' }}>⭐</div>
                         <div style={{ flex: 1, fontSize: '12px' }}>
-                          <div style={{ fontWeight: 800, color: 'var(--text-main)' }}>
+                          <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>
                             {selectedMember.name}{' '}
                             {selectedMember.memberLevel && (
-                              <span style={{ fontSize: '10.5px', color: '#d97706', fontWeight: 700 }}>
+                              <span style={{ fontSize: '10.5px', color: 'var(--color-warning-text)', fontWeight: 700 }}>
                                 ({selectedMember.memberLevel.name})
                               </span>
                             )}
                           </div>
                           <div style={{ color: 'var(--text-muted)', fontSize: '11px', marginTop: '2px' }}>
-                            📞 {selectedMember.phone || '-'} • ✉️ {selectedMember.email || '-'}
+                            {selectedMember.phone || '-'} • {selectedMember.email || '-'}
                           </div>
                         </div>
                       </div>
@@ -1069,7 +1042,7 @@ export default function RestaurantReservationsPage() {
                   <input
                     type="email"
                     className="form-input"
-                    placeholder="nama@email.com"
+                    placeholder={locale === 'id' ? "nama@email.com" : "name@email.com"}
                     value={form.customerEmail}
                     onChange={(e) => setForm({ ...form, customerEmail: e.target.value })}
                   />
@@ -1211,8 +1184,8 @@ export default function RestaurantReservationsPage() {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="modal-header">
-            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800 }}>
-              {locale === 'id' ? '🍽️ Check-In Tamu Reservasi' : '🍽️ Reservation Guest Check-In'}
+            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700 }}>
+              {locale === 'id' ? 'Check-In Tamu Reservasi' : 'Reservation Guest Check-In'}
             </h3>
             <button
               type="button"
@@ -1227,25 +1200,25 @@ export default function RestaurantReservationsPage() {
               style={{
                 padding: '12px',
                 borderRadius: '8px',
-                background: 'rgba(37, 141, 203, 0.08)',
+                background: 'var(--color-info-bg)',
                 border: '1px solid rgba(37, 141, 203, 0.25)',
               }}
             >
-              <div style={{ fontWeight: 800, fontSize: '15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ fontWeight: 700, fontSize: '15px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span>{checkInModal.item?.customerName}</span>
                 {checkInModal.item?.customerId && (
                   <span
                     style={{
                       fontSize: '10px',
-                      fontWeight: 800,
+                      fontWeight: 700,
                       padding: '1px 6px',
                       borderRadius: '4px',
-                      background: 'rgba(245, 158, 11, 0.15)',
-                      color: '#d97706',
+                      background: 'var(--color-warning-bg)',
+                      color: 'var(--color-warning-text)',
                       border: '1px solid rgba(245, 158, 11, 0.35)',
                     }}
                   >
-                    ⭐ Member
+                    Member
                   </span>
                 )}
                 <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>({checkInModal.item?.guestCount} Pax)</span>
@@ -1255,8 +1228,8 @@ export default function RestaurantReservationsPage() {
                 {checkInModal.item?.customerPhone}
               </div>
               {checkInModal.item?.specialRequests && (
-                <div style={{ fontSize: '12px', color: '#d97706', marginTop: '6px' }}>
-                  💬 {locale === 'id' ? 'Catatan Tamu:' : 'Guest Note:'} &quot;{checkInModal.item.specialRequests}&quot;
+                <div style={{ fontSize: '12px', color: 'var(--color-warning-text)', marginTop: '6px' }}>
+                  {locale === 'id' ? 'Catatan Tamu:' : 'Guest Note:'} &quot;{checkInModal.item.specialRequests}&quot;
                 </div>
               )}
             </div>
@@ -1281,7 +1254,7 @@ export default function RestaurantReservationsPage() {
             </div>
 
             <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              ℹ️ {locale === 'id'
+              {locale === 'id'
                 ? 'Meja yang dipilih akan otomatis diubah statusnya menjadi Terisi (OCCUPIED) dan siap dipesankan menu melalui waiter/kasir.'
                 : 'The selected table status will automatically change to OCCUPIED and be ready for order entry via waiter/cashier.'}
             </div>
@@ -1313,8 +1286,8 @@ export default function RestaurantReservationsPage() {
         isOpen={confirmStatus.open}
         title={confirmStatus.title}
         message={confirmStatus.message}
-        confirmLabel="Ya, Lanjutkan"
-        cancelLabel="Batal"
+        confirmLabel={locale === 'id' ? "Ya, Lanjutkan" : 'Yes, Continue'}
+        cancelLabel={locale === 'id' ? "Batal" : 'Cancel'}
         variant={confirmStatus.status === 'CANCELLED' ? 'danger' : 'warning'}
         onConfirm={() => handleUpdateStatus(confirmStatus.id, confirmStatus.status)}
         onCancel={() => setConfirmStatus({ open: false, id: '', status: 'CANCELLED', title: '', message: '' })}

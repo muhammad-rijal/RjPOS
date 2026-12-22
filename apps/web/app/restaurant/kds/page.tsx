@@ -4,11 +4,13 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/api';
 import { useI18n } from '@/lib/i18n';
 import { useToast } from '@/lib/toast-context';
+import { useAuth } from '@/lib/auth-context';
 import { ModalPortal } from '@/components/common/Modal';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { hardwareManager } from '@/lib/hardware/hardware-manager';
+import { StatCard, StatGrid } from '@/components/common/StatCard';
 
 async function apiFetch<T = any>(path: string, options?: RequestInit): Promise<T> {
   const method = (options?.method || 'GET').toUpperCase();
@@ -140,6 +142,7 @@ export default function KitchenDisplaySystemPage() {
   const { locale } = useI18n();
   const isId = locale === 'id';
   const { showToast } = useToast();
+  const { activeOutlet } = useAuth();
 
   // Outlets & Active Outlet state
   const [outlets, setOutlets] = useState<OutletOption[]>([]);
@@ -224,13 +227,11 @@ export default function KitchenDisplaySystemPage() {
         if (!mounted) return;
         setOutlets(list);
 
-        const storedOutletId =
-          typeof window !== 'undefined' ? localStorage.getItem('rjpos_active_outlet_id') : null;
+        // Outlet mengikuti outlet aktif di Header (tidak ada filter outlet ganda di halaman)
         const firstResto = list.find((o) => o.outletType === 'RESTAURANT');
-        const matchedStored = list.find((o) => o.id === storedOutletId);
-
-        if (matchedStored && matchedStored.outletType === 'RESTAURANT') {
-          setSelectedOutletId(matchedStored.id);
+        setSelectedStationId('ALL');
+        if (activeOutlet?.id && list.some((o) => o.id === activeOutlet.id)) {
+          setSelectedOutletId(activeOutlet.id);
         } else if (firstResto) {
           setSelectedOutletId(firstResto.id);
         } else if (list[0]) {
@@ -244,7 +245,7 @@ export default function KitchenDisplaySystemPage() {
     return () => {
       mounted = false;
     };
-  }, [isId, showToast]);
+  }, [isId, showToast, activeOutlet?.id]);
 
   // Load Stations when Outlet changes
   const fetchStations = useCallback(async () => {
@@ -520,11 +521,11 @@ export default function KitchenDisplaySystemPage() {
       showToast(
         nextSoldOut
           ? isId
-            ? `🚫 Menu "${item.name}" ditandai HABIS HARI INI ("86") dan otomatis dikunci di layar POS!`
-            : `🚫 "${item.name}" marked as SOLD OUT ("86") on POS!`
+            ? `Menu "${item.name}" ditandai HABIS HARI INI ("86") dan otomatis dikunci di layar POS!`
+            : `"${item.name}" marked as SOLD OUT ("86") on POS!`
           : isId
-          ? `✅ Menu "${item.name}" kembali TERSEDIA untuk dipesan di POS.`
-          : `✅ "${item.name}" is now AVAILABLE on POS.`,
+          ? `Menu "${item.name}" kembali TERSEDIA untuk dipesan di POS.`
+          : `"${item.name}" is now AVAILABLE on POS.`,
         nextSoldOut ? 'warning' : 'success',
       );
       await fetchMenuAvailability();
@@ -571,7 +572,7 @@ export default function KitchenDisplaySystemPage() {
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <h1 style={{ fontSize: '24px', margin: 0 }}>
-              👨‍🍳 {isId ? 'Layar Dapur (Kitchen Display System)' : 'Kitchen Display System (KDS)'}
+              {isId ? 'Layar Dapur (Kitchen Display System)' : 'Kitchen Display System (KDS)'}
             </h1>
             <span className={`badge ${autoRefresh ? 'badge-success' : 'badge-neutral'}`}>
               {autoRefresh ? (isId ? '● LIVE 10dtk' : '● LIVE 10s') : isId ? '○ DIJEDA' : '○ PAUSED'}
@@ -586,22 +587,6 @@ export default function KitchenDisplaySystemPage() {
 
         {/* Outlet Selector & Live Controls */}
         <div className="page-header-actions">
-          <div style={{ minWidth: '240px' }}>
-            <select
-              className="form-select"
-              value={selectedOutletId}
-              onChange={(e) => {
-                setSelectedOutletId(e.target.value);
-                setSelectedStationId('ALL');
-              }}
-            >
-              {outlets.map((o) => (
-                <option key={o.id} value={o.id}>
-                  [{o.outletType === 'RESTAURANT' ? '🍽️ RESTO' : '🛒 RETAIL'}] {o.code} - {o.name}
-                </option>
-              ))}
-            </select>
-          </div>
 
           <button
             type="button"
@@ -611,8 +596,8 @@ export default function KitchenDisplaySystemPage() {
           >
             {autoRefresh
               ? isId
-                ? '⏸️ Jeda Live'
-                : '⏸️ Pause Live'
+                ? 'Jeda Live'
+                : 'Pause Live'
               : isId
               ? '▶️ Aktifkan Live'
               : '▶️ Resume Live'}
@@ -633,7 +618,7 @@ export default function KitchenDisplaySystemPage() {
             }}
             title={isId ? 'Buka layar KDS penuh untuk monitor dapur' : 'Open full-screen KDS for kitchen monitor'}
           >
-            🖥️ {isId ? 'Mode Kios' : 'Kiosk Mode'}
+            {isId ? 'Mode Kios' : 'Kiosk Mode'}
           </button>
 
           <button
@@ -645,7 +630,7 @@ export default function KitchenDisplaySystemPage() {
               else fetchFoodWasteLogs();
             }}
           >
-            🔄 {isId ? 'Muat Ulang' : 'Refresh'}
+            {isId ? 'Muat Ulang' : 'Refresh'}
           </button>
         </div>
       </div>
@@ -689,7 +674,7 @@ export default function KitchenDisplaySystemPage() {
                 if (resto) setSelectedOutletId(resto.id);
               }}
             >
-              🍽️ {isId ? 'Beralih ke Cabang Restoran' : 'Switch to Restaurant Outlet'}
+              {isId ? 'Beralih ke Cabang Restoran' : 'Switch to Restaurant Outlet'}
             </button>
           )}
         </div>
@@ -713,7 +698,7 @@ export default function KitchenDisplaySystemPage() {
             className={`btn btn-sm ${activeTab === 'KDS' ? 'btn-primary' : 'btn-secondary'}`}
             onClick={() => setActiveTab('KDS')}
           >
-            <span>🔥 {isId ? 'Antrean Tiket Dapur (KDS)' : 'Kitchen Tickets (KDS)'}</span>
+            <span>{isId ? 'Antrean Tiket Dapur (KDS)' : 'Kitchen Tickets (KDS)'}</span>
             <span className="badge badge-neutral" style={{ marginLeft: '4px' }}>
               {kdsSummary.totalTickets}
             </span>
@@ -727,7 +712,7 @@ export default function KitchenDisplaySystemPage() {
               setMenuPage(1);
             }}
           >
-            <span>🚫 {isId ? 'Kontrol Menu Habis ("86")' : 'Menu Sold-Out ("86")'}</span>
+            <span>{isId ? 'Kontrol Menu Habis ("86")' : 'Menu Sold-Out ("86")'}</span>
             {menuSummary.soldOutCount > 0 && (
               <span className="badge badge-danger" style={{ marginLeft: '4px' }}>
                 {menuSummary.soldOutCount} {isId ? 'Habis' : 'Sold Out'}
@@ -743,7 +728,7 @@ export default function KitchenDisplaySystemPage() {
               setWastePage(1);
             }}
           >
-            <span>🗑️ {isId ? 'Log Food Waste & Void (No Auto-Restock)' : 'Food Waste & Void Log'}</span>
+            <span>{isId ? 'Log Food Waste & Void (No Auto-Restock)' : 'Food Waste & Void Log'}</span>
           </button>
         </div>
 
@@ -754,14 +739,14 @@ export default function KitchenDisplaySystemPage() {
               className={`btn btn-sm ${viewMode === 'ACTIVE' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setViewMode('ACTIVE')}
             >
-              🔥 {isId ? 'Antrean Aktif' : 'Active Queue'}
+              {isId ? 'Antrean Aktif' : 'Active Queue'}
             </button>
             <button
               type="button"
               className={`btn btn-sm ${viewMode === 'COMPLETED' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setViewMode('COMPLETED')}
             >
-              ✅ {isId ? 'Riwayat Selesai' : 'Completed'}
+              {isId ? 'Riwayat Selesai' : 'Completed'}
             </button>
           </div>
         )}
@@ -773,80 +758,36 @@ export default function KitchenDisplaySystemPage() {
       {activeTab === 'KDS' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* KPI SUMMARY STRIP */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-              gap: '12px',
-            }}
-          >
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'ANTRIAN BARU (NEW)' : 'NEW ORDERS'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                {kdsSummary.newTickets}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isId ? 'Menunggu mulai dimasak' : 'Waiting to start cooking'}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'SEDANG DIMASAK (COOKING)' : 'COOKING NOW'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--color-warning)', marginTop: '4px' }}>
-                {kdsSummary.cookingTickets}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isId ? 'Bahan baku BoM KiT terpotong' : 'KiT BoM ingredients deducted'}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'SIAP SAJI (DONE / PASS)' : 'READY TO SERVE'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--color-success)', marginTop: '4px' }}>
-                {kdsSummary.doneTickets}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isId ? 'Siap diantar oleh Waiter' : 'Ready for waiter pickup'}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'PESANAN TAMBAHAN (ROUND #2+)' : 'ADDITIONAL ROUNDS (#2+)'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '4px' }}>
-                {kdsSummary.additionalRoundTickets}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isId ? 'Tambahan dari meja aktif' : 'Delta orders from occupied tables'}
-              </div>
-            </div>
-
-            <div
-              className="card"
-              style={{
-                padding: '16px',
-                borderColor: kdsSummary.overdueTickets > 0 ? 'var(--color-danger)' : 'var(--border-subtle)',
-                background: kdsSummary.overdueTickets > 0 ? 'var(--color-danger-bg)' : 'var(--bg-surface)',
-              }}
-            >
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-danger)' }}>
-                {isId ? 'MELEWATI TARGET (>15 MNT)' : 'OVERDUE (>15 MINS)'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--color-danger)', marginTop: '4px' }}>
-                {kdsSummary.overdueTickets}
-              </div>
-              <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                {isId ? 'Prioritaskan penyelesaian' : 'Prioritize completion'}
-              </div>
-            </div>
-          </div>
+          <StatGrid>
+            <StatCard
+              label={isId ? 'Antrian Baru' : 'New Orders'}
+              value={kdsSummary.newTickets}
+              hint={isId ? 'Menunggu mulai dimasak' : 'Waiting to start cooking'}
+            />
+            <StatCard
+              label={isId ? 'Sedang Dimasak' : 'Cooking Now'}
+              value={kdsSummary.cookingTickets}
+              hint={isId ? 'Bahan baku BoM KiT terpotong' : 'KiT BoM ingredients deducted'}
+              tone="warning"
+            />
+            <StatCard
+              label={isId ? 'Siap Saji' : 'Ready to Serve'}
+              value={kdsSummary.doneTickets}
+              hint={isId ? 'Siap diantar oleh Waiter' : 'Ready for waiter pickup'}
+              tone="success"
+            />
+            <StatCard
+              label={isId ? 'Pesanan Tambahan (Round #2+)' : 'Additional Rounds (#2+)'}
+              value={kdsSummary.additionalRoundTickets}
+              hint={isId ? 'Tambahan dari meja aktif' : 'Delta orders from occupied tables'}
+            />
+            <StatCard
+              label={isId ? 'Melewati Target (>15 mnt)' : 'Overdue (>15 mins)'}
+              value={kdsSummary.overdueTickets}
+              hint={isId ? 'Prioritaskan penyelesaian' : 'Prioritize completion'}
+              tone={kdsSummary.overdueTickets > 0 ? 'danger' : 'neutral'}
+            />
+          </StatGrid>
 
           {/* FILTER BAR: STATION SELECTOR + SEARCH */}
           <div
@@ -867,7 +808,7 @@ export default function KitchenDisplaySystemPage() {
                 className={`btn btn-sm ${selectedStationId === 'ALL' ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setSelectedStationId('ALL')}
               >
-                🍳 {isId ? 'Semua Stasiun Dapur' : 'All Kitchen Stations'}
+                {isId ? 'Semua Stasiun Dapur' : 'All Kitchen Stations'}
               </button>
               {stations.map((st) => (
                 <button
@@ -897,8 +838,8 @@ export default function KitchenDisplaySystemPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={
                   isId
-                    ? '🔍 Cari meja, nomor tiket, atau menu...'
-                    : '🔍 Search table, ticket #, or dish...'
+                    ? 'Cari meja, nomor tiket, atau menu...'
+                    : 'Search table, ticket #, or dish...'
                 }
               />
             </div>
@@ -907,7 +848,7 @@ export default function KitchenDisplaySystemPage() {
           {/* KDS TICKETS GRID */}
           {loadingKds ? (
             <div className="card" style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
-              ⏳ {isId ? 'Memuat antrean tiket dapur...' : 'Loading kitchen tickets...'}
+              {isId ? 'Memuat antrean tiket dapur...' : 'Loading kitchen tickets...'}
             </div>
           ) : tickets.length === 0 ? (
             <div
@@ -1014,13 +955,13 @@ export default function KitchenDisplaySystemPage() {
                                 ? 'badge-warning'
                                 : 'badge-sand'
                             }`}
-                            style={{ fontWeight: 800, fontSize: '12px' }}
+                            style={{ fontWeight: 700, fontSize: '12px' }}
                           >
                             {ticket.order.diningType === 'DINE_IN'
-                              ? `🍽️ ${ticket.order.tableName || 'DINE-IN'}`
+                              ? `${ticket.order.tableName || 'DINE-IN'}`
                               : ticket.order.diningType === 'TAKE_AWAY'
-                              ? '🛍️ TAKE-AWAY'
-                              : '🛵 DELIVERY'}
+                              ? 'TAKE-AWAY'
+                              : 'DELIVERY'}
                           </span>
 
                           {/* Checker Badge */}
@@ -1028,13 +969,13 @@ export default function KitchenDisplaySystemPage() {
                             <span
                               className="badge"
                               style={{
-                                fontWeight: 800,
+                                fontWeight: 700,
                                 fontSize: '11px',
                                 background: 'rgba(139, 92, 246, 0.15)',
                                 color: '#7c3aed',
                               }}
                             >
-                              ✅ CHECKER
+                              CHECKER
                             </span>
                           )}
 
@@ -1042,9 +983,9 @@ export default function KitchenDisplaySystemPage() {
                           {ticket.isAdditional && (
                             <span
                               className="badge badge-danger"
-                              style={{ fontWeight: 800, fontSize: '11px' }}
+                              style={{ fontWeight: 700, fontSize: '11px' }}
                             >
-                              🔥 {isId ? `[TAMBAHAN / ROUND #${ticket.roundNumber}]` : `[ADD-ON / ROUND #${ticket.roundNumber}]`}
+                              {isId ? `[TAMBAHAN / ROUND #${ticket.roundNumber}]` : `[ADD-ON / ROUND #${ticket.roundNumber}]`}
                             </span>
                           )}
                         </div>
@@ -1055,20 +996,20 @@ export default function KitchenDisplaySystemPage() {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '4px',
-                            fontWeight: 800,
+                            fontWeight: 700,
                             fontSize: '12px',
                             padding: '3px 10px',
                             borderRadius: '999px',
                             background: ticket.isOverdue
-                              ? 'rgba(239, 68, 68, 0.15)'
+                              ? 'var(--color-danger-bg)'
                               : ticket.isWarning
-                              ? 'rgba(245, 158, 11, 0.15)'
-                              : 'rgba(16, 185, 129, 0.15)',
+                              ? 'var(--color-warning-bg)'
+                              : 'var(--color-success-bg)',
                             color: ticket.isOverdue
-                              ? '#dc2626'
+                              ? 'var(--color-danger-text)'
                               : ticket.isWarning
-                              ? '#d97706'
-                              : '#059669',
+                              ? 'var(--color-warning-text)'
+                              : 'var(--color-success-text)',
                             border: ticket.isOverdue
                               ? '1px solid rgba(239, 68, 68, 0.4)'
                               : ticket.isWarning
@@ -1076,7 +1017,7 @@ export default function KitchenDisplaySystemPage() {
                               : '1px solid rgba(16, 185, 129, 0.4)',
                           }}
                         >
-                          ⏱️ {ticket.elapsedMinutes} {isId ? 'mnt' : 'min'}
+                          {ticket.elapsedMinutes} {isId ? 'mnt' : 'min'}
                         </span>
                       </div>
 
@@ -1100,7 +1041,7 @@ export default function KitchenDisplaySystemPage() {
                           {ticket.order.sectionName ? ` • ${ticket.order.sectionName}` : ''}
                         </div>
                         <div>
-                          👤 {ticket.order.customerName} ({ticket.order.guestCount} pax) • 🧑‍🍳{' '}
+                          {ticket.order.customerName} ({ticket.order.guestCount} pax) • 🧑‍🍳{' '}
                           {ticket.station.name}
                         </div>
                       </div>
@@ -1142,7 +1083,7 @@ export default function KitchenDisplaySystemPage() {
                                   <span
                                     style={{
                                       fontSize: '15px',
-                                      fontWeight: 800,
+                                      fontWeight: 700,
                                       color: 'var(--brand-ocean)',
                                     }}
                                   >
@@ -1171,7 +1112,7 @@ export default function KitchenDisplaySystemPage() {
                                       style={{ padding: '2px 8px', fontSize: '11px' }}
                                       title={isId ? 'Lihat takaran resep BoM KiT' : 'View KiT BoM recipe'}
                                     >
-                                      🧪 BoM KiT
+                                      BoM KiT
                                     </button>
                                   )}
                                 </div>
@@ -1217,7 +1158,7 @@ export default function KitchenDisplaySystemPage() {
                                       fontWeight: 700,
                                     }}
                                   >
-                                    📝 {item.notes}
+                                    {item.notes}
                                   </div>
                                 )}
                               </div>
@@ -1258,13 +1199,13 @@ export default function KitchenDisplaySystemPage() {
                                     <>
                                       {item.status === 'NEW' && (
                                         <span style={{ fontSize: '11.5px', color: 'var(--text-muted)', fontWeight: 600 }}>
-                                          ⏳ {isId ? 'Menunggu Koki' : 'Waiting for Cook'}{' '}
+                                          {isId ? 'Menunggu Koki' : 'Waiting for Cook'}{' '}
                                           {item.stationName ? `(${item.stationName})` : ''}
                                         </span>
                                       )}
                                       {item.status === 'COOKING' && (
-                                        <span style={{ fontSize: '11.5px', color: '#ea580c', fontWeight: 700 }}>
-                                          🔥 {isId ? 'Sedang Dimasak' : 'Cooking in Progress'}{' '}
+                                        <span style={{ fontSize: '11.5px', color: 'var(--color-warning-text)', fontWeight: 700 }}>
+                                          {isId ? 'Sedang Dimasak' : 'Cooking in Progress'}{' '}
                                           {item.stationName ? `(${item.stationName})` : ''}
                                         </span>
                                       )}
@@ -1275,7 +1216,7 @@ export default function KitchenDisplaySystemPage() {
                                           disabled={busyItemId === item.id}
                                           onClick={() => handleItemStatusChange(item, 'CHECKED')}
                                         >
-                                          🛎️ {isId ? 'Check / Sajikan' : 'Check / Serve'}
+                                          {isId ? 'Check / Sajikan' : 'Check / Serve'}
                                         </button>
                                       )}
                                     </>
@@ -1285,33 +1226,33 @@ export default function KitchenDisplaySystemPage() {
                                         <button
                                           type="button"
                                           className="btn btn-primary"
-                                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: 800, borderRadius: '8px' }}
+                                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: 700, borderRadius: '8px' }}
                                           disabled={busyItemId === item.id}
                                           onClick={() => handleItemStatusChange(item, 'COOKING')}
                                         >
-                                          🔥 {isId ? 'Mulai Masak' : 'Start Cooking'}
+                                          {isId ? 'Mulai Masak' : 'Start Cooking'}
                                         </button>
                                       )}
                                       {(item.status === 'NEW' || item.status === 'COOKING') && (
                                         <button
                                           type="button"
                                           className="btn btn-secondary"
-                                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: 800, borderRadius: '8px' }}
+                                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: 700, borderRadius: '8px' }}
                                           disabled={busyItemId === item.id}
                                           onClick={() => handleItemStatusChange(item, 'DONE')}
                                         >
-                                          🔔 {isId ? 'Matang (Done)' : 'Mark Done'}
+                                          {isId ? 'Matang (Done)' : 'Mark Done'}
                                         </button>
                                       )}
                                       {item.status === 'DONE' && (
                                         <button
                                           type="button"
                                           className="btn btn-primary"
-                                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: 800, borderRadius: '8px', background: '#10b981', borderColor: '#10b981' }}
+                                          style={{ padding: '6px 14px', fontSize: '12px', fontWeight: 700, borderRadius: '8px', background: 'var(--color-success)', borderColor: 'var(--color-success)' }}
                                           disabled={busyItemId === item.id}
                                           onClick={() => handleItemStatusChange(item, 'CHECKED')}
                                         >
-                                          ✅ {isId ? 'Sajikan (Check)' : 'Serve (Check)'}
+                                          {isId ? 'Sajikan (Check)' : 'Serve (Check)'}
                                         </button>
                                       )}
                                     </>
@@ -1371,7 +1312,7 @@ export default function KitchenDisplaySystemPage() {
                         className="btn btn-secondary btn-sm"
                         onClick={() => setPrintTicketModal(ticket)}
                       >
-                        🖨️ {isId ? 'Slip Dapur' : 'Kitchen Slip'}
+                        {isId ? 'Slip Dapur' : 'Kitchen Slip'}
                       </button>
 
                       {ticket.ticketStatus !== 'COMPLETED' && (
@@ -1400,7 +1341,7 @@ export default function KitchenDisplaySystemPage() {
                                       : undefined
                                   }
                                 >
-                                  🛎️ {isId ? 'Check & Sajikan Semua' : 'Check & Serve All'}
+                                  {isId ? 'Check & Sajikan Semua' : 'Check & Serve All'}
                                 </button>
                               );
                             })()
@@ -1410,38 +1351,38 @@ export default function KitchenDisplaySystemPage() {
                                 <button
                                   type="button"
                                   className="btn btn-secondary"
-                                  style={{ padding: '8px 14px', fontSize: '12px', fontWeight: 800, borderRadius: '8px' }}
+                                  style={{ padding: '8px 14px', fontSize: '12px', fontWeight: 700, borderRadius: '8px' }}
                                   disabled={busyTicketId === ticket.id}
                                   onClick={() =>
                                     setBumpConfirm({ ticket, targetStatus: 'COOKING' })
                                   }
                                 >
-                                  🔥 {isId ? 'Masak Semua' : 'Cook All'}
+                                  {isId ? 'Masak Semua' : 'Cook All'}
                                 </button>
                               )}
                               {(ticket.ticketStatus === 'NEW' || ticket.ticketStatus === 'COOKING') && (
                                 <button
                                   type="button"
                                   className="btn btn-secondary"
-                                  style={{ padding: '8px 14px', fontSize: '12px', fontWeight: 800, borderRadius: '8px' }}
+                                  style={{ padding: '8px 14px', fontSize: '12px', fontWeight: 700, borderRadius: '8px' }}
                                   disabled={busyTicketId === ticket.id}
                                   onClick={() =>
                                     setBumpConfirm({ ticket, targetStatus: 'DONE' })
                                   }
                                 >
-                                  🔔 {isId ? 'Matang Semua' : 'Done All'}
+                                  {isId ? 'Matang Semua' : 'Done All'}
                                 </button>
                               )}
                               <button
                                 type="button"
                                 className="btn btn-primary"
-                                style={{ padding: '8px 16px', fontSize: '12px', fontWeight: 800, borderRadius: '8px', background: '#10b981', borderColor: '#10b981' }}
+                                style={{ padding: '8px 16px', fontSize: '12px', fontWeight: 700, borderRadius: '8px', background: 'var(--color-success)', borderColor: 'var(--color-success)' }}
                                 disabled={busyTicketId === ticket.id}
                                 onClick={() =>
                                   setBumpConfirm({ ticket, targetStatus: 'CHECKED' })
                                 }
                               >
-                                ✅ {isId ? 'Bump / Sajikan' : 'Bump Ticket'}
+                                {isId ? 'Bump / Sajikan' : 'Bump Ticket'}
                               </button>
                             </>
                           )}
@@ -1472,7 +1413,7 @@ export default function KitchenDisplaySystemPage() {
           >
             <div>
               <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                🚫 {isId ? 'Saklar Cepat Menu Habis Hari Ini ("86")' : 'Quick Menu Sold-Out ("86") Switch'}
+                {isId ? 'Saklar Cepat Menu Habis Hari Ini ("86")' : 'Quick Menu Sold-Out ("86") Switch'}
               </h2>
               <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--text-muted)' }}>
                 {isId
@@ -1500,7 +1441,7 @@ export default function KitchenDisplaySystemPage() {
                   setMenuPage(1);
                 }}
               >
-                🚫 {isId ? 'Habis / 86' : 'Sold Out'} ({menuSummary.soldOutCount})
+                {isId ? 'Habis / 86' : 'Sold Out'} ({menuSummary.soldOutCount})
               </button>
               <button
                 type="button"
@@ -1510,7 +1451,7 @@ export default function KitchenDisplaySystemPage() {
                   setMenuPage(1);
                 }}
               >
-                ✅ {isId ? 'Tersedia' : 'Available'} ({menuSummary.availableCount})
+                {isId ? 'Tersedia' : 'Available'} ({menuSummary.availableCount})
               </button>
 
               <div style={{ minWidth: '220px' }}>
@@ -1522,7 +1463,7 @@ export default function KitchenDisplaySystemPage() {
                     setMenuSearch(e.target.value);
                     setMenuPage(1);
                   }}
-                  placeholder={isId ? '🔍 Cari nama menu atau SKU...' : '🔍 Search menu name or SKU...'}
+                  placeholder={isId ? 'Cari nama menu atau SKU...' : 'Search menu name or SKU...'}
                 />
               </div>
             </div>
@@ -1544,7 +1485,7 @@ export default function KitchenDisplaySystemPage() {
                 {loadingMenu ? (
                   <tr>
                     <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                      ⏳ {isId ? 'Memuat daftar menu...' : 'Loading menu items...'}
+                      {isId ? 'Memuat daftar menu...' : 'Loading menu items...'}
                     </td>
                   </tr>
                 ) : paginatedMenuItems.length === 0 ? (
@@ -1574,11 +1515,11 @@ export default function KitchenDisplaySystemPage() {
                       <td style={{ textAlign: 'center' }}>
                         {item.isSoldOut ? (
                           <span className="badge badge-danger">
-                            🚫 {isId ? 'HABIS ("86")' : 'SOLD OUT ("86")'}
+                            {isId ? 'HABIS ("86")' : 'SOLD OUT ("86")'}
                           </span>
                         ) : (
                           <span className="badge badge-success">
-                            ✅ {isId ? 'TERSEDIA' : 'AVAILABLE'}
+                            {isId ? 'TERSEDIA' : 'AVAILABLE'}
                           </span>
                         )}
                       </td>
@@ -1591,11 +1532,11 @@ export default function KitchenDisplaySystemPage() {
                         >
                           {item.isSoldOut
                             ? isId
-                              ? '✅ Aktifkan Kembali'
-                              : '✅ Restore Available'
+                              ? 'Aktifkan Kembali'
+                              : 'Restore Available'
                             : isId
-                            ? '🚫 Tandai Habis ("86")'
-                            : '🚫 Mark Sold Out ("86")'}
+                            ? 'Tandai Habis ("86")'
+                            : 'Mark Sold Out ("86")'}
                         </button>
                       </td>
                     </tr>
@@ -1638,9 +1579,8 @@ export default function KitchenDisplaySystemPage() {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-              <span style={{ fontSize: '22px' }}>🛡️</span>
               <div>
-                <div style={{ fontWeight: 800, fontSize: '14px', color: 'var(--text-main)' }}>
+                <div style={{ fontWeight: 700, fontSize: '14px', color: 'var(--text-main)' }}>
                   {isId
                     ? 'Kebijakan Baku Restoran: Void & Retur Tanpa Auto-Restock (FoodWasteLog)'
                     : 'Restaurant Invariant: Void & Return Without Auto-Restock (FoodWasteLog)'}
@@ -1655,46 +1595,17 @@ export default function KitchenDisplaySystemPage() {
           </div>
 
           {/* Summary KPIs */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-              gap: '12px',
-            }}
-          >
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'TOTAL KEJADIAN VOID / WASTE' : 'TOTAL WASTE INCIDENTS'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
-                {wasteSummary.totalRecords}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'TOTAL PORSI / QTY TERBUANG' : 'TOTAL WASTED QUANTITY'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--color-warning)', marginTop: '4px' }}>
-                {wasteSummary.totalWasteQty}
-              </div>
-            </div>
-
-            <div className="card" style={{ padding: '16px' }}>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)' }}>
-                {isId ? 'ESTIMASI KERUGIAN HPP (COGS WASTE)' : 'ESTIMATED COGS WASTE VALUE'}
-              </div>
-              <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--color-danger)', marginTop: '4px' }}>
-                {formatCurrency(wasteSummary.totalWasteCost)}
-              </div>
-            </div>
-          </div>
+          <StatGrid>
+            <StatCard label={isId ? 'Total Kejadian Void / Waste' : 'Total Waste Incidents'} value={wasteSummary.totalRecords} />
+            <StatCard label={isId ? 'Total Porsi / Qty Terbuang' : 'Total Wasted Quantity'} value={wasteSummary.totalWasteQty} tone="warning" />
+            <StatCard label={isId ? 'Estimasi Kerugian HPP' : 'Estimated COGS Waste'} value={formatCurrency(wasteSummary.totalWasteCost)} tone="danger" />
+          </StatGrid>
 
           {/* Food Waste Table */}
           <div className="card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
               <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--text-main)' }}>
-                📋 {isId ? 'Riwayat Pencatatan Food Waste & Void Dapur' : 'Food Waste & Kitchen Void Audit Trail'}
+                {isId ? 'Riwayat Pencatatan Food Waste & Void Dapur' : 'Food Waste & Kitchen Void Audit Trail'}
               </h3>
               <div style={{ minWidth: '260px' }}>
                 <input
@@ -1705,7 +1616,7 @@ export default function KitchenDisplaySystemPage() {
                     setWasteSearch(e.target.value);
                     setWastePage(1);
                   }}
-                  placeholder={isId ? '🔍 Cari nomor order, menu, atau alasan...' : '🔍 Search order #, item, or reason...'}
+                  placeholder={isId ? 'Cari nomor order, menu, atau alasan...' : 'Search order #, item, or reason...'}
                 />
               </div>
             </div>
@@ -1728,7 +1639,7 @@ export default function KitchenDisplaySystemPage() {
                   {loadingWaste ? (
                     <tr>
                       <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                        ⏳ {isId ? 'Memuat log food waste...' : 'Loading food waste logs...'}
+                        {isId ? 'Memuat log food waste...' : 'Loading food waste logs...'}
                       </td>
                     </tr>
                   ) : paginatedWasteLogs.length === 0 ? (
@@ -1799,7 +1710,7 @@ export default function KitchenDisplaySystemPage() {
           <div className="modal-card modal-card-md">
             <div className="card-header">
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--color-danger)' }}>
-                🗑️ {isId ? 'Batalkan (Void) Item Pesanan Dapur' : 'Void Kitchen Ticket Item'}
+                {isId ? 'Batalkan (Void) Item Pesanan Dapur' : 'Void Kitchen Ticket Item'}
               </h3>
               <button
                 type="button"
@@ -1819,7 +1730,7 @@ export default function KitchenDisplaySystemPage() {
                 marginBottom: '16px',
               }}
             >
-              <div style={{ fontWeight: 800, fontSize: '15px', color: 'var(--text-main)' }}>
+              <div style={{ fontWeight: 700, fontSize: '15px', color: 'var(--text-main)' }}>
                 {voidTarget.item.quantity}x {voidTarget.item.productName}
               </div>
               <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>
@@ -1845,7 +1756,7 @@ export default function KitchenDisplaySystemPage() {
                 }}
               >
                 <strong style={{ color: 'var(--color-danger)' }}>
-                  ⚠️ {isId ? 'Aturan Tanpa Auto-Restock (FoodWasteLog):' : 'No Auto-Restock Rule:'}
+                  {isId ? 'Aturan Tanpa Auto-Restock (FoodWasteLog):' : 'No Auto-Restock Rule:'}
                 </strong>{' '}
                 {isId
                   ? 'Karena pesanan ini sudah masuk tahap produksi/pemotongan bahan baku, pembatalan TIDAK akan mengembalikan stok otomatis dan akan dicatat ke Log Food Waste.'
@@ -1917,8 +1828,8 @@ export default function KitchenDisplaySystemPage() {
                     ? 'Memproses...'
                     : 'Processing...'
                   : isId
-                  ? '🗑️ Konfirmasi Void Item'
-                  : '🗑️ Confirm Void Item'}
+                  ? 'Konfirmasi Void Item'
+                  : 'Confirm Void Item'}
               </button>
             </div>
           </div>
@@ -1933,7 +1844,7 @@ export default function KitchenDisplaySystemPage() {
           <div className="modal-card modal-card-md">
             <div className="card-header">
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-main)' }}>
-                🧪 {isId ? 'Takaran Resep BoM KiT' : 'KiT BoM Recipe Breakdown'}
+                {isId ? 'Takaran Resep BoM KiT' : 'KiT BoM Recipe Breakdown'}
               </h3>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setRecipeModalItem(null)}>
                 ✕
@@ -1972,7 +1883,7 @@ export default function KitchenDisplaySystemPage() {
                         <td style={{ textAlign: 'right' }}>
                           {Number(perUnit.toFixed(3))} {bi.uom?.code}
                         </td>
-                        <td style={{ textAlign: 'right', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                        <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                           {Number(totalNeeded.toFixed(3))} {bi.uom?.code}
                         </td>
                       </tr>
@@ -1999,7 +1910,7 @@ export default function KitchenDisplaySystemPage() {
           <div className="modal-card modal-card-sm" style={{ maxWidth: '380px' }}>
             <div className="card-header no-print">
               <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
-                🖨️ {isId ? 'Pratinjau Slip Tiket Dapur' : 'Kitchen Ticket Slip Preview'}
+                {isId ? 'Pratinjau Slip Tiket Dapur' : 'Kitchen Ticket Slip Preview'}
               </h3>
               <button type="button" className="btn btn-ghost btn-sm" onClick={() => setPrintTicketModal(null)}>
                 ✕
@@ -2019,15 +1930,15 @@ export default function KitchenDisplaySystemPage() {
                 lineHeight: 1.5,
               }}
             >
-              <div style={{ textAlign: 'center', fontWeight: 800, fontSize: '14px', borderBottom: '2px solid #000', paddingBottom: '4px' }}>
+              <div style={{ textAlign: 'center', fontWeight: 700, fontSize: '14px', borderBottom: '2px solid #000', paddingBottom: '4px' }}>
                 *** {printTicketModal.station.name.toUpperCase()} ***
               </div>
               {printTicketModal.isAdditional && (
                 <div
                   style={{
                     textAlign: 'center',
-                    fontWeight: 800,
-                    color: '#dc2626',
+                    fontWeight: 700,
+                    color: 'var(--color-danger-text)',
                     marginTop: '4px',
                   }}
                 >
@@ -2073,7 +1984,7 @@ export default function KitchenDisplaySystemPage() {
                     textDecoration: it.status === 'VOIDED' ? 'line-through' : 'none',
                   }}
                 >
-                  <div style={{ fontWeight: 800 }}>
+                  <div style={{ fontWeight: 700 }}>
                     {it.parentLineId ? `↳ + ${it.quantity}x ${it.productName}` : `${it.quantity}x ${it.productName}`}
                   </div>
                   {it.notes && <div style={{ fontSize: '11px', fontWeight: 600 }}>   * Catatan: {it.notes}</div>}
@@ -2120,7 +2031,7 @@ export default function KitchenDisplaySystemPage() {
                   }
                 }}
               >
-                🖨️ {isId ? 'Cetak Tiket Stasiun' : 'Print Station Ticket'}
+                {isId ? 'Cetak Tiket Stasiun' : 'Print Station Ticket'}
               </button>
             </div>
           </div>

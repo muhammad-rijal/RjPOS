@@ -22,7 +22,9 @@ import {
   CreateRegisterDto,
   CreateWarehouseDto,
   GenerateNumberDto,
+  PosAuthPolicyDto,
   TestSmtpDto,
+  UpdateApprovalSettingsDto,
   UpdateCompanyDto,
   UpdateOutletDto,
   UpdateRegisterDto,
@@ -523,7 +525,7 @@ export class CompanyController {
   @ApiOperation({ summary: 'Update granular authorization and tier approval policy per outlet' })
   updateApprovalSettings(
     @Req() req: AuthenticatedRequest,
-    @Body() body: any,
+    @Body() body: UpdateApprovalSettingsDto,
   ) {
     return this.companyService.updateApprovalSettings(req.user.sub, body);
   }
@@ -532,15 +534,15 @@ export class CompanyController {
   @RequirePermissions('company.view')
   @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'Get POS Terminal role-based authorization policy' })
-  getPosAuthorization(@Req() req: AuthenticatedRequest) {
-    return this.companyService.getPosAuthSettings(req.user.sub);
+  getPosAuthorization(@Req() req: AuthenticatedRequest, @Query('outletId') outletId?: string) {
+    return this.companyService.getPosAuthSettings(req.user.sub, outletId);
   }
 
   @Put('pos-authorization')
   @RequirePermissions('company.manage')
   @UseGuards(PermissionsGuard)
   @ApiOperation({ summary: 'Update POS Terminal role-based authorization policy' })
-  updatePosAuthorization(@Req() req: AuthenticatedRequest, @Body() policy: any) {
+  updatePosAuthorization(@Req() req: AuthenticatedRequest, @Body() policy: PosAuthPolicyDto) {
     return this.companyService.updatePosAuthSettings(req.user.sub, policy);
   }
 

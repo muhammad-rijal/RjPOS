@@ -398,10 +398,20 @@ export class ClosePurchaseOrderDto {
 
 // ----- Purchase Returns -----
 export class PurchaseReturnLineDto {
+  @ApiPropertyOptional({ type: String, description: 'Purchase receipt (GRN) line ID being returned' })
+  @IsString()
+  @IsOptional()
+  receiptLineId?: string;
+
   @ApiProperty({ type: String, description: 'Product ID' })
   @IsString()
   @IsNotEmpty()
   productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product variant ID' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
 
   @ApiPropertyOptional({ type: String, description: 'Lot ID' })
   @IsString()
@@ -479,6 +489,11 @@ export class PurchaseInvoiceLineItemDto {
   @IsString()
   @IsNotEmpty()
   productId!: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Product Variant ID (wajib untuk produk bervarian)' })
+  @IsString()
+  @IsOptional()
+  variantId?: string;
 
   @ApiPropertyOptional({ type: String, description: 'UOM ID' })
   @IsString()
@@ -574,10 +589,11 @@ export class VoidApPaymentDto {
   @IsOptional()
   supervisorUserId?: string;
 
-  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  // ANM-48: opsional di DTO; kewajiban PIN ditentukan kebijakan poBillVoid di service.
+  @ApiPropertyOptional({ type: String, example: '123456', description: 'Supervisor PIN (wajib bila kebijakan poBillVoid aktif)' })
   @IsString()
-  @IsNotEmpty()
-  supervisorPin!: string;
+  @IsOptional()
+  supervisorPin?: string;
 
   @ApiProperty({ type: String, example: 'Salah input nominal / double bayar vendor', description: 'Reason for voiding payment' })
   @IsString()
@@ -591,10 +607,11 @@ export class VoidPurchaseInvoiceDto {
   @IsOptional()
   supervisorUserId?: string;
 
-  @ApiProperty({ type: String, example: '123456', description: 'Supervisor PIN for authorization' })
+  // ANM-48: opsional di DTO; kewajiban PIN ditentukan kebijakan poBillVoid di service.
+  @ApiPropertyOptional({ type: String, example: '123456', description: 'Supervisor PIN (wajib bila kebijakan poBillVoid aktif)' })
   @IsString()
-  @IsNotEmpty()
-  supervisorPin!: string;
+  @IsOptional()
+  supervisorPin?: string;
 
   @ApiProperty({ type: String, example: 'Pembatalan tagihan / salah input PO vendor', description: 'Reason for voiding vendor bill' })
   @IsString()

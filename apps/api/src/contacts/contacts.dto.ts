@@ -1,14 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
+import { QueryBoolean } from '../common/validation/query-transforms';
+import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
-  IsEnum,
   IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
   IsString,
   Min,
+  IsIn,
 } from 'class-validator';
 
 // ----- Member Level -----
@@ -170,7 +171,7 @@ export class CreateCustomerDto {
   creditLimit?: number;
 
   @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE', 'BLOCKED'], default: 'ACTIVE' })
-  @IsEnum(['ACTIVE', 'INACTIVE', 'BLOCKED'])
+  @IsIn(['ACTIVE', 'INACTIVE', 'BLOCKED'])
   @IsOptional()
   status?: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
 }
@@ -218,7 +219,7 @@ export class UpdateCustomerDto {
   creditLimit?: number;
 
   @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE', 'BLOCKED'] })
-  @IsEnum(['ACTIVE', 'INACTIVE', 'BLOCKED'])
+  @IsIn(['ACTIVE', 'INACTIVE', 'BLOCKED'])
   @IsOptional()
   status?: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
 
@@ -235,7 +236,7 @@ export class CustomerQueryDto {
   search?: string;
 
   @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE', 'BLOCKED'] })
-  @IsEnum(['ACTIVE', 'INACTIVE', 'BLOCKED'])
+  @IsIn(['ACTIVE', 'INACTIVE', 'BLOCKED'])
   @IsOptional()
   status?: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
 
@@ -258,18 +259,21 @@ export class CustomerQueryDto {
 
   @ApiPropertyOptional({ type: Boolean, description: 'Filter by TOP/Credit allowed flag' })
   @IsOptional()
+  @QueryBoolean()
   allowTop?: boolean;
 
   @ApiPropertyOptional({ type: Number, example: 1, default: 1 })
   @IsInt()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   page?: number;
 
   @ApiPropertyOptional({ type: Number, example: 50, default: 50 })
   @IsInt()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   limit?: number;
 }
 
@@ -342,7 +346,7 @@ export class CreateSupplierDto {
   bankAccountName?: string;
 
   @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'], default: 'ACTIVE' })
-  @IsEnum(['ACTIVE', 'INACTIVE'])
+  @IsIn(['ACTIVE', 'INACTIVE'])
   @IsOptional()
   status?: 'ACTIVE' | 'INACTIVE';
 }
@@ -399,7 +403,7 @@ export class UpdateSupplierDto {
   bankAccountName?: string;
 
   @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'] })
-  @IsEnum(['ACTIVE', 'INACTIVE'])
+  @IsIn(['ACTIVE', 'INACTIVE'])
   @IsOptional()
   status?: 'ACTIVE' | 'INACTIVE';
 }
@@ -411,7 +415,7 @@ export class SupplierQueryDto {
   search?: string;
 
   @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'] })
-  @IsEnum(['ACTIVE', 'INACTIVE'])
+  @IsIn(['ACTIVE', 'INACTIVE'])
   @IsOptional()
   status?: 'ACTIVE' | 'INACTIVE';
 
@@ -431,12 +435,14 @@ export class SupplierQueryDto {
   @IsInt()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   page?: number;
 
   @ApiPropertyOptional({ type: Number, example: 50, default: 50 })
   @IsInt()
   @Min(1)
   @IsOptional()
+  @Type(() => Number)
   limit?: number;
 }
 
@@ -453,7 +459,7 @@ export class CreatePaymentMethodDto {
   name!: string;
 
   @ApiPropertyOptional({ enum: ['CASH', 'TRANSFER', 'CARD', 'EWALLET', 'OTHER'], default: 'CASH' })
-  @IsEnum(['CASH', 'TRANSFER', 'CARD', 'EWALLET', 'OTHER'])
+  @IsIn(['CASH', 'TRANSFER', 'CARD', 'EWALLET', 'OTHER'])
   @IsOptional()
   type?: 'CASH' | 'TRANSFER' | 'CARD' | 'EWALLET' | 'OTHER';
 
@@ -470,7 +476,7 @@ export class UpdatePaymentMethodDto {
   name?: string;
 
   @ApiPropertyOptional({ enum: ['CASH', 'TRANSFER', 'CARD', 'EWALLET', 'OTHER'] })
-  @IsEnum(['CASH', 'TRANSFER', 'CARD', 'EWALLET', 'OTHER'])
+  @IsIn(['CASH', 'TRANSFER', 'CARD', 'EWALLET', 'OTHER'])
   @IsOptional()
   type?: 'CASH' | 'TRANSFER' | 'CARD' | 'EWALLET' | 'OTHER';
 
@@ -559,12 +565,12 @@ export class CreateTaxDto {
   rate!: number;
 
   @ApiPropertyOptional({ enum: ['INCLUSIVE', 'EXCLUSIVE'], default: 'EXCLUSIVE' })
-  @IsEnum(['INCLUSIVE', 'EXCLUSIVE'])
+  @IsIn(['INCLUSIVE', 'EXCLUSIVE'])
   @IsOptional()
   type?: 'INCLUSIVE' | 'EXCLUSIVE';
 
   @ApiPropertyOptional({ enum: ['SALES', 'PURCHASE', 'BOTH'], default: 'BOTH', description: 'Tax category / scope' })
-  @IsEnum(['SALES', 'PURCHASE', 'BOTH'])
+  @IsIn(['SALES', 'PURCHASE', 'BOTH'])
   @IsOptional()
   scope?: 'SALES' | 'PURCHASE' | 'BOTH';
 
@@ -587,12 +593,12 @@ export class UpdateTaxDto {
   rate?: number;
 
   @ApiPropertyOptional({ enum: ['INCLUSIVE', 'EXCLUSIVE'] })
-  @IsEnum(['INCLUSIVE', 'EXCLUSIVE'])
+  @IsIn(['INCLUSIVE', 'EXCLUSIVE'])
   @IsOptional()
   type?: 'INCLUSIVE' | 'EXCLUSIVE';
 
   @ApiPropertyOptional({ enum: ['SALES', 'PURCHASE', 'BOTH'] })
-  @IsEnum(['SALES', 'PURCHASE', 'BOTH'])
+  @IsIn(['SALES', 'PURCHASE', 'BOTH'])
   @IsOptional()
   scope?: 'SALES' | 'PURCHASE' | 'BOTH';
 
@@ -620,12 +626,12 @@ export class CreateSalesChannelDto {
   name!: string;
 
   @ApiPropertyOptional({ enum: ['STORE', 'MARKETPLACE', 'OTHER'], default: 'MARKETPLACE' })
-  @IsEnum(['STORE', 'MARKETPLACE', 'OTHER'])
+  @IsIn(['STORE', 'MARKETPLACE', 'OTHER'])
   @IsOptional()
   channelType?: 'STORE' | 'MARKETPLACE' | 'OTHER';
 
   @ApiPropertyOptional({ enum: ['BASE_ONLY', 'BASE_PLUS_TAKEAWAY_FEE'], default: 'BASE_ONLY' })
-  @IsEnum(['BASE_ONLY', 'BASE_PLUS_TAKEAWAY_FEE'])
+  @IsIn(['BASE_ONLY', 'BASE_PLUS_TAKEAWAY_FEE'])
   @IsOptional()
   basePriceMode?: 'BASE_ONLY' | 'BASE_PLUS_TAKEAWAY_FEE';
 
@@ -659,12 +665,12 @@ export class UpdateSalesChannelDto {
   name?: string;
 
   @ApiPropertyOptional({ enum: ['STORE', 'MARKETPLACE', 'OTHER'] })
-  @IsEnum(['STORE', 'MARKETPLACE', 'OTHER'])
+  @IsIn(['STORE', 'MARKETPLACE', 'OTHER'])
   @IsOptional()
   channelType?: 'STORE' | 'MARKETPLACE' | 'OTHER';
 
   @ApiPropertyOptional({ enum: ['BASE_ONLY', 'BASE_PLUS_TAKEAWAY_FEE'] })
-  @IsEnum(['BASE_ONLY', 'BASE_PLUS_TAKEAWAY_FEE'])
+  @IsIn(['BASE_ONLY', 'BASE_PLUS_TAKEAWAY_FEE'])
   @IsOptional()
   basePriceMode?: 'BASE_ONLY' | 'BASE_PLUS_TAKEAWAY_FEE';
 

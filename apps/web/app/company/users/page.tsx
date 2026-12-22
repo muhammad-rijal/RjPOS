@@ -8,6 +8,7 @@ import { Pagination } from '@/components/common/Pagination';
 import { ActionMenu } from '@/components/common/ActionMenu';
 import { ConfirmationModal } from '@/components/common/ConfirmationModal';
 import { useToast } from '@/lib/toast-context';
+import { StatCard } from '@/components/common/StatCard';
 
 interface RoleOption {
   id: string;
@@ -109,7 +110,7 @@ export default function UsersPage() {
     title: '',
     message: null,
     confirmLabel: 'Konfirmasi',
-    cancelLabel: 'Batal',
+    cancelLabel: (locale === 'id' ? 'Batal' : 'Cancel'),
     variant: 'warning',
     onConfirm: async () => {},
   });
@@ -302,15 +303,15 @@ export default function UsersPage() {
                 }}
               >
                 <div><strong>Email (Login ID):</strong> {formData.email}</div>
-                <div><strong>Peran (Role):</strong> {assignedRoleNames || 'Kasir'}</div>
-                <div><strong>Penugasan Cabang:</strong> {assignedOutletNames || 'Outlet Terpilih'}</div>
+                <div><strong>{locale === 'id' ? "Peran (Role):" : "Role:"}</strong> {assignedRoleNames || 'Kasir'}</div>
+                <div><strong>{locale === 'id' ? "Penugasan Cabang:" : "Outlet Assignment:"}</strong> {assignedOutletNames || 'Outlet Terpilih'}</div>
                 {formData.pin && (
                   <div>
-                    <strong>PIN Otorisasi Kasir:</strong> •••••• ({formData.pin.length} Digit - Aktif)
+                    <strong>{locale === 'id' ? "PIN Otorisasi Kasir:" : "Cashier Authorization PIN:"}</strong> •••••• ({formData.pin.length} Digit - Aktif)
                   </div>
                 )}
                 <div>
-                  <strong>Status Akun:</strong> <span className="badge badge-success">🟢 AKTIF</span>
+                  <strong>Status Akun:</strong> <span className="badge badge-success">{locale === 'id' ? "AKTIF" : "ACTIVE"}</span>
                 </div>
               </div>
               <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.4 }}>
@@ -446,28 +447,10 @@ export default function UsersPage() {
   });
 
   const getRoleBadgeStyle = (code: string) => {
-    switch (code) {
-      case 'ADMIN':
-        return { backgroundColor: '#EDE9FE', color: '#6D28D9', border: '1px solid #C4B5FD' };
-      case 'ADMIN_HEAD':
-        return { backgroundColor: '#E0E7FF', color: '#3730A3', border: '1px solid #A5B4FC' };
-      case 'ADMIN_OUTLET':
-        return { backgroundColor: '#DBEAFE', color: '#1E40AF', border: '1px solid #93C5FD' };
-      case 'CASHIER':
-        return { backgroundColor: '#DCFCE7', color: '#166534', border: '1px solid #86EFAC' };
-      case 'WAREHOUSE':
-        return { backgroundColor: '#FEF3C7', color: '#92400E', border: '1px solid #FCD34D' };
-      case 'PROCUREMENT':
-        return { backgroundColor: '#FFEDD5', color: '#9A3412', border: '1px solid #FDBA74' };
-      case 'FINANCE':
-        return { backgroundColor: '#ECFCCB', color: '#3F6212', border: '1px solid #BEF264' };
-      case 'ACCOUNTING':
-        return { backgroundColor: '#CCFBF1', color: '#115E59', border: '1px solid #5EEAD4' };
-      case 'SUPERVISOR':
-        return { backgroundColor: '#FCE7F3', color: '#9D174D', border: '1px solid #F472B6' };
-      default:
-        return { backgroundColor: 'var(--bg-subtle)', color: 'var(--text-main)', border: '1px solid var(--border-subtle)' };
+    if (code === 'ADMIN') {
+      return { backgroundColor: 'var(--color-info-bg)', color: 'var(--color-info-text)', border: '1px solid var(--border-subtle)' };
     }
+    return { backgroundColor: 'var(--bg-subtle)', color: 'var(--text-main)', border: '1px solid var(--border-subtle)' };
   };
 
   return (
@@ -475,8 +458,8 @@ export default function UsersPage() {
       {/* Page Header */}
       <div className="page-header-container">
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span>👥</span> {t('user.title')}
+          <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+            {t('user.title')}
           </h1>
           <p style={{ fontSize: '13px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
             {t('user.subtitle')}
@@ -484,44 +467,38 @@ export default function UsersPage() {
         </div>
         <div className="page-header-actions">
           <button type="button" onClick={openCreateModal} className="btn btn-primary">
-            <span>➕</span> {t('user.create')}
+            {t('user.create')}
           </button>
         </div>
       </div>
 
       {/* Metrics Summary Cards */}
       <div className="grid-4">
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600 }}>{locale === 'id' ? 'TOTAL PENGGUNA' : 'TOTAL USERS'}</span>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', marginTop: '4px' }}>
-            {users.length}
-          </div>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Akun terdaftar' : 'Registered accounts'}</span>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'TOTAL PENGGUNA' : 'TOTAL USERS'}
+          value={users.length}
+          hint={locale === 'id' ? 'Akun terdaftar' : 'Registered accounts'}
+        />
 
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: '12px', color: '#166534', fontWeight: 600 }}>{locale === 'id' ? 'PENGGUNA AKTIF' : 'ACTIVE USERS'}</span>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: '#166534', marginTop: '4px' }}>
-            {users.filter((u) => u.status === 'ACTIVE').length}
-          </div>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Dapat login & bertransaksi' : 'Can login & transact'}</span>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'PENGGUNA AKTIF' : 'ACTIVE USERS'}
+          value={users.filter((u) => u.status === 'ACTIVE').length}
+          hint={locale === 'id' ? 'Dapat login & bertransaksi' : 'Can login & transact'}
+          tone="success"
+        />
 
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: '12px', color: '#991B1B', fontWeight: 600 }}>{locale === 'id' ? 'NON-AKTIF / DIBEKUKAN' : 'INACTIVE / FROZEN'}</span>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: '#991B1B', marginTop: '4px' }}>
-            {users.filter((u) => u.status === 'INACTIVE').length}
-          </div>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Akses dibekukan' : 'Access frozen'}</span>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'NON-AKTIF / DIBEKUKAN' : 'INACTIVE / FROZEN'}
+          value={users.filter((u) => u.status === 'INACTIVE').length}
+          hint={locale === 'id' ? 'Akses dibekukan' : 'Access frozen'}
+          tone={users.some((u) => u.status === 'INACTIVE') ? 'danger' : 'neutral'}
+        />
 
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: '12px', color: 'var(--color-primary)', fontWeight: 600 }}>{locale === 'id' ? 'ROLE SISTEM TERSEDIA' : 'AVAILABLE ROLES'}</span>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--color-primary)', marginTop: '4px' }}>
-            {roles.length}
-          </div>
-          <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{locale === 'id' ? 'Dapat diatur di menu RBAC' : 'Configurable in RBAC'}</span>
-        </div>
+        <StatCard
+          label={locale === 'id' ? 'ROLE SISTEM TERSEDIA' : 'AVAILABLE ROLES'}
+          value={roles.length}
+          hint={locale === 'id' ? 'Dapat diatur di menu RBAC' : 'Configurable in RBAC'}
+        />
       </div>
 
       {/* Filters Bar */}
@@ -530,7 +507,7 @@ export default function UsersPage() {
           <input
             type="text"
             className="form-input"
-            placeholder={`🔍 ${t('user.searchPlaceholder')}`}
+            placeholder={`${t('user.searchPlaceholder')}`}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -567,8 +544,8 @@ export default function UsersPage() {
             }}
           >
             <option value="">{locale === 'id' ? 'Semua Status' : 'All Statuses'}</option>
-            <option value="ACTIVE">{locale === 'id' ? '🟢 Aktif' : '🟢 Active'}</option>
-            <option value="INACTIVE">{locale === 'id' ? '🔴 Non-Aktif' : '🔴 Inactive'}</option>
+            <option value="ACTIVE">{locale === 'id' ? 'Aktif' : 'Active'}</option>
+            <option value="INACTIVE">{locale === 'id' ? 'Non-Aktif' : 'Inactive'}</option>
           </select>
         </div>
 
@@ -658,7 +635,7 @@ export default function UsersPage() {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                           {isAllOutlets ? (
                             <span style={{ fontSize: '11px', padding: '2px 8px', borderRadius: '6px', backgroundColor: 'var(--bg-subtle)', color: 'var(--text-main)', fontWeight: 600, display: 'inline-block', width: 'fit-content' }}>
-                              🌐 {locale === 'id' ? `Seluruh Outlet (${outlets.length})` : `All Outlets (${outlets.length})`}
+                              {locale === 'id' ? `Seluruh Outlet (${outlets.length})` : `All Outlets (${outlets.length})`}
                             </span>
                           ) : (
                             <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
@@ -685,7 +662,7 @@ export default function UsersPage() {
                           )}
                           {defaultOutletName && (
                             <span style={{ fontSize: '10.5px', color: 'var(--color-primary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                              <span>⭐ {locale === 'id' ? 'Default:' : 'Default:'}</span>
+                              <span>{locale === 'id' ? 'Default:' : 'Default:'}</span>
                               <span style={{ textDecoration: 'underline' }}>{defaultOutletName}</span>
                             </span>
                           )}
@@ -696,7 +673,7 @@ export default function UsersPage() {
                   <td style={{ textAlign: 'center' }}>
                     {u.twoFactorEnabled ? (
                       <span className="badge badge-primary" style={{ fontSize: '11px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        🔒 {locale === 'id' ? '2FA Aktif' : '2FA Active'}
+                        {locale === 'id' ? '2FA Aktif' : '2FA Active'}
                       </span>
                     ) : (
                       <span style={{ fontSize: '11.5px', color: 'var(--text-muted)' }}>
@@ -796,14 +773,14 @@ export default function UsersPage() {
                 style={{
                   padding: '10px 14px',
                   borderRadius: 'var(--radius-md)',
-                  backgroundColor: '#FEE2E2',
+                  backgroundColor: 'var(--color-danger-bg)',
                   border: '1px solid #F87171',
-                  color: '#991B1B',
+                  color: 'var(--color-danger-text)',
                   fontSize: '13px',
                   marginBottom: '16px',
                 }}
               >
-                ⚠️ {formError}
+                {formError}
               </div>
             )}
 
@@ -857,7 +834,7 @@ export default function UsersPage() {
               {/* Security PIN for Cashier / Supervisor */}
               <div className="form-group" style={{ marginBottom: '16px', background: 'var(--bg-canvas)', padding: '12px 14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                 <label className="form-label" style={{ fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>🔒 {locale === 'id' ? 'PIN Kasir / Supervisor (4-6 Digit Angka)' : 'Cashier / Supervisor PIN (4-6 Digits)'}</span>
+                  <span>{locale === 'id' ? 'PIN Kasir / Supervisor (4-6 Digit Angka)' : 'Cashier / Supervisor PIN (4-6 Digits)'}</span>
                   <span style={{ fontSize: '11px', color: 'var(--color-primary)', fontWeight: 'normal' }}>{locale === 'id' ? 'Untuk Kasir & Supervisor' : 'For Cashiers & Supervisors'}</span>
                 </label>
                 <input
@@ -884,8 +861,8 @@ export default function UsersPage() {
                   value={formData.status}
                   onChange={(e) => setFormData((prev) => ({ ...prev, status: e.target.value as any }))}
                 >
-                  <option value="ACTIVE">{locale === 'id' ? '🟢 Aktif (Dapat Login & Melakukan Transaksi)' : '🟢 Active (Can Login & Transact)'}</option>
-                  <option value="INACTIVE">{locale === 'id' ? '🔴 Non-Aktif (Akses Login Dibekukan)' : '🔴 Inactive (Login Access Frozen)'}</option>
+                  <option value="ACTIVE">{locale === 'id' ? 'Aktif (Dapat Login & Melakukan Transaksi)' : 'Active (Can Login & Transact)'}</option>
+                  <option value="INACTIVE">{locale === 'id' ? 'Non-Aktif (Akses Login Dibekukan)' : 'Inactive (Login Access Frozen)'}</option>
                 </select>
               </div>
 
@@ -898,7 +875,7 @@ export default function UsersPage() {
                     onChange={(e) => setFormData((prev) => ({ ...prev, twoFactorEnabled: e.target.checked }))}
                     style={{ width: '16px', height: '16px' }}
                   />
-                  <span>🔒 {locale === 'id' ? 'Wajibkan Verifikasi 2FA (OTP Email) untuk Pengguna Ini' : 'Enforce 2FA (Email OTP) for this User'}</span>
+                  <span>{locale === 'id' ? 'Wajibkan Verifikasi 2FA (OTP Email) untuk Pengguna Ini' : 'Enforce 2FA (Email OTP) for this User'}</span>
                 </label>
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block', marginLeft: '24px' }}>
                   {locale === 'id' ? 'Jika dicentang, pengguna wajib memasukkan 6-digit kode OTP email saat login.' : 'When enabled, the user must provide a 6-digit email OTP code upon login.'}
@@ -953,7 +930,7 @@ export default function UsersPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <div>
                     <label className="form-label" style={{ fontWeight: 700, margin: 0, fontSize: '13px', color: 'var(--text-main)' }}>
-                      🏬 {locale === 'id' ? 'Hak Akses Outlet (Allowed Outlets & Default Outlet)' : 'Outlet Access (Allowed Outlets & Default Outlet)'}
+                      {locale === 'id' ? 'Hak Akses Outlet (Allowed Outlets & Default Outlet)' : 'Outlet Access (Allowed Outlets & Default Outlet)'}
                     </label>
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block' }}>
                       {locale === 'id' ? 'Pilih outlet yang boleh diakses (Allowed) dan tentukan 1 outlet default untuk transaksi baru.' : 'Select accessible branches and designate 1 default outlet for new transactions.'}
@@ -1051,7 +1028,7 @@ export default function UsersPage() {
                             style={{ width: '16px', height: '16px' }}
                           />
                           <div>
-                            <span>🏬 {ot.name}</span>
+                            <span>{ot.name}</span>
                             <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginLeft: '6px' }}>
                               ({ot.code})
                             </span>
@@ -1096,7 +1073,7 @@ export default function UsersPage() {
                   })}
                 </div>
                 <div style={{ display: 'flex', gap: '16px', marginTop: '10px', fontSize: '11px', color: 'var(--text-muted)' }}>
-                  <span>☑ <strong>{locale === 'id' ? 'Allowed Outlet:' : 'Allowed Outlet:'}</strong> {locale === 'id' ? 'Pengguna berhak mengakses & melihat laporan.' : 'User can access and view reports.'}</span>
+                  <span><strong>{locale === 'id' ? 'Allowed Outlet:' : 'Allowed Outlet:'}</strong> {locale === 'id' ? 'Pengguna berhak mengakses & melihat laporan.' : 'User can access and view reports.'}</span>
                   <span>● <strong>{locale === 'id' ? 'Default Outlet:' : 'Default Outlet:'}</strong> {locale === 'id' ? 'Konteks aktif otomatis saat membuat transaksi baru.' : 'Active branch auto-selected when creating transactions.'}</span>
                 </div>
               </div>

@@ -82,7 +82,7 @@ export default function PromotionsPage() {
   const [outlets, setOutlets] = useState<any[]>([]);
   const [memberTiers, setMemberTiers] = useState<any[]>([]);
   const [salesChannels, setSalesChannels] = useState<any[]>([
-    { id: 'pos_store', name: 'Kasir Toko (POS)' },
+    { id: 'pos_store', name: (locale === 'id' ? 'Kasir Toko (POS)' : 'Store Cashier (POS)') },
     { id: 'online_store', name: 'Toko Online / Web' },
     { id: 'marketplace', name: 'Marketplace Integration' },
     { id: 'b2b_sales', name: 'Sales B2B / Wholesale' },
@@ -411,10 +411,10 @@ export default function PromotionsPage() {
 
       if (editingPromo) {
         await api.put(`/promotions/${editingPromo.id}`, payload);
-        showToast('success', 'Promosi berhasil diperbarui');
+        showToast('success', (locale === 'id' ? 'Promosi berhasil diperbarui' : "Promotion updated successfully"));
       } else {
         await api.post('/promotions', payload);
-        showToast('success', 'Promosi baru berhasil dibuat');
+        showToast('success', (locale === 'id' ? 'Promosi baru berhasil dibuat' : "New promotion created successfully"));
       }
 
       setModalOpen(false);
@@ -448,6 +448,24 @@ export default function PromotionsPage() {
     }
   };
 
+  const [promoToActivate, setPromoToActivate] = useState<Promotion | null>(null);
+  const [isActivatingPromo, setIsActivatingPromo] = useState(false);
+
+  const confirmActivatePromo = async () => {
+    if (!promoToActivate) return;
+    setIsActivatingPromo(true);
+    try {
+      await api.post(`/promotions/${promoToActivate.id}/activate`, {});
+      showToast('success', locale === 'id' ? `Promosi '${promoToActivate.name}' berhasil diaktifkan kembali` : `Promotion '${promoToActivate.name}' reactivated successfully`);
+      setPromoToActivate(null);
+      await loadData();
+    } catch (e: any) {
+      showToast('error', e.message || (locale === 'id' ? 'Gagal mengaktifkan promosi' : 'Failed to reactivate promotion'));
+    } finally {
+      setIsActivatingPromo(false);
+    }
+  };
+
   const filteredPromotions = promotions.filter((p) => {
     if (promoTab === 'PROMO' && (p.isVoucher || !!p.voucherCode)) return false;
     if (promoTab === 'VOUCHER' && (!p.isVoucher && !p.voucherCode)) return false;
@@ -469,11 +487,11 @@ export default function PromotionsPage() {
       case 'FIXED_AMOUNT':
         return <span className="badge badge-success">Rp Potongan Tetap</span>;
       case 'BUY_X_GET_Y':
-        return <span className="badge badge-primary">🎁 Buy X Get Y</span>;
+        return <span className="badge badge-primary">Buy X Get Y</span>;
       case 'TIERED_DISCOUNT':
-        return <span className="badge badge-sand">📊 {isId ? 'Diskon Bertingkat' : 'Tiered Discount'}</span>;
+        return <span className="badge badge-sand">{isId ? 'Diskon Bertingkat' : 'Tiered Discount'}</span>;
       case 'BUNDLE_PRICE':
-        return <span className="badge badge-warning">📦 Paket Bundle</span>;
+        return <span className="badge badge-warning">Paket Bundle</span>;
       default:
         return <span className="badge badge-neutral">{type}</span>;
     }
@@ -482,11 +500,11 @@ export default function PromotionsPage() {
   const getStatusBadge = (status: Promotion['status']) => {
     switch (status) {
       case 'ACTIVE':
-        return <span className="badge badge-success">✓ Aktif</span>;
+        return <span className="badge badge-success">{locale === 'id' ? "✓ Aktif" : "✓ Active"}</span>;
       case 'DRAFT':
         return <span className="badge badge-neutral">Draft</span>;
       case 'INACTIVE':
-        return <span className="badge badge-danger">Nonaktif</span>;
+        return <span className="badge badge-danger">{locale === 'id' ? "Nonaktif" : "Inactive"}</span>;
       case 'EXPIRED':
         return <span className="badge badge-warning">Kedaluwarsa</span>;
       default:
@@ -547,8 +565,8 @@ export default function PromotionsPage() {
       {/* Header Banner */}
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
         <div>
-          <h1 style={{ fontSize: '24px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span>🏷️</span> {t('promo.title')}
+          <h1 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {t('promo.title')}
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
             {t('promo.subtitle')}
@@ -556,7 +574,7 @@ export default function PromotionsPage() {
         </div>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
           <Link href="/promotions/simulator" className="btn btn-secondary">
-            🧪 {t('promo.simulatorBtn')}
+            {t('promo.simulatorBtn')}
           </Link>
           <button type="button" onClick={openCreateModal} className="btn btn-primary">
             + {t('promo.create')}
@@ -591,7 +609,7 @@ export default function PromotionsPage() {
               <input
                 type="text"
                 className="form-input"
-                placeholder={isId ? '🔍 Cari nama promo, kode kupon...' : '🔍 Search promo name, coupon code...'}
+                placeholder={isId ? 'Cari nama promo, kode kupon...' : 'Search promo name, coupon code...'}
                 value={tableSearch}
                 onChange={(e) => setTableSearch(e.target.value)}
                 style={{ height: '36px' }}
@@ -603,10 +621,10 @@ export default function PromotionsPage() {
               onChange={(e) => setStatusFilter(e.target.value)}
               style={{ width: '150px', height: '36px' }}
             >
-              <option value="ALL">Semua Status</option>
-              <option value="ACTIVE">Aktif</option>
+              <option value="ALL">{locale === 'id' ? "Semua Status" : "All Statuses"}</option>
+              <option value="ACTIVE">{locale === 'id' ? "Aktif" : "Active"}</option>
               <option value="DRAFT">Draft</option>
-              <option value="INACTIVE">Nonaktif</option>
+              <option value="INACTIVE">{locale === 'id' ? "Nonaktif" : "Inactive"}</option>
               <option value="EXPIRED">Kedaluwarsa</option>
             </select>
             <select
@@ -615,7 +633,7 @@ export default function PromotionsPage() {
               onChange={(e) => setTypeFilter(e.target.value)}
               style={{ width: '180px', height: '36px' }}
             >
-              <option value="ALL">Semua Tipe Promo</option>
+              <option value="ALL">{locale === 'id' ? "Semua Tipe Promo" : "All Promo Types"}</option>
               <option value="PERCENTAGE">{isId ? 'Diskon Persen (%)' : 'Percentage Discount (%)'}</option>
               <option value="FIXED_AMOUNT">Potongan Tetap (Rp)</option>
               <option value="BUY_X_GET_Y">Buy X Get Y</option>
@@ -624,7 +642,7 @@ export default function PromotionsPage() {
             </select>
           </div>
           <button type="button" onClick={loadData} className="btn btn-secondary btn-sm" style={{ height: '36px' }}>
-            🔄 Refresh
+            Refresh
           </button>
         </div>
       </div>
@@ -649,13 +667,13 @@ export default function PromotionsPage() {
               {loading ? (
                 <tr>
                   <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Memuat data promosi & voucher...
+                    {locale === 'id' ? "Memuat data promosi & voucher..." : "Loading promotions & vouchers..."}
                   </td>
                 </tr>
               ) : filteredPromotions.length === 0 ? (
                 <tr>
                   <td colSpan={8} style={{ textAlign: 'center', padding: '36px', color: 'var(--text-muted)' }}>
-                    Tidak ada promosi yang cocok dengan pencarian atau filter.
+                    {locale === 'id' ? "Tidak ada promosi yang cocok dengan pencarian atau filter." : "No promotions match the search or filter."}
                   </td>
                 </tr>
               ) : (
@@ -676,11 +694,11 @@ export default function PromotionsPage() {
                     benefitDisplay = `Paket Rp ${(p.discountValue || 0).toLocaleString('id-ID')}`;
                   }
 
-                  let scopeBadge = <span className="badge badge-neutral">🌐 Semua Produk</span>;
+                  let scopeBadge = <span className="badge badge-neutral">{locale === 'id' ? "Semua Produk" : "All Products"}</span>;
                   if (p.includedProductIds && p.includedProductIds.length > 0) {
-                    scopeBadge = <span className="badge badge-primary">🏷️ {p.includedProductIds.length} Produk Tertentu</span>;
+                    scopeBadge = <span className="badge badge-primary">{p.includedProductIds.length} Produk Tertentu</span>;
                   } else if (p.includedCategoryIds && p.includedCategoryIds.length > 0) {
-                    scopeBadge = <span className="badge badge-sand">📂 {p.includedCategoryIds.length} Kategori (+ Turunan)</span>;
+                    scopeBadge = <span className="badge badge-sand">{p.includedCategoryIds.length} Kategori (+ Turunan)</span>;
                   }
 
                   const hasGlobalLimit = p.usageLimitGlobal && p.usageLimitGlobal > 0;
@@ -712,37 +730,37 @@ export default function PromotionsPage() {
                               title={
                                 isId
                                   ? (p.voucherMode === 'UNIQUE_SERIALS'
-                                      ? 'Klik untuk Kelola Nomor Seri Voucher & Cetak'
-                                      : 'Klik untuk Desain Template Kartu & Cetak')
+                                      ? (locale === 'id' ? 'Klik untuk Kelola Nomor Seri Voucher & Cetak' : 'Click to Manage Voucher Serial Numbers & Print')
+                                      : (locale === 'id' ? 'Klik untuk Desain Template Kartu & Cetak' : 'Click to Design Card Template & Print'))
                                   : (p.voucherMode === 'UNIQUE_SERIALS'
                                       ? 'Click to Manage Voucher Serials & Print'
                                       : 'Click to Design Card Template & Print')
                               }
                             >
-                              🎟️ {p.voucherMode === 'UNIQUE_SERIALS' ? (isId ? 'Nomor Seri Unik' : 'Unique Serials') : p.voucherCode || 'Voucher'}
+                              {p.voucherMode === 'UNIQUE_SERIALS' ? (isId ? 'Nomor Seri Unik' : 'Unique Serials') : p.voucherCode || 'Voucher'}
                             </button>
                           ) : p.voucherCode ? (
                             <span className="badge badge-primary" style={{ fontFamily: 'var(--font-mono)', fontSize: '11px' }}>
-                              🎟️ {p.voucherCode}
+                              {p.voucherCode}
                             </span>
                           ) : null}
                           {p.isDeliveryOnly ? (
                             <span className="badge badge-warning" style={{ fontSize: '10px' }}>
-                              🛵 Khusus Delivery
+                              Khusus Delivery
                             </span>
                           ) : p.applicableForDelivery ? (
                             <span className="badge badge-info" style={{ fontSize: '10px' }}>
-                              🛵 Delivery OK
+                              Delivery OK
                             </span>
                           ) : null}
                           {p.restaurantOrderType === 'DINE_IN' && (
-                            <span className="badge badge-neutral" style={{ fontSize: '10px', color: '#2563eb' }}>
-                              🍽️ Resto Dine-In
+                            <span className="badge badge-neutral" style={{ fontSize: '10px', color: 'var(--brand-ocean)' }}>
+                              Resto Dine-In
                             </span>
                           )}
                           {p.restaurantOrderType === 'TAKE_AWAY' && (
-                            <span className="badge badge-neutral" style={{ fontSize: '10px', color: '#ea580c' }}>
-                              🛍️ Resto Take-Away
+                            <span className="badge badge-neutral" style={{ fontSize: '10px', color: 'var(--color-warning-text)' }}>
+                              Resto Take-Away
                             </span>
                           )}
                           {p.priority && p.priority > 10 && (
@@ -778,11 +796,11 @@ export default function PromotionsPage() {
                         </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
                           {hasCustLimit ? (
-                            <span>👤 Maks {p.usageLimitPerCustomer}x/user</span>
+                            <span>Maks {p.usageLimitPerCustomer}x/user</span>
                           ) : (
-                            <span style={{ color: 'var(--text-muted)' }}>👤 Bebas/user</span>
+                            <span style={{ color: 'var(--text-muted)' }}>Bebas/user</span>
                           )}
-                          {hasDayLimit && <span> • 📅 {p.usageLimitPerDay}x/hari</span>}
+                          {hasDayLimit && <span> • {p.usageLimitPerDay}x/hari</span>}
                         </div>
                       </td>
                       <td>
@@ -797,8 +815,8 @@ export default function PromotionsPage() {
                                   {
                                     label:
                                       p.voucherMode === 'UNIQUE_SERIALS'
-                                        ? (isId ? '🎟️ Kelola Nomor Seri & Cetak' : '🎟️ Manage Serials & Print')
-                                        : (isId ? '🎨 Desain Template & Cetak' : '🎨 Template Design & Print'),
+                                        ? (isId ? 'Kelola Nomor Seri & Cetak' : 'Manage Serials & Print')
+                                        : (isId ? 'Desain Template & Cetak' : 'Template Design & Print'),
                                     icon: (
                                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                         <rect x="2" y="6" width="20" height="12" rx="2" />
@@ -811,7 +829,7 @@ export default function PromotionsPage() {
                                 ]
                               : []),
                             {
-                              label: 'Ubah Promosi',
+                              label: (locale === 'id' ? 'Ubah Promosi' : 'Edit Promotion'),
                               icon: (
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                   <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
@@ -821,8 +839,20 @@ export default function PromotionsPage() {
                               onClick: () => openEditModal(p),
                             },
                             {
-                              label: 'Nonaktifkan',
+                              label: isId ? 'Aktifkan Kembali' : 'Reactivate',
+                              variant: 'success',
+                              hidden: p.status === 'ACTIVE',
+                              icon: (
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              ),
+                              onClick: () => setPromoToActivate(p),
+                            },
+                            {
+                              label: isId ? 'Nonaktifkan' : 'Deactivate',
                               variant: 'danger',
+                              hidden: p.status === 'INACTIVE',
                               icon: (
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                   <polyline points="3 6 5 6 21 6" />
@@ -849,7 +879,7 @@ export default function PromotionsPage() {
         totalItems={filteredPromotions.length}
         pageSize={pageSize}
         onPageChange={setCurrentPage}
-        itemLabel="promosi"
+        itemLabel={locale === 'id' ? 'promosi' : 'promotions'}
       />
 
       {/* Visual Builder Modal */}
@@ -857,11 +887,11 @@ export default function PromotionsPage() {
         <div className="modal-card modal-card-xl" style={{ maxHeight: 'calc(100vh - 40px)', overflowY: 'auto' }}>
           <div className="card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0 }}>
-                {editingPromo ? `Ubah Promosi: ${editingPromo.name}` : 'Buat Promosi Baru (Visual Builder)'}
+              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>
+                {editingPromo ? (locale === 'id' ? `Ubah Promosi: ${editingPromo.name}` : `Edit Promotion: ${editingPromo.name}`) : (locale === 'id' ? "Buat Promosi Baru (Visual Builder)" : "New Promotion (Visual Builder)")}
               </h2>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
-                Konfigurasi aturan pohon domain, spesifik kategori/produk, pengecualian produk, pembatasan outlet/channel/tier member, dan kuota pemakaian.
+                {locale === 'id' ? "Konfigurasi aturan pohon domain, spesifik kategori/produk, pengecualian produk, pembatasan outlet/channel/tier member, dan kuota pemakaian." : "Configure domain tree rules, specific categories/products, product exclusions, outlet/channel/member tier restrictions, and usage quotas."}
               </p>
             </div>
             <button type="button" onClick={() => setModalOpen(false)} className="btn btn-ghost btn-sm">
@@ -882,14 +912,14 @@ export default function PromotionsPage() {
               className={`btn btn-sm ${activeModalTab === 'GENERAL' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setActiveModalTab('GENERAL')}
             >
-              1. Parameter Umum & Diskon
+              {locale === 'id' ? "1. Parameter Umum & Diskon" : "1. General Parameters & Discount"}
             </button>
             <button
               type="button"
               className={`btn btn-sm ${activeModalTab === 'SCOPE' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setActiveModalTab('SCOPE')}
             >
-              2. Cakupan Produk & Kategori
+              {locale === 'id' ? "2. Cakupan Produk & Kategori" : "2. Product & Category Scope"}
             </button>
             <button
               type="button"
@@ -911,7 +941,7 @@ export default function PromotionsPage() {
                 className={`btn btn-sm ${activeModalTab === 'TIERS' ? 'btn-primary' : 'btn-ghost'}`}
                 onClick={() => setActiveModalTab('TIERS')}
               >
-                5. Tingkatan Tier Diskon
+                {locale === 'id' ? "5. Tingkatan Tier Diskon" : "5. Discount Tier Levels"}
               </button>
             )}
           </div>
@@ -922,7 +952,7 @@ export default function PromotionsPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                 <div className="grid-2" style={{ gap: '16px' }}>
                   <div className="form-group">
-                    <label className="form-label">Nama Promosi *</label>
+                    <label className="form-label">{locale === 'id' ? "Nama Promosi *" : "Promotion Name *"}</label>
                     <input
                       type="text"
                       className="form-input"
@@ -933,11 +963,11 @@ export default function PromotionsPage() {
                     />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Kode Unik Internal *</label>
+                    <label className="form-label">{locale === 'id' ? "Kode Unik Internal *" : "Internal Unique Code *"}</label>
                     <input
                       type="text"
                       className="form-input"
-                      placeholder="Contoh: PROMO-FOOD-20"
+                      placeholder={locale === 'id' ? "Contoh: PROMO-FOOD-20" : "Example: PROMO-FOOD-20"}
                       value={formData.code}
                       onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                       required
@@ -966,20 +996,20 @@ export default function PromotionsPage() {
                       value={formData.applyTarget}
                       onChange={(e) => setFormData({ ...formData, applyTarget: e.target.value as any })}
                     >
-                      <option value="LINE_ITEM">Per Baris Produk yang Memenuhi Syarat (Line Item)</option>
-                      <option value="ORDER_HEADER">Total Subtotal Pesanan (Order Header)</option>
+                      <option value="LINE_ITEM">{locale === 'id' ? "Per Baris Produk yang Memenuhi Syarat (Line Item)" : "Per Eligible Product Line (Line Item)"}</option>
+                      <option value="ORDER_HEADER">{locale === 'id' ? "Total Subtotal Pesanan (Order Header)" : "Order Subtotal (Order Header)"}</option>
                     </select>
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Status Promosi</label>
+                    <label className="form-label">{locale === 'id' ? "Status Promosi" : "Promotion Status"}</label>
                     <select
                       className="form-select"
                       value={formData.status}
                       onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
                     >
-                      <option value="ACTIVE">Aktif (Dapat digunakan)</option>
+                      <option value="ACTIVE">{locale === 'id' ? "Aktif (Dapat digunakan)" : "Active (Usable)"}</option>
                       <option value="DRAFT">Draft (Disimpan saja)</option>
-                      <option value="INACTIVE">Nonaktif</option>
+                      <option value="INACTIVE">{locale === 'id' ? "Nonaktif" : "Inactive"}</option>
                     </select>
                   </div>
                 </div>
@@ -998,16 +1028,16 @@ export default function PromotionsPage() {
                       })}
                     />
                     <div>
-                      <span>🎟️ Ini adalah Voucher (Kasir / Pembeli wajib input kode di POS)</span>
+                      <span>{locale === 'id' ? "Ini adalah Voucher (Kasir / Pembeli wajib input kode di POS)" : "This is a Voucher (Cashier / Buyer must enter the code at POS)"}</span>
                       <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0', fontWeight: 400 }}>
-                        Voucher hanya berlaku 1x per transaksi dan dipotong dari total belanja, bukan per item.
+                        {locale === 'id' ? "Voucher hanya berlaku 1x per transaksi dan dipotong dari total belanja, bukan per item." : "Voucher applies once per transaction and is deducted from the order total, not per item."}
                       </p>
                     </div>
                   </label>
 
                   {formData.isVoucher && (
                     <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid var(--border-subtle)' }}>
-                      <label className="form-label" style={{ fontWeight: 700, marginBottom: '6px' }}>Mode Kode Voucher</label>
+                      <label className="form-label" style={{ fontWeight: 700, marginBottom: '6px' }}>{locale === 'id' ? "Mode Kode Voucher" : "Voucher Code Mode"}</label>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
                         <label
                           style={{
@@ -1030,7 +1060,7 @@ export default function PromotionsPage() {
                           />
                           <div>
                             <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text-main)' }}>
-                              {isId ? '⚡ Nomor Seri Unik (Single-Use)' : '⚡ Unique Serial Numbers (Single-Use)'}
+                              {isId ? 'Nomor Seri Unik (Single-Use)' : 'Unique Serial Numbers (Single-Use)'}
                             </div>
                             <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
                               {isId
@@ -1061,7 +1091,7 @@ export default function PromotionsPage() {
                           />
                           <div>
                             <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--text-main)' }}>
-                              {isId ? '🔑 Satu Kode Promo Bersama' : '🔑 Shared Coupon Code'}
+                              {isId ? 'Satu Kode Promo Bersama' : 'Shared Coupon Code'}
                             </div>
                             <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
                               {isId
@@ -1090,8 +1120,8 @@ export default function PromotionsPage() {
                           💡{' '}
                           <em>
                             {isId
-                              ? 'Nomor seri unik dapat di-generate otomatis (1 - 500 nomor per klik) dan dicetak melalui tombol 🎟️ Kelola Nomor Seri & Cetak pada daftar promosi.'
-                              : 'Unique serial numbers can be generated automatically (1 - 500 codes per click) and printed via 🎟️ Manage Serials & Print button in promotions list.'}
+                              ? 'Nomor seri unik dapat di-generate otomatis (1 - 500 nomor per klik) dan dicetak melalui tombol Kelola Nomor Seri & Cetak pada daftar promosi.'
+                              : 'Unique serial numbers can be generated automatically (1 - 500 codes per click) and printed via Manage Serials & Print button in promotions list.'}
                           </em>
                         </div>
                       )}
@@ -1101,7 +1131,7 @@ export default function PromotionsPage() {
                   {/* applyTarget — hanya muncul jika BUKAN voucher dan BUKAN BUY_X_GET_Y */}
                   {!formData.isVoucher && formData.type !== 'BUY_X_GET_Y' && (
                     <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid var(--border-subtle)' }}>
-                      <label className="form-label" style={{ fontWeight: 700, fontSize: '12px', marginBottom: '8px' }}>🎯 Tempat Potongan Diterapkan</label>
+                      <label className="form-label" style={{ fontWeight: 700, fontSize: '12px', marginBottom: '8px' }}>Tempat Potongan Diterapkan</label>
                       <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: formData.applyTarget === 'LINE_ITEM' ? 700 : 400 }}>
                           <input
@@ -1112,8 +1142,8 @@ export default function PromotionsPage() {
                             onChange={() => setFormData({ ...formData, applyTarget: 'LINE_ITEM' })}
                           />
                           <div>
-                            <span>🏷️ Per Item (Line Item)</span>
-                            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '1px 0 0', fontWeight: 400 }}>Potongan diterapkan di setiap baris produk yang memenuhi syarat. Berlaku dalam persaingan anti-double-dipping per item.</p>
+                            <span>Per Item (Line Item)</span>
+                            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '1px 0 0', fontWeight: 400 }}>{locale === 'id' ? "Potongan diterapkan di setiap baris produk yang memenuhi syarat. Berlaku dalam persaingan anti-double-dipping per item." : "The deduction applies to every eligible product line. Subject to per-item anti-double-dipping competition."}</p>
                           </div>
                         </label>
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: formData.applyTarget === 'ORDER_HEADER' ? 700 : 400 }}>
@@ -1125,8 +1155,8 @@ export default function PromotionsPage() {
                             onChange={() => setFormData({ ...formData, applyTarget: 'ORDER_HEADER' })}
                           />
                           <div>
-                            <span>🧾 Total Belanja (Order Header)</span>
-                            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '1px 0 0', fontWeight: 400 }}>Potongan sekali dari subtotal transaksi. Biasanya untuk promo toko / event tanpa kode.</p>
+                            <span>{locale === 'id' ? "Total Belanja (Order Header)" : "Order Total (Order Header)"}</span>
+                            <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '1px 0 0', fontWeight: 400 }}>{locale === 'id' ? "Potongan sekali dari subtotal transaksi. Biasanya untuk promo toko / event tanpa kode." : "One-time deduction from the transaction subtotal. Usually for store promos / events without a code."}</p>
                           </div>
                         </label>
                       </div>
@@ -1136,7 +1166,7 @@ export default function PromotionsPage() {
                   {/* Info: BUY_X_GET_Y selalu LINE_ITEM */}
                   {!formData.isVoucher && formData.type === 'BUY_X_GET_Y' && (
                     <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px' }}>
-                      ℹ️ Promo Beli X Gratis Y selalu diterapkan per item secara otomatis.
+                      {locale === 'id' ? "Promo Beli X Gratis Y selalu diterapkan per item secara otomatis." : "Buy X Get Y promos are always applied per item automatically."}
                     </p>
                   )}
                 </div>
@@ -1194,7 +1224,7 @@ export default function PromotionsPage() {
                           onChange={(e) => setFormData({ ...formData, isMultiple: e.target.checked })}
                         />
                         <div>
-                          <span>🔄 Promo Berlaku Kelipatan (Multiples)</span>
+                          <span>Promo Berlaku Kelipatan (Multiples)</span>
                           <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0', fontWeight: 400 }}>
                             {formData.type === 'FIXED_AMOUNT'
                               ? 'Jika DICENTANG, potongan nominal dikalikan jumlah Qty (misal 3 pcs = 3x potongan Rp ' + (formData.discountValue || 0).toLocaleString('id-ID') + '). Jika TIDAK DICENTANG, potongan hanya 1x per transaksi.'
@@ -1208,7 +1238,7 @@ export default function PromotionsPage() {
                   {formData.type === 'BUY_X_GET_Y' && (
                     <div style={{ gridColumn: '1 / -1', background: 'var(--bg-canvas)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       <label className="form-label" style={{ fontWeight: 700, margin: 0, color: 'var(--brand-ocean)' }}>
-                        🎁 Konfigurasi Mekanisme Hadiah Beli X Gratis/Diskon Y
+                        {locale === 'id' ? "Konfigurasi Mekanisme Hadiah Beli X Gratis/Diskon Y" : "Buy X Get Free/Discounted Y Reward Mechanism"}
                       </label>
 
                       {/* Reward Mode Selection */}
@@ -1231,7 +1261,7 @@ export default function PromotionsPage() {
                             checked={formData.rewardType === 'SPECIFIC_PRODUCT'}
                             onChange={() => setFormData({ ...formData, rewardType: 'SPECIFIC_PRODUCT' })}
                           />
-                          <span>Mode B: Produk Hadiah Khusus (Freebie Gift SKU)</span>
+                          <span>{locale === 'id' ? "Mode B: Produk Hadiah Khusus (Freebie Gift SKU)" : "Mode B: Special Gift Product (Freebie Gift SKU)"}</span>
                         </label>
                       </div>
 
@@ -1248,19 +1278,19 @@ export default function PromotionsPage() {
                             <option value="">{isId ? '-- Pilih Produk Hadiah --' : '-- Select Gift Product --'}</option>
                             {products.map((p) => (
                               <option key={p.id} value={p.id}>
-                                🎁 {p.name} ({p.sku || p.code}) - Rp {(p.baseSellingPrice || 0).toLocaleString('id-ID')}
+                                {p.name} ({p.sku || p.code}) - Rp {(p.baseSellingPrice || 0).toLocaleString('id-ID')}
                               </option>
                             ))}
                           </select>
                           <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '4px 0 0' }}>
-                            💡 Pelanggan yang membeli minimal {formData.buyQty} pcs produk trigger di Tab 2 akan mendapatkan {formData.getQty} pcs produk hadiah ini gratis/diskon.
+                            Pelanggan yang membeli minimal {formData.buyQty} pcs produk trigger di Tab 2 akan mendapatkan {formData.getQty} pcs produk hadiah ini gratis/diskon.
                           </p>
                         </div>
                       )}
 
                       <div className="grid-3" style={{ gap: '12px', marginTop: '4px' }}>
                         <div className="form-group">
-                          <label className="form-label">Jumlah Beli Produk Utama (X) *</label>
+                          <label className="form-label">{locale === 'id' ? "Jumlah Beli Produk Utama (X) *" : "Main Product Buy Quantity (X) *"}</label>
                           <input
                             type="number"
                             min="1"
@@ -1271,7 +1301,7 @@ export default function PromotionsPage() {
                           />
                         </div>
                         <div className="form-group">
-                          <label className="form-label">Jumlah Produk Hadiah (Y) *</label>
+                          <label className="form-label">{locale === 'id' ? "Jumlah Produk Hadiah (Y) *" : "Gift Product Quantity (Y) *"}</label>
                           <input
                             type="number"
                             min="1"
@@ -1298,7 +1328,7 @@ export default function PromotionsPage() {
                   )}
 
                   <div className="form-group">
-                    <label className="form-label">Minimal Belanja Total (Rp 0 = Tanpa Min.)</label>
+                    <label className="form-label">{locale === 'id' ? "Minimal Belanja Total (Rp 0 = Tanpa Min.)" : "Minimum Order Total (Rp 0 = No Min.)"}</label>
                     <input
                       type="number"
                       min="0"
@@ -1330,11 +1360,11 @@ export default function PromotionsPage() {
                     />
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '13px', color: 'var(--text-main)' }}>
-                        Bisa Ditumpuk / Digabung dengan Promo Lain (Stackable)
+                        {locale === 'id' ? "Bisa Ditumpuk / Digabung dengan Promo Lain (Stackable)" : "Stackable with Other Promos"}
                       </div>
                       <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                        Jika dicentang, promo ini berjalan bersamaan dengan promo/voucher lain di cart yang sama.
-                        Jika <strong>tidak dicentang (Eksklusif)</strong>, sistem hanya memilih 1 promo terbaik di antara semua promo non-stackable — promo dengan potongan lebih kecil otomatis gugur.
+                        {locale === 'id' ? "Jika dicentang, promo ini berjalan bersamaan dengan promo/voucher lain di cart yang sama." : "If checked, this promo runs alongside other promos/vouchers in the same cart."}
+                        {locale === 'id' ? 'Jika ' : 'If '}<strong>{locale === 'id' ? "tidak dicentang (Eksklusif)" : "not checked (Exclusive)"}</strong>{locale === 'id' ? ', sistem hanya memilih 1 promo terbaik di antara semua promo non-stackable — promo dengan potongan lebih kecil otomatis gugur.' : ', the system picks only the single best promo among all non-stackable promos — promos with smaller deductions drop out automatically.'}
                       </p>
                     </div>
                   </label>
@@ -1350,10 +1380,10 @@ export default function PromotionsPage() {
                     />
                     <div>
                       <div style={{ fontWeight: 600, fontSize: '13px', color: formData.ignoreOtherPromo ? 'var(--color-danger)' : 'var(--text-main)' }}>
-                        ⚡ Monopoli Total — Batalkan SEMUA Promo Lain Jika Ini Berlaku
+                        {locale === 'id' ? "Monopoli Total — Batalkan SEMUA Promo Lain Jika Ini Berlaku" : "Total Monopoly — Cancel ALL Other Promos When This Applies"}
                       </div>
                       <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                        Berbeda dari "Eksklusif" yang hanya berlaku di level total belanja: opsi ini me-nolkan <strong>semua promo lain tanpa terkecuali</strong> — termasuk diskon per item, voucher, dan semua promo aktif lainnya. Gunakan hanya untuk flash sale total atau program override khusus.
+                        {locale === 'id' ? 'Berbeda dari "Eksklusif" yang hanya berlaku di level total belanja: opsi ini me-nolkan ' : 'Unlike "Exclusive", which only applies at the order-total level, this option zeroes out '}<strong>{locale === 'id' ? "semua promo lain tanpa terkecuali" : "all other promos without exception"}</strong>{locale === 'id' ? ' — termasuk diskon per item, voucher, dan semua promo aktif lainnya. Gunakan hanya untuk flash sale total atau program override khusus.' : ' — including per-item discounts, vouchers, and all other active promos. Use only for full flash sales or special override programs.'}
                       </p>
                     </div>
                   </label>
@@ -1366,13 +1396,13 @@ export default function PromotionsPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ background: 'var(--bg-canvas)', padding: '14px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                   <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)', marginBottom: '8px' }}>
-                    🎯 PILIH TARGET CAKUPAN PRODUK
+                    {locale === 'id' ? "PILIH TARGET CAKUPAN PRODUK" : "SELECT PRODUCT SCOPE TARGET"}
                   </div>
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     {[
-                      { key: 'ALL_CATALOG', label: '🌐 Seluruh Katalog Produk', desc: 'Berlaku untuk semua produk di toko' },
-                      { key: 'SPECIFIC_CATEGORIES', label: isId ? '📂 Kategori Tertentu (+ Sub-Kategori)' : '📂 Specific Categories (+ Sub-Categories)', desc: isId ? 'Pilih kategori (otomatis mencakup sub-kategori turunan)' : 'Select categories (automatically includes sub-categories)' },
-                      { key: 'SPECIFIC_PRODUCTS', label: isId ? '🏷️ Produk Tertentu' : '🏷️ Specific Products', desc: isId ? 'Pilih produk-produk spesifik' : 'Select specific individual products' },
+                      { key: 'ALL_CATALOG', label: (locale === 'id' ? 'Seluruh Katalog Produk' : 'Entire Product Catalog'), desc: (locale === 'id' ? 'Berlaku untuk semua produk di toko' : 'Applies to all products in the store') },
+                      { key: 'SPECIFIC_CATEGORIES', label: isId ? 'Kategori Tertentu (+ Sub-Kategori)' : 'Specific Categories (+ Sub-Categories)', desc: isId ? 'Pilih kategori (otomatis mencakup sub-kategori turunan)' : 'Select categories (automatically includes sub-categories)' },
+                      { key: 'SPECIFIC_PRODUCTS', label: isId ? 'Produk Tertentu' : 'Specific Products', desc: isId ? 'Pilih produk-produk spesifik' : 'Select specific individual products' },
                     ].map((mode) => (
                       <button
                         key={mode.key}
@@ -1403,10 +1433,10 @@ export default function PromotionsPage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                       <div>
                         <label className="form-label" style={{ fontWeight: 700, margin: 0 }}>
-                          1. Pilih Kategori Produk yang Termasuk (Multi-Selection) *
+                          {locale === 'id' ? "1. Pilih Kategori Produk yang Termasuk (Multi-Selection) *" : "1. Select Included Product Categories (Multi-Selection) *"}
                         </label>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                          💡 Seluruh produk di bawah kategori ini beserta <strong>sub-kategori turunannya</strong> akan otomatis mendapatkan diskon.
+                          Seluruh produk di bawah kategori ini beserta <strong>{locale === 'id' ? "sub-kategori turunannya" : "its sub-categories"}</strong> akan otomatis mendapatkan diskon.
                         </p>
                       </div>
                       <div style={{ display: 'flex', gap: '8px' }}>
@@ -1415,14 +1445,14 @@ export default function PromotionsPage() {
                           className="btn btn-secondary btn-xs"
                           onClick={() => setFormData({ ...formData, includedCategoryIds: categories.map((c) => c.id) })}
                         >
-                          Pilih Semua
+                          {locale === 'id' ? "Pilih Semua" : "Select All"}
                         </button>
                         <button
                           type="button"
                           className="btn btn-ghost btn-xs"
                           onClick={() => setFormData({ ...formData, includedCategoryIds: [] })}
                         >
-                          Hapus Pilihan
+                          {locale === 'id' ? "Hapus Pilihan" : "Clear Selection"}
                         </button>
                       </div>
                     </div>
@@ -1430,14 +1460,14 @@ export default function PromotionsPage() {
                     <input
                       type="text"
                       className="form-input form-input-sm"
-                      placeholder={isId ? '🔍 Cari nama kategori...' : '🔍 Search category name...'}
+                      placeholder={isId ? 'Cari nama kategori...' : 'Search category name...'}
                       value={catSearch}
                       onChange={(e) => setCatSearch(e.target.value)}
                     />
 
                     <div style={{ maxHeight: '150px', overflowY: 'auto', display: 'flex', gap: '8px', flexWrap: 'wrap', padding: '10px', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
                       {filteredCategories.length === 0 ? (
-                        <div style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Tidak ada kategori ditemukan.</div>
+                        <div style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{locale === 'id' ? "Tidak ada kategori ditemukan." : "No categories found."}</div>
                       ) : (
                         filteredCategories.map((c) => {
                           const checked = formData.includedCategoryIds.includes(c.id);
@@ -1468,7 +1498,7 @@ export default function PromotionsPage() {
                                   }
                                 }}
                               />
-                              <span>📂 {c.name}</span>
+                              <span>{c.name}</span>
                             </label>
                           );
                         })
@@ -1490,7 +1520,7 @@ export default function PromotionsPage() {
                                 className="badge badge-sand"
                                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 8px', fontSize: '12px' }}
                               >
-                                📂 {cat?.name || catId}
+                                {cat?.name || catId}
                                 <button
                                   type="button"
                                   onClick={() => setFormData({ ...formData, includedCategoryIds: formData.includedCategoryIds.filter((id) => id !== catId) })}
@@ -1515,10 +1545,10 @@ export default function PromotionsPage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                       <div>
                         <label className="form-label" style={{ fontWeight: 700, margin: 0 }}>
-                          1. Pilih Produk-Produk Tertentu yang Mendapat Diskon (Multi-Selection) *
+                          {locale === 'id' ? "1. Pilih Produk-Produk Tertentu yang Mendapat Diskon (Multi-Selection) *" : "1. Select Specific Products That Get the Discount (Multi-Selection) *"}
                         </label>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                          Hanya produk yang dipilih berikut ini yang akan mendapatkan diskon promo.
+                          {locale === 'id' ? "Hanya produk yang dipilih berikut ini yang akan mendapatkan diskon promo." : "Only the products selected below receive the promo discount."}
                         </p>
                       </div>
                       <div style={{ display: 'flex', gap: '8px' }}>
@@ -1535,14 +1565,14 @@ export default function PromotionsPage() {
                     <input
                       type="text"
                       className="form-input form-input-sm"
-                      placeholder={isId ? '🔍 Cari nama produk atau SKU...' : '🔍 Search product name or SKU...'}
+                      placeholder={isId ? 'Cari nama produk atau SKU...' : 'Search product name or SKU...'}
                       value={prodSearch}
                       onChange={(e) => setProdSearch(e.target.value)}
                     />
 
                     <div style={{ maxHeight: '180px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '4px', padding: '10px', background: 'var(--bg-canvas)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
                       {filteredIncludedProducts.length === 0 ? (
-                        <div style={{ color: 'var(--text-muted)', fontSize: '12px' }}>Tidak ada produk ditemukan.</div>
+                        <div style={{ color: 'var(--text-muted)', fontSize: '12px' }}>{locale === 'id' ? "Tidak ada produk ditemukan." : "No products found."}</div>
                       ) : (
                         filteredIncludedProducts.slice(0, 50).map((p) => {
                           const checked = formData.includedProductIds.includes(p.id);
@@ -1603,7 +1633,7 @@ export default function PromotionsPage() {
                                 className="badge badge-primary"
                                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 8px', fontSize: '12px' }}
                               >
-                                🏷️ {p ? `${p.name} (${p.sku || p.code || 'SKU'})` : prodId}
+                                {p ? `${p.name} (${p.sku || p.code || 'SKU'})` : prodId}
                                 <button
                                   type="button"
                                   onClick={() => setFormData({ ...formData, includedProductIds: formData.includedProductIds.filter((id) => id !== prodId) })}
@@ -1626,10 +1656,10 @@ export default function PromotionsPage() {
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                       <div>
                         <label className="form-label" style={{ fontWeight: 700, margin: 0, color: 'var(--danger)' }}>
-                          🚫 Produk Tertentu yang Dikecualikan dalam Kategori / Katalog (Tidak Dapat Diskon)
+                          {locale === 'id' ? "Produk Tertentu yang Dikecualikan dalam Kategori / Katalog (Tidak Dapat Diskon)" : "Specific Products Excluded within the Category / Catalog (No Discount)"}
                         </label>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: '2px 0 0' }}>
-                          Pilih produk-produk tertentu yang <strong>tidak boleh</strong> mendapatkan diskon promo ini meskipun kategorinya masuk.
+                          Pilih produk-produk tertentu yang <strong>{locale === 'id' ? "tidak boleh" : "must not"}</strong> mendapatkan diskon promo ini meskipun kategorinya masuk.
                         </p>
                       </div>
                       <div style={{ display: 'flex', gap: '8px' }}>
@@ -1646,7 +1676,7 @@ export default function PromotionsPage() {
                     <input
                       type="text"
                       className="form-input form-input-sm"
-                      placeholder={isId ? '🔍 Cari produk yang ingin dikecualikan...' : '🔍 Search products to exclude...'}
+                      placeholder={isId ? 'Cari produk yang ingin dikecualikan...' : 'Search products to exclude...'}
                       value={excludedProdSearch}
                       onChange={(e) => setExcludedProdSearch(e.target.value)}
                     />
@@ -1655,8 +1685,8 @@ export default function PromotionsPage() {
                       {filteredExcludedProducts.length === 0 ? (
                         <div style={{ color: 'var(--text-muted)', fontSize: '12px', padding: '8px' }}>
                           {formData.scopeMode === 'SPECIFIC_CATEGORIES' && formData.includedCategoryIds.length === 0
-                            ? '📂 Silakan centang minimal 1 kategori di atas terlebih dahulu untuk memfilter produk yang dapat dikecualikan.'
-                            : 'Tidak ada produk ditemukan dalam cakupan kategori yang dipilih.'}
+                            ? (locale === 'id' ? 'Silakan centang minimal 1 kategori di atas terlebih dahulu untuk memfilter produk yang dapat dikecualikan.' : 'Please check at least 1 category above to filter products that can be excluded.')
+                            : (locale === 'id' ? 'Tidak ada produk ditemukan dalam cakupan kategori yang dipilih.' : 'No products found in the selected categories.')}
                         </div>
                       ) : (
                         filteredExcludedProducts.slice(0, 50).map((p) => {
@@ -1705,7 +1735,7 @@ export default function PromotionsPage() {
                     {formData.excludedProductIds.length > 0 && (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', background: 'var(--color-danger-subtle)', padding: '10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--color-danger)' }}>
                         <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--danger)' }}>
-                          🚫 {formData.excludedProductIds.length} Produk Dikecualikan dari Diskon:
+                          {formData.excludedProductIds.length} Produk Dikecualikan dari Diskon:
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                           {formData.excludedProductIds.map((prodId) => {
@@ -1716,7 +1746,7 @@ export default function PromotionsPage() {
                                 className="badge badge-danger"
                                 style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '4px 8px', fontSize: '12px' }}
                               >
-                                🚫 {p ? `${p.name} (${p.sku || p.code || 'SKU'})` : prodId}
+                                {p ? `${p.name} (${p.sku || p.code || 'SKU'})` : prodId}
                                 <button
                                   type="button"
                                   onClick={() => setFormData({ ...formData, excludedProductIds: formData.excludedProductIds.filter((id) => id !== prodId) })}
@@ -1741,8 +1771,8 @@ export default function PromotionsPage() {
                 {/* 1. CAKUPAN SALURAN PENJUALAN & TIPE PESANAN (SALES CHANNELS & RESTAURANT ORDER TYPE SCOPES) */}
                 <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '14px' }}>
                   <div style={{ borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }}>
-                    <div style={{ fontWeight: 800, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                      <span>🌐</span> {locale === 'id' ? 'Cakupan Saluran Penjualan & Tipe Pesanan' : 'Sales Channel & Order Type Scopes'}
+                    <div style={{ fontWeight: 700, fontSize: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      {locale === 'id' ? 'Cakupan Saluran Penjualan & Tipe Pesanan' : 'Sales Channel & Order Type Scopes'}
                     </div>
                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 0' }}>
                       {locale === 'id'
@@ -1766,7 +1796,7 @@ export default function PromotionsPage() {
                           });
                         }}
                       />
-                      <span>🎯 {locale === 'id' ? 'Batasi Hanya untuk Saluran Penjualan Tertentu?' : 'Restrict to Specific Sales Channels?'}</span>
+                      <span>{locale === 'id' ? 'Batasi Hanya untuk Saluran Penjualan Tertentu?' : 'Restrict to Specific Sales Channels?'}</span>
                     </label>
                     <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: '4px 0 0 24px' }}>
                       {locale === 'id'
@@ -1821,11 +1851,11 @@ export default function PromotionsPage() {
                   <div style={{ borderTop: '1px dashed var(--border-subtle)', paddingTop: '12px', opacity: formData.isChannelExclusive ? 0.45 : 1 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                       <label style={{ fontWeight: 700, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
-                        <span>🍽️</span> {locale === 'id' ? 'Tipe Pesanan Restoran (Restaurant Order Type Scope)' : 'Restaurant Order Type Scope'}
+                        {locale === 'id' ? 'Tipe Pesanan Restoran (Restaurant Order Type Scope)' : 'Restaurant Order Type Scope'}
                       </label>
                       {formData.isChannelExclusive && (
                         <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                          🔒 {locale === 'id' ? 'Dinonaktifkan (Dibatasi oleh Saluran Penjualan di atas)' : 'Disabled (Controlled by Sales Channels above)'}
+                          {locale === 'id' ? 'Dinonaktifkan (Dibatasi oleh Saluran Penjualan di atas)' : 'Disabled (Controlled by Sales Channels above)'}
                         </span>
                       )}
                     </div>
@@ -1840,9 +1870,9 @@ export default function PromotionsPage() {
                     </p>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
                       {[
-                        { key: 'ALL', label: '🍽️🛍️ Semua (Dine-In & Take-Away)' },
-                        { key: 'DINE_IN', label: '🍽️ Hanya Dine-In (Meja)' },
-                        { key: 'TAKE_AWAY', label: '🛍️ Hanya Take-Away (Bungkus)' },
+                        { key: 'ALL', label: (locale === 'id' ? 'Semua (Dine-In & Take-Away)' : 'All (Dine-In & Take-Away)') },
+                        { key: 'DINE_IN', label: (locale === 'id' ? 'Hanya Dine-In (Meja)' : 'Dine-In Only (Table)') },
+                        { key: 'TAKE_AWAY', label: 'Hanya Take-Away (Bungkus)' },
                       ].map((opt) => {
                         const isSelected = (formData.restaurantOrderType || 'ALL') === opt.key;
                         return (
@@ -1866,7 +1896,7 @@ export default function PromotionsPage() {
                     </div>
                     {!formData.isChannelExclusive && (
                       <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px' }}>
-                        ℹ️ {locale === 'id'
+                        {locale === 'id'
                           ? 'Konsistensi Logika: Promo dievaluasi berdasarkan jenis keranjang. Jika pesanan meja (Dine-In) memiliki sebagian makanan yang dibungkus, transaksi tetap dianggap Dine-In.'
                           : 'Logic Consistency: Evaluated by order dining type. If a Dine-In table order includes items to take away, the order is still treated as Dine-In.'}
                       </p>
@@ -1890,11 +1920,11 @@ export default function PromotionsPage() {
                             }
                           }}
                         />
-                        <span>🛵 {locale === 'id' ? 'Berlaku untuk Pesanan Delivery / Pengiriman' : 'Applicable for Delivery Orders'}</span>
+                        <span>{locale === 'id' ? 'Berlaku untuk Pesanan Delivery / Pengiriman' : 'Applicable for Delivery Orders'}</span>
                       </label>
                       {formData.isChannelExclusive && (
                         <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                          🔒 {locale === 'id' ? 'Dinonaktifkan (Dibatasi oleh Saluran Penjualan di atas)' : 'Disabled (Controlled by Sales Channels above)'}
+                          {locale === 'id' ? 'Dinonaktifkan (Dibatasi oleh Saluran Penjualan di atas)' : 'Disabled (Controlled by Sales Channels above)'}
                         </span>
                       )}
                     </div>
@@ -1944,13 +1974,13 @@ export default function PromotionsPage() {
                                     }
                                   }}
                                 />
-                                <span>🛵 {c.name}</span>
+                                <span>{c.name}</span>
                               </label>
                             );
                           })}
                         </div>
                         <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '6px', marginBottom: 0 }}>
-                          ℹ️ {locale === 'id' ? 'Kosongkan jika ingin promo berlaku di seluruh layanan delivery. Centang channel tertentu jika hanya berlaku di GoFood, GrabFood, atau ShopeeFood saja.' : 'Leave empty to apply to all delivery services. Select specific channels if limited to GoFood, GrabFood, etc.'}
+                          {locale === 'id' ? 'Kosongkan jika ingin promo berlaku di seluruh layanan delivery. Centang channel tertentu jika hanya berlaku di GoFood, GrabFood, atau ShopeeFood saja.' : 'Leave empty to apply to all delivery services. Select specific channels if limited to GoFood, GrabFood, etc.'}
                         </p>
                       </div>
                     )}
@@ -1965,12 +1995,12 @@ export default function PromotionsPage() {
                       checked={formData.isOutletExclusive}
                       onChange={(e) => setFormData({ ...formData, isOutletExclusive: e.target.checked })}
                     />
-                    <span>🏢 {isId ? 'Batasi Hanya untuk Outlet / Cabang Tertentu?' : 'Restrict to Specific Outlets / Branches?'}</span>
+                    <span>{isId ? 'Batasi Hanya untuk Outlet / Cabang Tertentu?' : 'Restrict to Specific Outlets / Branches?'}</span>
                   </label>
                   {formData.isOutletExclusive && (
                     <div style={{ marginTop: '12px' }}>
                       <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                        Pilih outlet-outlet yang diizinkan menggunakan promo ini:
+                        {locale === 'id' ? "Pilih outlet-outlet yang diizinkan menggunakan promo ini:" : "Select outlets allowed to use this promo:"}
                       </p>
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                         {outlets.map((o) => {
@@ -2002,7 +2032,7 @@ export default function PromotionsPage() {
                                   }
                                 }}
                               />
-                              <span>🏢 {o.name}</span>
+                              <span>{o.name}</span>
                             </label>
                           );
                         })}
@@ -2019,16 +2049,16 @@ export default function PromotionsPage() {
                       checked={formData.isCustomerTierExclusive}
                       onChange={(e) => setFormData({ ...formData, isCustomerTierExclusive: e.target.checked })}
                     />
-                    <span>👑 Batasi Khusus Member Tier Tertentu?</span>
+                    <span>Batasi Khusus Member Tier Tertentu?</span>
                   </label>
                   {formData.isCustomerTierExclusive && (
                     <div style={{ marginTop: '12px' }}>
                       <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                        Pilih tingkatan keanggotaan loyalty yang berhak mendapatkan promo:
+                        {locale === 'id' ? "Pilih tingkatan keanggotaan loyalty yang berhak mendapatkan promo:" : "Select loyalty membership tiers eligible for the promo:"}
                       </p>
                       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                         {memberTiers.length === 0 ? (
-                          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Belum ada tier member dikonfigurasi di menu Loyalty.</div>
+                          <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{locale === 'id' ? "Belum ada tier member dikonfigurasi di menu Loyalty." : "No member tiers configured in the Loyalty menu yet."}</div>
                         ) : (
                           memberTiers.map((tier) => {
                             const checked = formData.allowedCustomerTierIds.includes(tier.id || tier.name);
@@ -2060,7 +2090,7 @@ export default function PromotionsPage() {
                                     }
                                   }}
                                 />
-                                <span>👑 {tier.name}</span>
+                                <span>{tier.name}</span>
                               </label>
                             );
                           })
@@ -2077,7 +2107,7 @@ export default function PromotionsPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div className="grid-2" style={{ gap: '16px' }}>
                   <div className="form-group">
-                    <label className="form-label">Tanggal Mulai Berlaku</label>
+                    <label className="form-label">{locale === 'id' ? "Tanggal Mulai Berlaku" : "Start Date"}</label>
                     <input
                       type="date"
                       className="form-input"
@@ -2086,7 +2116,7 @@ export default function PromotionsPage() {
                     />
                   </div>
                   <div className="form-group">
-                    <label className="form-label">Tanggal Berakhir</label>
+                    <label className="form-label">{locale === 'id' ? "Tanggal Berakhir" : "End Date"}</label>
                     <input
                       type="date"
                       className="form-input"
@@ -2099,8 +2129,8 @@ export default function PromotionsPage() {
                 <div style={{ background: 'var(--bg-canvas)', padding: '16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
                   <div style={{ fontWeight: 700, fontSize: '13px', color: 'var(--brand-ocean)', marginBottom: '6px' }}>
                     {formData.isVoucher && formData.voucherMode === 'UNIQUE_SERIALS'
-                      ? (isId ? '🎟️ BATAS KUOTA PENERBITAN & KLAIM NOMOR SERI UNIK' : '🎟️ UNIQUE SERIAL ISSUANCE & REDEMPTION LIMITS')
-                      : (isId ? '📊 BATAS KUOTA PENGGUNAAN PERIODIK' : '📊 PERIODIC USAGE LIMITS')}
+                      ? (isId ? 'BATAS KUOTA PENERBITAN & KLAIM NOMOR SERI UNIK' : 'UNIQUE SERIAL ISSUANCE & REDEMPTION LIMITS')
+                      : (isId ? 'BATAS KUOTA PENGGUNAAN PERIODIK' : 'PERIODIC USAGE LIMITS')}
                   </div>
 
                   {formData.isVoucher && formData.voucherMode === 'UNIQUE_SERIALS' ? (
@@ -2117,7 +2147,7 @@ export default function PromotionsPage() {
                           lineHeight: 1.5,
                         }}
                       >
-                        ℹ️ <strong>{isId ? 'Mode Voucher Seri Unik (Single-Use):' : 'Unique Serial Voucher Mode (Single-Use):'}</strong>{' '}
+                        <strong>{isId ? 'Mode Voucher Seri Unik (Single-Use):' : 'Unique Serial Voucher Mode (Single-Use):'}</strong>{' '}
                         {isId
                           ? 'Setiap tiket/nomor seri hanya berlaku 1 kali pakai. Kuota periodik (reset harian, mingguan, bulanan) dinonaktifkan otomatis agar tiket fisik/digital yang sah tidak ditolak di kasir POS.'
                           : 'Each ticket serial is strictly single-use. Periodic reset quotas (daily, weekly, monthly) are automatically disabled so valid physical/digital vouchers are never rejected at the POS checkout.'}
@@ -2164,7 +2194,7 @@ export default function PromotionsPage() {
                   ) : (
                     <div>
                       <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '14px' }}>
-                        💡 <strong>{isId ? 'Aturan Kuota:' : 'Quota Rules:'}</strong>{' '}
+                        <strong>{isId ? 'Aturan Kuota:' : 'Quota Rules:'}</strong>{' '}
                         {isId
                           ? 'Jika bernilai 0 atau dikosongkan, kuota dihitung sebagai Tak Terbatas (Unlimited).'
                           : 'If set to 0 or left empty, quota is calculated as Unlimited.'}
@@ -2268,7 +2298,7 @@ export default function PromotionsPage() {
                       });
                     }}
                   >
-                    + Tambah Tingkatan
+                    {locale === 'id' ? "+ Tambah Tingkatan" : "+ Add Tier"}
                   </button>
                 </div>
 
@@ -2347,14 +2377,14 @@ export default function PromotionsPage() {
                 className="btn btn-secondary"
                 disabled={isSubmitting}
               >
-                Batal
+                {locale === 'id' ? "Batal" : "Cancel"}
               </button>
               <button
                 type="submit"
                 className="btn btn-primary"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? 'Menyimpan...' : '✓ Simpan Promosi'}
+                {isSubmitting ? (locale === 'id' ? "Menyimpan..." : "Saving...") : (locale === 'id' ? "✓ Simpan Promosi" : "✓ Save Promotion")}
               </button>
             </div>
           </form>
@@ -2389,6 +2419,24 @@ export default function PromotionsPage() {
         isLoading={isDeactivatingPromo}
         onConfirm={confirmDeactivatePromo}
         onCancel={() => setPromoToDeactivate(null)}
+      />
+
+      <ConfirmationModal
+        isOpen={!!promoToActivate}
+        title={locale === 'id' ? 'Aktifkan Kembali Promosi / Voucher' : 'Reactivate Promotion / Voucher'}
+        message={
+          promoToActivate
+            ? (locale === 'id'
+                ? `Aktifkan kembali promosi '${promoToActivate.name}' (${promoToActivate.code})? Promosi akan kembali dapat digunakan di kasir sesuai syarat dan periodenya.`
+                : `Reactivate promotion '${promoToActivate.name}' (${promoToActivate.code})? It will apply at checkout again according to its rules and period.`)
+            : ''
+        }
+        confirmLabel={locale === 'id' ? 'Ya, Aktifkan' : 'Yes, Reactivate'}
+        cancelLabel={locale === 'id' ? 'Batal' : 'Cancel'}
+        variant="success"
+        isLoading={isActivatingPromo}
+        onConfirm={confirmActivatePromo}
+        onCancel={() => setPromoToActivate(null)}
       />
     </div>
   );

@@ -189,8 +189,8 @@ export default function ApAgingPage() {
       {/* Header Banner */}
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
         <div>
-          <h1 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
-            <span>📑</span> {locale === 'id' ? 'Matriks Umur Hutang Dagang (AP Aging)' : 'Accounts Payable (AP) Aging Matrix'}
+          <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px', margin: 0 }}>
+            {locale === 'id' ? 'Matriks Umur Hutang Dagang (AP Aging)' : 'Accounts Payable (AP) Aging Matrix'}
           </h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '12px', margin: '2px 0 0' }}>
             {locale === 'id'
@@ -200,10 +200,10 @@ export default function ApAgingPage() {
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <Link href="/procurement/bills" className="btn btn-secondary btn-sm">
-            🧾 {locale === 'id' ? 'Tagihan Supplier (Bills)' : 'Vendor Bills'} →
+            {locale === 'id' ? 'Tagihan Supplier (Bills)' : 'Vendor Bills'} →
           </Link>
           <Link href="/procurement/payments" className="btn btn-secondary btn-sm">
-            💳 {locale === 'id' ? 'Pembayaran Hutang (AP)' : 'AP Payments'} →
+            {locale === 'id' ? 'Pembayaran Hutang (AP)' : 'AP Payments'} →
           </Link>
         </div>
       </div>
@@ -217,11 +217,11 @@ export default function ApAgingPage() {
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
               {locale === 'id' ? 'Total Hutang Terbuka (AP)' : 'Total Outstanding Payables'}
             </div>
-            <div style={{ fontSize: '22px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+            <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '2px' }}>
               {formatCurrency(summary.totalOutstanding)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              🏢 {agingData?.suppliers?.length || 0} {locale === 'id' ? 'Supplier Berhutang' : 'Suppliers with Open Payables'}
+              {agingData?.suppliers?.length || 0} {locale === 'id' ? 'Supplier Berhutang' : 'Suppliers with Open Payables'}
             </div>
           </div>
 
@@ -231,7 +231,7 @@ export default function ApAgingPage() {
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-success)' }} />
               {locale === 'id' ? 'Lancar (0-30 Hari)' : 'Current (0-30 Days)'}
             </div>
-            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
               {formatCurrency(summary.current)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -241,11 +241,11 @@ export default function ApAgingPage() {
 
           {/* Bracket 2: 31-60d */}
           <div style={{ paddingLeft: '4px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 600, color: '#ca8a04' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#eab308' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 600, color: 'var(--color-warning-text)' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-warning)' }} />
               {locale === 'id' ? '31 - 60 Hari' : '31 - 60 Days'}
             </div>
-            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
               {formatCurrency(summary.bucket31to60)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -255,11 +255,11 @@ export default function ApAgingPage() {
 
           {/* Bracket 3: 61-90d */}
           <div style={{ paddingLeft: '4px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 600, color: '#ea580c' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#f97316' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '11px', fontWeight: 600, color: 'var(--color-warning-text)' }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-warning)' }} />
               {locale === 'id' ? '61 - 90 Hari' : '61 - 90 Days'}
             </div>
-            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
               {formatCurrency(summary.bucket61to90)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
@@ -273,7 +273,7 @@ export default function ApAgingPage() {
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--color-danger)' }} />
               {locale === 'id' ? '>90 Hari (Kritis)' : '>90 Days (Critical)'}
             </div>
-            <div style={{ fontSize: '15px', fontWeight: 800, color: 'var(--color-danger)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+            <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-danger)', marginTop: '2px' }}>
               {formatCurrency(summary.bucketOver90)}
             </div>
             <div style={{ fontSize: '11px', color: 'var(--color-danger)', fontWeight: 600 }}>
@@ -295,8 +295,8 @@ export default function ApAgingPage() {
             </div>
             <div style={{ height: '8px', borderRadius: '4px', overflow: 'hidden', display: 'flex', background: 'var(--bg-canvas)' }}>
               {currentPct > 0 && <div style={{ width: `${currentPct}%`, background: 'var(--color-success)' }} title={`${locale === 'id' ? 'Lancar' : 'Current'}: ${currentPct}% (${formatCurrency(summary.current)})`} />}
-              {bucket30Pct > 0 && <div style={{ width: `${bucket30Pct}%`, background: '#eab308' }} title={`31-60 ${locale === 'id' ? 'Hari' : 'Days'}: ${bucket30Pct}% (${formatCurrency(summary.bucket31to60)})`} />}
-              {bucket60Pct > 0 && <div style={{ width: `${bucket60Pct}%`, background: '#f97316' }} title={`61-90 ${locale === 'id' ? 'Hari' : 'Days'}: ${bucket60Pct}% (${formatCurrency(summary.bucket61to90)})`} />}
+              {bucket30Pct > 0 && <div style={{ width: `${bucket30Pct}%`, background: 'var(--color-warning)' }} title={`31-60 ${locale === 'id' ? 'Hari' : 'Days'}: ${bucket30Pct}% (${formatCurrency(summary.bucket31to60)})`} />}
+              {bucket60Pct > 0 && <div style={{ width: `${bucket60Pct}%`, background: 'var(--color-warning)' }} title={`61-90 ${locale === 'id' ? 'Hari' : 'Days'}: ${bucket60Pct}% (${formatCurrency(summary.bucket61to90)})`} />}
               {bucket90Pct > 0 && <div style={{ width: `${bucket90Pct}%`, background: 'var(--color-danger)' }} title={`>90 ${locale === 'id' ? 'Hari' : 'Days'}: ${bucket90Pct}% (${formatCurrency(summary.bucketOver90)})`} />}
             </div>
           </div>
@@ -359,7 +359,7 @@ export default function ApAgingPage() {
                   setCurrentPage(1);
                 }}
               >
-                🚨 &gt;90 {locale === 'id' ? 'Hari' : 'Days'}
+                &gt;90 {locale === 'id' ? 'Hari' : 'Days'}
               </button>
               <button
                 type="button"
@@ -369,7 +369,7 @@ export default function ApAgingPage() {
                   setCurrentPage(1);
                 }}
               >
-                ⚠️ 31-90 {locale === 'id' ? 'Hari' : 'Days'}
+                31-90 {locale === 'id' ? 'Hari' : 'Days'}
               </button>
               <button
                 type="button"
@@ -379,17 +379,17 @@ export default function ApAgingPage() {
                   setCurrentPage(1);
                 }}
               >
-                ✅ {locale === 'id' ? 'Lancar' : 'Current'}
+                {locale === 'id' ? 'Lancar' : 'Current'}
               </button>
             </div>
           </div>
 
           <div style={{ display: 'flex', gap: '8px' }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={handleExportCsv}>
-              📥 {locale === 'id' ? 'Ekspor CSV' : 'Export CSV'}
+              {locale === 'id' ? 'Ekspor CSV' : 'Export CSV'}
             </button>
             <button type="button" className="btn btn-primary btn-sm" onClick={loadAging}>
-              🔄 {locale === 'id' ? 'Segarkan' : 'Refresh'}
+              {locale === 'id' ? 'Segarkan' : 'Refresh'}
             </button>
           </div>
         </div>
@@ -405,16 +405,16 @@ export default function ApAgingPage() {
                 <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'right', color: 'var(--color-success)' }}>
                   {locale === 'id' ? 'Lancar (0-30 Hari)' : 'Current (0-30d)'}
                 </th>
-                <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'right', color: '#ca8a04' }}>
+                <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'right', color: 'var(--color-warning-text)' }}>
                   {locale === 'id' ? '31 - 60 Hari' : '31 - 60d'}
                 </th>
-                <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'right', color: '#ea580c' }}>
+                <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'right', color: 'var(--color-warning-text)' }}>
                   {locale === 'id' ? '61 - 90 Hari' : '61 - 90d'}
                 </th>
                 <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'right', color: 'var(--color-danger)' }}>
                   {locale === 'id' ? '>90 Hari (Kritis)' : '>90d (Critical)'}
                 </th>
-                <th style={{ padding: '10px 14px', fontWeight: 800, textAlign: 'right', color: 'var(--brand-ocean)' }}>
+                <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'right', color: 'var(--brand-ocean)' }}>
                   {locale === 'id' ? 'Total Hutang' : 'Total Outstanding'}
                 </th>
                 <th style={{ padding: '10px 14px', fontWeight: 700, textAlign: 'center' }}>
@@ -426,7 +426,7 @@ export default function ApAgingPage() {
               {loading ? (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                    ⏳ {locale === 'id' ? 'Memuat matriks umur hutang supplier...' : 'Loading AP aging matrix...'}
+                    {locale === 'id' ? 'Memuat matriks umur hutang supplier...' : 'Loading AP aging matrix...'}
                   </td>
                 </tr>
               ) : paginatedSuppliers.length === 0 ? (
@@ -443,26 +443,26 @@ export default function ApAgingPage() {
                       key={row.supplier.id}
                       style={{
                         borderBottom: '1px solid var(--border-subtle)',
-                        background: isCritical ? 'rgba(239, 68, 68, 0.03)' : 'inherit',
+                        background: isCritical ? 'var(--color-danger-bg)' : 'inherit',
                       }}
                     >
                       <td style={{ padding: '12px 14px' }}>
                         <div style={{ fontWeight: 700, color: 'var(--text-main)' }}>{row.supplier.name}</div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', gap: '8px', marginTop: '2px' }}>
                           <span style={{ fontFamily: 'var(--font-mono)' }}>{row.supplier.code}</span>
-                          {row.supplier.phone && <span>📞 {row.supplier.phone}</span>}
+                          {row.supplier.phone && <span>{row.supplier.phone}</span>}
                         </div>
                       </td>
-                      <td style={{ padding: '12px 14px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: row.current > 0 ? 'var(--text-main)' : 'var(--text-muted)' }}>
+                      <td style={{ padding: '12px 14px', textAlign: 'right', color: row.current > 0 ? 'var(--text-main)' : 'var(--text-muted)' }}>
                         {row.current > 0 ? formatCurrency(row.current) : '-'}
                       </td>
-                      <td style={{ padding: '12px 14px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: row.bucket31to60 > 0 ? '#ca8a04' : 'var(--text-muted)', fontWeight: row.bucket31to60 > 0 ? 600 : 400 }}>
+                      <td style={{ padding: '12px 14px', textAlign: 'right', color: row.bucket31to60 > 0 ? 'var(--color-warning-text)' : 'var(--text-muted)', fontWeight: row.bucket31to60 > 0 ? 600 : 400 }}>
                         {row.bucket31to60 > 0 ? formatCurrency(row.bucket31to60) : '-'}
                       </td>
-                      <td style={{ padding: '12px 14px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: row.bucket61to90 > 0 ? '#ea580c' : 'var(--text-muted)', fontWeight: row.bucket61to90 > 0 ? 600 : 400 }}>
+                      <td style={{ padding: '12px 14px', textAlign: 'right', color: row.bucket61to90 > 0 ? 'var(--color-warning-text)' : 'var(--text-muted)', fontWeight: row.bucket61to90 > 0 ? 600 : 400 }}>
                         {row.bucket61to90 > 0 ? formatCurrency(row.bucket61to90) : '-'}
                       </td>
-                      <td style={{ padding: '12px 14px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: row.bucketOver90 > 0 ? 'var(--color-danger)' : 'var(--text-muted)', fontWeight: row.bucketOver90 > 0 ? 800 : 400 }}>
+                      <td style={{ padding: '12px 14px', textAlign: 'right', color: row.bucketOver90 > 0 ? 'var(--color-danger)' : 'var(--text-muted)', fontWeight: row.bucketOver90 > 0 ? 800 : 400 }}>
                         {row.bucketOver90 > 0 ? (
                           <span className="badge badge-danger" style={{ fontSize: '11.5px', padding: '2px 6px' }}>
                             {formatCurrency(row.bucketOver90)}
@@ -471,7 +471,7 @@ export default function ApAgingPage() {
                           '-'
                         )}
                       </td>
-                      <td style={{ padding: '12px 14px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 800, color: 'var(--brand-ocean)' }}>
+                      <td style={{ padding: '12px 14px', textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)' }}>
                         {formatCurrency(row.totalOutstanding)}
                       </td>
                       <td style={{ padding: '12px 14px', textAlign: 'center' }}>
@@ -482,14 +482,14 @@ export default function ApAgingPage() {
                             onClick={() => openStatement(row.supplier.id)}
                             title={locale === 'id' ? 'Buka Rekening Koran Supplier' : 'Open Supplier Statement of Account'}
                           >
-                            📄 {locale === 'id' ? 'Rekening Koran' : 'Statement'}
+                            {locale === 'id' ? 'Rekening Koran' : 'Statement'}
                           </button>
                           <Link
                             href={`/procurement/payments?supplierId=${row.supplier.id}`}
                             className="btn btn-primary btn-xs"
                             title={locale === 'id' ? 'Bayar Hutang Supplier' : 'Pay Supplier Debt'}
                           >
-                            💳 {locale === 'id' ? 'Bayar' : 'Pay'}
+                            {locale === 'id' ? 'Bayar' : 'Pay'}
                           </Link>
                         </div>
                       </td>
@@ -523,8 +523,8 @@ export default function ApAgingPage() {
           onClick={(e) => e.stopPropagation()}
         >
           <div className="modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span>📑</span> {locale === 'id' ? 'Rekening Koran Hutang Supplier (Statement of Account)' : 'Supplier Statement of Account'}
+            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              {locale === 'id' ? 'Rekening Koran Hutang Supplier (Statement of Account)' : 'Supplier Statement of Account'}
             </h3>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => setStatementModalOpen(false)}>
               ✕
@@ -534,7 +534,7 @@ export default function ApAgingPage() {
           <div className="modal-body" style={{ padding: '20px' }}>
                 {loadingStatement ? (
                   <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                    ⏳ {locale === 'id' ? 'Menyiapkan rekening koran...' : 'Preparing statement...'}
+                    {locale === 'id' ? 'Menyiapkan rekening koran...' : 'Preparing statement...'}
                   </div>
                 ) : !statementData ? (
                   <div style={{ textAlign: 'center', padding: '40px', color: 'var(--color-danger)' }}>
@@ -548,7 +548,7 @@ export default function ApAgingPage() {
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
                           {locale === 'id' ? 'Informasi Supplier' : 'Supplier Details'}
                         </div>
-                        <div style={{ fontSize: '16px', fontWeight: 800, color: 'var(--text-main)', marginTop: '2px' }}>
+                        <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-main)', marginTop: '2px' }}>
                           {statementData.supplier?.name}
                         </div>
                         <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -560,7 +560,7 @@ export default function ApAgingPage() {
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 700 }}>
                           {locale === 'id' ? 'Total Sisa Hutang' : 'Ending Payable Balance'}
                         </div>
-                        <div style={{ fontSize: '18px', fontWeight: 800, color: 'var(--brand-ocean)', marginTop: '2px', fontFamily: 'var(--font-mono)' }}>
+                        <div style={{ fontSize: '18px', fontWeight: 700, color: 'var(--brand-ocean)', marginTop: '2px' }}>
                           {formatCurrency(statementData.summary?.endingPayableBalance)}
                         </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
@@ -592,19 +592,19 @@ export default function ApAgingPage() {
                         ) : (
                           statementData.entries.map((entry: any, idx: number) => (
                             <tr key={idx} style={{ borderBottom: '1px solid var(--border-subtle)' }}>
-                              <td style={{ padding: '8px 10px', fontWeight: 600, fontFamily: 'var(--font-mono)' }}>
+                              <td style={{ padding: '8px 10px', fontWeight: 600 }}>
                                 {entry.invoiceNumber}
                               </td>
                               <td style={{ padding: '8px 10px', color: 'var(--text-muted)' }}>
                                 {new Date(entry.invoiceDate).toLocaleDateString(locale === 'id' ? 'id-ID' : 'en-US')}
                               </td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'var(--font-mono)' }}>
+                              <td style={{ padding: '8px 10px', textAlign: 'right' }}>
                                 {formatCurrency(entry.totalAmount)}
                               </td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'var(--font-mono)', color: 'var(--color-success)' }}>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', color: 'var(--color-success)' }}>
                                 {formatCurrency(entry.paidAmount)}
                               </td>
-                              <td style={{ padding: '8px 10px', textAlign: 'right', fontFamily: 'var(--font-mono)', fontWeight: 700, color: entry.outstandingAmount > 0 ? 'var(--color-danger)' : 'var(--text-muted)' }}>
+                              <td style={{ padding: '8px 10px', textAlign: 'right', fontWeight: 700, color: entry.outstandingAmount > 0 ? 'var(--color-danger)' : 'var(--text-muted)' }}>
                                 {formatCurrency(entry.outstandingAmount)}
                               </td>
                               <td style={{ padding: '8px 10px', textAlign: 'center' }}>
@@ -632,7 +632,7 @@ export default function ApAgingPage() {
 
           <div className="modal-footer" style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', padding: '12px 20px', borderTop: '1px solid var(--border-subtle)' }}>
             <button type="button" className="btn btn-secondary btn-sm" onClick={handlePrintStatement}>
-              🖨️ {locale === 'id' ? 'Cetak Rekening Koran' : 'Print Statement'}
+              {locale === 'id' ? 'Cetak Rekening Koran' : 'Print Statement'}
             </button>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setStatementModalOpen(false)}>
               {locale === 'id' ? 'Tutup' : 'Close'}

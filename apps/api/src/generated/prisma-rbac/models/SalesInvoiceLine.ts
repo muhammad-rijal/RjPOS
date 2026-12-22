@@ -26,6 +26,7 @@ export type AggregateSalesInvoiceLine = {
 }
 
 export type SalesInvoiceLineAvgAggregateOutputType = {
+  uomRatio: number | null
   quantity: number | null
   unitPrice: number | null
   taxRate: number | null
@@ -34,6 +35,7 @@ export type SalesInvoiceLineAvgAggregateOutputType = {
 }
 
 export type SalesInvoiceLineSumAggregateOutputType = {
+  uomRatio: number | null
   quantity: number | null
   unitPrice: number | null
   taxRate: number | null
@@ -48,6 +50,7 @@ export type SalesInvoiceLineMinAggregateOutputType = {
   variantId: string | null
   lotId: string | null
   uomId: string | null
+  uomRatio: number | null
   quantity: number | null
   unitPrice: number | null
   taxRate: number | null
@@ -62,6 +65,7 @@ export type SalesInvoiceLineMaxAggregateOutputType = {
   variantId: string | null
   lotId: string | null
   uomId: string | null
+  uomRatio: number | null
   quantity: number | null
   unitPrice: number | null
   taxRate: number | null
@@ -76,6 +80,7 @@ export type SalesInvoiceLineCountAggregateOutputType = {
   variantId: number
   lotId: number
   uomId: number
+  uomRatio: number
   quantity: number
   unitPrice: number
   taxRate: number
@@ -86,6 +91,7 @@ export type SalesInvoiceLineCountAggregateOutputType = {
 
 
 export type SalesInvoiceLineAvgAggregateInputType = {
+  uomRatio?: true
   quantity?: true
   unitPrice?: true
   taxRate?: true
@@ -94,6 +100,7 @@ export type SalesInvoiceLineAvgAggregateInputType = {
 }
 
 export type SalesInvoiceLineSumAggregateInputType = {
+  uomRatio?: true
   quantity?: true
   unitPrice?: true
   taxRate?: true
@@ -108,6 +115,7 @@ export type SalesInvoiceLineMinAggregateInputType = {
   variantId?: true
   lotId?: true
   uomId?: true
+  uomRatio?: true
   quantity?: true
   unitPrice?: true
   taxRate?: true
@@ -122,6 +130,7 @@ export type SalesInvoiceLineMaxAggregateInputType = {
   variantId?: true
   lotId?: true
   uomId?: true
+  uomRatio?: true
   quantity?: true
   unitPrice?: true
   taxRate?: true
@@ -136,6 +145,7 @@ export type SalesInvoiceLineCountAggregateInputType = {
   variantId?: true
   lotId?: true
   uomId?: true
+  uomRatio?: true
   quantity?: true
   unitPrice?: true
   taxRate?: true
@@ -237,6 +247,7 @@ export type SalesInvoiceLineGroupByOutputType = {
   variantId: string | null
   lotId: string | null
   uomId: string
+  uomRatio: number | null
   quantity: number
   unitPrice: number
   taxRate: number
@@ -274,6 +285,7 @@ export type SalesInvoiceLineWhereInput = {
   variantId?: Prisma.StringNullableFilter<"SalesInvoiceLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"SalesInvoiceLine"> | string | null
   uomId?: Prisma.StringFilter<"SalesInvoiceLine"> | string
+  uomRatio?: Prisma.FloatNullableFilter<"SalesInvoiceLine"> | number | null
   quantity?: Prisma.FloatFilter<"SalesInvoiceLine"> | number
   unitPrice?: Prisma.FloatFilter<"SalesInvoiceLine"> | number
   taxRate?: Prisma.FloatFilter<"SalesInvoiceLine"> | number
@@ -293,6 +305,7 @@ export type SalesInvoiceLineOrderByWithRelationInput = {
   variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  uomRatio?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -315,6 +328,7 @@ export type SalesInvoiceLineWhereUniqueInput = Prisma.AtLeast<{
   variantId?: Prisma.StringNullableFilter<"SalesInvoiceLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"SalesInvoiceLine"> | string | null
   uomId?: Prisma.StringFilter<"SalesInvoiceLine"> | string
+  uomRatio?: Prisma.FloatNullableFilter<"SalesInvoiceLine"> | number | null
   quantity?: Prisma.FloatFilter<"SalesInvoiceLine"> | number
   unitPrice?: Prisma.FloatFilter<"SalesInvoiceLine"> | number
   taxRate?: Prisma.FloatFilter<"SalesInvoiceLine"> | number
@@ -334,6 +348,7 @@ export type SalesInvoiceLineOrderByWithAggregationInput = {
   variantId?: Prisma.SortOrderInput | Prisma.SortOrder
   lotId?: Prisma.SortOrderInput | Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  uomRatio?: Prisma.SortOrderInput | Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -356,6 +371,7 @@ export type SalesInvoiceLineScalarWhereWithAggregatesInput = {
   variantId?: Prisma.StringNullableWithAggregatesFilter<"SalesInvoiceLine"> | string | null
   lotId?: Prisma.StringNullableWithAggregatesFilter<"SalesInvoiceLine"> | string | null
   uomId?: Prisma.StringWithAggregatesFilter<"SalesInvoiceLine"> | string
+  uomRatio?: Prisma.FloatNullableWithAggregatesFilter<"SalesInvoiceLine"> | number | null
   quantity?: Prisma.FloatWithAggregatesFilter<"SalesInvoiceLine"> | number
   unitPrice?: Prisma.FloatWithAggregatesFilter<"SalesInvoiceLine"> | number
   taxRate?: Prisma.FloatWithAggregatesFilter<"SalesInvoiceLine"> | number
@@ -365,6 +381,7 @@ export type SalesInvoiceLineScalarWhereWithAggregatesInput = {
 
 export type SalesInvoiceLineCreateInput = {
   id?: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -384,6 +401,7 @@ export type SalesInvoiceLineUncheckedCreateInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -393,6 +411,7 @@ export type SalesInvoiceLineUncheckedCreateInput = {
 
 export type SalesInvoiceLineUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -412,6 +431,7 @@ export type SalesInvoiceLineUncheckedUpdateInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -426,6 +446,7 @@ export type SalesInvoiceLineCreateManyInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -435,6 +456,7 @@ export type SalesInvoiceLineCreateManyInput = {
 
 export type SalesInvoiceLineUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -449,6 +471,7 @@ export type SalesInvoiceLineUncheckedUpdateManyInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -473,6 +496,7 @@ export type SalesInvoiceLineCountOrderByAggregateInput = {
   variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  uomRatio?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -481,6 +505,7 @@ export type SalesInvoiceLineCountOrderByAggregateInput = {
 }
 
 export type SalesInvoiceLineAvgOrderByAggregateInput = {
+  uomRatio?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -495,6 +520,7 @@ export type SalesInvoiceLineMaxOrderByAggregateInput = {
   variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  uomRatio?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -509,6 +535,7 @@ export type SalesInvoiceLineMinOrderByAggregateInput = {
   variantId?: Prisma.SortOrder
   lotId?: Prisma.SortOrder
   uomId?: Prisma.SortOrder
+  uomRatio?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -517,6 +544,7 @@ export type SalesInvoiceLineMinOrderByAggregateInput = {
 }
 
 export type SalesInvoiceLineSumOrderByAggregateInput = {
+  uomRatio?: Prisma.SortOrder
   quantity?: Prisma.SortOrder
   unitPrice?: Prisma.SortOrder
   taxRate?: Prisma.SortOrder
@@ -736,6 +764,7 @@ export type SalesInvoiceLineUncheckedUpdateManyWithoutSalesInvoiceNestedInput = 
 
 export type SalesInvoiceLineCreateWithoutUomInput = {
   id?: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -753,6 +782,7 @@ export type SalesInvoiceLineUncheckedCreateWithoutUomInput = {
   productId: string
   variantId?: string | null
   lotId?: string | null
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -796,6 +826,7 @@ export type SalesInvoiceLineScalarWhereInput = {
   variantId?: Prisma.StringNullableFilter<"SalesInvoiceLine"> | string | null
   lotId?: Prisma.StringNullableFilter<"SalesInvoiceLine"> | string | null
   uomId?: Prisma.StringFilter<"SalesInvoiceLine"> | string
+  uomRatio?: Prisma.FloatNullableFilter<"SalesInvoiceLine"> | number | null
   quantity?: Prisma.FloatFilter<"SalesInvoiceLine"> | number
   unitPrice?: Prisma.FloatFilter<"SalesInvoiceLine"> | number
   taxRate?: Prisma.FloatFilter<"SalesInvoiceLine"> | number
@@ -805,6 +836,7 @@ export type SalesInvoiceLineScalarWhereInput = {
 
 export type SalesInvoiceLineCreateWithoutProductInput = {
   id?: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -822,6 +854,7 @@ export type SalesInvoiceLineUncheckedCreateWithoutProductInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -857,6 +890,7 @@ export type SalesInvoiceLineUpdateManyWithWhereWithoutProductInput = {
 
 export type SalesInvoiceLineCreateWithoutVariantInput = {
   id?: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -874,6 +908,7 @@ export type SalesInvoiceLineUncheckedCreateWithoutVariantInput = {
   productId: string
   lotId?: string | null
   uomId: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -909,6 +944,7 @@ export type SalesInvoiceLineUpdateManyWithWhereWithoutVariantInput = {
 
 export type SalesInvoiceLineCreateWithoutLotInput = {
   id?: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -926,6 +962,7 @@ export type SalesInvoiceLineUncheckedCreateWithoutLotInput = {
   productId: string
   variantId?: string | null
   uomId: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -961,6 +998,7 @@ export type SalesInvoiceLineUpdateManyWithWhereWithoutLotInput = {
 
 export type SalesInvoiceLineCreateWithoutSalesInvoiceInput = {
   id?: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -978,6 +1016,7 @@ export type SalesInvoiceLineUncheckedCreateWithoutSalesInvoiceInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -1017,6 +1056,7 @@ export type SalesInvoiceLineCreateManyUomInput = {
   productId: string
   variantId?: string | null
   lotId?: string | null
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -1026,6 +1066,7 @@ export type SalesInvoiceLineCreateManyUomInput = {
 
 export type SalesInvoiceLineUpdateWithoutUomInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1043,6 +1084,7 @@ export type SalesInvoiceLineUncheckedUpdateWithoutUomInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1056,6 +1098,7 @@ export type SalesInvoiceLineUncheckedUpdateManyWithoutUomInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1069,6 +1112,7 @@ export type SalesInvoiceLineCreateManyProductInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -1078,6 +1122,7 @@ export type SalesInvoiceLineCreateManyProductInput = {
 
 export type SalesInvoiceLineUpdateWithoutProductInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1095,6 +1140,7 @@ export type SalesInvoiceLineUncheckedUpdateWithoutProductInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1108,6 +1154,7 @@ export type SalesInvoiceLineUncheckedUpdateManyWithoutProductInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1121,6 +1168,7 @@ export type SalesInvoiceLineCreateManyVariantInput = {
   productId: string
   lotId?: string | null
   uomId: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -1130,6 +1178,7 @@ export type SalesInvoiceLineCreateManyVariantInput = {
 
 export type SalesInvoiceLineUpdateWithoutVariantInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1147,6 +1196,7 @@ export type SalesInvoiceLineUncheckedUpdateWithoutVariantInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1160,6 +1210,7 @@ export type SalesInvoiceLineUncheckedUpdateManyWithoutVariantInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1173,6 +1224,7 @@ export type SalesInvoiceLineCreateManyLotInput = {
   productId: string
   variantId?: string | null
   uomId: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -1182,6 +1234,7 @@ export type SalesInvoiceLineCreateManyLotInput = {
 
 export type SalesInvoiceLineUpdateWithoutLotInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1199,6 +1252,7 @@ export type SalesInvoiceLineUncheckedUpdateWithoutLotInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1212,6 +1266,7 @@ export type SalesInvoiceLineUncheckedUpdateManyWithoutLotInput = {
   productId?: Prisma.StringFieldUpdateOperationsInput | string
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1225,6 +1280,7 @@ export type SalesInvoiceLineCreateManySalesInvoiceInput = {
   variantId?: string | null
   lotId?: string | null
   uomId: string
+  uomRatio?: number | null
   quantity: number
   unitPrice?: number
   taxRate?: number
@@ -1234,6 +1290,7 @@ export type SalesInvoiceLineCreateManySalesInvoiceInput = {
 
 export type SalesInvoiceLineUpdateWithoutSalesInvoiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1251,6 +1308,7 @@ export type SalesInvoiceLineUncheckedUpdateWithoutSalesInvoiceInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1264,6 +1322,7 @@ export type SalesInvoiceLineUncheckedUpdateManyWithoutSalesInvoiceInput = {
   variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lotId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   uomId?: Prisma.StringFieldUpdateOperationsInput | string
+  uomRatio?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   quantity?: Prisma.FloatFieldUpdateOperationsInput | number
   unitPrice?: Prisma.FloatFieldUpdateOperationsInput | number
   taxRate?: Prisma.FloatFieldUpdateOperationsInput | number
@@ -1280,6 +1339,7 @@ export type SalesInvoiceLineSelect<ExtArgs extends runtime.Types.Extensions.Inte
   variantId?: boolean
   lotId?: boolean
   uomId?: boolean
+  uomRatio?: boolean
   quantity?: boolean
   unitPrice?: boolean
   taxRate?: boolean
@@ -1299,6 +1359,7 @@ export type SalesInvoiceLineSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   variantId?: boolean
   lotId?: boolean
   uomId?: boolean
+  uomRatio?: boolean
   quantity?: boolean
   unitPrice?: boolean
   taxRate?: boolean
@@ -1318,6 +1379,7 @@ export type SalesInvoiceLineSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   variantId?: boolean
   lotId?: boolean
   uomId?: boolean
+  uomRatio?: boolean
   quantity?: boolean
   unitPrice?: boolean
   taxRate?: boolean
@@ -1337,6 +1399,7 @@ export type SalesInvoiceLineSelectScalar = {
   variantId?: boolean
   lotId?: boolean
   uomId?: boolean
+  uomRatio?: boolean
   quantity?: boolean
   unitPrice?: boolean
   taxRate?: boolean
@@ -1344,7 +1407,7 @@ export type SalesInvoiceLineSelectScalar = {
   subtotal?: boolean
 }
 
-export type SalesInvoiceLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "salesInvoiceId" | "productId" | "variantId" | "lotId" | "uomId" | "quantity" | "unitPrice" | "taxRate" | "taxAmount" | "subtotal", ExtArgs["result"]["salesInvoiceLine"]>
+export type SalesInvoiceLineOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "salesInvoiceId" | "productId" | "variantId" | "lotId" | "uomId" | "uomRatio" | "quantity" | "unitPrice" | "taxRate" | "taxAmount" | "subtotal", ExtArgs["result"]["salesInvoiceLine"]>
 export type SalesInvoiceLineInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   salesInvoice?: boolean | Prisma.SalesInvoiceDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1383,6 +1446,7 @@ export type $SalesInvoiceLinePayload<ExtArgs extends runtime.Types.Extensions.In
     variantId: string | null
     lotId: string | null
     uomId: string
+    uomRatio: number | null
     quantity: number
     unitPrice: number
     taxRate: number
@@ -1822,6 +1886,7 @@ export interface SalesInvoiceLineFieldRefs {
   readonly variantId: Prisma.FieldRef<"SalesInvoiceLine", 'String'>
   readonly lotId: Prisma.FieldRef<"SalesInvoiceLine", 'String'>
   readonly uomId: Prisma.FieldRef<"SalesInvoiceLine", 'String'>
+  readonly uomRatio: Prisma.FieldRef<"SalesInvoiceLine", 'Float'>
   readonly quantity: Prisma.FieldRef<"SalesInvoiceLine", 'Float'>
   readonly unitPrice: Prisma.FieldRef<"SalesInvoiceLine", 'Float'>
   readonly taxRate: Prisma.FieldRef<"SalesInvoiceLine", 'Float'>

@@ -236,6 +236,8 @@ export type ProductLotWhereInput = {
   salesOrderLines?: Prisma.SalesOrderLineListRelationFilter
   salesInvoiceLines?: Prisma.SalesInvoiceLineListRelationFilter
   salesReturnLines?: Prisma.SalesReturnLineListRelationFilter
+  moLines?: Prisma.ManufacturingOrderLineListRelationFilter
+  foodWasteLogs?: Prisma.FoodWasteLogListRelationFilter
 }
 
 export type ProductLotOrderByWithRelationInput = {
@@ -264,6 +266,8 @@ export type ProductLotOrderByWithRelationInput = {
   salesOrderLines?: Prisma.SalesOrderLineOrderByRelationAggregateInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineOrderByRelationAggregateInput
   salesReturnLines?: Prisma.SalesReturnLineOrderByRelationAggregateInput
+  moLines?: Prisma.ManufacturingOrderLineOrderByRelationAggregateInput
+  foodWasteLogs?: Prisma.FoodWasteLogOrderByRelationAggregateInput
 }
 
 export type ProductLotWhereUniqueInput = Prisma.AtLeast<{
@@ -296,6 +300,8 @@ export type ProductLotWhereUniqueInput = Prisma.AtLeast<{
   salesOrderLines?: Prisma.SalesOrderLineListRelationFilter
   salesInvoiceLines?: Prisma.SalesInvoiceLineListRelationFilter
   salesReturnLines?: Prisma.SalesReturnLineListRelationFilter
+  moLines?: Prisma.ManufacturingOrderLineListRelationFilter
+  foodWasteLogs?: Prisma.FoodWasteLogListRelationFilter
 }, "id" | "organizationId_productId_lotNumber">
 
 export type ProductLotOrderByWithAggregationInput = {
@@ -352,6 +358,8 @@ export type ProductLotCreateInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateInput = {
@@ -376,6 +384,8 @@ export type ProductLotUncheckedCreateInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUpdateInput = {
@@ -400,6 +410,8 @@ export type ProductLotUpdateInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateInput = {
@@ -424,6 +436,8 @@ export type ProductLotUncheckedUpdateInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateManyInput = {
@@ -865,6 +879,38 @@ export type ProductLotUpdateOneWithoutSalesReturnLinesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductLotUpdateToOneWithWhereWithoutSalesReturnLinesInput, Prisma.ProductLotUpdateWithoutSalesReturnLinesInput>, Prisma.ProductLotUncheckedUpdateWithoutSalesReturnLinesInput>
 }
 
+export type ProductLotCreateNestedOneWithoutMoLinesInput = {
+  create?: Prisma.XOR<Prisma.ProductLotCreateWithoutMoLinesInput, Prisma.ProductLotUncheckedCreateWithoutMoLinesInput>
+  connectOrCreate?: Prisma.ProductLotCreateOrConnectWithoutMoLinesInput
+  connect?: Prisma.ProductLotWhereUniqueInput
+}
+
+export type ProductLotUpdateOneWithoutMoLinesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductLotCreateWithoutMoLinesInput, Prisma.ProductLotUncheckedCreateWithoutMoLinesInput>
+  connectOrCreate?: Prisma.ProductLotCreateOrConnectWithoutMoLinesInput
+  upsert?: Prisma.ProductLotUpsertWithoutMoLinesInput
+  disconnect?: Prisma.ProductLotWhereInput | boolean
+  delete?: Prisma.ProductLotWhereInput | boolean
+  connect?: Prisma.ProductLotWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductLotUpdateToOneWithWhereWithoutMoLinesInput, Prisma.ProductLotUpdateWithoutMoLinesInput>, Prisma.ProductLotUncheckedUpdateWithoutMoLinesInput>
+}
+
+export type ProductLotCreateNestedOneWithoutFoodWasteLogsInput = {
+  create?: Prisma.XOR<Prisma.ProductLotCreateWithoutFoodWasteLogsInput, Prisma.ProductLotUncheckedCreateWithoutFoodWasteLogsInput>
+  connectOrCreate?: Prisma.ProductLotCreateOrConnectWithoutFoodWasteLogsInput
+  connect?: Prisma.ProductLotWhereUniqueInput
+}
+
+export type ProductLotUpdateOneWithoutFoodWasteLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductLotCreateWithoutFoodWasteLogsInput, Prisma.ProductLotUncheckedCreateWithoutFoodWasteLogsInput>
+  connectOrCreate?: Prisma.ProductLotCreateOrConnectWithoutFoodWasteLogsInput
+  upsert?: Prisma.ProductLotUpsertWithoutFoodWasteLogsInput
+  disconnect?: Prisma.ProductLotWhereInput | boolean
+  delete?: Prisma.ProductLotWhereInput | boolean
+  connect?: Prisma.ProductLotWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductLotUpdateToOneWithWhereWithoutFoodWasteLogsInput, Prisma.ProductLotUpdateWithoutFoodWasteLogsInput>, Prisma.ProductLotUncheckedUpdateWithoutFoodWasteLogsInput>
+}
+
 export type ProductLotCreateWithoutOrganizationInput = {
   id?: string
   lotNumber: string
@@ -886,6 +932,8 @@ export type ProductLotCreateWithoutOrganizationInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutOrganizationInput = {
@@ -909,6 +957,8 @@ export type ProductLotUncheckedCreateWithoutOrganizationInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutOrganizationInput = {
@@ -974,6 +1024,8 @@ export type ProductLotCreateWithoutProductInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutProductInput = {
@@ -997,6 +1049,8 @@ export type ProductLotUncheckedCreateWithoutProductInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutProductInput = {
@@ -1046,6 +1100,8 @@ export type ProductLotCreateWithoutVariantInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutVariantInput = {
@@ -1069,6 +1125,8 @@ export type ProductLotUncheckedCreateWithoutVariantInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutVariantInput = {
@@ -1118,6 +1176,8 @@ export type ProductLotCreateWithoutSupplierInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutSupplierInput = {
@@ -1141,6 +1201,8 @@ export type ProductLotUncheckedCreateWithoutSupplierInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutSupplierInput = {
@@ -1190,6 +1252,8 @@ export type ProductLotCreateWithoutStockMovementsInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutStockMovementsInput = {
@@ -1213,6 +1277,8 @@ export type ProductLotUncheckedCreateWithoutStockMovementsInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutStockMovementsInput = {
@@ -1252,6 +1318,8 @@ export type ProductLotUpdateWithoutStockMovementsInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutStockMovementsInput = {
@@ -1275,6 +1343,8 @@ export type ProductLotUncheckedUpdateWithoutStockMovementsInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateWithoutStockBalancesInput = {
@@ -1298,6 +1368,8 @@ export type ProductLotCreateWithoutStockBalancesInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutStockBalancesInput = {
@@ -1321,6 +1393,8 @@ export type ProductLotUncheckedCreateWithoutStockBalancesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutStockBalancesInput = {
@@ -1360,6 +1434,8 @@ export type ProductLotUpdateWithoutStockBalancesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutStockBalancesInput = {
@@ -1383,6 +1459,8 @@ export type ProductLotUncheckedUpdateWithoutStockBalancesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateWithoutReservationsInput = {
@@ -1406,6 +1484,8 @@ export type ProductLotCreateWithoutReservationsInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutReservationsInput = {
@@ -1429,6 +1509,8 @@ export type ProductLotUncheckedCreateWithoutReservationsInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutReservationsInput = {
@@ -1468,6 +1550,8 @@ export type ProductLotUpdateWithoutReservationsInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutReservationsInput = {
@@ -1491,6 +1575,8 @@ export type ProductLotUncheckedUpdateWithoutReservationsInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateWithoutReceiptLinesInput = {
@@ -1514,6 +1600,8 @@ export type ProductLotCreateWithoutReceiptLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutReceiptLinesInput = {
@@ -1537,6 +1625,8 @@ export type ProductLotUncheckedCreateWithoutReceiptLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutReceiptLinesInput = {
@@ -1576,6 +1666,8 @@ export type ProductLotUpdateWithoutReceiptLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutReceiptLinesInput = {
@@ -1599,6 +1691,8 @@ export type ProductLotUncheckedUpdateWithoutReceiptLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateWithoutAdjustmentLinesInput = {
@@ -1622,6 +1716,8 @@ export type ProductLotCreateWithoutAdjustmentLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutAdjustmentLinesInput = {
@@ -1645,6 +1741,8 @@ export type ProductLotUncheckedCreateWithoutAdjustmentLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutAdjustmentLinesInput = {
@@ -1684,6 +1782,8 @@ export type ProductLotUpdateWithoutAdjustmentLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutAdjustmentLinesInput = {
@@ -1707,6 +1807,8 @@ export type ProductLotUncheckedUpdateWithoutAdjustmentLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateWithoutOpnameLinesInput = {
@@ -1730,6 +1832,8 @@ export type ProductLotCreateWithoutOpnameLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutOpnameLinesInput = {
@@ -1753,6 +1857,8 @@ export type ProductLotUncheckedCreateWithoutOpnameLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutOpnameLinesInput = {
@@ -1792,6 +1898,8 @@ export type ProductLotUpdateWithoutOpnameLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutOpnameLinesInput = {
@@ -1815,6 +1923,8 @@ export type ProductLotUncheckedUpdateWithoutOpnameLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateWithoutTransferLinesInput = {
@@ -1838,6 +1948,8 @@ export type ProductLotCreateWithoutTransferLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutTransferLinesInput = {
@@ -1861,6 +1973,8 @@ export type ProductLotUncheckedCreateWithoutTransferLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutTransferLinesInput = {
@@ -1900,6 +2014,8 @@ export type ProductLotUpdateWithoutTransferLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutTransferLinesInput = {
@@ -1923,6 +2039,8 @@ export type ProductLotUncheckedUpdateWithoutTransferLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateWithoutPosCartLinesInput = {
@@ -1946,6 +2064,8 @@ export type ProductLotCreateWithoutPosCartLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutPosCartLinesInput = {
@@ -1969,6 +2089,8 @@ export type ProductLotUncheckedCreateWithoutPosCartLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutPosCartLinesInput = {
@@ -2008,6 +2130,8 @@ export type ProductLotUpdateWithoutPosCartLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutPosCartLinesInput = {
@@ -2031,6 +2155,8 @@ export type ProductLotUncheckedUpdateWithoutPosCartLinesInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateWithoutSalesOrderLinesInput = {
@@ -2054,6 +2180,8 @@ export type ProductLotCreateWithoutSalesOrderLinesInput = {
   posCartLines?: Prisma.PosCartLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutSalesOrderLinesInput = {
@@ -2077,6 +2205,8 @@ export type ProductLotUncheckedCreateWithoutSalesOrderLinesInput = {
   posCartLines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutSalesOrderLinesInput = {
@@ -2116,6 +2246,8 @@ export type ProductLotUpdateWithoutSalesOrderLinesInput = {
   posCartLines?: Prisma.PosCartLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutSalesOrderLinesInput = {
@@ -2139,6 +2271,8 @@ export type ProductLotUncheckedUpdateWithoutSalesOrderLinesInput = {
   posCartLines?: Prisma.PosCartLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateWithoutSalesInvoiceLinesInput = {
@@ -2162,6 +2296,8 @@ export type ProductLotCreateWithoutSalesInvoiceLinesInput = {
   posCartLines?: Prisma.PosCartLineCreateNestedManyWithoutLotInput
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutSalesInvoiceLinesInput = {
@@ -2185,6 +2321,8 @@ export type ProductLotUncheckedCreateWithoutSalesInvoiceLinesInput = {
   posCartLines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutLotInput
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutSalesInvoiceLinesInput = {
@@ -2224,6 +2362,8 @@ export type ProductLotUpdateWithoutSalesInvoiceLinesInput = {
   posCartLines?: Prisma.PosCartLineUpdateManyWithoutLotNestedInput
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutSalesInvoiceLinesInput = {
@@ -2247,6 +2387,8 @@ export type ProductLotUncheckedUpdateWithoutSalesInvoiceLinesInput = {
   posCartLines?: Prisma.PosCartLineUncheckedUpdateManyWithoutLotNestedInput
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateWithoutSalesReturnLinesInput = {
@@ -2270,6 +2412,8 @@ export type ProductLotCreateWithoutSalesReturnLinesInput = {
   posCartLines?: Prisma.PosCartLineCreateNestedManyWithoutLotInput
   salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotUncheckedCreateWithoutSalesReturnLinesInput = {
@@ -2293,6 +2437,8 @@ export type ProductLotUncheckedCreateWithoutSalesReturnLinesInput = {
   posCartLines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutLotInput
   salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
 }
 
 export type ProductLotCreateOrConnectWithoutSalesReturnLinesInput = {
@@ -2332,6 +2478,8 @@ export type ProductLotUpdateWithoutSalesReturnLinesInput = {
   posCartLines?: Prisma.PosCartLineUpdateManyWithoutLotNestedInput
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutSalesReturnLinesInput = {
@@ -2355,6 +2503,240 @@ export type ProductLotUncheckedUpdateWithoutSalesReturnLinesInput = {
   posCartLines?: Prisma.PosCartLineUncheckedUpdateManyWithoutLotNestedInput
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
+}
+
+export type ProductLotCreateWithoutMoLinesInput = {
+  id?: string
+  lotNumber: string
+  manufactureDate?: Date | string | null
+  expiryDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
+  product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
+  supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
+  reservations?: Prisma.StockReservationCreateNestedManyWithoutLotInput
+  receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutLotInput
+  adjustmentLines?: Prisma.StockAdjustmentLineCreateNestedManyWithoutLotInput
+  opnameLines?: Prisma.StockOpnameLineCreateNestedManyWithoutLotInput
+  transferLines?: Prisma.StockTransferLineCreateNestedManyWithoutLotInput
+  posCartLines?: Prisma.PosCartLineCreateNestedManyWithoutLotInput
+  salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
+  salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogCreateNestedManyWithoutLotInput
+}
+
+export type ProductLotUncheckedCreateWithoutMoLinesInput = {
+  id?: string
+  organizationId: string
+  productId: string
+  variantId?: string | null
+  lotNumber: string
+  manufactureDate?: Date | string | null
+  expiryDate?: Date | string | null
+  supplierId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutLotInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutLotInput
+  reservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutLotInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedCreateNestedManyWithoutLotInput
+  adjustmentLines?: Prisma.StockAdjustmentLineUncheckedCreateNestedManyWithoutLotInput
+  opnameLines?: Prisma.StockOpnameLineUncheckedCreateNestedManyWithoutLotInput
+  transferLines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutLotInput
+  posCartLines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutLotInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedCreateNestedManyWithoutLotInput
+}
+
+export type ProductLotCreateOrConnectWithoutMoLinesInput = {
+  where: Prisma.ProductLotWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductLotCreateWithoutMoLinesInput, Prisma.ProductLotUncheckedCreateWithoutMoLinesInput>
+}
+
+export type ProductLotUpsertWithoutMoLinesInput = {
+  update: Prisma.XOR<Prisma.ProductLotUpdateWithoutMoLinesInput, Prisma.ProductLotUncheckedUpdateWithoutMoLinesInput>
+  create: Prisma.XOR<Prisma.ProductLotCreateWithoutMoLinesInput, Prisma.ProductLotUncheckedCreateWithoutMoLinesInput>
+  where?: Prisma.ProductLotWhereInput
+}
+
+export type ProductLotUpdateToOneWithWhereWithoutMoLinesInput = {
+  where?: Prisma.ProductLotWhereInput
+  data: Prisma.XOR<Prisma.ProductLotUpdateWithoutMoLinesInput, Prisma.ProductLotUncheckedUpdateWithoutMoLinesInput>
+}
+
+export type ProductLotUpdateWithoutMoLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
+  supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
+  reservations?: Prisma.StockReservationUpdateManyWithoutLotNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutLotNestedInput
+  adjustmentLines?: Prisma.StockAdjustmentLineUpdateManyWithoutLotNestedInput
+  opnameLines?: Prisma.StockOpnameLineUpdateManyWithoutLotNestedInput
+  transferLines?: Prisma.StockTransferLineUpdateManyWithoutLotNestedInput
+  posCartLines?: Prisma.PosCartLineUpdateManyWithoutLotNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
+}
+
+export type ProductLotUncheckedUpdateWithoutMoLinesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutLotNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutLotNestedInput
+  reservations?: Prisma.StockReservationUncheckedUpdateManyWithoutLotNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedUpdateManyWithoutLotNestedInput
+  adjustmentLines?: Prisma.StockAdjustmentLineUncheckedUpdateManyWithoutLotNestedInput
+  opnameLines?: Prisma.StockOpnameLineUncheckedUpdateManyWithoutLotNestedInput
+  transferLines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutLotNestedInput
+  posCartLines?: Prisma.PosCartLineUncheckedUpdateManyWithoutLotNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
+}
+
+export type ProductLotCreateWithoutFoodWasteLogsInput = {
+  id?: string
+  lotNumber: string
+  manufactureDate?: Date | string | null
+  expiryDate?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutProductLotsInput
+  product: Prisma.ProductCreateNestedOneWithoutLotsInput
+  variant?: Prisma.ProductVariantCreateNestedOneWithoutLotsInput
+  supplier?: Prisma.SupplierCreateNestedOneWithoutProductLotsInput
+  stockMovements?: Prisma.StockMovementCreateNestedManyWithoutLotInput
+  stockBalances?: Prisma.StockBalanceCreateNestedManyWithoutLotInput
+  reservations?: Prisma.StockReservationCreateNestedManyWithoutLotInput
+  receiptLines?: Prisma.PurchaseReceiptLineCreateNestedManyWithoutLotInput
+  adjustmentLines?: Prisma.StockAdjustmentLineCreateNestedManyWithoutLotInput
+  opnameLines?: Prisma.StockOpnameLineCreateNestedManyWithoutLotInput
+  transferLines?: Prisma.StockTransferLineCreateNestedManyWithoutLotInput
+  posCartLines?: Prisma.PosCartLineCreateNestedManyWithoutLotInput
+  salesOrderLines?: Prisma.SalesOrderLineCreateNestedManyWithoutLotInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineCreateNestedManyWithoutLotInput
+  salesReturnLines?: Prisma.SalesReturnLineCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineCreateNestedManyWithoutLotInput
+}
+
+export type ProductLotUncheckedCreateWithoutFoodWasteLogsInput = {
+  id?: string
+  organizationId: string
+  productId: string
+  variantId?: string | null
+  lotNumber: string
+  manufactureDate?: Date | string | null
+  expiryDate?: Date | string | null
+  supplierId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stockMovements?: Prisma.StockMovementUncheckedCreateNestedManyWithoutLotInput
+  stockBalances?: Prisma.StockBalanceUncheckedCreateNestedManyWithoutLotInput
+  reservations?: Prisma.StockReservationUncheckedCreateNestedManyWithoutLotInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedCreateNestedManyWithoutLotInput
+  adjustmentLines?: Prisma.StockAdjustmentLineUncheckedCreateNestedManyWithoutLotInput
+  opnameLines?: Prisma.StockOpnameLineUncheckedCreateNestedManyWithoutLotInput
+  transferLines?: Prisma.StockTransferLineUncheckedCreateNestedManyWithoutLotInput
+  posCartLines?: Prisma.PosCartLineUncheckedCreateNestedManyWithoutLotInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedCreateNestedManyWithoutLotInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedCreateNestedManyWithoutLotInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedCreateNestedManyWithoutLotInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedCreateNestedManyWithoutLotInput
+}
+
+export type ProductLotCreateOrConnectWithoutFoodWasteLogsInput = {
+  where: Prisma.ProductLotWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductLotCreateWithoutFoodWasteLogsInput, Prisma.ProductLotUncheckedCreateWithoutFoodWasteLogsInput>
+}
+
+export type ProductLotUpsertWithoutFoodWasteLogsInput = {
+  update: Prisma.XOR<Prisma.ProductLotUpdateWithoutFoodWasteLogsInput, Prisma.ProductLotUncheckedUpdateWithoutFoodWasteLogsInput>
+  create: Prisma.XOR<Prisma.ProductLotCreateWithoutFoodWasteLogsInput, Prisma.ProductLotUncheckedCreateWithoutFoodWasteLogsInput>
+  where?: Prisma.ProductLotWhereInput
+}
+
+export type ProductLotUpdateToOneWithWhereWithoutFoodWasteLogsInput = {
+  where?: Prisma.ProductLotWhereInput
+  data: Prisma.XOR<Prisma.ProductLotUpdateWithoutFoodWasteLogsInput, Prisma.ProductLotUncheckedUpdateWithoutFoodWasteLogsInput>
+}
+
+export type ProductLotUpdateWithoutFoodWasteLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutProductLotsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutLotsNestedInput
+  variant?: Prisma.ProductVariantUpdateOneWithoutLotsNestedInput
+  supplier?: Prisma.SupplierUpdateOneWithoutProductLotsNestedInput
+  stockMovements?: Prisma.StockMovementUpdateManyWithoutLotNestedInput
+  stockBalances?: Prisma.StockBalanceUpdateManyWithoutLotNestedInput
+  reservations?: Prisma.StockReservationUpdateManyWithoutLotNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUpdateManyWithoutLotNestedInput
+  adjustmentLines?: Prisma.StockAdjustmentLineUpdateManyWithoutLotNestedInput
+  opnameLines?: Prisma.StockOpnameLineUpdateManyWithoutLotNestedInput
+  transferLines?: Prisma.StockTransferLineUpdateManyWithoutLotNestedInput
+  posCartLines?: Prisma.PosCartLineUpdateManyWithoutLotNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+}
+
+export type ProductLotUncheckedUpdateWithoutFoodWasteLogsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  variantId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lotNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  manufactureDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  expiryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  supplierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stockMovements?: Prisma.StockMovementUncheckedUpdateManyWithoutLotNestedInput
+  stockBalances?: Prisma.StockBalanceUncheckedUpdateManyWithoutLotNestedInput
+  reservations?: Prisma.StockReservationUncheckedUpdateManyWithoutLotNestedInput
+  receiptLines?: Prisma.PurchaseReceiptLineUncheckedUpdateManyWithoutLotNestedInput
+  adjustmentLines?: Prisma.StockAdjustmentLineUncheckedUpdateManyWithoutLotNestedInput
+  opnameLines?: Prisma.StockOpnameLineUncheckedUpdateManyWithoutLotNestedInput
+  transferLines?: Prisma.StockTransferLineUncheckedUpdateManyWithoutLotNestedInput
+  posCartLines?: Prisma.PosCartLineUncheckedUpdateManyWithoutLotNestedInput
+  salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
+  salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotCreateManyOrganizationInput = {
@@ -2390,6 +2772,8 @@ export type ProductLotUpdateWithoutOrganizationInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutOrganizationInput = {
@@ -2413,6 +2797,8 @@ export type ProductLotUncheckedUpdateWithoutOrganizationInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateManyWithoutOrganizationInput = {
@@ -2460,6 +2846,8 @@ export type ProductLotUpdateWithoutProductInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutProductInput = {
@@ -2483,6 +2871,8 @@ export type ProductLotUncheckedUpdateWithoutProductInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateManyWithoutProductInput = {
@@ -2530,6 +2920,8 @@ export type ProductLotUpdateWithoutVariantInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutVariantInput = {
@@ -2553,6 +2945,8 @@ export type ProductLotUncheckedUpdateWithoutVariantInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateManyWithoutVariantInput = {
@@ -2600,6 +2994,8 @@ export type ProductLotUpdateWithoutSupplierInput = {
   salesOrderLines?: Prisma.SalesOrderLineUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateWithoutSupplierInput = {
@@ -2623,6 +3019,8 @@ export type ProductLotUncheckedUpdateWithoutSupplierInput = {
   salesOrderLines?: Prisma.SalesOrderLineUncheckedUpdateManyWithoutLotNestedInput
   salesInvoiceLines?: Prisma.SalesInvoiceLineUncheckedUpdateManyWithoutLotNestedInput
   salesReturnLines?: Prisma.SalesReturnLineUncheckedUpdateManyWithoutLotNestedInput
+  moLines?: Prisma.ManufacturingOrderLineUncheckedUpdateManyWithoutLotNestedInput
+  foodWasteLogs?: Prisma.FoodWasteLogUncheckedUpdateManyWithoutLotNestedInput
 }
 
 export type ProductLotUncheckedUpdateManyWithoutSupplierInput = {
@@ -2654,6 +3052,8 @@ export type ProductLotCountOutputType = {
   salesOrderLines: number
   salesInvoiceLines: number
   salesReturnLines: number
+  moLines: number
+  foodWasteLogs: number
 }
 
 export type ProductLotCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2668,6 +3068,8 @@ export type ProductLotCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   salesOrderLines?: boolean | ProductLotCountOutputTypeCountSalesOrderLinesArgs
   salesInvoiceLines?: boolean | ProductLotCountOutputTypeCountSalesInvoiceLinesArgs
   salesReturnLines?: boolean | ProductLotCountOutputTypeCountSalesReturnLinesArgs
+  moLines?: boolean | ProductLotCountOutputTypeCountMoLinesArgs
+  foodWasteLogs?: boolean | ProductLotCountOutputTypeCountFoodWasteLogsArgs
 }
 
 /**
@@ -2757,6 +3159,20 @@ export type ProductLotCountOutputTypeCountSalesReturnLinesArgs<ExtArgs extends r
   where?: Prisma.SalesReturnLineWhereInput
 }
 
+/**
+ * ProductLotCountOutputType without action
+ */
+export type ProductLotCountOutputTypeCountMoLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ManufacturingOrderLineWhereInput
+}
+
+/**
+ * ProductLotCountOutputType without action
+ */
+export type ProductLotCountOutputTypeCountFoodWasteLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.FoodWasteLogWhereInput
+}
+
 
 export type ProductLotSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2784,6 +3200,8 @@ export type ProductLotSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   salesOrderLines?: boolean | Prisma.ProductLot$salesOrderLinesArgs<ExtArgs>
   salesInvoiceLines?: boolean | Prisma.ProductLot$salesInvoiceLinesArgs<ExtArgs>
   salesReturnLines?: boolean | Prisma.ProductLot$salesReturnLinesArgs<ExtArgs>
+  moLines?: boolean | Prisma.ProductLot$moLinesArgs<ExtArgs>
+  foodWasteLogs?: boolean | Prisma.ProductLot$foodWasteLogsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductLotCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productLot"]>
 
@@ -2851,6 +3269,8 @@ export type ProductLotInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   salesOrderLines?: boolean | Prisma.ProductLot$salesOrderLinesArgs<ExtArgs>
   salesInvoiceLines?: boolean | Prisma.ProductLot$salesInvoiceLinesArgs<ExtArgs>
   salesReturnLines?: boolean | Prisma.ProductLot$salesReturnLinesArgs<ExtArgs>
+  moLines?: boolean | Prisma.ProductLot$moLinesArgs<ExtArgs>
+  foodWasteLogs?: boolean | Prisma.ProductLot$foodWasteLogsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductLotCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductLotIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2884,6 +3304,8 @@ export type $ProductLotPayload<ExtArgs extends runtime.Types.Extensions.Internal
     salesOrderLines: Prisma.$SalesOrderLinePayload<ExtArgs>[]
     salesInvoiceLines: Prisma.$SalesInvoiceLinePayload<ExtArgs>[]
     salesReturnLines: Prisma.$SalesReturnLinePayload<ExtArgs>[]
+    moLines: Prisma.$ManufacturingOrderLinePayload<ExtArgs>[]
+    foodWasteLogs: Prisma.$FoodWasteLogPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3305,6 +3727,8 @@ export interface Prisma__ProductLotClient<T, Null = never, ExtArgs extends runti
   salesOrderLines<T extends Prisma.ProductLot$salesOrderLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductLot$salesOrderLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesOrderLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salesInvoiceLines<T extends Prisma.ProductLot$salesInvoiceLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductLot$salesInvoiceLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesInvoiceLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   salesReturnLines<T extends Prisma.ProductLot$salesReturnLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductLot$salesReturnLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SalesReturnLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  moLines<T extends Prisma.ProductLot$moLinesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductLot$moLinesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ManufacturingOrderLinePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  foodWasteLogs<T extends Prisma.ProductLot$foodWasteLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductLot$foodWasteLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FoodWasteLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4039,6 +4463,54 @@ export type ProductLot$salesReturnLinesArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.SalesReturnLineScalarFieldEnum | Prisma.SalesReturnLineScalarFieldEnum[]
+}
+
+/**
+ * ProductLot.moLines
+ */
+export type ProductLot$moLinesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ManufacturingOrderLine
+   */
+  select?: Prisma.ManufacturingOrderLineSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ManufacturingOrderLine
+   */
+  omit?: Prisma.ManufacturingOrderLineOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ManufacturingOrderLineInclude<ExtArgs> | null
+  where?: Prisma.ManufacturingOrderLineWhereInput
+  orderBy?: Prisma.ManufacturingOrderLineOrderByWithRelationInput | Prisma.ManufacturingOrderLineOrderByWithRelationInput[]
+  cursor?: Prisma.ManufacturingOrderLineWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ManufacturingOrderLineScalarFieldEnum | Prisma.ManufacturingOrderLineScalarFieldEnum[]
+}
+
+/**
+ * ProductLot.foodWasteLogs
+ */
+export type ProductLot$foodWasteLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the FoodWasteLog
+   */
+  select?: Prisma.FoodWasteLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the FoodWasteLog
+   */
+  omit?: Prisma.FoodWasteLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FoodWasteLogInclude<ExtArgs> | null
+  where?: Prisma.FoodWasteLogWhereInput
+  orderBy?: Prisma.FoodWasteLogOrderByWithRelationInput | Prisma.FoodWasteLogOrderByWithRelationInput[]
+  cursor?: Prisma.FoodWasteLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.FoodWasteLogScalarFieldEnum | Prisma.FoodWasteLogScalarFieldEnum[]
 }
 
 /**

@@ -296,8 +296,8 @@ export default function KdsKioskPage() {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
           <div>
-            <div style={{ fontSize: '20px', fontWeight: 800, fontFamily: 'var(--font-heading)' }}>
-              👨‍🍳 {isId ? 'Layar Dapur (KDS)' : 'Kitchen Display (KDS)'}
+            <div style={{ fontSize: '20px', fontWeight: 700, fontFamily: 'var(--font-heading)' }}>
+              {isId ? 'Layar Dapur (KDS)' : 'Kitchen Display (KDS)'}
             </div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{outletName || '-'}</div>
           </div>
@@ -314,7 +314,7 @@ export default function KdsKioskPage() {
             </span>
             {counts.overdue > 0 && (
               <span className="badge badge-danger" style={{ fontSize: '14px', padding: '6px 12px' }}>
-                ⏰ {isId ? 'Terlambat' : 'Overdue'}: {counts.overdue}
+                {isId ? 'Terlambat' : 'Overdue'}: {counts.overdue}
               </span>
             )}
           </div>
@@ -369,7 +369,7 @@ export default function KdsKioskPage() {
           className={`btn kds-kiosk-btn ${stationId === 'ALL' ? 'btn-primary' : 'btn-secondary'}`}
           onClick={() => setStationId('ALL')}
         >
-          🍳 {isId ? 'Semua Stasiun' : 'All Stations'}
+          {isId ? 'Semua Stasiun' : 'All Stations'}
         </button>
         {stations.map((st) => (
           <button
@@ -387,7 +387,7 @@ export default function KdsKioskPage() {
       <main style={{ flex: 1, padding: '20px' }}>
         {loading ? (
           <div style={{ textAlign: 'center', padding: '80px', color: 'var(--text-muted)', fontSize: '18px' }}>
-            ⏳ {isId ? 'Memuat antrean dapur...' : 'Loading kitchen queue...'}
+            {isId ? 'Memuat antrean dapur...' : 'Loading kitchen queue...'}
           </div>
         ) : tickets.length === 0 ? (
           <div
@@ -401,7 +401,7 @@ export default function KdsKioskPage() {
             }}
           >
             <div style={{ fontSize: '72px' }}>🍽️</div>
-            <div style={{ fontSize: '26px', fontWeight: 800 }}>
+            <div style={{ fontSize: '26px', fontWeight: 700 }}>
               {isId ? 'Tidak ada antrean masakan' : 'No active kitchen orders'}
             </div>
             <div style={{ fontSize: '15px', color: 'var(--text-muted)' }}>
@@ -447,15 +447,15 @@ export default function KdsKioskPage() {
               const bumpLabel =
                 nextBump === 'COOKING'
                   ? isId
-                    ? '🔥 MASAK SEMUA'
-                    : '🔥 COOK ALL'
+                    ? 'MASAK SEMUA'
+                    : 'COOK ALL'
                   : nextBump === 'DONE'
                   ? isId
-                    ? '🔔 MATANG SEMUA'
-                    : '🔔 ALL DONE'
+                    ? 'MATANG SEMUA'
+                    : 'ALL DONE'
                   : isId
-                  ? '✅ SAJIKAN SEMUA'
-                  : '✅ SERVE ALL';
+                  ? 'SAJIKAN SEMUA'
+                  : 'SERVE ALL';
 
               return (
                 <div
@@ -478,20 +478,20 @@ export default function KdsKioskPage() {
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                      <div style={{ fontSize: '24px', fontWeight: 800, fontFamily: 'var(--font-heading)' }}>
+                      <div style={{ fontSize: '24px', fontWeight: 700, fontFamily: 'var(--font-heading)' }}>
                         {ticket.order.diningType === 'DINE_IN'
-                          ? `🍽️ ${ticket.order.tableName || 'DINE-IN'}`
+                          ? `${ticket.order.tableName || 'DINE-IN'}`
                           : ticket.order.diningType === 'TAKE_AWAY'
-                          ? '🛍️ TAKE-AWAY'
-                          : '🛵 DELIVERY'}
+                          ? 'TAKE-AWAY'
+                          : 'DELIVERY'}
                       </div>
                       <span
                         className={`badge ${
                           ticket.isOverdue ? 'badge-danger' : ticket.isWarning ? 'badge-warning' : 'badge-neutral'
                         }`}
-                        style={{ fontSize: '18px', fontWeight: 800, padding: '6px 14px' }}
+                        style={{ fontSize: '18px', fontWeight: 700, padding: '6px 14px' }}
                       >
-                        ⏱️ {ticket.elapsedMinutes}'
+                        {ticket.elapsedMinutes}'
                       </span>
                     </div>
                     <div style={{ marginTop: '6px', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -503,23 +503,23 @@ export default function KdsKioskPage() {
                         <span
                           className="badge"
                           style={{
-                            fontWeight: 800,
+                            fontWeight: 700,
                             fontSize: '12px',
                             background: 'rgba(139, 92, 246, 0.2)',
                             color: '#7c3aed',
                           }}
                         >
-                          ✅ CHECKER
+                          CHECKER
                         </span>
                       )}
                       {ticket.isAdditional && (
-                        <span className="badge badge-danger" style={{ fontWeight: 800, fontSize: '13px' }}>
-                          🔥 {isId ? `TAMBAHAN / ROUND #${ticket.roundNumber}` : `ADD-ON / ROUND #${ticket.roundNumber}`}
+                        <span className="badge badge-danger" style={{ fontWeight: 700, fontSize: '13px' }}>
+                          {isId ? `TAMBAHAN / ROUND #${ticket.roundNumber}` : `ADD-ON / ROUND #${ticket.roundNumber}`}
                         </span>
                       )}
                     </div>
                     <div style={{ marginTop: '4px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                      👤 {ticket.order.customerName} ({ticket.order.guestCount} pax) • {ticket.order.waiterName}
+                      {ticket.order.customerName} ({ticket.order.guestCount} pax) • {ticket.order.waiterName}
                     </div>
                   </div>
 
@@ -546,7 +546,7 @@ export default function KdsKioskPage() {
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
                             <div style={{ flex: 1 }}>
-                              <div style={{ fontSize: '20px', fontWeight: 800, textDecoration: voided ? 'line-through' : 'none' }}>
+                              <div style={{ fontSize: '20px', fontWeight: 700, textDecoration: voided ? 'line-through' : 'none' }}>
                                 <span style={{ color: 'var(--brand-ocean)' }}>{item.quantity}x</span> {item.productName}
                               </div>
                               {item.variantName && (
@@ -579,7 +579,7 @@ export default function KdsKioskPage() {
                                     fontWeight: 700,
                                   }}
                                 >
-                                  📝 {item.notes}
+                                  {item.notes}
                                 </div>
                               )}
                             </div>
@@ -617,7 +617,7 @@ export default function KdsKioskPage() {
                                         color: 'var(--text-muted)',
                                       }}
                                     >
-                                      ⏳ {isId ? 'Menunggu Koki' : 'Waiting for Cook'}{' '}
+                                      {isId ? 'Menunggu Koki' : 'Waiting for Cook'}{' '}
                                       {item.stationName ? `(${item.stationName})` : ''}
                                     </div>
                                   )}
@@ -629,11 +629,11 @@ export default function KdsKioskPage() {
                                         background: 'rgba(234, 88, 12, 0.12)',
                                         textAlign: 'center',
                                         fontSize: '13px',
-                                        fontWeight: 800,
-                                        color: '#ea580c',
+                                        fontWeight: 700,
+                                        color: 'var(--color-warning-text)',
                                       }}
                                     >
-                                      🔥 {isId ? 'Sedang Dimasak' : 'Cooking in Progress'}{' '}
+                                      {isId ? 'Sedang Dimasak' : 'Cooking in Progress'}{' '}
                                       {item.stationName ? `(${item.stationName})` : ''}
                                     </div>
                                   )}
@@ -645,7 +645,7 @@ export default function KdsKioskPage() {
                                       disabled={busyId === item.id}
                                       onClick={() => changeItemStatus(item, 'CHECKED')}
                                     >
-                                      🛎️ {isId ? 'CHECK / SAJIKAN' : 'CHECK / SERVE'}
+                                      {isId ? 'CHECK / SAJIKAN' : 'CHECK / SERVE'}
                                     </button>
                                   )}
                                 </>
@@ -659,7 +659,7 @@ export default function KdsKioskPage() {
                                       disabled={busyId === item.id}
                                       onClick={() => changeItemStatus(item, 'COOKING')}
                                     >
-                                      🔥 {isId ? 'MULAI MASAK' : 'START COOKING'}
+                                      {isId ? 'MULAI MASAK' : 'START COOKING'}
                                     </button>
                                   )}
                                   {item.status === 'COOKING' && (
@@ -670,7 +670,7 @@ export default function KdsKioskPage() {
                                       disabled={busyId === item.id}
                                       onClick={() => changeItemStatus(item, 'DONE')}
                                     >
-                                      🔔 {isId ? 'MATANG' : 'MARK DONE'}
+                                      {isId ? 'MATANG' : 'MARK DONE'}
                                     </button>
                                   )}
                                   {item.status === 'DONE' && (
@@ -681,7 +681,7 @@ export default function KdsKioskPage() {
                                       disabled={busyId === item.id}
                                       onClick={() => changeItemStatus(item, 'CHECKED')}
                                     >
-                                      ✅ {isId ? 'SAJIKAN' : 'SERVE'}
+                                      {isId ? 'SAJIKAN' : 'SERVE'}
                                     </button>
                                   )}
                                 </>
@@ -709,11 +709,11 @@ export default function KdsKioskPage() {
                             <button
                               type="button"
                               className="btn btn-primary kds-kiosk-btn"
-                              style={{ width: '100%', fontWeight: 800 }}
+                              style={{ width: '100%', fontWeight: 700 }}
                               disabled={busyId === ticket.id || !allDone}
                               onClick={() => bumpTicket(ticket, 'CHECKED')}
                             >
-                              🛎️ {isId ? 'CHECK & SAJIKAN SEMUA' : 'CHECK & SERVE ALL'}
+                              {isId ? 'CHECK & SAJIKAN SEMUA' : 'CHECK & SERVE ALL'}
                             </button>
                           );
                         })()
@@ -721,7 +721,7 @@ export default function KdsKioskPage() {
                         <button
                           type="button"
                           className="btn btn-secondary kds-kiosk-btn"
-                          style={{ width: '100%', fontWeight: 800 }}
+                          style={{ width: '100%', fontWeight: 700 }}
                           disabled={busyId === ticket.id}
                           onClick={() => bumpTicket(ticket, nextBump)}
                         >

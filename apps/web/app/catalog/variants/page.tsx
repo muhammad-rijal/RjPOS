@@ -74,7 +74,7 @@ export interface VariantListItem {
 export default function VariantsPage() {
   const { locale } = useI18n();
   const { showToast } = useToast();
-  const { hasPermission } = useAuth();
+  const { hasPermission, activeOutlet } = useAuth();
 
   const [variants, setVariants] = useState<VariantListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -87,6 +87,11 @@ export default function VariantsPage() {
   // Outlets metadata & filter
   const [outlets, setOutlets] = useState<Array<{ id: string; name: string; code: string }>>([]);
   const [selectedOutletFilter, setSelectedOutletFilter] = useState<string>('');
+
+  // Filter harga outlet mengikuti outlet aktif di Header (bukan daftar outlet terpisah)
+  useEffect(() => {
+    setSelectedOutletFilter((prev) => (prev && prev !== activeOutlet?.id ? (activeOutlet?.id || '') : prev));
+  }, [activeOutlet?.id]);
 
   // Parent products for filter
   const [parentProducts, setParentProducts] = useState<Array<{ id: string; name: string; sku: string }>>([]);
@@ -165,7 +170,7 @@ export default function VariantsPage() {
       setVariants(items);
       setTotal(totalCount);
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal memuat daftar varian produk');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal memuat daftar varian produk' : 'Failed to load product variants'));
     } finally {
       setLoading(false);
     }
@@ -254,11 +259,11 @@ export default function VariantsPage() {
         ),
       );
 
-      showToast('success', 'Nilai valuasi HPP varian dan mutasi stok penyesuaian berhasil dicatat!');
+      showToast('success', (locale === 'id' ? 'Nilai valuasi HPP varian dan mutasi stok penyesuaian berhasil dicatat!' : "Variant COGS valuation and stock adjustment movement recorded successfully!"));
       setValAdjustModalOpen(false);
       loadVariants();
     } catch (err: any) {
-      showToast('error', err.message || 'Gagal menyesuaikan nilai valuasi HPP varian');
+      showToast('error', err.message || (locale === 'id' ? 'Gagal menyesuaikan nilai valuasi HPP varian' : 'Failed to adjust variant COGS valuation'));
     } finally {
       setIsAdjustingVal(false);
     }
@@ -300,11 +305,11 @@ export default function VariantsPage() {
         }).catch((err) => console.warn('Gagal menyimpan harga outlet varian:', err));
       }
 
-      showToast('success', `Varian '${formData.sku}' berhasil diperbarui`);
+      showToast('success', (locale === 'id' ? `Varian '${formData.sku}' berhasil diperbarui` : `Variant '${formData.sku}' updated successfully`));
       setEditModalOpen(false);
       loadVariants();
     } catch (err: any) {
-      setFormError(err.message || 'Gagal menyimpan varian');
+      setFormError(err.message || (locale === 'id' ? 'Gagal menyimpan varian' : 'Failed to save variant'));
     } finally {
       setIsSaving(false);
     }
@@ -315,28 +320,26 @@ export default function VariantsPage() {
       {/* Header & Breadcrumb */}
       <div style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-muted)', marginBottom: '8px' }}>
-          <Link href="/catalog/products" style={{ color: 'inherit', textDecoration: 'none' }}>Katalog Produk</Link>
+          <Link href="/catalog/products" style={{ color: 'inherit', textDecoration: 'none' }}>{locale === 'id' ? "Katalog Produk" : "Product Catalog"}</Link>
           <span>/</span>
-          <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>Daftar Varian Produk</span>
+          <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>{locale === 'id' ? "Daftar Varian Produk" : "Product Variants"}</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
           <div>
-            <h1 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-              Daftar Varian Produk
+            <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+              {locale === 'id' ? "Daftar Varian Produk" : "Product Variants"}
             </h1>
             <p style={{ margin: '4px 0 0', fontSize: '14px', color: 'var(--text-muted)' }}>
-              Seluruh SKU kombinasi varian hasil perkalian matriks atribut dengan barcode, foto, dan HPP masing-masing.
+              {locale === 'id' ? "Seluruh SKU kombinasi varian hasil perkalian matriks atribut dengan barcode, foto, dan HPP masing-masing." : "All variant SKU combinations generated from the attribute matrix, each with its own barcode, photo, and COGS."}
             </p>
           </div>
 
           <div style={{ display: 'flex', gap: '10px' }}>
             <Link href="/catalog/attributes" className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>🏷️</span>
-              <span>Kelola Master Atribut</span>
+              <span>{locale === 'id' ? "Kelola Master Atribut" : "Manage Attribute Master"}</span>
             </Link>
             <Link href="/catalog/products" className="btn btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 700 }}>
-              <span>📦</span>
-              <span>Kelola Produk Induk</span>
+              <span>{locale === 'id' ? "Kelola Produk Induk" : "Manage Parent Products"}</span>
             </Link>
           </div>
         </div>
@@ -357,7 +360,6 @@ export default function VariantsPage() {
         }}
       >
         <div style={{ position: 'relative', flex: '1 1 240px', minWidth: '220px' }}>
-          <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', opacity: 0.6 }}>🔍</span>
           <input
             type="text"
             placeholder={locale === 'id' ? 'Cari SKU, Barcode, atau nama varian...' : 'Search SKU, Barcode, or variant name...'}
@@ -383,7 +385,7 @@ export default function VariantsPage() {
         <div style={{ minWidth: '260px', flex: '1 1 240px' }}>
           <SearchableSelect
             options={[
-              { value: '', label: 'Semua Produk Induk' },
+              { value: '', label: (locale === 'id' ? "Semua Produk Induk" : "All Parent Products") },
               ...parentProducts.map((p) => ({
                 value: p.id,
                 label: p.name,
@@ -395,13 +397,13 @@ export default function VariantsPage() {
               setSelectedProductId(val);
               setPage(1);
             }}
-            placeholder="Semua Produk Induk"
-            searchPlaceholder="Ketik untuk mencari produk..."
+            placeholder={locale === 'id' ? "Semua Produk Induk" : "All Parent Products"}
+            searchPlaceholder={locale === 'id' ? "Ketik untuk mencari produk..." : 'Type to search products...'}
           />
         </div>
 
         {/* Outlet Filter */}
-        {outlets.length > 0 && (
+        {activeOutlet?.id && (
           <div style={{ minWidth: '180px' }}>
             <select
               value={selectedOutletFilter}
@@ -420,12 +422,12 @@ export default function VariantsPage() {
                 outline: 'none',
               }}
             >
-              <option value="">🏬 Semua Outlet (HPP Master)</option>
-              {outlets.map((ot) => (
-                <option key={ot.id} value={ot.id}>
-                  🏬 {ot.name} ({ot.code})
+              <option value="">{locale === 'id' ? 'Harga & HPP Master' : 'Master Price & COGS'}</option>
+              {activeOutlet?.id && (
+                <option value={activeOutlet.id}>
+                  {locale === 'id' ? 'Harga Outlet Aktif' : 'Active Outlet Price'} ({activeOutlet.name})
                 </option>
-              ))}
+              )}
             </select>
           </div>
         )}
@@ -448,9 +450,9 @@ export default function VariantsPage() {
               outline: 'none',
             }}
           >
-            <option value="ALL">Semua Status</option>
-            <option value="ACTIVE">Aktif Saja</option>
-            <option value="INACTIVE">Non-aktif Saja</option>
+            <option value="ALL">{locale === 'id' ? "Semua Status" : "All Statuses"}</option>
+            <option value="ACTIVE">{locale === 'id' ? "Aktif Saja" : "Active Only"}</option>
+            <option value="INACTIVE">{locale === 'id' ? "Non-aktif Saja" : "Inactive Only"}</option>
           </select>
         </div>
 
@@ -490,14 +492,14 @@ export default function VariantsPage() {
                 <tr>
                   <td colSpan={10} style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
                     <div className="spinner" style={{ margin: '0 auto 12px' }} />
-                    <div>Memuat daftar varian produk...</div>
+                    <div>{locale === 'id' ? "Memuat daftar varian produk..." : "Loading product variants..."}</div>
                   </td>
                 </tr>
               ) : variants.length === 0 ? (
                 <tr>
                   <td colSpan={10} style={{ padding: '48px', textAlign: 'center', color: 'var(--text-muted)' }}>
                     <div style={{ fontSize: '32px', marginBottom: '8px' }}>🧩</div>
-                    <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>Belum Ada Varian Produk Ditemukan</div>
+                    <div style={{ fontWeight: 600, color: 'var(--text-main)' }}>{locale === 'id' ? "Belum Ada Varian Produk Ditemukan" : "No Product Variants Found"}</div>
                     <div style={{ fontSize: '13px', marginTop: '4px' }}>
                       Buka menu Produk, edit produk dan centang opsi &apos;Produk ini memiliki beberapa varian&apos; pada tab Atribut &amp; Varian.
                     </div>
@@ -542,7 +544,7 @@ export default function VariantsPage() {
                       {/* Parent Product */}
                       <td style={{ padding: '14px 18px' }}>
                         <div style={{ fontWeight: 700, color: 'var(--text-main)', fontSize: '13px' }}>
-                          {v.product?.name || 'Produk Induk'}
+                          {v.product?.name || (locale === 'id' ? 'Produk Induk' : 'Parent Product')}
                         </div>
                         <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                           Dasar: Rp {(Number(v.product?.baseSellingPrice) || 0).toLocaleString('id-ID')}
@@ -563,7 +565,7 @@ export default function VariantsPage() {
                                   padding: '3px 8px',
                                   borderRadius: '6px',
                                   fontSize: '11px',
-                                  backgroundColor: 'rgba(37, 141, 203, 0.08)',
+                                  backgroundColor: 'var(--color-info-bg)',
                                   border: '1px solid rgba(37, 141, 203, 0.25)',
                                   color: 'var(--brand-ocean)',
                                   fontWeight: 600,
@@ -597,11 +599,11 @@ export default function VariantsPage() {
                         </div>
                         {v.barcode ? (
                           <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
-                            🏷️ {v.barcode}
+                            {v.barcode}
                           </div>
                         ) : (
                           <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'monospace' }}>
-                            🏷️ {v.product?.barcode ? `${v.product.barcode}-${v.sku.split('-').slice(1).join('-') || 'VAR'}` : v.sku}
+                            {v.product?.barcode ? `${v.product.barcode}-${v.sku.split('-').slice(1).join('-') || 'VAR'}` : v.sku}
                             <span style={{ fontSize: '10px', marginLeft: '4px', color: 'var(--brand-ocean)', opacity: 0.85, fontWeight: 600 }}>
                               (Default)
                             </span>
@@ -627,11 +629,11 @@ export default function VariantsPage() {
                               </strong>
                               {opMatch?.outlet?.name ? (
                                 <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                                  💎 {opMatch.outlet.name}
+                                  {opMatch.outlet.name}
                                 </div>
                               ) : (
                                 <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-                                  🏷️ Master HPP
+                                  Master HPP
                                 </div>
                               )}
                             </div>
@@ -644,7 +646,7 @@ export default function VariantsPage() {
                         <span
                           style={{
                             fontWeight: 700,
-                            color: extraNum > 0 ? '#10B981' : extraNum < 0 ? '#EF4444' : 'var(--text-muted)',
+                            color: extraNum > 0 ? 'var(--color-success)' : extraNum < 0 ? 'var(--color-danger)' : 'var(--text-muted)',
                           }}
                         >
                           {extraNum > 0 ? `+Rp ${extraNum.toLocaleString('id-ID')}` : extraNum < 0 ? `-Rp ${Math.abs(extraNum).toLocaleString('id-ID')}` : 'Rp 0'}
@@ -652,13 +654,13 @@ export default function VariantsPage() {
                       </td>
 
                       {/* Final Price */}
-                      <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: 800, color: 'var(--brand-ocean)', fontSize: '14px' }}>
+                      <td style={{ padding: '14px 18px', textAlign: 'right', fontWeight: 700, color: 'var(--brand-ocean)', fontSize: '14px' }}>
                         Rp {finalNum.toLocaleString('id-ID')}
                       </td>
 
                       {/* Stock on hand */}
                       <td style={{ padding: '14px 18px', textAlign: 'center', fontSize: '13px' }}>
-                        <span style={{ fontWeight: 700, color: stockNum > 0 ? '#10B981' : '#EF4444' }}>
+                        <span style={{ fontWeight: 700, color: stockNum > 0 ? 'var(--color-success)' : 'var(--color-danger)' }}>
                           {stockNum}
                         </span>
                       </td>
@@ -671,11 +673,11 @@ export default function VariantsPage() {
                             borderRadius: '20px',
                             fontSize: '11px',
                             fontWeight: 700,
-                            color: v.isActive ? '#10B981' : '#EF4444',
-                            backgroundColor: v.isActive ? 'rgba(16, 185, 129, 0.12)' : 'rgba(239, 68, 68, 0.12)',
+                            color: v.isActive ? 'var(--color-success)' : 'var(--color-danger)',
+                            backgroundColor: v.isActive ? 'var(--color-success-bg)' : 'var(--color-danger-bg)',
                           }}
                         >
-                          {v.isActive ? 'Aktif' : 'Nonaktif'}
+                          {v.isActive ? (locale === 'id' ? 'Aktif' : 'Active') : (locale === 'id' ? 'Nonaktif' : 'Inactive')}
                         </span>
                       </td>
 
@@ -685,7 +687,7 @@ export default function VariantsPage() {
                           <ActionMenu
                             actions={[
                               {
-                                label: 'Edit Detail Varian',
+                                label: (locale === 'id' ? 'Edit Detail Varian' : 'Edit Variant Details'),
                                 onClick: () => openEditModal(v),
                                 icon: (
                                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -718,7 +720,7 @@ export default function VariantsPage() {
             setLimit(sz);
             setPage(1);
           }}
-          itemLabel="varian"
+          itemLabel={locale === 'id' ? 'varian' : 'variants'}
         />
       </div>
 
@@ -752,8 +754,8 @@ export default function VariantsPage() {
             }}
           >
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 800, margin: 0, color: 'var(--text-main)' }}>
-                Edit Detail Varian Produk
+              <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
+                {locale === 'id' ? "Edit Detail Varian Produk" : "Edit Product Variant Details"}
               </h2>
               <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                 {editingVariant?.product?.name} • SKU: {editingVariant?.sku}
@@ -776,20 +778,20 @@ export default function VariantsPage() {
                 style={{
                   padding: '12px 16px',
                   borderRadius: '8px',
-                  backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                  backgroundColor: 'var(--color-danger-bg)',
                   border: '1px solid #EF4444',
-                  color: '#EF4444',
+                  color: 'var(--color-danger)',
                   fontSize: '13px',
                   fontWeight: 600,
                 }}
               >
-                ⚠️ {formError}
+                {formError}
               </div>
             )}
 
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                SKU Varian <span style={{ color: '#EF4444' }}>*</span>
+                SKU Varian <span style={{ color: 'var(--color-danger)' }}>*</span>
               </label>
               <input
                 type="text"
@@ -811,7 +813,7 @@ export default function VariantsPage() {
 
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                Barcode Scanner Khusus (EAN / UPC / Kode Batang)
+                {locale === 'id' ? "Barcode Scanner Khusus (EAN / UPC / Kode Batang)" : "Dedicated Barcode (EAN / UPC)"}
               </label>
               <input
                 type="text"
@@ -834,20 +836,20 @@ export default function VariantsPage() {
                 }}
               />
               <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px', display: 'block' }}>
-                Jika barcode ini di-scan oleh kasir POS, varian ini akan otomatis ditambahkan ke keranjang belanja. Jika kosong, defaultnya otomatis menggunakan gabungan Barcode / SKU varian.
+                {locale === 'id' ? "Jika barcode ini di-scan oleh kasir POS, varian ini akan otomatis ditambahkan ke keranjang belanja. Jika kosong, defaultnya otomatis menggunakan gabungan Barcode / SKU varian." : "When this barcode is scanned at the POS, this variant is added to the cart automatically. If empty, the variant Barcode / SKU is used by default."}
               </span>
             </div>
 
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                Foto Khusus Varian
+                {locale === 'id' ? "Foto Khusus Varian" : "Variant Photo"}
               </label>
               <div style={{ display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
                 {formData.imageUrl ? (
                   <div style={{ position: 'relative', width: '70px', height: '70px', flexShrink: 0 }}>
                     <img
                       src={formData.imageUrl}
-                      alt="Preview Varian"
+                      alt={locale === 'id' ? "Preview Varian" : 'Variant Preview'}
                       style={{
                         width: '100%',
                         height: '100%',
@@ -863,7 +865,7 @@ export default function VariantsPage() {
                         position: 'absolute',
                         top: '-6px',
                         right: '-6px',
-                        background: '#EF4444',
+                        background: 'var(--color-danger)',
                         color: '#fff',
                         border: 'none',
                         borderRadius: '50%',
@@ -875,7 +877,7 @@ export default function VariantsPage() {
                         placeItems: 'center',
                         boxShadow: '0 2px 4px rgba(0,0,0,0.25)',
                       }}
-                      title="Hapus Foto"
+                      title={locale === 'id' ? "Hapus Foto" : "Remove Photo"}
                     >
                       ✕
                     </button>
@@ -905,8 +907,7 @@ export default function VariantsPage() {
                       className="btn btn-secondary btn-sm"
                       style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', margin: 0 }}
                     >
-                      <span>📁</span>
-                      <span>Pilih Foto Gambar</span>
+                      <span>{locale === 'id' ? "Pilih Foto Gambar" : "Choose Image"}</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -999,7 +1000,7 @@ export default function VariantsPage() {
               </label>
             </div>
 
-            {/* 💎 SECTION: NILAI VALUASI HPP & PENGATURAN PER OUTLET */}
+            {/* SECTION: NILAI VALUASI HPP & PENGATURAN PER OUTLET */}
             <div
               style={{
                 marginTop: '10px',
@@ -1014,11 +1015,11 @@ export default function VariantsPage() {
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                 <div>
-                  <h3 style={{ fontSize: '14px', fontWeight: 800, margin: 0, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span>💎</span> Nilai Valuasi HPP &amp; Pengaturan Outlet
+                  <h3 style={{ fontSize: '14px', fontWeight: 700, margin: 0, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    Nilai Valuasi HPP &amp; Pengaturan Outlet
                   </h3>
                   <p style={{ margin: '2px 0 0', fontSize: '11.5px', color: 'var(--text-muted)' }}>
-                    Atur nilai valuasi HPP dan harga khusus varian ini per outlet cabang.
+                    {locale === 'id' ? "Atur nilai valuasi HPP dan harga khusus varian ini per outlet cabang." : "Set COGS valuation and variant-specific prices per outlet."}
                   </p>
                 </div>
 
@@ -1033,7 +1034,7 @@ export default function VariantsPage() {
                     >
                       {outlets.map((ot) => (
                         <option key={ot.id} value={ot.id}>
-                          🏬 {ot.name} ({ot.code})
+                          {ot.name} ({ot.code})
                         </option>
                       ))}
                     </select>
@@ -1068,7 +1069,7 @@ export default function VariantsPage() {
                   });
                 };
 
-                const curOutletName = outlets.find((o) => o.id === activeEditOutletId)?.name || 'Outlet Aktif';
+                const curOutletName = outlets.find((o) => o.id === activeEditOutletId)?.name || (locale === 'id' ? 'Outlet Aktif' : 'Active Outlet');
 
                 return (
                   <div
@@ -1083,10 +1084,10 @@ export default function VariantsPage() {
                     }}
                   >
                     {/* Nilai Valuasi HPP Outlet */}
-                    <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'rgba(37, 141, 203, 0.06)', border: '1px solid rgba(37, 141, 203, 0.2)' }}>
+                    <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: 'var(--color-info-bg)', border: '1px solid rgba(37, 141, 203, 0.2)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                         <label style={{ fontSize: '12.5px', fontWeight: 700, margin: 0, color: 'var(--brand-ocean)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span>💎</span> Nilai Valuasi HPP Outlet ({curOutletName})
+                          Nilai Valuasi HPP Outlet ({curOutletName})
                         </label>
                         {editingVariant && (
                           <button
@@ -1094,9 +1095,9 @@ export default function VariantsPage() {
                             className="btn btn-primary-outline btn-xs"
                             style={{ fontSize: '11px', padding: '2px 8px', fontWeight: 700 }}
                             onClick={() => openValuationAdjustModal(editingVariant, activeEditOutletId, curOp.valuationCost ?? '')}
-                            title="Lakukan penyesuaian nilai valuasi dengan pencatatan mutasi stok resmi"
+                            title={locale === 'id' ? "Lakukan penyesuaian nilai valuasi dengan pencatatan mutasi stok resmi" : "Adjust valuation with an official recorded stock movement"}
                           >
-                            ⚡ Sesuaikan Valuasi
+                            Sesuaikan Valuasi
                           </button>
                         )}
                       </div>
@@ -1125,7 +1126,7 @@ export default function VariantsPage() {
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                           <label style={{ fontSize: '12px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                            Harga Jual Outlet (Rp)
+                            {locale === 'id' ? "Harga Jual Outlet (Rp)" : "Outlet Selling Price (Rp)"}
                           </label>
                           <button
                             type="button"
@@ -1133,7 +1134,7 @@ export default function VariantsPage() {
                             style={{ fontSize: '10px', padding: '1px 6px', color: 'var(--brand-ocean)' }}
                             onClick={() => updateCurOp('sellingPrice', editingVariant?.finalPrice || 0)}
                           >
-                            📋 Ikuti Master
+                            Ikuti Master
                           </button>
                         </div>
                         <input
@@ -1150,7 +1151,7 @@ export default function VariantsPage() {
                       <div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                           <label style={{ fontSize: '12px', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>
-                            Harga Beli / PO Outlet (Rp)
+                            {locale === 'id' ? "Harga Beli / PO Outlet (Rp)" : "Outlet Purchase / PO Price (Rp)"}
                           </label>
                           <button
                             type="button"
@@ -1158,7 +1159,7 @@ export default function VariantsPage() {
                             style={{ fontSize: '10px', padding: '1px 6px', color: 'var(--brand-ocean)' }}
                             onClick={() => updateCurOp('purchasePrice', typeof formData.costPrice === 'number' ? formData.costPrice : (editingVariant?.product?.basePurchasePrice || 0))}
                           >
-                            📋 Ikuti Master
+                            Ikuti Master
                           </button>
                         </div>
                         <input
@@ -1209,7 +1210,7 @@ export default function VariantsPage() {
               onClick={() => setEditModalOpen(false)}
               disabled={isSaving}
             >
-              Batal
+              {locale === 'id' ? "Batal" : "Cancel"}
             </button>
             <button
               type="submit"
@@ -1217,7 +1218,7 @@ export default function VariantsPage() {
               disabled={isSaving}
               style={{ fontWeight: 700, minWidth: '130px' }}
             >
-              {isSaving ? 'Menyimpan...' : 'Simpan Varian'}
+              {isSaving ? 'Menyimpan...' : (locale === 'id' ? 'Simpan Varian' : 'Save Variant')}
             </button>
           </div>
         </form>
@@ -1250,8 +1251,8 @@ export default function VariantsPage() {
             }}
           >
             <div>
-              <h2 style={{ fontSize: '17px', fontWeight: 800, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span>⚡</span> Penyesuaian Nilai Valuasi HPP Varian
+              <h2 style={{ fontSize: '17px', fontWeight: 700, margin: 0, color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {locale === 'id' ? "Penyesuaian Nilai Valuasi HPP Varian" : "Variant COGS Valuation Adjustment"}
               </h2>
               <p style={{ margin: '2px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
                 {valAdjustVariant?.product?.name} • {valAdjustVariant?.variantName} ({valAdjustVariant?.sku})
@@ -1278,7 +1279,7 @@ export default function VariantsPage() {
 
             <div className="form-group" style={{ margin: 0 }}>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                Nilai Valuasi HPP Baru per Unit (Rp) *
+                {locale === 'id' ? "Nilai Valuasi HPP Baru per Unit (Rp) *" : "New COGS Valuation per Unit (Rp) *"}
               </label>
               <div style={{ position: 'relative' }}>
                 <span style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', fontSize: '12px', color: 'var(--text-muted)' }}>
@@ -1299,12 +1300,12 @@ export default function VariantsPage() {
 
             <div className="form-group" style={{ margin: 0 }}>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-main)' }}>
-                Alasan Penyesuaian / Catatan (Opsional)
+                {locale === 'id' ? "Alasan Penyesuaian / Catatan (Opsional)" : "Adjustment Reason / Notes (Optional)"}
               </label>
               <textarea
                 className="form-input"
                 rows={3}
-                placeholder="Contoh: Evaluasi biaya persediaan akhir periode atau penyesuaian harga pasar..."
+                placeholder={locale === 'id' ? "Contoh: Evaluasi biaya persediaan akhir periode atau penyesuaian harga pasar..." : "Example: End-of-period inventory cost review or market price adjustment..."}
                 style={{ width: '100%', resize: 'vertical' }}
                 value={valAdjustReason}
                 onChange={(e) => setValAdjustReason(e.target.value)}
@@ -1315,14 +1316,14 @@ export default function VariantsPage() {
               style={{
                 padding: '12px 14px',
                 borderRadius: '8px',
-                backgroundColor: 'rgba(37, 141, 203, 0.08)',
+                backgroundColor: 'var(--color-info-bg)',
                 border: '1px solid rgba(37, 141, 203, 0.25)',
                 fontSize: '11.5px',
                 color: 'var(--brand-ocean)',
                 lineHeight: 1.5,
               }}
             >
-              💡 <strong>Audit Trail &amp; Mutasi Stok:</strong> Penyesuaian ini akan langsung tercatat sebagai mutasi stok (Stock Movement) bertipe <em>VALUATION_ADJUSTMENT</em> agar histori audit dan pembukuan persediaan tetap sinkron dan akuntabel.
+              <strong>{locale === 'id' ? "Audit Trail & Mutasi Stok:" : "Audit Trail & Stock Movement:"}</strong> {locale === 'id' ? "Penyesuaian ini akan langsung tercatat sebagai mutasi stok (Stock Movement) bertipe" : "This adjustment is recorded immediately as a stock movement of type"} <em>VALUATION_ADJUSTMENT</em> agar histori audit dan pembukuan persediaan tetap sinkron dan akuntabel.
             </div>
           </div>
 
@@ -1343,7 +1344,7 @@ export default function VariantsPage() {
               onClick={() => setValAdjustModalOpen(false)}
               disabled={isAdjustingVal}
             >
-              Batal
+              {locale === 'id' ? "Batal" : "Cancel"}
             </button>
             <button
               type="button"
@@ -1352,7 +1353,7 @@ export default function VariantsPage() {
               disabled={isAdjustingVal || valAdjustCost === ''}
               style={{ fontWeight: 700, minWidth: '140px' }}
             >
-              {isAdjustingVal ? 'Menyimpan...' : '💾 Simpan & Catat Mutasi'}
+              {isAdjustingVal ? 'Menyimpan...' : (locale === 'id' ? 'Simpan & Catat Mutasi' : 'Save & Record Movement')}
             </button>
           </div>
         </div>
